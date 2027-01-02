@@ -2,6 +2,7 @@
 -- figure is the one the account starts with. The verified Discord role "Team" opens the choice. Everybody else only ever
 -- has the main figure, and nothing is kept for them here.
 local Alias = require("games.linden.cast.alias")
+local Flows = require("games.linden.treasury.flows")
 local Permissions = require("engine.permissions")
 local Swap = require("games.linden.cast.swap")
 local Wire = require("games.linden.records.wire")
@@ -87,6 +88,13 @@ local function tell(self, player)
     end
 end
 
+-- Reserve the profile of a figure. The books expect the welcome money with every new one, so tell them that there is none.
+local function open(sim, fresh, player, new)
+    local function join() return sim.profiles:join(sim, fresh, player) end
+    if not new then return join() end
+    return Flows.during({welcome = 0}, join)
+end
+
 -- Go on with the figure of this profile. A new one begins without money, because an account may have any number of them. An
 -- error in between reserves neither of the two, so the account can still connect.
 local function play(self, player, key, new)
@@ -96,7 +104,7 @@ local function play(self, player, key, new)
     if not sim.profiles or not sim.profiles:save(player) then return "error" end
     local fresh = sim.game.spawn(player.id, key)
     if new then fresh.economy.cash, fresh.economy.bank = 0, 0 end
-    if not sim.profiles:join(sim, fresh, player) then return "place" end
+    if not open(sim, fresh, player, new) then return "place" end
     local done, trace = xpcall(function() Swap.hand(sim, player, fresh, "figure") end, debug.traceback)
     sim.profiles:release(player.name)
     if done then return end

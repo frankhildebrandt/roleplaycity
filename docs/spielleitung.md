@@ -46,7 +46,7 @@ Vor dem Start muss deine Figur frei stehen. Der Server lehnt ab, wenn sie verlet
 Mit **Unsichtbar werden** im Reiter **Läuft** gehst du Meldungen und Regelverstößen nach, ohne das Spiel zu stören. Niemand sieht, hört oder berührt deine Figur, auch nicht andere aus der Spielleitung. Du siehst und hörst alles um dich herum wie sonst. Ein Hinweis am oberen Rand erinnert dich daran.
 
 - Du gehst durch Türen, Fahrzeuge und Leute hindurch. Geschlossene und verschlossene Türen bleiben zu, automatische Türen und der Scanner am Flughafen reagieren nicht. Wände halten dich auf.
-- Karte, Bus, Aufzug und Fähre funktionieren. Alles andere ruht: Du kannst nichts öffnen, aufheben, anziehen oder benutzen. Telefon, Tablet und Computer bleiben zu. Wer dich anruft, hört das Besetztzeichen. Auch das Adminmenü ruht.
+- Karte, Bus, Aufzug und Fähre funktionieren. Alles andere ruht: Du kannst nichts öffnen, aufheben, anziehen oder benutzen. Telefon, Tablet und Computer bleiben zu. Wer dich anruft, hört das Besetztzeichen. Auch das Adminmenü ruht, bis auf die Seite [Wirtschaft](geldkreislauf.md).
 - Die Werkzeuge der Spielleitung funktionieren weiter.
 
 Am Ende steht deine Figur wieder dort, wo du unsichtbar geworden bist. Das gilt auch, wenn die Verbindung abbricht, der Server abstürzt, du die Discord-Rolle verlierst oder deine Figur vor Hunger umfällt. Vorher musst du deinen Dienst beenden und frei stehen.

@@ -15,7 +15,8 @@ Klicke einen Reiter an oder wechsle mit **Tab** oder **← / →**. Wähle eine 
 | Geld | Betrag in EUR ohne Tausenderpunkte tippen oder eine Vorgabe wählen. Ein Klick ins Eingabefeld leert es. Den neuen Bargeldbestand prüfen und **Gutschreiben** drücken. Pro Buchung sind 0,01 bis 10.000,00 EUR erlaubt. |
 | Fahrzeuge | Zu Fuß auf einer freien Fläche **Bereitstellen** wählen. An der Fahrertür mit **E** einsteigen. Am Steuer erscheint stattdessen die **Drosselung bei 280 km/h** für diesen Wagen. |
 | Lua | In der [Werkstatt](lua-pakete.md) mit **M** den lokalen MCP verbinden. Mit **R** eine Vorschau verwerfen oder die getestete Fassung in zwei Schritten für alle freigeben. |
-| Figuren | Das [Permadeath-Flag](charaktertod.md#für-die-projektleitung) einer Figur mit Begründung setzen oder entfernen und das Protokoll lesen. Nur dieser Reiter betrifft andere Figuren. |
+| Figuren | Das [Permadeath-Flag](charaktertod.md#für-die-projektleitung) einer Figur mit Begründung setzen oder entfernen und das Protokoll lesen. Betrifft andere Figuren. |
+| Wirtschaft | [Geldkreislauf](geldkreislauf.md#die-seite-wirtschaft) des ganzen Servers überwachen, Beträge einstellen und die Stadtkasse verwalten. Dieser Reiter wirkt auf alle. |
 
 Gegenstände und Bargeld werden im Profil gespeichert. Bei veraltetem Bestand prüfe den aktualisierten Wert und bestätige erneut. Nach ausbleibender Antwort das Menü erneut öffnen und erst den Bestand prüfen.
 

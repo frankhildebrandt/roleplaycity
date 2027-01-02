@@ -74,6 +74,8 @@ end
 function Admin.receive(server, player, data)
     if not Admin.authorize(server, player) then return end
     local sim, a = server.sim, player.admin
+    local request = data:match("^money (.+)$")
+    if request then return sim.service.treasury:receive(player, request) end
     local wasProtected = a.immortal
     reply(server, player, Admin.execute(sim, player, data))
     if wasProtected ~= a.immortal and player.economy.effect then Conditions.resume(sim.service, player) end

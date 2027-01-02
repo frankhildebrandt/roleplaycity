@@ -7,6 +7,7 @@ local Bags = require("games.linden.economy.bags")
 local Board = require("games.linden.errands.board")
 local Carried = require("games.linden.economy.carried")
 local Economy = require("games.linden.economy.service")
+local Flows = require("games.linden.treasury.flows")
 local Goals = require("games.linden.errands.goals")
 local Money = require("games.linden.economy.money")
 local Offers = require("games.linden.errands.offers")
@@ -45,7 +46,7 @@ local function show(self, player)
     local rows = Offers.list(self.exchange, player, self.served)
     player.offered = {}
     for _, row in ipairs(rows) do player.offered[row:match("%l+")] = true end
-    tell(self, player, ("offers %d %s"):format(Terms.most - #taken(self, player), table.concat(rows, " ")))
+    tell(self, player, ("offers %d %s"):format(math.max(0, Terms.most - #taken(self, player)), table.concat(rows, " ")))
 end
 
 -- The parcels with an order on a person, by name, and the different recipients.
@@ -136,7 +137,7 @@ function verbs.deliver(self, player)
     if not goal then return "recipient" end
     local draft = Record.copy(player.economy)
     local count = Parcels.strip(draft, function(key) return orders[key] and orders[key].goal == goal end)
-    draft.cash = draft.cash + count * Terms.pay
+    Flows.change(draft, "cash", count * Terms.pay, "parcels")
     if draft.cash > Money.limit then return "limit" end
     if not Economy.book(self.exchange, player, draft) then return "error" end
     for key, order in pairs(orders) do

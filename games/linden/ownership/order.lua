@@ -18,7 +18,8 @@ local notes = {
     limit = "Auf das andere Konto passt der Betrag nicht.",
 }
 
--- `words` holds the notes of an order that is not about a car: one per answer, and "lost" for none at all.
+-- `words` holds the notes of an order that is not about a car: one per answer, and "lost" for none at all. An order whose
+-- price can change while it is open has a function `quote` that returns the present fee and request.
 function Order.new(hud, inbox, entry, fee, request, rows, words)
     local self = setmetatable({hud = hud, inbox = inbox, entry = entry, fee = fee, request = request, rows = rows,
                                words = words or {}}, Order)
@@ -26,16 +27,31 @@ function Order.new(hud, inbox, entry, fee, request, rows, words)
     return self
 end
 
+function Order.priced(hud, inbox, entry, quote, rows, words)
+    local fee, request = quote()
+    local self = Order.new(hud, inbox, entry, fee, request, rows, words)
+    self.quote = quote
+    return self
+end
+
 function Order.haul(hud, inbox, entry, lot)
     local from = Garages[entry.garage]
-    local fee, minutes = Transfer.quote(from, lot)
-    return Order.new(hud, inbox, entry, fee, ("haul %s %d %s"):format(lot.id, fee, entry.plate),
-        {{"Von", from.name}, {"Nach", lot.name}, {"Dauer", minutes .. " min"}})
+    local function quote()
+        local fee = Transfer.quote(from, lot)
+        return fee, ("haul %s %d %s"):format(lot.id, fee, entry.plate)
+    end
+    local _, minutes = Transfer.quote(from, lot)
+    return Order.priced(hud, inbox, entry, quote, {{"Von", from.name}, {"Nach", lot.name}, {"Dauer", minutes .. " min"}})
 end
 
 function Order.redeem(hud, inbox, entry)
     local impound = entry.impound
-    return Order.new(hud, inbox, entry, impound.fee, ("redeem %d %s"):format(impound.fee, entry.plate), {{"Grund", impound.name}})
+    local function quote()
+        local latest = inbox.cars:find(entry.plate)
+        local fee = (latest and latest.impound or impound).fee
+        return fee, ("redeem %d %s"):format(fee, entry.plate)
+    end
+    return Order.priced(hud, inbox, entry, quote, {{"Grund", impound.name}})
 end
 
 -- Agree to the offer of another player.
@@ -75,6 +91,7 @@ function Order:sync()
         if looking then return end
         self.done, self.note = answer.status == "paid", self.words[answer.status] or notes[answer.status]
             or "Das geht gerade nicht."
+        if answer.status == "changed" then self:requote() end
         if not self.done then self:send("view") end
     elseif clock.now() - waiting.since > 3 then
         if not looking then self.note = self.words.lost or "Keine Antwort. Prüfe, wo der Wagen steht." end
@@ -82,10 +99,19 @@ function Order:sync()
     end
 end
 
+-- Take over the present price. It counts with the next press, when it has been on the screen.
+function Order:requote()
+    if self.quote then self.fee, self.request = self.quote() end
+end
+
 function Order:pay()
     local money = self:account()
     if self.waiting or self.done or not money then return end
-    if money.bank < self.fee then self.note = notes.funds return end
+    if money.bank < self.fee then
+        self:requote()
+        self.note = money.bank < self.fee and notes.funds or notes.changed
+        return
+    end
     self.note = nil
     self:send(money.revision .. " " .. self.request)
 end

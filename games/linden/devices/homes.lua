@@ -10,7 +10,7 @@ local Stock = require("games.linden.klint.homes.stock")
 local Widgets = require("games.linden.devices.widgets")
 local counter = require("games.linden.tenancy.cupboard").counter
 local nearby = require("games.linden.social.nearby")
-local rent = require("games.linden.tenancy.rent")
+local rent = require("games.linden.tenancy.rent").quote
 local App = {title = "Wohnen", kind = "Mieten und Schlüssel", icon = "house", color = 0x35604a, ink = 0xf4ead0}
 local term = 30 * 24 * 3600
 
@@ -220,8 +220,12 @@ local function request(view, hud, message)
 end
 
 local function order(view, hud, unit, left, action, label)
-    local state, cents = sheet(hud), rent(unit)
-    state.order = Order.new(hud, view.inbox, unit, cents, ("home %d %s"):format(cents, action),
+    local state = sheet(hud)
+    local function quote()
+        local cents = rent(unit)
+        return cents, ("home %d %s"):format(cents, action)
+    end
+    state.order = Order.priced(hud, view.inbox, unit, quote,
         {{"Ausstattung", classes[unit.category] or "Solide"}, {"Mietzeit", "30 Tage"}, {"Bis", day(left + term)}}, words)
     state.order.label = label
 end

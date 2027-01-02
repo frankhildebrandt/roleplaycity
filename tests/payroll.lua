@@ -4,6 +4,7 @@ local Economy = require("games.linden.economy.record")
 local Characters = require("games.linden.character.service")
 local Holdings = require("tests.holdings")
 local Accounts = require("games.linden.accounts")
+local Book = require("games.linden.treasury.book")
 local Money = require("games.linden.economy.money")
 local Payroll = require("games.linden.jobs.payroll")
 local Profiles = require("engine.profiles")
@@ -60,18 +61,18 @@ local wage = math.floor((600 * 2500 + 300 * 4000) / Money.interval)
 assert(wage == 1500 and p.economy.bank == Money.bank + 2 * Money.salary + wage)
 assert(inbox.credit.amount == Money.salary + wage and owed(f, p) == 0)
 
--- The fraction of a cent waits for the next time.
+-- The fraction of a cent lapses, so nobody keeps a line for it.
 local bank = p.economy.bank
 work(p, mechanic)
 f:advance(1)
 work(p)
 f:advance(Money.interval - 1)
-assert(p.economy.bank == bank + Money.salary + 1 and owed(f, p) == 2500 - Money.interval)
+assert(p.economy.bank == bank + Money.salary + 1 and not f.sim.service.accounts:open(Payroll.city).wages[p.name])
 work(p, mechanic)
 f:advance(1)
 work(p)
 f:advance(Money.interval - 1)
-assert(p.economy.bank == bank + 2 * Money.salary + 2 and owed(f, p) == 2 * 2500 - 2 * Money.interval)
+assert(p.economy.bank == bank + 2 * Money.salary + 2 and owed(f, p) == 0)
 
 -- Work survives a logout, a dismissal and a restart, and only the time here brings the pay day closer.
 work(p, driver)
@@ -85,7 +86,7 @@ f.sim.service:flush()
 f = Fixture.new(Profiles.new(path))
 mechanic, driver = jobs(f)
 p, inbox = f:join(2, "Cem")
-assert(owed(f, p) == sum and sum > 600 * 4000)
+assert(owed(f, p) == sum and sum == 600 * 4000)
 f:advance(Money.interval - 600)
 assert(p.economy.bank == before + Money.salary + math.floor(sum / Money.interval))
 
@@ -94,7 +95,7 @@ local q = f:join(3, "Nora")
 work(p, mechanic)
 work(q, driver)
 f:advance(60)
-assert(owed(f, p) - sum % Money.interval == 60 * 2500 and owed(f, q) == 60 * 4000)
+assert(owed(f, p) == 60 * 2500 and owed(f, q) == 60 * 4000)
 work(p)
 work(q)
 
@@ -109,7 +110,7 @@ assert(p.economy.bank == before and p.economy.online == Money.interval + 2 and o
 assert(not f.sim.service.accounts:flush())
 profiles.write, profiles.writePair = write, pair
 f:advance(1)
-assert(p.economy.bank == before + Money.salary + math.floor(sum / Money.interval) and owed(f, p) == sum % Money.interval)
+assert(p.economy.bank == before + Money.salary + math.floor(sum / Money.interval) and owed(f, p) == 0)
 
 -- A full bank account also defers the wage, at least the part that does not fit.
 work(p, mechanic)
@@ -142,7 +143,7 @@ work(p)
 -- Cut the server off at each step of writing the pay. After the restart both sides are old or both are new.
 local function copy(from, to)
     assert(os.ensureDirectory(to))
-    for _, name in ipairs({"profile-43656d.txt", "account-city.txt"}) do
+    for _, name in ipairs({"profile-43656d.txt", "account-city.txt", "account-flows.txt"}) do
         local file = assert(io.open(from .. "/" .. name, "rb"))
         local target = assert(io.open(to .. "/" .. name, "wb"))
         assert(target:write(file:read("*a")) and file:close() and target:close())
@@ -155,8 +156,8 @@ assert(f.sim.profiles:save(p) and f.sim.service.accounts:flush())
 local earned, replace = owed(f, p), os.replace or os.rename
 local old, new = {bank = before, earned = earned},
     {bank = before + Money.salary + math.floor(earned / Money.interval), earned = earned % Money.interval}
-local results = {}
-for stop = 1, 5 do
+local results, unknown = {}, f.sim.profiles.store:books().all.unknown
+for stop = 1, 6 do
     local folder = path .. "-" .. stop
     copy(path, folder)
     local run = Fixture.new(Profiles.new(folder))
@@ -179,13 +180,17 @@ for stop = 1, 5 do
     local back = again:join(1, "Cem")
     local state = back.economy.bank == old.bank and old or new
     assert(back.economy.bank == state.bank and owed(again, back) == state.earned, "Half a pay day after step " .. stop)
+    local ledger = again.sim.profiles.store
+    local sum = ledger:circulation()
+    assert(sum.cash + sum.bank + sum.till == Book.net(ledger:books().all), "The books differ after step " .. stop)
+    assert(ledger:books().all.unknown == unknown or ledger:books().all.unknown[1] == unknown[1], "Unknown money after step " .. stop)
     results[#results + 1] = (state == new and "new" or "old") .. (survived and "!" or "")
     again:advance(Money.interval)
     local second = state == new and Money.salary or 0
     assert(back.economy.bank == new.bank + second, "The wage was lost or paid twice after step " .. stop)
     assert(owed(again, back) == new.earned)
 end
-assert(table.concat(results, " ") == "old new new new new!", table.concat(results, " "))
+assert(table.concat(results, " ") == "old new new new new new!", table.concat(results, " "))
 
 -- An account on its own: a refused change leaves no trace, and every booking has its line in the cash book.
 local accounts = Accounts.new(f.sim.profiles)
@@ -214,7 +219,7 @@ assert(#again.entries == Record.entries and again.entries[1].purpose == "Nr. 6" 
 
 -- A damaged account stays as it is and costs nobody the basic pay.
 assert(profiles:write(Payroll.city, "account1 1 5\nwage\tCem\t-3\tCem\n"))
-f = Fixture.new(profiles)
+f = Fixture.new(profiles.store)
 p = f:join(1, "Cem")
 bank, p.economy.online = p.economy.bank, Money.interval - 1
 work(p, jobs(f))

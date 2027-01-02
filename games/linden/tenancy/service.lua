@@ -1,5 +1,6 @@
 local Access = require("games.linden.klint.homes.access")
 local Bell = require("games.linden.tenancy.bell")
+local City = require("games.linden.treasury.city")
 local Cupboards = require("games.linden.tenancy.cupboards")
 local Leases = require("games.linden.klint.homes.leases")
 local Lineage = require("games.linden.character.lineage")
@@ -7,7 +8,7 @@ local Roster = require("games.linden.jobs.roster")
 local Stock = require("games.linden.klint.homes.stock")
 local Wire = require("games.linden.records.wire")
 local nearby = require("games.linden.social.nearby")
-local rent = require("games.linden.tenancy.rent")
+local rent = require("games.linden.tenancy.rent").quote
 local Spot = require("games.linden.tenancy.spot")
 local settle = require("games.linden.tenancy.threshold")
 -- Renting a flat of the city for 30 days, its lock, its keys and the end of the contract. The server decides everything,
@@ -187,18 +188,17 @@ function Tenancy:lock(player, door)
 end
 
 -- Take money only while the database can remember what it was for. Work out everything that can fail beforehand and write
--- down right afterwards what the money was for. Returns the reason why nothing was paid.
-local function charge(self, player, draft, cents, commit)
+-- down right afterwards what the money was for. The rent goes to the city. Returns the reason why nothing was paid.
+local function charge(self, player, draft, cents, unit)
     if draft.bank < cents then return "funds" end
-    draft.bank = draft.bank - cents
-    -- The treasury of the city does not exist yet (#159). Once it does, the rent goes there in this very booking.
-    if self.leases:offline() or not commit(self.exchange.sim, player, draft) then return "error" end
+    if self.leases:offline() then return "error" end
+    return City.charge(self.exchange, player, draft, cents, "Miete " .. unit)
 end
 
 local payments = {}
 
 -- A flat is rented on the spot. Two people at once get one after the other, so the second one finds it taken.
-function payments.rent(self, player, id, quote, draft, commit)
+function payments.rent(self, player, id, quote, draft)
     local unit = Stock.units[id]
     if not unit then return "invalid" end
     if Access.flat(self.exchange.sim.world, player) ~= unit then return "far" end
@@ -207,7 +207,7 @@ function payments.rent(self, player, id, quote, draft, commit)
     if self.leases:of(figure) then return "single" end
     local cents = rent(unit)
     if quote ~= tostring(cents) then return "changed" end
-    local reason = charge(self, player, draft, cents, commit)
+    local reason = charge(self, player, draft, cents, id)
     if reason then return reason end
     player.reminded = nil
     self.leases:sign(figure, unit, math.floor(clock.unix()))
@@ -217,24 +217,24 @@ function payments.rent(self, player, id, quote, draft, commit)
 end
 
 -- The tenant extends from any place, at most once ahead.
-function payments.extend(self, player, _, quote, draft, commit)
+function payments.extend(self, player, _, quote, draft)
     local lease = self.leases:of(Roster.figure(player))
     local left = lease and lease.ends - clock.unix() or 0
     if left <= 0 then return "over" end
     if left > Leases.term then return "early" end
     local cents = rent(Stock.units[lease.unit])
     if quote ~= tostring(cents) then return "changed" end
-    local reason = charge(self, player, draft, cents, commit)
+    local reason = charge(self, player, draft, cents, lease.unit)
     if reason then return reason end
     self.leases:extend(lease)
     self:tell(player)
     return "paid"
 end
 
-function Tenancy:pay(player, action, draft, commit)
+function Tenancy:pay(player, action, draft)
     local quote, verb, id = action:match("^home (%d+) (%l+) ?([%w/_%-]*)$")
     if not payments[verb] or not player.phone then return "invalid" end
-    return payments[verb](self, player, id, quote, draft, commit)
+    return payments[verb](self, player, id, quote, draft)
 end
 
 local verbs = {}

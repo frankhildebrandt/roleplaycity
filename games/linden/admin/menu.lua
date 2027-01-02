@@ -3,7 +3,8 @@ local Draw = require("games.linden.admin.draw")
 local Panel = require("games.linden.ui.panel")
 local Bank = require("games.linden.economy.ui.bank")
 -- These tabs draw and control themselves.
-local parts = {[5] = require("games.linden.packages.panel"), [6] = require("games.linden.fate.panel")}
+local parts = {[5] = require("games.linden.packages.panel"), [6] = require("games.linden.fate.panel"),
+               [7] = require("games.linden.treasury.ui")}
 local Menu = {}
 Menu.__index = Menu
 
