@@ -35,8 +35,8 @@ sich die Stufen je nach Abstand zur Kachel.
 
 | Detailstufe | Dreiecke vorher | Dreiecke jetzt | Änderung |
 |---|---:|---:|---:|
-| Nah | 153.406 | 112.871 | −26,4 % |
-| Mittel | 22.020 | 43.560 | +97,8 % |
+| Nah | 153.406 | 107.971 | −29,6 % |
+| Mittel | 22.020 | 43.570 | +97,9 % |
 | Fern | 4.715 | 410 | −91,3 % |
 
 Im Projektverzeichnis prüft `luajit tests/avenue_crowns.lua` die Dreieckszahlen,
