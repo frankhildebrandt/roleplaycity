@@ -11,19 +11,26 @@ function Profiles.new(directory)
     return setmetatable({directory = directory}, Profiles)
 end
 
--- A square of the world shares the store and the journal with the characters. No pseudonym can look like its name.
-local function square(name)
-    if type(name) ~= "string" then return end
-    return name:match("^@(%-?%d%d?%d?%d?):(%-?%d%d?%d?%d?)$")
+-- Hex preserves distinct pseudonyms even on case-insensitive file systems.
+local function hex(name)
+    return (name:gsub(".", function(c) return ("%02x"):format(c:byte()) end))
 end
 
--- Hex preserves distinct pseudonyms even on case-insensitive file systems.
+-- The squares of the world and the cupboards of the tenants share the store and the journal with the characters. No
+-- pseudonym can look like their names.
+local function shared(name)
+    if type(name) ~= "string" then return end
+    local i, j = name:match("^@(%-?%d%d?%d?%d?):(%-?%d%d?%d?%d?)$")
+    if i then return ("ground-%s-%s"):format(i:gsub("-", "m"), (j:gsub("-", "m"))) end
+    local tenant = name:match("^&(.+)$")
+    if tenant and Protocol.validName(tenant) then return "cupboard-" .. hex(tenant) end
+end
+
 function Profiles:path(name)
-    local i, j = square(name)
-    if i then return ("%s/ground-%s-%s.txt"):format(self.directory, i:gsub("-", "m"), (j:gsub("-", "m"))) end
+    local file = shared(name)
+    if file then return ("%s/%s.txt"):format(self.directory, file) end
     if type(name) ~= "string" or not Protocol.validName(name) then return end
-    local key = name:gsub(".", function(c) return ("%02x"):format(c:byte()) end)
-    return self.directory .. "/profile-" .. key .. ".txt"
+    return self.directory .. "/profile-" .. hex(name) .. ".txt"
 end
 
 -- Only a missing file is a first visit. Never replace an unreadable record with a new one.
@@ -50,7 +57,7 @@ end
 function Profiles.temporary(capacity)
     local records, count, store = {}, 0, {}
     function store:read(name)
-        if square(name) then return records[name] end
+        if shared(name) then return records[name] end
         if type(name) ~= "string" or not Protocol.validName(name) then return nil, "invalid profile name" end
         if not records[name] and count >= capacity then return nil, "temporary roster full" end
         return records[name]
@@ -58,12 +65,15 @@ function Profiles.temporary(capacity)
     function store:write(name, data)
         local previous, err = self:read(name)
         if err or not valid(data) then return false end
-        if not previous and not square(name) then count = count + 1 end
+        if not previous and not shared(name) then count = count + 1 end
         records[name] = data
         return true
     end
+    function store:archive(name)
+        records[name] = nil
+    end
     function store:writePair(a, first, b, second)
-        if a == b or not records[a] or not (records[b] or square(b)) or not valid(first) or not valid(second) then return false end
+        if a == b or not records[a] or not (records[b] or shared(b)) or not valid(first) or not valid(second) then return false end
         records[a], records[b] = first, second
         return true
     end
@@ -85,6 +95,12 @@ function Profiles:keep(name, label, data)
     local copy, err = file:read("*a")
     if not file:close() or err or not copy then return false end
     return not torn(copy, data) or publish(path, data)
+end
+
+-- Put a record away under a label. After that the name is free again. Without a record nothing happens.
+function Profiles:archive(name, label)
+    local path = self:path(name)
+    return path ~= nil and self:recover() and os.rename(path, path .. "." .. label) == true
 end
 
 function Profiles:write(name, data)

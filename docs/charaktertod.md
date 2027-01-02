@@ -29,6 +29,7 @@ Nimmt die Projektleitung das Flag zurück, gelten sofort wieder die normalen Reg
 - **Akten:** In den [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) steht die Figur als verstorben. Einträge, Bescheide, Spuren, Asservate und Waffennummern bleiben erhalten.
 - **Der Körper** bleibt in seiner Kleidung liegen, solange du nicht weitergehst. Die Klinik kann ihn auf die Trage legen, die Polizei ihn durchsuchen. Steht die Trage danach zehn Minuten lang herum, liegt er wieder daneben.
 - **Eigentum:** Geld und Sachen bleiben bei der toten Figur. Ihre Autos lassen sich nicht mehr öffnen oder abholen, verliehene und geliehene Schlüssel gelten nicht mehr. Ihren Job ist sie los.
+- **Wohnung:** Ihr [Mietvertrag](klint-wohnen.md#wohnung-mieten) endet sofort. Die Wohnung fällt an die Stadt zurück, und kein Schlüssel passt mehr. Die Sachen im Schrank bekommt niemand, auch nicht am Schalter der City Hall.
 - **Deine nächste Figur** legst du mit **Neue Figur anlegen** gleich im Spiel an. Sie beginnt am Flughafen mit eigener Nummer, leerem Telefon und dem normalen Startgeld. Sie erbt nichts.
 
 Der [einmalige Neuanfang](charaktere.md#einmaliger-neuanfang) über die Discord-Rolle ist etwas anderes: Er nimmt Geld und Autos mit und löscht die alte Figur. Eine neue Figur nach einem Tod braucht ihn nicht und verbraucht ihn nicht.
@@ -49,7 +50,7 @@ Setz ein Flag nur mit Einverständnis oder wenn es die Regeln des Projekts vorse
 
 - Flags und Todesfälle stehen in der Tabelle `fates` der [Datenbank](betrieb.md#datenbank). Ohne Datenbank vergisst der Server die Flags beim Neustart, und niemand stirbt mehr daran.
 - Der Tod gilt, sobald er im Profil steht. Schlägt das Schreiben fehl, lebt die Figur. Unter dem Flag versucht der Server es jede Sekunde erneut, bei der eigenen Entscheidung fragt das Spiel noch einmal. Bricht der Server direkt nach dem Tod ab, holt er den Rest beim nächsten Start oder bei der nächsten Anmeldung nach.
-- Das Profil der toten Figur bleibt neben dem neuen liegen, mit dem Zusatz `.dead-` und dem Zeitpunkt des Todes. Dasselbe gilt für ihre Tattoos mit `.ink.dead-`.
+- Das Profil der toten Figur bleibt neben dem neuen liegen, mit dem Zusatz `.dead-` und dem Zeitpunkt des Todes. Dasselbe gilt für ihre Tattoos mit `.ink.dead-` und für die Datei ihres Schranks.
 - Ein Profil mit Verletzungen oder einer Nachfolgefigur hat am Ende Zeilen mit `@`. Ein älterer Server lehnt es ab, statt es zu überschreiben. Betroffene können sich dort erst wieder anmelden, wenn der neue Server läuft.
 
 ## Für die Entwicklung

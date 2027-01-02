@@ -183,6 +183,7 @@ if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "apps" then return require("tests.apps_graphics") end
 if arg[2] == "errands" then return require("tests.errands_graphics") end
 if arg[2] == "ownership" then return require("tests.ownership_graphics") end
+if arg[2] == "tenancy" then return require("tests.tenancy_graphics") end
 if arg[2] == "berth" then return require("tests.berth_graphics") end
 if arg[2] == "car_sale" then return require("tests.car_sale_graphics") end
 if arg[2] == "impound" then return require("tests.impound_graphics") end

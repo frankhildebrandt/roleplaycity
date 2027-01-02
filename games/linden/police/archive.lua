@@ -30,6 +30,11 @@ local function search(self, player, verb, query, list, words, row)
     Desk.rows(self, player, verb, Wire.row(total, query), rows)
 end
 
+-- The number and the name of whoever had a weapon last, both empty after that figure started over.
+local function keeper(self, entry)
+    return entry.owner or "", entry.owner and self.directory:called(entry.owner) or ""
+end
+
 local function reversed(list)
     local copy = {}
     for i = #list, 1, -1 do copy[#copy + 1] = list[i] end
@@ -114,10 +119,11 @@ end
 
 function Archive.arms(self, player, query)
     return search(self, player, "arms", query, reversed(self.police.firearms.list), function(entry)
-        return table.concat({entry.serial, Firearms.name(entry), self.directory:called(entry.owner), entry.owner}, " ")
+        return table.concat({entry.serial, Firearms.name(entry), keeper(self, entry)}, " ")
     end, function(entry)
-        return Wire.row(entry.serial, entry.owner, entry.state, Desk.age(entry.at),
-            self.police.licences:valid(entry.owner, "arms") and 1 or 0, Firearms.name(entry), self.directory:called(entry.owner))
+        local number, name = keeper(self, entry)
+        return Wire.row(entry.serial, number, entry.state, Desk.age(entry.at),
+            self.police.licences:valid(number, "arms") and 1 or 0, Firearms.name(entry), name)
     end)
 end
 

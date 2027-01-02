@@ -328,9 +328,14 @@ end
 local function reconcile(store, connect, kept)
     local database = connect()
     database:read(("INSERT INTO job_members (figure, rank, shift_desk) SELECT 'Emil:0', min(id), 0 FROM job_ranks; "
-        .. "INSERT INTO car_keys (plate, figure) VALUES ('%s', 'Ada:0')"):format(kept.plates.Ben))
+        .. "INSERT INTO car_keys (plate, figure) VALUES ('%s', 'Ada:0'); "
+        .. "INSERT INTO homes (tenant, unit, ends) VALUES ('Ben:0', 'slate-mason-6/2a', 9999999999), "
+        .. "('Ada:0', 'slate-mason-6/2b', 9999999999); "
+        .. "INSERT INTO home_keys (tenant, figure) VALUES ('Ben:0', 'Ada:0'), ('Ada:0', 'Emil:0')"):format(kept.plates.Ben))
     local run = start(store, database)
     assert(not run.sim.world.roster.list["Emil:0"] and not next(run.sim.world.deeds.plates[kept.plates.Ben].keys))
+    local leases = run.sim.world.leases
+    assert(not leases.tenants["Ben:0"] and not next(leases:of("Ada:0").keys))
     run:stop()
     database = connect()
     run = start(store, database)
@@ -351,6 +356,7 @@ local function verify(database, kept)
     assert(phones["Emil:0"] == kept.numbers.Emil and phones["Ben:0"] == kept.numbers.Ben and phones["Emil:2"])
     assert(not phones["Emil:1"] and not phones["Ben:1"])
     assert(#database:read("SELECT plate FROM car_keys") == 0, "No key of or for the dead is left")
+    assert(#database:read("SELECT figure FROM home_keys") == 0 and #database:read("SELECT tenant FROM homes") == 1)
     assert(#database:read("SELECT figure FROM job_members WHERE figure = 'Emil:0'") == 0)
 end
 

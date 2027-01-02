@@ -143,13 +143,27 @@ f:send(officer, "file giveback " .. s.police.exhibits.list[1].id)
 assert(#arms.list == 1 and numbers(ida) == arms.list[1].serial)
 s:accepted(officer, "cuff " .. ida.id .. " 0")
 
--- A figure that starts over takes its entries along, even from a bag on the ground. The next person gets a new number.
+-- A figure that starts over takes along what it has on it. A weapon in a bag on the ground keeps its number and has no
+-- owner until somebody takes it.
 prepare(Kit.fill("sports", {pistol = 1}))
 key = lay("sports")
+s:change(ben, function(e) e.pocket = Kit.fill("pocket", {pistol = 1}) end)
+s.police:observe(ben)
+local left = arms.list[1]
+assert(#arms.list == 2 and left.state == laid)
 arms:purge(ben.number)
-assert(#arms.list == 0)
+assert(#arms.list == 1 and arms.list[1] == left and arms.bySerial[left.serial] == left and not left.owner)
+local files = f.inbox[officer.id].files
+for _, query in ipairs({"", " " .. left.serial}) do
+    files.answers.arms = nil
+    f:send(officer, "file arms" .. query)
+    local row = files.answers.arms.rows[1]
+    assert(row.serial == left.serial and row.owner == "" and row.name == "" and row.state == laid and not row.licensed)
+end
+f:send(officer, "file person " .. ida.number)
+s:pocket(ben, {})
 lift(ida, key)
-assert(#arms.list == 1 and arms.list[1].state == held and arms.list[1].owner == ida.number)
+assert(#arms:of(ida.number) == 1 and arms:of(ida.number)[1] == left and left.state == held and left.bag == "")
 
 -- An entry without its weapon ends as soon as somebody takes the bag.
 prepare(Kit.fill("sports", {pistol = 1, apple = 1}))

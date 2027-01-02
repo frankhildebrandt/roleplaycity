@@ -26,6 +26,7 @@ local Fate = require("games.linden.fate.service")
 local Errands = require("games.linden.errands.service")
 local Parcels = require("games.linden.errands.parcels")
 local Sale = require("games.linden.ownership.sale")
+local Tenancy = require("games.linden.tenancy.service")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
 Exchange.__index = Exchange
@@ -35,6 +36,7 @@ function Exchange.new(sim, send, database)
         database:migrate(Schema)
         Duty.load(sim.world, database)
         sim.world.deeds:load(database)
+        sim.world.leases:load(database)
     end
     local directory = Directory.new(database)
     local history = History.new(database)
@@ -55,6 +57,7 @@ function Exchange.new(sim, send, database)
             return Parcels.sift(entries, self.errands.void)
         end)
         self.fates = Fate.new(self, database)
+        self.tenancy = Tenancy.new(self)
     end
     if database then sim.world.roster:adopt() end
     Sale.start(self, database)
@@ -101,6 +104,7 @@ local function connect(self, player)
     self.jobs:tell(player)
     self.police:join(player)
     Ownership.join(self, player)
+    if self.tenancy then self.tenancy:join(player) end
     if self.errands and player.created then self.errands:check(player) end
 end
 
@@ -131,6 +135,7 @@ end
 
 function Exchange:leave(player)
     Ink.leave(self, player)
+    if self.tenancy then self.tenancy:leave(player) end
     if not player.phone then return end
     self:interrupt(player)
     self.police:leave(player)
@@ -354,6 +359,7 @@ function verbs.garage(self, player, data) self.garage:receive(player, data) end
 function verbs.cars(self, player, data) return Ownership.receive(self, player, data) end
 function verbs.errand(self, player, data) return self.errands and self.errands:receive(player, data) end
 function verbs.deal(self, player, data) return Sale.receive(self, player, data) end
+function verbs.homes(self, player, data) return self.tenancy and self.tenancy:receive(player, data) end
 function verbs.jobs(self, player, data) self.jobs:receive(player, data) end
 function verbs.file(self, player, data) self.records:receive(player, data) end
 function verbs.police(self, player, data) self.police:receive(player, data) end
@@ -373,7 +379,8 @@ end
 -- Failed texts name their recipient, so the draft stays in the right conversation. The files show their own notes.
 local function refuse(self, player, verb, detail, reason)
     if verb == "file" then return self.send(player.id, "file refused\n" .. reason) end
-    if verb == "garage" or verb == "jobs" or verb == "police" or verb == "cars" or verb == "deal" or verb == "errand" then
+    if verb == "garage" or verb == "jobs" or verb == "police" or verb == "cars" or verb == "deal" or verb == "homes"
+        or verb == "errand" then
         return self.send(player.id, verb .. " refused " .. reason)
     end
     local number = verb == "text" and detail:match("^%d+")
@@ -462,6 +469,7 @@ function Exchange:update()
         self.hotline:update()
         self.jobs:update()
         if self.sim.world.deeds then Ownership.update(self) Sale.update(self) end
+        if self.tenancy then self.tenancy:update() end
         if self.errands then self.errands:update() end
     end
     if self.sim.tick % 600 == 0 and self.sim.world.deeds then Road.watch(self.sim.world) end

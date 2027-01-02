@@ -63,17 +63,18 @@ local function release(self, player)
     self:tell(player)
 end
 
--- Take away the job and the keys, and lock the cars. Only what is still there reaches the database.
+-- Take away the job, the flat and the keys, and lock the cars. Only what is still there reaches the database.
 local function strip(self, entry)
     local jobs = self.exchange.jobs
     if jobs.roster.list[entry.figure] then
         jobs:assign(entry.figure, nil, entry.person, {name = "Tod der Figur", account = entry.account})
     end
     Ownership.seal(self.exchange, entry.figure)
+    self.exchange.tenancy:clear(entry.figure)
 end
 
--- The database can know a death without all that followed from it, if the server ended in between. Call it once the jobs and
--- the cars are complete.
+-- The database can know a death without all that followed from it, if the server ended in between. Call it once the jobs, the
+-- cars and the flats are complete.
 function Fate:reconcile()
     for _, entry in pairs(self.register.last) do if entry.deed == "died" then strip(self, entry) end end
 end
@@ -144,10 +145,12 @@ function Fate:die(player, cause)
     return true
 end
 
--- What follows from a death: the log, the estate, and the tattoos that wait beside the record of the figure.
+-- What follows from a death: the log, the estate, and the tattoos and the cupboard that wait beside the record of the figure.
 function Fate:settle(former)
     close(self, Lineage.figure(former), former.characterName, former.name, former.dead.cause)
-    if self.sim.profiles then Journal.archive(self.sim.profiles.store, former, "dead-" .. former.dead.at) end
+    local label = "dead-" .. former.dead.at
+    if self.sim.profiles then Journal.archive(self.sim.profiles.store, former, label) end
+    self.exchange.tenancy.cupboards:archive(former.name, label)
 end
 
 -- The decision of the player: a question, and the one answer to it. Whoever answers too early or too late has to be asked
