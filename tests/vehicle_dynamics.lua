@@ -4,7 +4,7 @@ local Range = require("tests.driving_range")
 local Setup = require("games.linden.vehicles.dynamics.setup")
 local models = require("games.linden.vehicles.catalog")
 local road, kmh = Range.new(), 1 / 3.6
-local cars = {1, 2, 3, 4, 5, 6, 7, 10, 11, 16}
+local cars = {1, 2, 3, 4, 5, 6, 7, 10, 11, 16, 18, 19, 20}
 local gas = {forward = 1}
 
 local function hundred(kind, look) return Range.sprint(road, Range.car(kind, 0, look), 100 * kmh) end
@@ -132,5 +132,5 @@ for i = 1, 600 do
     Range.run(road, b, move, 1 / 60)
 end
 assert(a.x == b.x and a.z == b.z and a.yaw == b.yaw)
-assert(#models == 17)
+assert(#models == 20)
 print("PASS vehicle_dynamics | launch, limiter, brakes, bends, parts, handbrake, rain, hills and damage")

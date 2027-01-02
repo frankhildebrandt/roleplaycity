@@ -73,7 +73,7 @@ end
 local function skin(s, front, paint)
     local c = s.coach
     if not c then return s.plateY, paint end
-    if front and c.snout then return (c.low + c.snout.split)/2, paint end
+    if front and c.snout then return (c.low + c.nosepiece.low)/2, paint end
     if not front and c.stern then return (c.stern.low + c.stern.bar)/2, paint end
     return (c.bumper.low + c.bumper.high)/2, Bumper.color(c, paint)
 end
