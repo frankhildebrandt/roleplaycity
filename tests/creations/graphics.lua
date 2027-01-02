@@ -67,7 +67,7 @@ return function(client, game)
         hud.admin = Menu.new(hud, view())
         local menu = hud.admin
         menu:sync(view())
-        menu:select(6)
+        menu:select(7)
         local function hit(code)
             press = code
             menu:control(view())
