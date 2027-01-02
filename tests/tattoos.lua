@@ -23,7 +23,8 @@ end
 local clients, messages = {}, 0
 local sim = Simulation.new(Game, store)
 sim.service = Game.service.new(sim, function(id, data)
-    assert(#data+4 <= (data:sub(1,5) == "inkp " and 1152 or 420))
+    local long = data:sub(1,5) == "inkp " or data:sub(1,6) == "rates\n"
+    assert(#data+4 <= (long and 1152 or 420), #data)
     clients[id]:receive(data)
     messages = messages+1
 end)
