@@ -10,6 +10,7 @@ local Signals = require("games.linden.klint.signals")
 local Life = require("games.linden.scenery.dives.life")
 local Windows = require("games.linden.scenery.windows")
 local Glass = require("games.linden.klint.kcpd.glass")
+local FarRooms = require("games.linden.klint.far_rooms")
 local Fixtures = {}
 Fixtures.__index = Fixtures
 
@@ -17,6 +18,7 @@ function Fixtures.new()
     return setmetatable({
         mirrors = {}, clerk = Clerk.new(), bags = {}, scanner = {}, clocks = Clocks.new(), sea = Life.new(), windows = Windows.new(),
         signals = {}, djs = DJs.new(), bartenders = Bartenders.new(), locksmiths = Locksmiths.new(), hatches = Hatches.new(),
+        farRooms = FarRooms.new(),
     }, Fixtures)
 end
 
@@ -41,6 +43,7 @@ function Fixtures:draw(renderer, camera, objects, climate, avatars, graphics, wo
     self.clocks:draw(renderer, camera, objects, climate)
     if world then self.hatches:draw(renderer, camera, world) end
     if objects and not camera.reflected then self.windows:draw(renderer, camera, objects.nearby or {}) end
+    if not camera.reflected then self.farRooms:draw(renderer, camera.eye, climate.lamps or 0) end
     Glass.draw(self.mirrors,renderer,camera,objects and objects.placements)
     self.sea:draw(renderer, camera, climate, avatars, graphics and graphics.wakes)
 end

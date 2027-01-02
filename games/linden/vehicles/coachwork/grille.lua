@@ -26,7 +26,7 @@ end
 return function(body, at)
     local s = body.shape.nosepiece.grille
     local low, high = s.low + 0.011, s.high - 0.011
-    local function width(y) return s.foot + (s.half-s.foot)*(y-s.low)/(s.high-s.low) - 0.012 end
+    local function width(y) return s.foot + (s.half-s.foot)*(y-s.low)/(s.high-s.low) - 0.0105 end
     Ends.ring(body, -1, {at(0,0), at(0.002,-0.005), at(0.008,-0.005), at(0.01,0.002)}, chrome)
     Ends.ring(body, -1, {at(0.01,0.002), at(0.011,0.045)}, dark)
     Ends.patch(body, -1, {{0,low}, {width(low),low}, {width(high),high}, {0,high}}, 0.045, dark)

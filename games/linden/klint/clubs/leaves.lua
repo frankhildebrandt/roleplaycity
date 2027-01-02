@@ -7,6 +7,7 @@ local letter = 0.087
 local styles = {
     rubyrooms={leaf=M.planks+0x5c2530,panel=M.velvet+0x5c1626,metal=M.lacquer+0xb98a4a,plate=M.lacquer+0x2a0f18},
     aftercut={leaf=M.iron+0x343a48,panel=M.iron+0x454d5e,metal=M.iron+0x8d9299,plate=M.iron+0x1b1b24},
+    klintshop={leaf=M.lacquer+0x1f6f76,panel=M.lacquer+0x1a6069,metal=M.lacquer+0xc59b5d,plate=M.lacquer+0x17293a},
     velvetfinch={leaf=M.lacquer+0x15413e,panel=M.planks+0x533627,metal=M.lacquer+0xc59b5d,plate=M.lacquer+0x221f23},
 }
 
@@ -49,8 +50,9 @@ function Leaves.one(objects,club,name,text,width)
     return id
 end
 
-function Leaves.of(objects,club)
-    return {office=Leaves.one(objects,club,"buerotuer","OFFICE"),washroom=Leaves.one(objects,club,"wctuer","WC")}
+-- A wider leaf also covers the jambs of a doorway without a deep reveal.
+function Leaves.of(objects,club,width)
+    return {office=Leaves.one(objects,club,"buerotuer","OFFICE",width),washroom=Leaves.one(objects,club,"wctuer","WC",width)}
 end
 
 return Leaves

@@ -7,7 +7,10 @@ Lane.centre = Lane.edge+Lane.width/2
 Lane.loop = 14+Lane.centre
 Lane.nose = (Lane.loop-Lane.edge)*math.tan(math.pi/8)
 Lane.wharf = 40+Lane.ramp-Lane.centre
-local road,stone,base = M.road+0x333536,M.concrete+0x79776d,M.concrete+0x555753
+local Aged = require("games.linden.klint.expressway.retaining.paint")
+local Asphalt = require("games.linden.klint.expressway.asphalt")
+local Line = require("games.linden.klint.lanes.line")
+local stone,base = M.concrete+0x79776d,Aged.soffits[1]
 local paint = M.chalk+0xc9c4b4
 
 -- The harbour link climbs after the fork and reaches the plateau after 84 metres.
@@ -73,20 +76,25 @@ end
 
 -- Extend the slab only beyond the old shoulder, so the two asphalt faces never overlap.
 function Lane.draw(k,p)
-    local function strip(a,l,y,b,r,h,color)
+    local function strip(a,l,y,b,r,h,color,second)
         local u,v = p.a+p.left*(a-p.l),p.b+p.right*(l-p.r)
         local x,z = p.a+p.left*(b-p.l),p.b+p.right*(r-p.r)
         k:tri(u,p.y+y,a,x,p.y+h,b,z,p.h+h,r,color)
-        k:tri(u,p.y+y,a,z,p.h+h,r,v,p.h+y,l,color)
+        k:tri(u,p.y+y,a,z,p.h+h,r,v,p.h+y,l,second or color)
+    end
+    local function road(a,l,b,r)
+        local function from(z) return math.abs(z)-Lane.centre end
+        strip(a,l,0.049,b,r,0.049,Asphalt.tint(k,"ramp",from(a),from(b),from(r)),
+            Asphalt.tint(k,"ramp",from(a),from(r),from(l)))
     end
     local edge = Lane.edge*p.side
     local l,r = p.l,p.r
     if p.side>0 then
-        strip(edge,edge,0.049,l,r,0.049,road)
+        road(edge,edge,l,r)
         strip(l,r,0.049,l,r,-0.55,stone)
         strip(l,r,-0.55,edge,edge,-0.55,base)
     else
-        strip(l,r,0.049,edge,edge,0.049,road)
+        road(l,r,edge,edge)
         strip(l,r,-0.55,l,r,0.049,stone)
         strip(edge,edge,-0.55,l,r,-0.55,base)
     end
@@ -94,8 +102,8 @@ function Lane.draw(k,p)
     Mesh.rail(k,a,p.y,u,b,p.h,v,p.side,true)
     if k.detail<3 then
         if p.arrow then arrow(k,p) end
-        local d = p.side*0.71
-        strip(l-d-0.069,r-d-0.069,0.064,l-d+0.069,r-d+0.069,0.064,paint)
+        local d,rim = p.side*0.71,Line.rim
+        strip(l-d-rim,r-d-rim,0.064,l-d+rim,r-d+rim,0.064,Line.tints(k,Line.white,"highway",-rim,rim))
     end
 end
 

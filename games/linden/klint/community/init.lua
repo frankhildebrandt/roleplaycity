@@ -5,6 +5,7 @@ local Shell = require("games.linden.klint.community.shell")
 local Planters = require("games.linden.klint.community.planters")
 local Sides = require("games.linden.klint.community.sides")
 local rooms = require("games.linden.klint.community.rooms")
+local report = require("games.linden.klint.lamp")
 local Community = {}
 local horizon = {x=0,z=0}
 local sites = {
@@ -96,7 +97,7 @@ end
 -- Rooms without daylight keep their lamps on around the clock.
 function Community.lights(renderer,cell,power)
     if not cell.community or power<=0 and not cell.community.design.curtained then return end
-    for _,l in ipairs(cell.community.lights) do renderer:light(unpack(l)) end
+    for _,l in ipairs(cell.community.lights) do report(renderer,unpack(l)) end
     if power>0 then Sides.lights(renderer,cell,cell.communityBlock,power) end
 end
 

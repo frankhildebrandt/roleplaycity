@@ -109,6 +109,14 @@ target_link_libraries(geometry-stamp-test PRIVATE rpc-runtime raylib)
 add_test(NAME geometry-stamp COMMAND geometry-stamp-test)
 set_tests_properties(geometry-stamp PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 
+find_package(Threads REQUIRED)
+# Walk the island without a window and list the faces that flicker or cut each other, see docs/ueberlappungen.md.
+add_executable(overlap-scan tests/overlaps/main.cpp tests/overlaps/scan.cpp native/graphics/geometry.cpp
+    native/graphics/head_field.cpp native/graphics/plants.cpp native/graphics/layers.cpp)
+target_link_libraries(overlap-scan PRIVATE rpc-runtime raylib Threads::Threads)
+add_test(NAME overlap-scan COMMAND overlap-scan check)
+set_tests_properties(overlap-scan PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+
 add_executable(glazing-test tests/glazing.cpp)
 target_compile_features(glazing-test PRIVATE cxx_std_20)
 target_include_directories(glazing-test PRIVATE native)
@@ -168,7 +176,6 @@ target_compile_features(rpc-cloth PUBLIC cxx_std_20)
 if(NOT MSVC)
     target_compile_options(rpc-cloth PRIVATE -ffp-contract=off)
 endif()
-find_package(Threads REQUIRED)
 target_link_libraries(rpc-cloth PRIVATE raylib rpc-runtime Threads::Threads)
 
 add_executable(body-lod-test tests/body_lod.cpp native/graphics/body_lod.cpp native/graphics/outfit_lod.cpp
@@ -244,7 +251,7 @@ endif()
 
 include(cmake/launcher.cmake)
 
-foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff klint_gateway klint_homes.flanks klint_homes.landings stairs_walk
+foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff klint_townhall klint_gateway klint_homes.flanks klint_homes.landings stairs_walk
               world seating streaming island klint klint_beach klint_tides klint_saltlight klint_saltlight_rest klint_saltlight_login klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos photo_optics photo_controls photo_filters
               klint_apron klint_truss klint_detail_budget klint_cladding klint_skyline klint_eaves klint_roofs klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.plates klint_homes.gutters klint_homes.corners klint_homes.frames klint_collision klint_homes.spacious klint_homes.skin klint_homes.yielding glide camera_room slopes street_lights
               venues environment winter fronts moods night station autohaus kneipe kneipe_tresen kneipe_pils krankenhaus motel polizei restaurant shop
@@ -252,7 +259,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff k
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles faults fuzz_client economy
               cape
               baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings crash_report hair hair_picker beards body_hair
-              hair_motion wetness prop_catalog gestures gesture_switches dances dancing dancing_network pole_dance
+              hair_motion wetness prop_catalog gestures gesture_switches gesture_hitch dances dance_weight dancing dancing_network pole_dance
               avenue_crowns sea swell gardens alleys influence combat aid fate consume handover trade slip robbery litter night_hatch police summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
               outfit_layers separates wardrobe_fit arrivals skin_photos workwear
@@ -264,13 +271,13 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff k
               stories fishery asphalt woodland docks
               plant_cache planter flower_boxes rooted_beds window_boxes street_beds
               marsh
-              klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted klint_homes.estate klint_homes.pictures klint_homes.hangings klint_homes.understair klint_homes.dressing
+              klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted klint_homes.estate klint_homes.pictures klint_homes.hangings klint_homes.understair klint_homes.dressing klint_homes.studios
               klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
               tattoo_studios
               tattoos
               duty
               movable duty_rooms duty_looks permissions admin.ui
-              utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs memberships payroll business treasury.ledger treasury.rates treasury.sources treasury.ui
+              utility transit transit_hull convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs memberships payroll business treasury.ledger treasury.rates treasury.sources treasury.ui
               vehicle_power suspension coachwork makers blocks vehicle_damage instruments stations
               maintenance
               drivetrain

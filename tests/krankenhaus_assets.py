@@ -73,6 +73,14 @@ def audit(folder, sources):
     assert f"textures = {len(materials.textures)}," in manifest
 
 
+def check_variants(variants, ids):
+    """An English print keeps the size, detail levels and colliders of its model in Lindenholm."""
+    for folder in variants:
+        original = folder.with_name(folder.name.removesuffix("_en"))
+        assert original.name in ids, folder.name
+        assert (folder / "manifest.lua").read_bytes() == (original / "manifest.lua").read_bytes(), folder.name
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", type=Path, help="Raw GLBs from examples/krankenhaus/build.py")
@@ -80,10 +88,12 @@ def main():
     rows = subprocess.check_output(["luajit", "examples/krankenhaus/stage.lua"], cwd=ROOT, text=True)
     ids = {line.split()[0] for line in rows.splitlines() if line.startswith("krankenhaus_")}
     folders = sorted((ROOT / "assets/objects").glob("krankenhaus_*"))
-    assert {folder.name for folder in folders} == ids
+    variants = [folder for folder in folders if folder.name.endswith("_en")]
+    assert {folder.name for folder in folders if folder not in variants} == ids
+    check_variants(variants, ids)
     sources = (ROOT / "examples/krankenhaus/quellen").glob("*.blend")
     assert {path.stem for path in sources} == ids
-    assert len(folders) == 54
+    assert len(folders) == 60 and len(variants) == 6
     for folder in folders:
         audit(folder, args.sources)
     print(f"PASS {len(folders)} clinic GLBs with three LODs, embedded textures, indices and face normals")

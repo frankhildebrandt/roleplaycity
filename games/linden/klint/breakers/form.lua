@@ -26,7 +26,7 @@ end
 
 function variants.gable(form,s,w,d,front,p)
     form[1] = box(s*w*0.18,-0.12,w*0.55,d-1.2)
-    form.blocks[1] = block(-s*w*0.325,-d*0.15,w*0.25,d*0.51,0.005,7.235,p.wood)
+    form.blocks[1] = block(-s*w*0.325,-d*0.15,w*0.25,d*0.51,0.005,7.235,p.window and p.stone or p.wood)
     form.screens[1] = {level=1,x=s*w*0.355,z=front-0.56,w=w*0.13,h=3.01}
 end
 
@@ -60,7 +60,7 @@ end
 
 local names = {"tower","gable","pier","frame","estate"}
 
--- The seed decides which side the garage, the tower and the screens take.
+-- The seed decides which side the garage, the tower and the screens take. Some architects put a low hipped roof on top.
 function Form.of(b)
     if b.form then return b.form end
     local w,d = b.w,b.d
@@ -69,6 +69,7 @@ function Form.of(b)
     form.wing = {x=-form.side*(w+3.58)/4,w=(w-3.58)/2}
     form.decks[1] = deck(0,d/2-0.07,w-0.98,b.variant==2 and 0.68 or 2.45)
     variants[form.name](form,form.side,w,d,d/2,b.palette)
+    if b.palette.pitched and (form.name=="tower" or form.name=="frame") then form.pitched = math.min(1.9,w*0.11) end
     b.form = form
     return form
 end

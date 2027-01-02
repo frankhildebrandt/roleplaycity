@@ -78,13 +78,18 @@ function Rooms.before(kind, key)
 end
 
 -- Five blue-grey tints carry a room number in the blue channel. Keep the existing glass tags.
+-- Offices on one storey pull their blinds to one height, which the tint tells blinds.glsl. So they share the tint of the first.
 -- An optional list collects the rooms of one row from left to right and keeps them varied. The key decides the light unless the caller does.
 function Rooms.tint(plan, key, row, lit)
     local pick = scatter(key)
     local style = plan[pick%#plan+1]
     if lit == nil then lit = math.floor(pick/13)%17 < (lights[plan] or 6) or style == records end
-    if row then style = extend(row, plan, pick) end
-    return shade(pick, lit, style)
+    local tone = pick
+    if row then
+        style = extend(row, plan, pick)
+        if plan == offices then row.tone = row.tone or pick tone = row.tone end
+    end
+    return shade(tone, lit, style)
 end
 
 return Rooms

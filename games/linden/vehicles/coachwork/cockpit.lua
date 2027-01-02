@@ -5,14 +5,14 @@ local dark, soft, metal, screen = 0x12181b, 0x242c30, 0xb8c1be, 0x24414c
 local Cockpit = {}
 
 -- The dashboard from the windscreen over its edge and a band of wood down to the knees: Z, height and the colour up to
--- the next place.
+-- the next place. A model may give both lines beside this band a colour of their own.
 local function section(body)
     local s, spec = body.shape, body.spec
-    local wood, leather = s.trim.wood, s.trim.leather
+    local wood, leather, line = s.trim.wood, s.trim.leather, s.trim.line or metal
     local start = {s.cabin.cowl + 0.03 - spec.seatZ, s.cabin.base - 0.035 - spec.seatY, soft}
     if not body.near then return {start, {-0.7,1, wood}, {-0.66,0.87, dark}, {-0.72,0.7}} end
-    return {start, {-0.79,1.012, soft}, {-0.7,1.004, soft}, {-0.674,0.985, soft}, {-0.667,0.957, metal}, {-0.664,0.95, wood},
-            {-0.66,0.872, metal}, {-0.663,0.865, leather}, {-0.672,0.79, dark}, {-0.73,0.69, dark}, {-0.85,0.62}}
+    return {start, {-0.79,1.012, soft}, {-0.7,1.004, soft}, {-0.674,0.985, soft}, {-0.667,0.957, line}, {-0.664,0.95, wood},
+            {-0.66,0.872, line}, {-0.663,0.865, leather}, {-0.672,0.79, dark}, {-0.73,0.69, dark}, {-0.85,0.62}}
 end
 
 -- Half the width of the cabin. Above the belt or a low cowl the pillars of the windscreen lean in.
@@ -101,16 +101,21 @@ local function footwell(body)
     body:grid(rows, dark, true)
 end
 
-function Cockpit.build(body)
+-- The dashboard alone, with the instruments, the column of the steering wheel and the console beside the driver.
+function Cockpit.panel(body)
     local spec, g = body.spec, body.g
     local x, y, z = spec.seatX, spec.seatY, spec.seatZ
     dashboard(body)
-    footwell(body)
     if not body.near then return end
     hood(body)
     console(body)
-    mirror(body)
     g:tube(x,y+0.86,z-0.69, x,y+0.955,z-0.45, 0.055,0.042,12,dark)
+end
+
+function Cockpit.build(body)
+    Cockpit.panel(body)
+    footwell(body)
+    if body.near then mirror(body) end
 end
 
 return Cockpit

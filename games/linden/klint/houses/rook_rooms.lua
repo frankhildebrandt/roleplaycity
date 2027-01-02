@@ -1,3 +1,4 @@
+local report = require("games.linden.klint.lamp")
 -- The standard shop annex sits inside the block. The yard exit ends at the rear wall.
 local Rooms = {seam=12.2, back=16.7}
 local walls = {
@@ -31,7 +32,7 @@ end
 
 function Rooms.lights(renderer,x,z)
     Rooms.fixtures(function(u,y,v,r,color,level)
-        renderer:light(x+u,y,z+v,r,color,level,true)
+        report(renderer,x+u,y,z+v,r,color,level,false,1.7)
     end,Rooms.seam)
 end
 

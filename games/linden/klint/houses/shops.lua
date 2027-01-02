@@ -1,6 +1,10 @@
 local mark = require("games.linden.klint.houses.marks")
 local Materials = require("games.linden.scenery.materials")
+local awning = require("games.linden.klint.houses.front.awning")
+local Paints = require("games.linden.klint.houses.front.paints")
 local Shops = {}
+-- Whoever sells food or flowers shades the goods.
+local shaded = {sun=true,loaf=true,bloom=true,crate=true,bowl=true,cup=true}
 
 local function brand(name, color, ink, font, mark, stock)
     return {name = name, color = color, ink = ink, font = font, mark = mark, stock = stock}
@@ -54,10 +58,18 @@ function Shops.draw(k, b)
         k:tri(x-a,y,d, x+a,2.95,d, x-a,2.95,d, upper)
         k:box(x, 0.49, d, 2*a+0.18, 0.083, 0.24, Materials.iron+shop.color)
         k:box(x, 2.46, d, 2*a, 0.07, 0.16, shop.color)
+        if k.detail < 2 then
+            k:panel(x, 0.235, z+0.175, 2*a, 0.4, Paints.tiles[shop.stock%#Paints.tiles+1])
+            k:panel(x, 2.72, d+0.012, 2*a, 0.45, Materials.iron+shop.color+0x0c0c0c)
+        end
+        if k.detail == 0 then
+            for i = -1.5, 1.5 do k:panel(x+i*a/2, 2.72, d+0.02, a/2-0.16, 0.3, Materials.glass+0x59625a) end
+        end
         for i = -1, 1 do k:box(x+i*a/2, 1.74, d, 0.063, 2.46, 0.13, shop.color) end
     end
     k:box(0, fascia, z+0.18, w+0.1, 0.95, 0.36, shop.color)
     k:box(0, fascia-0.44, z+0.37, w, 0.052, 0.05, shop.ink)
+    if shaded[shop.mark] then awning(k, 0, 3, z+0.34, w-0.5, Materials.wear+shop.color+0x141414, shop.stock) end
     mark(k, shop, -w/2+0.85, fascia, z+0.37)
     k:panel(0, 1.57, z+0.19, 1.52, 2.6, Materials.glass + 0x32414b)
     k:box(0, 1.38, z+0.24, 0.064, 2.81, 0.14, shop.ink)

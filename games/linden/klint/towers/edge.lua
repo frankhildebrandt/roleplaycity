@@ -33,6 +33,12 @@ function Edge:wall(u,v,low,high,out,color)
     quad(self,{u,out},{v,out},{v,out},{u,out},low,high,color)
 end
 
+-- A pane that leans out at its lower edge, seen from both sides.
+function Edge:flap(u,v,low,high,lower,upper,color)
+    quad(self,{u,lower},{v,lower},{v,upper},{u,upper},low,high,color)
+    quad(self,{v,lower},{u,lower},{u,upper},{v,upper},low,high,color)
+end
+
 -- Panes carry the corners that the painted rooms and frames need. Plain glass on lower levels has none.
 function Edge:pane(u,v,low,high,out,color,framed)
     local upper = color

@@ -32,7 +32,7 @@ local function coached(g, spec, sign, signal, sides)
 end
 
 local function headlamp(g, spec, side)
-    if spec.coach then return Glow.head(g, spec, side) end
+    if spec.coach or spec.cab then return Glow.head(g, spec.cab or spec, side) end
     local x, y, z = side*spec.lightX, spec.lightY, spec.lightZ - 0.002
     g:box(x,y,z, 0.18,0.052,0.004,0x18fff2d6)
     g:box(x,y+0.014,z-0.003, 0.156,0.009,0.003,0x01fffdf0)
@@ -60,7 +60,8 @@ function Lenses.build(g, spec, state)
     end
     for _, lens in ipairs(spec.indicators or {}) do
         local sides = lens[3] < 0 and {-1, 1} or state.rear
-        if spec.coach then coached(g, spec, lens[3] < 0 and -1 or 1, state.signal, sides)
+        if spec.coach or spec.cab and lens[3] < 0 then
+            coached(g, spec.cab or spec, lens[3] < 0 and -1 or 1, state.signal, sides)
         else Lenses.turn(g, lens, state.signal, sides) end
     end
 end

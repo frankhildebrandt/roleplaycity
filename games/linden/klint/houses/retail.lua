@@ -6,6 +6,7 @@ local mark = require("games.linden.klint.houses.marks")
 local stores = require("games.linden.klint.stores")
 local groceries = require("games.linden.klint.houses.market")
 local Outfitter = require("games.linden.klint.houses.outfitter")
+local report = require("games.linden.klint.lamp")
 local Retail = {}
 local iron, brass = M.iron+0x282d2e, 0xb18a54
 
@@ -46,11 +47,11 @@ function Retail.fit(cell, b)
     end
 end
 
--- Keep the surrounding masonry flush with the neighbouring apartment bays.
-function Retail.opening(face)
+-- Keep the surrounding masonry flush with the neighbouring apartment bays. The color is the one of the storey above.
+function Retail.opening(face, color)
     for s = -1,1,2 do
         local width = face.half-7
-        face.kit:panel(s*(7+width/2),1.81,face.offset,width,4.62,face.color)
+        face.kit:panel(s*(7+width/2),1.81,face.offset,width,4.62,color)
     end
     face.bottom = 4.12
 end
@@ -150,9 +151,6 @@ function Retail.label(fonts,site)
     font:sign(site.brand or site.name,x,3.53,z+0.397,0.62,0,site.ink,0.055,market and 2 or 0)
     if market then
         fonts.bold:sign("24/7",x+5.5,2.19,z+0.23,0.48,0,0xff9834,0.025,4)
-        if site.id=="klintrook" then
-            fonts.bold:sign("FRESH BREAD",x-3.65,2.41,z-10.97,0.16,0,site.ink,0.02)
-        end
     end
 end
 
@@ -163,7 +161,7 @@ function Retail.lights(renderer,cell)
     local x,z = site.origin.x,site.origin.z
     for s = -1,1,2 do
         for _,v in ipairs({-2.6,-8.7}) do
-            renderer:light(x+3.45*s,3.19,z+v,6.9,site.light,1.38,true)
+            report(renderer,x+3.45*s,3.19,z+v,6.9,site.light,1.38,false)
         end
     end
     if site.mark=="fork" then Morrow.lights(renderer,x,z) end

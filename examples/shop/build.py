@@ -20,7 +20,7 @@ from recipes import RECIPES
 
 def build(name, work, output):
     folder = work / name
-    greenware.build(str(HERE / "shop.gw.py"), params={"model": name}, out=str(folder), pictures=False)
+    greenware.build(str(HERE / "shop.gw.py"), params={"model": list(RECIPES).index(name)}, out=str(folder), pictures=False)
     bundle = folder / "shop"
     metadata = json.loads((bundle / "shop.gw.json").read_bytes())
     sources = [Source((bundle / lod["file"]).read_bytes()) for lod in metadata["levels"]]

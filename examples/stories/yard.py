@@ -1,5 +1,6 @@
 """Entrance grid, weighbridge and step-free office looking onto the lorry lane."""
 
+from functools import partial
 from random import Random
 
 import greenware as gw
@@ -118,13 +119,13 @@ def scale(m):
         m.solid("rand"+str(s), (0, y, .542), (14.24, .336, 1.084))
 
 
-def display(m):
+def display(m, title="WAAGE"):
     m.disk(INK, (0, 0, 1.914), .139, 3.428, sides=20)
     m.lathe(STEEL, (0, 0, 0), [(.195, 0), (.195, .064), (.158, .098), (.158, .27)], 16)
     m.box(PAINT, (0, -.258, 3.841), (2.649, .224, .068), .024, last=0)
     m.box(ORANGE, (0, 0, 3.025), (2.766, .494, 1.691), .094)
     plaque(m, (0, -.252, 3.041), 2.574, "0 0 0 0 0   kg", base=INK, trim=GOLD)
-    plaque(m, (0, -.265, 3.604), 1.842, "WAAGE", base=BLUE)
+    plaque(m, (0, -.265, 3.604), 1.842, title, base=BLUE)
     for i in range(3):
         x = (i-1)*.753
         m.disk(INK, (x, -.277, 2.486), .165, .087, "y", 24, 1)
@@ -171,5 +172,6 @@ def office(m):
 
 assets = {
     "story_hof": court, "story_blechwand": wall, "story_schrottklippe": gate,
-    "story_waage": scale, "story_anzeige": display, "story_annahme": office,
+    "story_waage": scale, "story_anzeige": display,
+    "story_anzeige_en": partial(display, title="SCALE"), "story_annahme": office,
 }

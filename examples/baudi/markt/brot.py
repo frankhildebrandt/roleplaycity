@@ -70,7 +70,11 @@ def cherry(m, at):
             m.profile("#a3203c", (x, .068, z), ((0, .035), (.028, .03), (.041, .017)), 8)
 
 
-def bakery_case(m):
+GOODS = (("Brötchen", "0,65"), ("Brezel", "1,70"), ("Zimtschnecke", "1,95"),
+         ("Roggenlaib", "3,95"), ("Landbrot", "3,45"), ("Kirschtörtchen", "2,95"))
+
+
+def bakery_case(m, goods=GOODS, currency="{} €"):
     """Two stepped trays keep the far row of baked goods and its prices in view."""
     for x in (-1.19, 0, 1.19):
         for y, z in ((.833, .211), (1.078, -.183)):
@@ -89,13 +93,12 @@ def bakery_case(m):
         for s in (-1, 1):
             loaf(m, (-1.19 + (i - 1) * .301, .833, .209 + s * .081), small=True)
             spiral(m, (1.19 + (i - 1) * .299, .833, .218 + s * .088))
-    for j, (name, amount) in enumerate((("Brötchen", "0,65"), ("Brezel", "1,70"), ("Zimtschnecke", "1,95"),
-                                        ("Roggenlaib", "3,95"), ("Landbrot", "3,45"), ("Kirschtörtchen", "2,95"))):
+    for j, (name, amount) in enumerate(goods):
         y, z = (.827, .432) if j < 3 else (1.071, .039)
-        m.box(DARK, ((j % 3 - 1) * 1.19, y, z), (.302, .132, .02), front=price(name, amount))
+        m.box(DARK, ((j % 3 - 1) * 1.19, y, z), (.302, .132, .02), front=price(name, amount, currency=currency))
 
 
-def brotregal(m):
+def brotregal(m, title="F R I S C H   G E B A C K E N"):
     m.solid("regal", (0, 1.26, 0), (3.77, 2.52, .747))
     m.box(WALNUT, (0, 1.497, -.337), (3.596, 1.558, .078), front=wood(WALNUT, True))
     m.box(OAK, (0, .359, 0), (3.596, .718, .717), front=wood(OAK))
@@ -116,7 +119,7 @@ def brotregal(m):
         for x in (-1.742, 0, 1.742):
             m.box(GOLD, (x, y + .022, .308), (.023, .069, .025))
         m.box(PAPER, (0, y - .124, .254), (3.612, .032, .059))
-    header = label("F R I S C H   G E B A C K E N", WALNUT, PAPER, (512, 64))
+    header = label(title, WALNUT, PAPER, (512, 64))
     m.box(WALNUT, (0, 2.396, 0), (3.783, .246, .764), front=header)
     if not m.lod:
         for x in (-1.185, 0, 1.185):

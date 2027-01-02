@@ -53,12 +53,12 @@ local function check(world)
     local crown = block("9 Crown Street")
     assert(not crown.rebuilt and #crown.furniture==11 and #crown.streetTrees==1)
     inventory(world,crown,crown.clubHouse,"bike hedge hedge news newspapers","lime pallets sacks")
-    local oak = crown.streetTrees[1]
-    assert(oak.species=="oak" and oak.x==416.4 and oak.z==12319)
-    assert(not Collision.overlaps(crown.clubHouse,oak.x,oak.z,oak.h*0.32))
+    local plane = crown.streetTrees[1]
+    assert(plane.species=="plane" and plane.x==416.4 and plane.z==12319)
+    assert(not Collision.overlaps(crown.clubHouse,plane.x,plane.z,plane.h*0.32))
     path(world,417.2,12340,{417.2,12350.86},{435,12350.86},{435,12349.65},{442.25,12349.65},
         {442.25,12350.65},{449,12350.65},{449,12351.25},{455,12351.25})
-    print("Klint · 25 street and yard fixtures, Crown Street oak and both club approaches")
+    print("Klint · 25 street and yard fixtures, Crown Street plane and both club approaches")
 end
 
 if ... then return check end

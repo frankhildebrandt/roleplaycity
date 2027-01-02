@@ -11,9 +11,9 @@ end
 function Rooms.desk(b,x,z)
     b:prop("polizei_schreibtisch",x,z,180)
     b:prop("polizei_drehstuhl",x,z-1.09)
-    b:prop("kcpd_laptop",x,z,180,0.761)
+    b:prop("klint_laptop",x,z,180,0.761)
     b:prop("polizei_schreibtischlampe",x+0.69,z-0.12,156,0.761)
-    b:prop("kcpd_files",x-0.58,z,170,0.761)
+    b:prop("klint_files",x-0.58,z,170,0.761)
     for side=-1,1,2 do b:prop("polizei_stuhl",x+side*0.57,z+1.25,180) end
 end
 
@@ -42,8 +42,8 @@ function Rooms.counter(b,x,z)
     for side=-1,1,2 do
         local u = x+side*1.02
         b:prop("polizei_drehstuhl",u,z-1.12)
-        b:prop("kcpd_laptop",u,z,180,1.04)
-        b:prop(side==1 and "kcpd_files" or "restaurant_klingel",u+side*0.67,z+0.09,0,1.04)
+        b:prop("klint_laptop",u,z,180,1.04)
+        b:prop(side==1 and "klint_files" or "restaurant_klingel",u+side*0.67,z+0.09,0,1.04)
     end
     F.lamp(b,x,z)
 end
@@ -86,7 +86,7 @@ function Rooms.bench(b,x,z)
     for i=-1,1 do
         local u=x+1.92*i
         b:prop("polizei_drehstuhl",u,z-1.18)
-        b:prop("kcpd_report",u,z,188,1.012)
+        b:prop("klint_form",u,z,188,1.012)
         b:box(u,0.44,z+0.51,1.67,0.59,0.052,b.site.trim)
         b:box(u+0.54,1.17,z,0.032,0.32,0.032,F.steel)
         b:box(u+0.54,1.334,z,0.07,0.064,0.18,F.navy)

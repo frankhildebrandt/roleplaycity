@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Patina = require("games.linden.klint.quarters.patina")
+local Upper = require("games.linden.klint.quarters.upper")
 local pepper = require("games.linden.klint.quarters.pepper")
 local wood, bronze = M.planks+0x663425, M.iron+0x42322b
 local jade, cinnabar, indigo = M.wear+0x23665c, M.wear+0xa93c29, M.wear+0x29465a
@@ -192,6 +193,14 @@ local function sideDoor(k,b,color,display)
     bay(k:at(-1.52,0,0),b.w-4.48,color,display)
 end
 
+-- Kumquats and herbs stand on the sills of the first floor, washing dries under a bay that no fire escape crosses.
+local function living(k,x,metal)
+    Upper.balcony(k,x,4.28,2.9,metal)
+    Upper.pot(k,x-0.7,4.33,0.42,1.1,0xf0962c,0x2f5a78+M.lacquer)
+    if k.detail==0 then Upper.pot(k,x+0.75,4.33,0.42,0.7) end
+    Upper.washing(k,-x,9.3,2.6,{M.wear+0xd9d2c2,M.wear+0x4b6b86,M.wear+0xb24a3a,M.wear+0xd9d2c2})
+end
+
 return {
     ["33 Pier Road"]=function(k,b)
         walkup(k,b,jade,steamers)
@@ -199,6 +208,7 @@ return {
     end,
     ["35 Pier Road"]=function(k,b)
         sideDoor(k,b,cinnabar,tarts)
+        living(k,-3.9,M.iron+0x2f3a38)
     end,
     ["37 Pier Road"]=function(k,b)
         walkup(k,b,nil,peppers)
@@ -206,6 +216,7 @@ return {
     end,
     ["38 Pier Road"]=function(k,b)
         sideDoor(k,b,indigo,noodles)
+        living(k,-4.3,bronze)
         for s=-1,1,2 do lantern(k,-1.52+s*3.71,0x18ffce82) end
     end,
     ["40 Pier Road"]=function(k,b)

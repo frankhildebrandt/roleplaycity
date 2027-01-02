@@ -43,7 +43,7 @@ function Hotels.label(fonts,cell)
     if not s then return end
     local font = s.serif and fonts.serif or fonts.bold
     local front = s.z-s.d/2
-    font:sign(s.name,s.x,s.serif and 4.78 or 3.4,front-(s.serif and 0.43 or 2.013),
+    font:sign(s.name,s.x,s.serif and 4.78 or 3.4,front-(s.serif and s.fascia+0.03 or 2.013),
         s.serif and 0.81 or 0.54,math.pi,s.trim,0.048)
     fonts.bold:sign("WC",s.x-9,2.72,s.z+4.82,0.24,math.pi,s.trim,0.03)
     fonts.bold:sign("Office",s.x+9,2.72,s.z+4.82,0.22,math.pi,s.trim,0.03)

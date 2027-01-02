@@ -21,5 +21,5 @@ vec3 backlight(vec3 v, float thick) {
     float path = 2.5 * thick * thick;
     float glow = pow(max(dot(-v, sun), 0.0), 5.0) * exp(-1.1 * path) - 0.015;
     if (glow <= 0.0) return vec3(0.0);
-    return vec3(1.05, 1.15, 0.50) * glow * exp(-1.1 * max(leavesAbove(path) - path, 0.0)) * cloudLight();
+    return vec3(1.35, 1.45, 0.60) * glow * exp(-1.9 * max(leavesAbove(path) - path, 0.0)) * cloudLight();
 }

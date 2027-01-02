@@ -1,9 +1,10 @@
 // Broken chips of three sizes lie scattered in a rough binder, which shows between them. Chips that touched all around
-// would look like paving. A few small hollows are left where one came loose.
+// would look like paving. A few small hollows are left where one came loose. The tone stays even across the tile,
+// because clouds would repeat every few steps and read as the pile of a carpet.
 // Bake all scales once so distance filtering also averages the slopes and the roughness.
 Sample asphalt(vec2 uv) {
     float fines = fbm(uv, 17, 3, 4, 0.63), grit = noise(uv, 230, 5), sand = noise(uv, 410, 21);
-    float binder = 0.18 + 0.32 * fines + 0.16 * grit + 0.06 * sand;
+    float binder = 0.27 + 0.10 * fines + 0.18 * grit + 0.08 * sand;
     float height = binder, stone = 0.0, shade = 0.0;
     for (int i = 0; i < 3; ++i) {
         Cell chip = cells(warp(uv + 0.37 * float(i), 149, 47 + 7 * i, 0.0052), ivec2(176 - 37 * i), 1 + 9 * i);
@@ -15,8 +16,8 @@ Sample asphalt(vec2 uv) {
         stone = max(stone, body);
     }
     float pit = smoothstep(0.77, 0.90, noise(uv, 97, 33)) * (1.0 - stone);
-    float tone = 0.30 + stone * (0.04 + 0.30 * shade * shade) - 0.15 * pit;
-    tone += 0.38 * (fines - 0.5) + 0.17 * (grit - 0.5) + 0.10 * (sand - 0.5);
+    float tone = 0.30 + stone * (0.03 + 0.30 * shade * shade) - 0.15 * pit;
+    tone += 0.10 * (fines - 0.5) + 0.14 * (grit - 0.5) + 0.12 * (sand - 0.5);
     float rough = 0.956 - 0.085 * stone * shade + 0.055 * (0.5 - fines);
     vec3 color = mix(vec3(0.16, 0.16, 0.17), vec3(0.87, 0.86, 0.83), clamp(tone, 0.0, 1.0));
     return Sample(color, height - 0.22 * pit, rough, 0.84 + 0.16 * stone - 0.30 * pit, 0.0039);

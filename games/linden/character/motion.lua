@@ -179,13 +179,23 @@ function Motion:look(weight)
     self.eyeY = self.eyeY + (self.offset + (ay + by) * scale / 2 - self.eyeY) * weight
 end
 
--- A full turn of a dance belongs to the visible figure only. At an edge the feet stay on their prints, and nobody spins
--- across the floor.
+local function around(angle)
+    return (angle + pi) % (2 * pi) - pi
+end
+
+-- A full turn of a dance belongs to the visible figure only. At an edge the feet stay on their prints, and whoever
+-- walks across the floor faces the way again.
 function Motion:pirouette()
-    local dancing = self.gait.dancing
-    local spin = dancing and not dancing.edge and self.act.spin or 0
-    self.whirl = (spin - (self.spin or 0) + pi) % (2 * pi) - pi
-    self.spin = spin
+    local dancing, still = self.gait.dancing, 1 - self.gait.roamed
+    local turned = self.turned or 0
+    local free = turned ~= 0
+    if dancing then free = not dancing.edge end
+    local goal = free and self.act.spin or 0
+    turned = turned + around(goal - turned)
+    if still > 0.9999 or still < 0.0001 then turned = around(turned) end
+    local spin = turned * still
+    self.whirl = around(spin - (self.spin or 0))
+    self.spin, self.turned = spin, turned
     return spin
 end
 

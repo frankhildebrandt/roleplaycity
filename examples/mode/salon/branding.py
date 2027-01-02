@@ -70,7 +70,10 @@ def brand(shop, cashier=False):
 
 @cache
 def price(shop, offer):
-    label, euros = offer
+    """Print a starting price in euros. A second line of text replaces the price."""
+    label, terms = offer
+    if isinstance(terms, int):
+        terms = f"ab {terms:,} €".replace(",", ".")
     dark = shop in (COAST, ATELIER)
     paper, ink = (shop.ink, CREAM) if dark else (CREAM, shop.ink)
     image = Image.new("RGB", (320, 176), paper)
@@ -78,7 +81,7 @@ def price(shop, offer):
     formal = shop in (SILK, ATELIER)
     text(draw, (160, 42), label, 39, ink, 287, formal)
     draw.line((55, 75, 265, 75), fill=shop.accent, width=4)
-    text(draw, (160, 122), f"ab {euros:,} €".replace(",", "."), 60, ink, 285, formal)
+    text(draw, (160, 122), terms, 60, ink, 285, formal)
     return image
 
 

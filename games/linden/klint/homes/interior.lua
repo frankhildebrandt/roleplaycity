@@ -1,4 +1,5 @@
 local Ahead = require("games.linden.klint.homes.ahead")
+local Ascent = require("games.linden.klint.homes.studio.ascent")
 local Cabin = require("games.linden.klint.homes.cabin")
 local Covers = require("games.linden.klint.homes.covers")
 local Doors = require("games.linden.scenery.doors")
@@ -7,6 +8,7 @@ local Frame = require("games.linden.scenery.coast.frame")
 local Glow = require("games.linden.klint.homes.dressing.glow")
 local glaze = require("games.linden.scenery.glazing")
 local Kinds = require("games.linden.klint.homes.kinds")
+local report = require("games.linden.klint.lamp")
 local Level = require("games.linden.klint.homes.level")
 local Models = require("games.linden.klint.homes.models")
 local Plan = require("games.linden.klint.homes.plan")
@@ -31,6 +33,9 @@ end
 -- Around a stair both neighbouring storeys must stand before anyone arrives there.
 local function around(b,n,u,v,want)
     want(b,n,true)
+    if b.ascent and Ascent.around(b,u,v) then
+        for other=math.max(0,n-1),math.min(b.top,n+1) do want(b,other) end
+    end
     for _,list in ipairs({b.plans[n].flights,b.arrivals[n]}) do
         for _,f in ipairs(list) do
             if math.abs(u-f.x)<f.half+3 and math.abs(v-f.z)<f.length+3 then want(b,f.lower==n and f.upper or f.lower) end
@@ -182,9 +187,9 @@ function Interior:lights(renderer)
             local b = room.b
             for _,l in ipairs(room.level.lamps) do
                 local x,z = b:point(l.x,l.z)
-                renderer:light(x,b.y+l.y,z,l.range,0xffdfb4,l.space.unit and 0.6 or 0.68,true)
+                report(renderer,x,b.y+l.y,z,l.range,0xffdfb4,l.space.unit and 0.6 or 0.68,false,1.35)
             end
-            for _,l in ipairs(room.glow) do renderer:light(l.x,l.y,l.z,l.range,0xffc890,l.gain,true) end
+            for _,l in ipairs(room.glow) do report(renderer,l.x,l.y,l.z,l.range,0xffc890,l.gain,false,1.35) end
         end
     end
 end
@@ -195,6 +200,7 @@ function Interior:labels(fonts)
         if room.level then
             local b = room.b
             Cabin.label(fonts.bold,room.level)
+            Ascent.label(fonts.bold,room.level)
             local plan = b.plans[room.n]
             for _,d in ipairs(plan.doors) do
                 local u,v,out = Plates.place(plan,d)

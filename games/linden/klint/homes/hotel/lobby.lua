@@ -24,8 +24,8 @@ local function reception(place,r)
     end
     for i=-1,1 do place("tresenmodul",x,z+i*2.13,90) end
     place("motel_glocke",x+0.15,z-0.5,90,1.085)
-    place("motel_gaestebuch",x+0.05,z+0.35,90,1.085)
-    place("autohaus_terminal",x-0.1,z-1.4,90,1.085)
+    place("motel_gaestebuch_en",x+0.05,z+0.35,90,1.085)
+    place("klint_laptop",x-0.1,z-1.4,-90,1.085)
     place("motel_schluesselbrett",r.x1+0.14,z,90,1.5)
     for side=-1,1,2 do place("krankenhaus_gruenpflanze",r.x1+0.7,z+side*3.25) end
 end
@@ -50,14 +50,15 @@ function rooms.entrance(place,r)
     place("motel_koffer",r.x1+0.4,r.z1+0.6,80)
 end
 
--- Breakfast is served in both rooms at the quiet side.
+-- Breakfast is served in both rooms at the quiet side, the buffet stands at the wall without windows.
 function rooms.lounge(place,r,seed)
     local long = r.x2-r.x1>9
     local count = long and 2 or 1
     for i=1,count do dining(place,r.x1+(r.x2-r.x1)*(i-0.5)/count,(r.z1+r.z2)/2-0.4,true) end
-    place("eigenheim_konsole",r.x1+0.17,r.z1+2.2,90)
+    local west = r.x1<0
+    place("eigenheim_konsole",west and r.x2-0.17 or r.x1+0.17,r.z1+2.2,west and -90 or 90)
     place(views[seed%#views+1],r.x2-0.13,(r.z1+r.z2)/2,-90,1.3,0.85)
-    place("krankenhaus_gruenpflanze",r.x2-0.75,r.z1+0.85)
+    place("krankenhaus_gruenpflanze",west and r.x1+0.75 or r.x2-0.75,r.z1+0.85)
 end
 
 -- Arrange a room of the hotel's ground floor or its terrace. Suites keep the furniture of every other home.

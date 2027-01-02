@@ -1,11 +1,12 @@
 local Furniture = require("games.linden.placements.polizei.moebel")
+local Prints = require("games.linden.klint.prints")
 local C = require("games.linden.klint.salons.cellar")
 
 local function suite(group,s)
     local w = s.half
     Furniture.desk(group,-4.55,-11.35,0)
-    group:place("shop_pinnwand",{x=-4.5,z=-11.99,lift=1.08})
-    group:place("polizei_wanduhr",{x=-2.79,z=-11.99,lift=1.58})
+    group:place("klint_bild_horizont",{x=-4.5,z=-11.99,lift=1.5,scale=0.6})
+    group:place("kcpd_clock",{x=-2.79,z=-11.99,lift=1.58})
     group:place("polizei_regal",{x=-w+0.29,z=-9.56,yaw=90})
     for i=0,3 do
         group:row("polizei_ordner",{x=-w+0.3,z=-9.02,dx=0,dz=-0.102,count=9-i,yaw=90,lift=0.2+i*0.42})
@@ -21,11 +22,10 @@ local function suite(group,s)
 end
 
 local function welcome(group)
-    group:place("friseur_empfang",{x=3.9,z=-2.15})
-    group:place("klint_kasse",{x=3.25,z=-2.26,lift=1.04})
-    group:place("friseur_terminal",{x=3.15,z=-1.91,lift=1.04,yaw=-17})
-    group:place("friseur_terminbuch",{x=4.14,z=-2.15,lift=1.04,yaw=169})
-    group:place("restaurant_klingel",{x=4.98,z=-2.02,lift=1.04})
+    group:place("klint_ladentheke",{x=3.9,z=-2.15})
+    group:place("klint_kasse",{x=3.25,z=-2.26,lift=1.032})
+    group:place("friseur_terminal",{x=3.15,z=-1.91,lift=1.032,yaw=-17})
+    group:place("restaurant_klingel",{x=4.98,z=-2.02,lift=1.032})
     group:place("krankenhaus_gruenpflanze",{x=6.14,z=-1.08})
 end
 
@@ -38,8 +38,8 @@ end
 
 local function hair(group,s)
     lounge(group)
-    for i,id in ipairs({"friseur_schnitt","friseur_farbe","friseur_bart"}) do
-        group:place(id,{x=-6.99,z=-0.46-i*0.83,yaw=90,lift=1.37,scale=0.73})
+    for i,id in ipairs({"offgrain","strobelle","seradine"}) do
+        group:place("klint_ad_"..id,{x=-6.97,z=-0.46-i*0.83,yaw=90,lift=1.3,scale=0.6})
     end
     for side=-1,1,2 do
         local yaw = -90*side
@@ -98,7 +98,7 @@ local function gallery(group)
 end
 
 local function group(layer,site,offset,y)
-    local level = setmetatable({height=function() return y end},{__index=layer})
+    local level = setmetatable({height=function() return y end},{__index=Prints.office(layer)})
     return level:group({x=site.origin.x,z=site.origin.z-offset})
 end
 

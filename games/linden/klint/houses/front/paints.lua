@@ -1,0 +1,24 @@
+local M = require("games.linden.scenery.materials")
+local brick,render = M.exterior(M.brick),M.exterior(M.plaster)
+local Paints = {}
+
+-- House paint over old brick, by district. Layers of it dull the colour. Some owners leave the masonry bare.
+Paints.walls = {
+    tenement = M.palette(brick,{0x6d2f2a,0x3d5148,0xa89a7f,0x35424b,0x8c6a3c,0x8f8a80}),
+    estate = M.palette(render,{0x9c8c70,0x5f6b62,0x7c4238,0x8a8577}),
+    loft = M.palette(brick,{0x2f3335,0x9a9488,0x42544f,0x6b352c,0x58636b}),
+    mill = M.palette(brick,{0x5d6a62,0x8b8474,0x6e3b2c}),
+    quay = M.palette(brick,{0x41565c,0x938a76,0x7a4a31}),
+}
+-- The band at knee height takes the scuffs and is painted more often than the wall above.
+Paints.dado = {0x3f2a27,0x2f3f3a,0x4a4a46,0x31383f,0x6a5a43}
+Paints.fronts = M.palette(M.iron,{0x23443c,0x5f2a28,0x2b3644,0x7c6a47,0x3a3c3b,0x8a4a2c,0x49606b,0xa39a84,0x54324a})
+Paints.bands = M.palette(M.wear,{0xa59a80,0x5d2c29,0x2d4038,0x394756,0x8f7440,0x4b4b49,0x9a9c97})
+Paints.canvas = M.palette(M.wear,{0x4f6a58,0x7d3b34,0x4a586b,0x9a7c48,0x6a6f6a,0x8b5740})
+Paints.curtain = M.palette(M.iron,{0x7b7c78,0x5a5f5e,0x8a8271,0x4b5a5c,0x6b4b3c,0x93948f})
+Paints.doors = M.palette(M.iron,{0x3c4a48,0x6a3a30,0x4f5357,0x2f3a46,0x72664c})
+Paints.tiles = M.palette(M.lacquer,{0x274237,0x54221f,0xb8ad93,0x24364a,0x2b2a2b,0x7c5a2c})
+Paints.spray = M.palette(M.wear,{0xc9c6bb,0x2e6f8e,0xa8432f,0x23272a,0xc08a2e,0x5f8a4a,0x7a4b86})
+Paints.paper = M.palette(M.wear,{0xb9ae95,0xa8a18d,0xc2a24e,0x8f4638,0x5c7480,0xcfc8b6})
+
+return Paints

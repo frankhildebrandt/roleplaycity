@@ -74,6 +74,7 @@ return {
     polizei_wc = chair(0.27, 0.20, 0.91),
     restaurant_bank = chair(0.27, 0.16, 1.21),
     restaurant_stuhl = chair(0.24, 0.21, 0.96),
+    saltlight_barhocker = plain(0.21),
     shop_hocker = chair(0.27, 0.18, 0.80),
     story_bogenbank = chair(0.27, 0.23, 0.99),
     story_stamm = plain(0.22),

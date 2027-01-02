@@ -31,8 +31,10 @@ local function openings(b)
         local out = {}
         for _,f in ipairs(Openings.faces(b,n)) do out[f.name] = f end
         for _,o in ipairs(b.plans[n].openings) do
-            local x,z = b:point(o.upright and o.line or o.at,o.upright and o.at or o.line)
-            list[#list+1] = {x=x,y=b.y+(o.low+o.high)/2,z=z,kind=o.space.kind,name=b.id.." level "..n.." "..o.space.kind.." "..o.face}
+            if o.face then
+                local x,z = b:point(o.upright and o.line or o.at,o.upright and o.at or o.line)
+                list[#list+1] = {x=x,y=b.y+(o.low+o.high)/2,z=z,kind=o.space.kind,name=b.id.." level "..n.." "..o.space.kind.." "..o.face}
+            end
         end
     end
     return list

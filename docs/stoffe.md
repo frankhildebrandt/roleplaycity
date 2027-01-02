@@ -214,7 +214,9 @@ build/roleplaycity check3d cloth 16 60 crowd
 ## Atlanten erzeugen und prüfen
 
 Der [Generator](../scripts/characters/fabrics/build.py) zeichnet die Vorlagen
-mit Python, Pillow und NumPy. Beide Atlanten messen 2048 × 4096 Pixel.
+mit Python, Pillow 13.0.0 und NumPy. Neuere Versionen zeichnen runde
+Linienverbindungen etwas anders. Der [Stofftest](../tests/fabrics.py) meldet
+dann einen veralteten Atlas. Beide Atlanten messen 2048 × 4096 Pixel.
 Im [RGB-Atlas](../assets/characters/fabrics.png) liegen die bisherigen Masken
 unverändert in der oberen Hälfte. Die 32 Aufdrucke belegen vier Reihen ab
 Pixelzeile 1280. Für die übrigen Stoffe tragen Rot und Grün zwei Druckfarben

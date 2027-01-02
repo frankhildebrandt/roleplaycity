@@ -3,6 +3,7 @@ local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local stall = require("games.linden.klint.arcade.stall")
 local service = require("games.linden.klint.arcade.service")
+local report = require("games.linden.klint.lamp")
 local Arcade = {}
 local horizon = {x=0,z=0}
 local axis = 12168
@@ -79,7 +80,7 @@ end
 
 function Arcade.lights(renderer,cell,power)
     local b = cell.arcade
-    if b then renderer:light(b.x,2.36,axis+b.side*(b.face-0.55),5.25,b.light,0.93+0.29*power,true) end
+    if b then report(renderer,b.x,2.36,axis+b.side*(b.face-0.55),5.25,b.light,0.93+0.29*power,false) end
 end
 
 return Arcade

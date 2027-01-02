@@ -6,7 +6,7 @@ local Driveways = require("games.linden.klint.lanes.driveways")
 local Plan = require("games.linden.klint.plan")
 local avenue = require("games.linden.klint.lanes.profile").road
 local M = require("games.linden.scenery.materials")
-local road,stone = M.road+0x383939,M.flags+0x73706a
+local road,stone = M.road+0x5f5d5b,M.flags+0x73706a
 
 local function strip(x,z,u,v,dx,dz,width,flare)
     local a,b = -dz*width,dx*width

@@ -1,6 +1,7 @@
 local paving = require("games.linden.klint.transit.central.paving")
 local approach = require("games.linden.klint.transit.central.approach")
 local canopy = require("games.linden.klint.transit.central.canopy")
+local bridge = require("games.linden.klint.transit.central.bridge")
 local fixtures = require("games.linden.klint.transit.central.fixtures")
 local wings = require("games.linden.klint.transit.central.wings")
 
@@ -24,6 +25,7 @@ end
 
 return function(site)
     wings(site)
+    bridge(site)
     platform(site,248,1,3)
     platform(site,264,2,1)
     platform(site,280,3,2)

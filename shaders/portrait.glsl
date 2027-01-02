@@ -15,6 +15,11 @@ Grain foliage(int layer, vec2 metres) {
     return Grain(sqrt(texel.rgb / max(mean.rgb, 0.01)), vec2(0.0), texel.a - mean.a, 0.0, 1.0);
 }
 
+// The same uneven gaps as in the crown of a near tree, which are smaller than the texels of its picture.
+vec2 clumpsAt(vec2 at) {
+    return textureGrad(noiseMap, at, dFdx(at), dFdy(at)).ra - 0.5;
+}
+
 // Blend the pictures from the nearest directions. The crown is round, so its light needs no picture of its own.
 // Return how thick the crown is here, from zero at its edge to one, or below zero for wood.
 float portrait(vec3 view, vec2 corner, float height, vec3 v, inout vec3 color, inout Finish finish) {
@@ -35,10 +40,12 @@ float portrait(vec3 view, vec2 corner, float height, vec3 v, inout vec3 color, i
     color = pow(root * root, vec3(1.0 / 2.2));
     float wood = smoothstep(-0.03, 0.03, color.r - color.g);
     vec2 p = (corner - 0.5) * cardSize;
-    Grain leaves = foliage(view.z < firstFir ? LEAVES : NEEDLES, p * height);
+    bool broad = view.z < firstFir;
+    Grain leaves = foliage(broad ? LEAVES : NEEDLES, p * height);
+    vec2 clumps = clumpsAt((broad ? 0.34 : 0.62) * height * p);
     // Smaller pictures average thin branches away. Raise their cover again.
-    if (low.a * (1.0 + 0.25 * lod) + 0.9 * (1.0 - wood) * leaves.height < 0.5) discard;
-    color *= mix(leaves.tone, vec3(1.0), wood);
+    if (low.a * (1.0 + 0.25 * lod) + (1.0 - wood) * (0.9 * leaves.height + (broad ? 1.6 : 1.9) * (clumps.x + clumps.y)) < 0.5) discard;
+    color *= mix((broad ? 1.07 : 1.09) * leaves.tone * tint.rgb, vec3(1.0), wood);
     vec3 side = normalize(vec3(v.z, 0.0, -v.x)), up = cross(v, side);
     p = (p - vec2(0.0, 0.114)) * vec2(1.0, 0.62);
     float deep = sqrt(max(0.05 - dot(p, p), 0.004));
@@ -62,5 +69,5 @@ float portrait(vec3 view, vec2 corner, float height, vec3 v, inout vec3 color, i
 // The leaves of a broad crown shade each other as far as shadows reach. A picture is flat and has to be told.
 float ownShade(float layer) {
     if (layer >= firstFir) return 1.0;
-    return 1.0 - 0.27 * max(inLayer(0, vec3(0.0)).w, max(inLayer(1, vec3(0.0)).w, inLayer(2, vec3(0.0)).w));
+    return 1.0 - 0.42 * max(inLayer(0, vec3(0.0)).w, max(inLayer(1, vec3(0.0)).w, inLayer(2, vec3(0.0)).w));
 }

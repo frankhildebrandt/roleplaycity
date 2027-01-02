@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Patina = require("games.linden.klint.quarters.patina")
+local Upper = require("games.linden.klint.quarters.upper")
 local Cloth = require("games.linden.klint.quarters.cloth")
 local iron, brass = M.iron+0x293535, M.iron+0xc99455
 local linen, porcelain, light = M.wear+0xefdfbd, M.lacquer+0xffefd7, 0x01ffcf83
@@ -59,7 +60,7 @@ local function tiles(k,color)
         local glaze = i%2==0 and color or 0x296481
         k:tri(x-0.159,3.735,0.265,x,3.61,0.265,x+0.159,3.735,0.265,glaze)
         k:tri(x-0.159,3.735,0.265,x+0.159,3.735,0.265,x,3.86,0.265,glaze)
-        if k.detail==0 then k:box(x,3.735,0.272,0.062,0.062,0.017,0xeab345) end
+        if k.detail==0 then Paint.face(k,x,3.735,0.281,0.062,0.062,0xeab345) end
     end
 end
 
@@ -173,12 +174,25 @@ local function enoteca(k)
     end
 end
 
+-- Iron balconies before some of the large windows, full of geraniums and washing.
+local function balconies(k,b,side)
+    for floor=1,2 do
+        local x,y,w,h = Upper.window(b,floor,floor==1 and 2.5-side*1.5 or 2.5+side*0.5)
+        Upper.balcony(k,x,y-h/2-0.06,w*0.94,iron)
+        Upper.pot(k,x-w*0.16,y-h/2,0.4,w*0.5,0xc8402f)
+        if floor==2 then
+            Upper.washing(k,x-side*4.42,y+h/2-0.1,2.7,{linen,M.wear+0x7f9ab0,linen,M.wear+0xb5513f,M.wear+0xd9c27a})
+        end
+    end
+end
+
 -- The two 2.69 m bays flank each shutter. Use the inner sill opposite any print case.
 local function frontage(side,cloth,depth,display,lights)
     return function(k,b)
         local pitch = (b.w/2-3.57)/2
         awning(k:at(side*(3.25+pitch),0,0),M.wear+cloth,depth,not lights)
         if lights then festoon(k) else tiles(k:at(0,0.04,0),M.lacquer+cloth) end
+        if b.h then balconies(k,b,side) end
         local sill = k:at(side*(3.25+pitch/2),0,0)
         sill:box(0,0.977,0.132,2.09,0.139,0.45,stone)
         sill:box(0,0.986,0.366,2.09,0.065,0.026,brass)

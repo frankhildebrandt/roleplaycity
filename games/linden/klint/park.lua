@@ -1,5 +1,6 @@
 local Nature = require("games.linden.scenery.nature")
 local Species = require("games.linden.scenery.nature.species")
+local grow = require("games.linden.scenery.nature.growth")
 local Frame = require("games.linden.scenery.city.frame")
 local Fixtures = require("games.linden.scenery.city.fixtures")
 local Seats = require("games.linden.seats")
@@ -39,15 +40,16 @@ local function clear(x, z, radius)
     return not overhung(x,z,radius) and Paths.clear(u,v,radius) and Lawn.clear(u,v,radius)
 end
 
-local function lime(cell, x, z)
+local function elm(cell, x, z)
     if overhung(x+origin.x,z+origin.z,0) then return end
-    local form = Species.lime
+    local form = Species.zelkova
     local seed = x*7+z*13
     local tree = {
         x = x+origin.x, y = 0, z = z+origin.z, h = 13+seed%5, w = 0.72, d = 0.72,
         kind = form.kind, species = form.name, variant = form.first+seed%form.count,
         yaw = seed%37, vegetation = true,
     }
+    grow(tree,0.74)
     cell.nature[#cell.nature+1] = tree
     cell.solids[#cell.solids+1] = tree
 end
@@ -102,6 +104,7 @@ function Park.populate(cell)
     cell.garden = {}
     crossing(cell,cx,cz,side)
     Nature.populate(cell,terrain,clear)
+    for _,plant in ipairs(cell.nature) do if plant.species then grow(plant,0.70) end end
     if abs(cx) > 48 then
         local x,z = Paths.lamp(side,cz)
         fixture(cell,"lantern",x,z,-90*side)
@@ -133,12 +136,12 @@ function Park.populate(cell)
         fixture(cell,"floodlight",38.8,110.5,-90)
     end
     if cx == -24 and cz == 72 then
-        lime(cell,-33,53)
+        elm(cell,-33,53)
         fixture(cell,"bench",-33,56,180)
         fixture(cell,"lantern",-17,62.9,0)
     end
     for z = cz-18, cz+18, 12 do
-        if abs(z) > 16 and abs(z) < 180 then lime(cell,side*7,z) end
+        if abs(z) > 16 and abs(z) < 180 then elm(cell,side*7,z) end
     end
     fixture(cell,"bench",side*5,cz,side*90)
     if cz~=168 then fixture(cell,"lantern",side*5,cz+12,-90*side) end
@@ -151,7 +154,7 @@ end
 local function canopy(g, cell)
     for _, tree in ipairs(cell.nature) do
         local form = Species[tree.species]
-        local x, z, h = tree.x, tree.z, tree.h
+        local x, z, h = tree.x, tree.z, tree.tall or tree.h
         if form then
             local w, color = form.radius*h, form.kind == "fir" and 0x375143 or 0x4d693c
             g:tube(x,0,z, x,0.6*h,z, 0.27,0.13,3,0x443d34)

@@ -91,13 +91,13 @@ def directory():
     return image
 
 
-def intake():
+def intake(title="Aufnahme", name="Klinik Lindenholm", mark=heart):
     image = Image.new("RGB", (256, 368), MILK)
     d = ImageDraw.Draw(image)
     d.rectangle((0, 0, 255, 67), SEA)
-    heart(d, 40, 35, 22)
-    label(d, (78, 35), "Aufnahme", 30, MILK, "lm", width=166)
-    label(d, (18, 98), "Klinik Lindenholm", 22, NAVY, "lm")
+    mark(d, 40, 35, 22)
+    label(d, (78, 35), title, 30, MILK, "lm", width=166)
+    label(d, (18, 98), name, 22, NAVY, "lm", width=220)
     for y in range(139, 336, 39):
         d.rectangle((18, y, 35, y + 17), outline=SEA, width=2)
         d.line((52, y + 16, 233, y + 16), "#80a5ac", width=2)

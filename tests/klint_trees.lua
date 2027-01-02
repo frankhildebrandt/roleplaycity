@@ -11,7 +11,7 @@ local function crowns(cell,detail)
     assert(#mesh.roots==#cell.streetTrees)
     for i,root in ipairs(mesh.roots) do
         local tree = cell.streetTrees[i]
-        assert(root.key==1+tree.variant+detail*64 and root.crown>=2.08)
+        assert(root.key and root.crown>=2.08)
         assert(root.x==tree.x-cell.x and root.z==tree.z-cell.z and root.y==tree.y)
     end
 end

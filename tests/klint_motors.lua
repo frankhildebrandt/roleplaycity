@@ -72,7 +72,7 @@ local function enter(world,p)
     for s=-1,1,2 do
         walk(s*0.67,z)
         local verb,d = Game.interaction(world,player,players)
-        assert(verb=="open" and d.object.shape.id==(s==-1 and "shop_buerotuer" or "shop_wctuer"),p.name)
+        assert(verb=="open" and d.object.shape.id==(s==-1 and "klintshop_buerotuer" or "klintshop_wctuer"),p.name)
         assert(Game.action(world,player,players,"use"))
         Game.updateDoors(world,players,0.8,Game.radius)
         walk(s*2.72,z)

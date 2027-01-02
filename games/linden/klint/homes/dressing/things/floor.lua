@@ -71,6 +71,14 @@ function Floor.mat(k,dice)
     if dice:chance(50) then P.sheet(k,0,0.017,0,0.15,0.15,line,45) else for i=-1,1 do P.sheet(k,i*0.15,0.017,0,0.07,0.07,line,45) end end
 end
 
+-- A coir mat in a metal frame behind the door of a house. Where nobody cares it is worn through in the middle.
+function Floor.scraper(k,w,worn)
+    k:box(0,0.004,0,w+0.05,0.008,0.77,M.iron+0x6a6d68)
+    k:box(0,0.008,0,w,0.014,0.72,M.soil+0x5f4a33)
+    for i=-3,3 do P.sheet(k,0,0.0155,i*0.1,w-0.06,0.02,M.soil+0x49371f) end
+    if worn then P.spot(k,0,0.0165,0,0.34,0.24,0x8a7a60,{1,0.8,1.1,0.85,1.15,0.75,1,0.9}) end
+end
+
 local function shoe(k,color,boot)
     k:box(0,0.012,0.02,0.09,0.024,0.27,0x2b2725)
     k:oval(0,0.05,0.09,0.043,0.035,0.07,8,color)

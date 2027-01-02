@@ -2,7 +2,10 @@
 local Levels = require("games.linden.levels")
 local Stations = require("games.linden.jobs.stations")
 local Computers = {reach = 1.5}
-local models = {polizei_notebook = true, kcpd_laptop = true, krankenhaus_bildschirm = true, shop_bestellmonitor = true}
+local models = {
+    polizei_notebook = true, kcpd_laptop = true, klint_laptop = true,
+    krankenhaus_bildschirm = true, krankenhaus_bildschirm_en = true, shop_bestellmonitor = true,
+}
 local known = setmetatable({}, {__mode = "k"})
 
 local function collect(objects)

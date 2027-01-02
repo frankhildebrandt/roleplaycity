@@ -2,9 +2,13 @@ local Cushion = require("games.linden.klint.expressway.cushion")
 local M = require("games.linden.scenery.materials")
 local Width = require("games.linden.klint.expressway.width")
 local Mesh = require("games.linden.klint.expressway.mesh")
-local iron, oxide = M.iron+0x353d40,M.iron+0x763e31
+local Steel = require("games.linden.klint.expressway.steel")
+local Aged = require("games.linden.klint.expressway.retaining.paint")
+local oxide = M.iron+0x763e31
 local stone, base = M.concrete+0x79776d,M.concrete+0x555753
-local road, stripe, yellow = M.road+0x333536, M.chalk+0xc9c4b4,M.chalk+0xc08d41
+local Asphalt = require("games.linden.klint.expressway.asphalt")
+local Line = require("games.linden.klint.lanes.line")
+local stripe,rim = Line.white.plain,Line.rim
 local point = Width.point
 
 -- The arrow follows the direction and pitch of the ramp panel.
@@ -20,19 +24,27 @@ end
 -- Use the radial offsets at each station to keep both sides of the sloping deck continuous.
 return function(k,p)
     local a,b = p.a,p.b
-    local function face(o,y,u,h,color,by,bh)
+    local function face(o,y,u,h,color,by,bh,second)
         local ax,az = point(a,o)
         local bx,bz = point(b,o)
         local cx,cz = point(b,u)
         local dx,dz = point(a,u)
-        k:tri(ax,a.y+y,az,bx,b.y+(by or y),bz,cx,b.y+(bh or h),cz,color)
-        k:tri(ax,a.y+y,az,cx,b.y+(bh or h),cz,dx,a.y+h,dz,color)
+        k:tri(bx,b.y+(by or y),bz,cx,b.y+(bh or h),cz,ax,a.y+y,az,color)
+        k:tri(ax,a.y+y,az,cx,b.y+(bh or h),cz,dx,a.y+h,dz,second or color)
+    end
+    local function road(l,r)
+        local second,first = Asphalt.tints(k,"ramp",l,r)
+        face(l,0.049,r,0.049,first,nil,nil,second)
+    end
+    local function line(o,paint)
+        local second,first = Line.tints(k,paint,"highway",-rim,rim)
+        face(o-rim,0.069,o+rim,0.069,first,nil,nil,second)
     end
     local x,y,z = (a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2
     local yaw = math.deg(math.atan2(a.z-b.z,b.x-a.x))
     local function rail(s)
         if k.detail<3 then
-            face(Width.stripe*s-0.056,0.069,Width.stripe*s+0.056,0.069,s==1 and yellow or stripe)
+            line(Width.stripe*s,s==1 and Line.yellow or Line.white)
         end
         if not a.extra or a.extra==0 and b.extra==0 then
             local u,v = point(a,s*Width.rail)
@@ -57,20 +69,22 @@ return function(k,p)
     -- Break the steep, twisted panels along their painted lines to keep the paint above asphalt.
     if a.extra and a.extra>0 and a.y~=b.y then
         local d = Width.stripe
-        face(-w,0.049,-d,0.049,road)
-        face(-d,0.049,0,0.049,road)
-        face(0,0.049,d,0.049,road)
-        face(d,0.049,w,0.049,road)
+        road(-w,-d)
+        road(-d,0)
+        road(0,d)
+        road(d,w)
     elseif p.arrow then
-        face(-w,0.049,0,0.049,road)
-        face(0,0.049,w,0.049,road)
+        road(-w,0)
+        road(0,w)
     else
-        face(-w,0.049,w,0.049,road)
+        road(-w,w)
     end
     local l,r = -Width.web(a),-Width.web(b)
-    face(-w,l,-w,-0.55,iron,r,-0.55)
-    face(w,-0.55,w,l,iron,-0.55,r)
-    face(w,l,-w,l,base,r,r)
+    local web = Steel.coat.plate
+    local tone = Aged.pick(Aged.soffits,Aged.chance(math.floor(x/6),math.floor(z/6),20))
+    face(-w,l,-w,-0.55,web,r,-0.55)
+    face(w,-0.55,w,l,web,-0.55,r)
+    face(w,l,-w,l,tone,r,r)
     face(-w,-0.55,-w,0.049,stone)
     face(w,0.049,w,-0.55,stone)
     if p.cushion then Cushion.draw(k,p.cushion) end
@@ -82,7 +96,7 @@ return function(k,p)
         column:bevel(0,(y-17)/2,0,2.52,y+15,2.74,base,0.112)
         column:bevel(0,y-1.27,0,2.82,0.76,4.27,stone,0.092)
         if k.detail < 2 then
-            column:bevel(0,-2.78,0,2.63,1.6,2.86,iron,0.104)
+            column:bevel(0,-2.78,0,2.63,1.6,2.86,web,0.104)
             column:bevel(0,y-1.68,0,2.66,0.18,3.54,oxide,0.04)
         end
     end

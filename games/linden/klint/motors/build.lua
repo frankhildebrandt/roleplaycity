@@ -39,9 +39,10 @@ function Build:prop(id,x,z,yaw,lift)
     self.props[#self.props+1] = {id=id,x=x,z=z,yaw=yaw,lift=lift or 0.008}
 end
 
+-- Only the lamps before the gates count as street lamps.
 function Build:light(x,y,z,r,color,power)
     local u,v = Sites.point(self.site,x,z)
-    self.lights[#self.lights+1] = {x=u,y=y,z=v,r=r,color=color,power=power}
+    self.lights[#self.lights+1] = {x=u,y=y,z=v,r=r,color=color,power=power,open=z>self.site.front}
 end
 
 function Build:sign(text,x,y,z,size,color)

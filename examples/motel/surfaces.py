@@ -111,10 +111,10 @@ def curtain():
     return image
 
 
-def welcome():
+def welcome(greeting="Moin!"):
     image = boards("#CB945B", 10, 352)
     d = ImageDraw.Draw(image)
     d.rectangle((6, 6, 345, 153), outline=INK, width=5)
-    lettering(d, (176, 76), "Moin!", 91, INK, "name", stroke_width=2, stroke_fill=INK)
+    lettering(d, (176, 76), greeting, 91, INK, "name", stroke_width=2, stroke_fill=INK)
     d.line([(x, 126 + 4*sin(x*tau/56)) for x in range(61, 292)], fill=INK, width=4)
     return image

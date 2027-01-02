@@ -1,3 +1,4 @@
+local report = require("games.linden.klint.lamp")
 local Plan = {}
 Plan.__index = Plan
 
@@ -61,10 +62,11 @@ function Plan:facade(k)
     k:box(0,self.h+0.09,0,s.w,0.18,s.d,s.tint)
 end
 
+-- The lamp on the threshold lights the pavement as well, so it counts as a street lamp.
 function Plan:illuminate(renderer,y)
     local s = self.site
     for _,l in ipairs(self.lights) do
-        renderer:light(s.x+l[1],y+l[2],s.z+l[3],l[4],l[6],l[5],true)
+        report(renderer,s.x+l[1],y+l[2],s.z+l[3],l[4],l[6],l[5],l[3]<=-s.d/2,1.6)
     end
 end
 

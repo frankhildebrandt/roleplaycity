@@ -10,6 +10,7 @@ local rooms = require("games.linden.klint.salons.rooms")
 local details = require("games.linden.klint.salons.details")
 local furnish = require("games.linden.klint.salons.furnishings")
 local frontage = require("games.linden.klint.salons.frontage")
+local report = require("games.linden.klint.lamp")
 local Drypoint = require("games.linden.klint.salons.drypoint")
 local Flash = require("games.linden.klint.salons.flash")
 local Salons = {height=Cellar.height,bed=Cellar.bed,sites=sites}
@@ -77,7 +78,7 @@ end
 
 function Salons.lights(renderer,cell,power)
     if not cell.salon then return end
-    for _,light in ipairs(cell.salon.lights) do renderer:light(unpack(light)) end
+    for _,light in ipairs(cell.salon.lights) do report(renderer,unpack(light)) end
     if power>0 then Sides.lights(renderer,cell,cell.salonHouse,power) end
 end
 

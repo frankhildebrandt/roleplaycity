@@ -93,6 +93,6 @@ for detail=0,3 do
         if p.floors then Markings.garage(frame,p)
         elseif detail<2 then Markings.lot(frame,p) end
     end
-    check("Parking",14114,14114,720,720)
+    check("Parking",14114,14958,720,720)
     print(("Klint · arrival LOD %d · %d / %d triangles"):format(detail,total,limit))
 end

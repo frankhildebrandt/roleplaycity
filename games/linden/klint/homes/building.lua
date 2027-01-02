@@ -13,6 +13,7 @@ local storeys = {
     villa = require("games.linden.klint.homes.villa").storey,
     residence = require("games.linden.klint.homes.residence"),
     trailer = require("games.linden.klint.homes.cottage").trailer,
+    studio = require("games.linden.klint.homes.studio.tower").storey,
 }
 
 function Building:point(u,v)
@@ -26,6 +27,7 @@ end
 
 -- Clear height below the next slab. Storeys served only by the lift keep the usual pitch.
 function Building:ceiling(level)
+    if self.clearance then return self.clearance[level] end
     local y,clear = self.heights[level],level==0 and self.hallway or self.pitch
     for other=0,self.top do
         local gap = self.heights[other]-y

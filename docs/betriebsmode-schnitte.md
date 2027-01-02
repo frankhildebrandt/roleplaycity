@@ -70,7 +70,7 @@ führt die Bahn über Hüfte und Knie. Die Bänder folgen dem Körper.
 Der [Generator](../scripts/characters/trade/build.py) nutzt die [lokalen CC0-Grundkörper und Passformhilfen](../assets/characters/README.md)
 unter `build/characters/mpfb/data` und `build/characters/system` sowie Python mit NumPy.
 In `assets/characters` liegen für `male` und `female` je vier bei Bedarf geladene Bibliotheken
-mit dem Namensschema `<Familie>-trade-<Rig>.glb`. Die acht Dateien belegen zusammen 17,24 MiB.
+mit dem Namensschema `<Familie>-trade-<Rig>.glb`. Die acht Dateien belegen zusammen 17,56 MiB.
 
 | Familie | Enthaltene Modelle |
 | --- | --- |

@@ -1,6 +1,7 @@
 local Fine = require("games.linden.klint.fine")
 local Projects = require("games.linden.klint.projects")
 local Retail = require("games.linden.klint.houses.retail")
+local Gutters = require("games.linden.klint.gutters")
 local Bridges = require("games.linden.klint.bridges")
 local Street = require("games.linden.klint.streets")
 local Freight = require("games.linden.klint.freight")
@@ -14,6 +15,7 @@ local Plan = require("games.linden.klint.plan")
 local Park = require("games.linden.klint.park")
 local Walk = require("games.linden.klint.sidewalk")
 local Addresses = require("games.linden.klint.houses.addresses")
+local Flanks = require("games.linden.klint.houses.flanks")
 local Houses = require("games.linden.klint.houses")
 local Blades = require("games.linden.klint.houses.blades")
 local Furniture = require("games.linden.klint.furniture")
@@ -184,6 +186,7 @@ local function district(cell)
         build(cell, start, w, seed, shop)
     end
     for _,b in ipairs(cell.houses) do finish(cell,b) end
+    Flanks.assign(cell)
     if not cell.rebuilt then
         Furniture.populate(cell)
     elseif cell.grit then
@@ -238,6 +241,7 @@ function City.draw(g, cell, detail)
     Bridges.draw(g,cell,detail)
     Trees.draw(g,cell,detail)
     Street.draw(g,cell,detail)
+    Gutters.draw(g,cell,detail)
     Construction.shed(g,cell,detail)
     if cell.freight then return Freight.draw(g,cell,detail) end
     if cell.style == "park" then return Park.draw(g,cell,detail) end

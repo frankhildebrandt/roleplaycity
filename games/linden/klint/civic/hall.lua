@@ -67,7 +67,7 @@ local function registry(b)
     permits(b)
     b:part(O.seal,0,0,-11.5,180,b.site.trim)
     directory(b,-8.87,-13.3,90,{{"2","Council chamber"},{"1","Mayor  /  Registry"},{"0","Records  /  Permits"}})
-    b:prop("polizei_wanduhr",4.8,-3.27,0,2.38)
+    b:prop("kcpd_clock",4.8,-3.27,0,2.38)
     b:prop("klint_bild_viadukt",13.4,-3.28,0,1.72)
     b:part(Boards.chart,7,0,-3.29,0,{w=1.3,h=0.95,color=b.site.trim,seed=4})
     b:prop("klint_bild_horizont",-17.14,11,90,1.5)
@@ -136,7 +136,7 @@ local function council(b)
     b:solid(-5.2,0.41,-9.5,2.5,0.82,1.7)
     F.lamp(b,-5.2,-9.5)
     R.panelling(b,17.17,-16.1,16.1,-1)
-    b:prop("polizei_wanduhr",17.1,3,-90,2.9)
+    b:prop("kcpd_clock",17.1,3,-90,2.9)
     b:prop("klint_bild_horizont",-17.14,9,90,1.5)
     for i=-1,1 do b:box(5+1.92*i,1.05,-10.55,0.44,0.1,0.05,F.brass) end
     R.lounge(b,-12,9)
@@ -148,13 +148,13 @@ local function council(b)
             local z = -4+i*2.12
             b:prop("polizei_besprechungstisch",x,z)
             b:prop("polizei_stuhl",x+side*1.1,z,-side*90)
-            b:prop("kcpd_report",x,z,side*90,0.764)
+            b:prop("klint_form",x,z,side*90,0.764)
         end
         for _,z in ipairs({-8,-2,7,12}) do F.lamp(b,x,z) end
         b:prop("krankenhaus_gruenpflanze",5+side*5,-13.6)
     end
     b:wall(5,0.56,0,1.1,1.12,0.63,F.oak)
-    b:prop("kcpd_report",5,0,0,1.122)
+    b:prop("klint_form",5,0,0,1.122)
     R.audience(b,5,6.4,5,6)
 end
 

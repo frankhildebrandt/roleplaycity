@@ -5,9 +5,10 @@ Performance.__index = Performance
 local min, max = math.min, math.max
 local none = {}
 -- A dance also moves the hips: "transfer" to the side, "push" ahead, "dip" down, then the turns "twist", "sway" and
--- "tilt" of the pelvis. "lean" bends the waist to the side. "spin" turns the whole figure, in radians to the left.
+-- "tilt" of the pelvis. "lean" bends the waist to the side, "arch" lifts the breastbone. "spin" turns the whole
+-- figure, in radians to the left, and counts on from the start of the dance.
 local traits = {"bow", "chest", "pitch", "yaw", "roll", "smile", "brow", "squint", "still", "shrug", "transfer", "dip",
-                "push", "twist", "sway", "tilt", "lean", "spin"}
+                "push", "twist", "sway", "tilt", "lean", "arch", "spin"}
 local goal = {}
 
 -- The short way back from a turn.
@@ -26,7 +27,7 @@ end
 
 function Performance.new()
     local self = setmetatable({emote = none, weight = 0, time = 0, left = 0, remaining = 0, rise = 0,
-                               past = 0, fade = 0, device = 0, phone = 0, load = 0, lifted = 0, width = 0,
+                               past = 0, fade = 0, device = 0, phone = 0, load = 0, lifted = 0, width = 0, wound = 0,
                                from = {}, previous = {}, speed = {}}, Performance)
     for _, name in ipairs(traits) do self[name], self.from[name], self.speed[name] = 0, 0, 0 end
     return self
@@ -64,7 +65,7 @@ local function perform(self, state, dt, player)
     if snap or chosen ~= self.emote or again and not chosen.loop then
         if snap then self.past = 0 else interrupt(self, dt) end
         self.emote, self.time, self.remaining = chosen, period - left, left
-        self.rise = 0
+        self.rise, self.wound = 0, 0
         self.lowering = not snap and chosen ~= none and not chosen.sustain and left < chosen.span + chosen.release
         -- Newly visible dancers are already in the loop, even at the exact start of a bar.
         if snap and chosen.sustain then self.time = self.time + period end
@@ -150,6 +151,8 @@ function Performance:update(state, factor, width, dt, upright, player)
     if self.weight > 0 then
         local emote = self.emote
         emote.move(goal, self.time)
+        self.wound = self.wound + around(goal.spin - self.wound)
+        goal.spin = self.wound
         goal.still = emote.still and 1 or 0
         goal.bow, goal.chest = goal.bow * self.upright * free, goal.chest * free
     end

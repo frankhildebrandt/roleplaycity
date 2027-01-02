@@ -43,7 +43,7 @@ def live():
     d = ImageDraw.Draw(image)
     d.rounded_rectangle((7, 7, 473, 101), 14, outline=BONE, width=3)
     lettering(d, 240, 54, "AUF SENDUNG", 55, BONE, 2)
-    return image.quantize(32)
+    return image.quantize(32, method=Image.Quantize.MEDIANCUT)
 
 
 @lru_cache

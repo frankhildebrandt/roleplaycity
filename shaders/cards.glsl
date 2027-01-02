@@ -2,7 +2,14 @@
 const int CARD = 0x2f;
 const vec2 cardSize = vec2(0.66, 1.14);     // in heights of the tree
 const vec2 cardViews = vec2(8.0, 3.0);      // around the tree and from level to straight above
-const float firstFir = 30.0;                // pictures of firs follow those of the broadleaf trees
+const float firstFir = 42.0;                // pictures of firs follow those of the broadleaf trees
+
+// Trees of one kind differ a little in light and warmth, by the place of their root. The waves are long enough that the
+// rounding of a moving origin cannot be seen.
+vec3 foliageTone(vec2 root) {
+    vec2 wave = vec2(sin(1.3 * root.x + 0.7 * root.y), sin(0.9 * root.x - 1.7 * root.y));
+    return 1.0 + vec3(0.09, 0.08, 0.06) * wave.x + vec3(0.04, 0.0, -0.04) * wave.y;
+}
 
 struct Card {
     vec3 middle, side, up;

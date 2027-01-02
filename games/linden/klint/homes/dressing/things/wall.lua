@@ -1,3 +1,5 @@
+local Cloth = require("games.linden.klint.homes.dressing.things.cloth")
+local disc = require("games.linden.klint.homes.dressing.things.disc")
 local M = require("games.linden.scenery.materials")
 local P = require("games.linden.scenery.traces.paint")
 local Table = require("games.linden.klint.homes.dressing.things.table")
@@ -8,19 +10,21 @@ local steel,brass,dark,wood = M.lacquer+0xa9afae,M.lacquer+0xb8965c,0x24292b,0x8
 local cloth = {M.wool+0x3d4a5c,M.wool+0x7a4a38,M.wool+0x55624c,M.wool+0xa58a5c,M.wool+0x2f3336,M.wool+0x8c3d38}
 local mirror = M.lacquer+0x9fb3b6
 
-function Wall.clock(k,dice)
-    local face,rim = 0xece5d4,dice:pick({dark,wood,brass,M.lacquer+0xa84a37})
+-- The face of a clock at this hour of the day, which may have a fraction.
+function Wall.dial(k,rim,hour)
     k:rod(0,1.95,0,0,1.95,0.035,0.16,rim,18)
-    k:rod(0,1.95,0.035,0,1.95,0.037,0.14,face,18)
+    disc(k,0,1.95,0.037,0.14,18,0xece5d4)
     for i=1,12 do
         local a = i*math.pi/6
         P.face(k,0.115*math.sin(a),1.95+0.115*math.cos(a),0.039,0.01,i%3==0 and 0.032 or 0.018,dark,-math.deg(a))
     end
-    for _,hand in ipairs({{dice:between(0,360),0.07,0.014},{dice:between(0,360),0.1,0.008}}) do
+    for _,hand in ipairs({{hour*30,0.07,0.014},{hour%1*360,0.1,0.008}}) do
         local a = math.rad(hand[1])
         P.face(k,hand[2]/2*math.sin(a),1.95+hand[2]/2*math.cos(a),0.041,hand[3],hand[2],dark,-hand[1])
     end
 end
+
+function Wall.clock(k,dice) Wall.dial(k,dice:pick({dark,wood,brass,M.lacquer+0xa84a37}),dice:between(0,12)) end
 
 function Wall.calendar(k,dice)
     k:box(0,1.56,0.006,0.28,0.42,0.008,0xeae3d3)
@@ -80,18 +84,6 @@ function Wall.rail(k,dice)
     end
 end
 
--- A coat on its hook: shoulders, sleeves and a hem that falls a little wider.
-local function coat(k,x,long,color,line)
-    k:tube(x,1.71,0.07,x,1.6,0.08,0.03,0.08,10,color)
-    k:tube(x,1.6,0.08,x,1.35,0.085,0.08,0.07,10,color)
-    k:tube(x,1.35,0.085,x,1.66-long,0.09,0.07,0.1,10,color)
-    for s=-1,1,2 do
-        k:tube(x+s*0.045,1.63,0.08,x+s*0.088,1.53,0.085,0.04,0.045,7,color)
-        k:tube(x+s*0.088,1.53,0.085,x+s*0.1,1.08,0.1,0.045,0.033,7,line)
-    end
-    k:rod(x,1.58,0.162,x,1.7-long,0.188,0.005,line,4)
-end
-
 -- Coats of different length, a hat and a scarf.
 function Wall.coats(k,dice)
     k:box(0,1.72,0.012,0.96,0.1,0.024,wood)
@@ -102,7 +94,7 @@ function Wall.coats(k,dice)
         k:rod(x,1.7,0.02,x,1.74,0.08,0.009,brass,5)
         if i==1 or dice:chance(75) then
             local color = dice:pick(cloth)
-            coat(k,x,dice:between(0.6,0.95),color,color-0x0a0a0a)
+            Cloth.coat(k,x,dice:between(0.6,0.95),color,color-0x0a0a0a)
         end
     end
     k:post(0.28,1.85,0.1,0.13,0.012,0x6b543c,0.13,12)
@@ -118,17 +110,22 @@ function Wall.mirror(k,dice)
     P.face(k,0.01,1.43,0.0295,0.014,0.44,0xd9e4e4,-28)
 end
 
+local function picture(k,x,y,w,h,rim,dice)
+    k:box(x,y,0.011,w,h,0.022,rim)
+    P.face(k,x,y,0.0225,w-0.03,h-0.03,0xebe5d6)
+    P.face(k,x,y,0.0235,w-0.1,h-0.1,dice:pick({0x8aa3ad,0xc09a6b,0x7d8f6d,0xa8705c}))
+    P.face(k,x+dice:between(-0.03,0.03),y-h*0.1,0.0245,w*0.28,h*0.3,dice:pick(covers),dice:between(-20,20))
+end
+
 -- Framed pictures in several sizes around a common line.
 function Wall.gallery(k,dice)
     local rim = dice:pick({wood,dark,brass})
     for _,p in ipairs({{-0.3,1.62,0.3,0.38},{0.04,1.72,0.24,0.18},{0.04,1.47,0.24,0.24},{0.34,1.58,0.26,0.34}}) do
-        local x,y,w,h = unpack(p)
-        k:box(x,y,0.011,w,h,0.022,rim)
-        P.face(k,x,y,0.0225,w-0.03,h-0.03,0xebe5d6)
-        P.face(k,x,y,0.0235,w-0.1,h-0.1,dice:pick({0x8aa3ad,0xc09a6b,0x7d8f6d,0xa8705c}))
-        P.face(k,x+dice:between(-0.03,0.03),y-h*0.1,0.0245,w*0.28,h*0.3,dice:pick(covers),dice:between(-20,20))
+        picture(k,p[1],p[2],p[3],p[4],rim,dice)
     end
 end
+
+function Wall.print(k,dice) picture(k,0,1.66,0.34,0.42,dice:pick({wood,dark,brass}),dice) end
 
 -- A print on four strips of tape.
 function Wall.poster(k,dice)
@@ -196,8 +193,8 @@ end
 
 function Wall.socket(k,worn)
     k:box(0,0.3,0.006,0.085,0.085,0.012,worn and 0xc9bd9d or 0xe9e5da)
-    k:rod(0,0.3,0.012,0,0.3,0.0135,0.026,0xa9a497,10)
-    for s=-1,1,2 do k:box(s*0.011,0.3,0.014,0.006,0.006,0.002,dark) end
+    disc(k,0,0.3,0.0135,0.026,8,0xa9a497)
+    for s=-1,1,2 do P.face(k,s*0.011,0.3,0.0145,0.007,0.007,dark) end
 end
 
 function Wall.keyboard(k,dice)
@@ -240,9 +237,9 @@ function Wall.meters(k)
     for row=0,1 do for col=-1,1 do
         local x,y = col*0.245,1.36+row*0.4
         k:box(x,y,0.11,0.17,0.27,0.025,dark)
-        k:box(x,y+0.05,0.124,0.12,0.09,0.004,0xd9d4c4)
-        k:box(x,y+0.05,0.127,0.09,0.02,0.003,dark)
-        k:box(x,y-0.07,0.124,0.05,0.02,0.004,M.backlit+0xd98a3c)
+        P.face(k,x,y+0.05,0.1245,0.12,0.09,0xd9d4c4)
+        P.face(k,x,y+0.05,0.126,0.09,0.02,dark)
+        P.face(k,x,y-0.07,0.1245,0.05,0.02,M.backlit+0xd98a3c)
     end end
     k:rod(-0.3,2,0.05,-0.3,2.5,0.05,0.022,M.iron+0x6a6c60,6)
 end

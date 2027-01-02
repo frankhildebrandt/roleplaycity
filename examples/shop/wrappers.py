@@ -39,7 +39,7 @@ def wrap(key, profile, colour, low, high, cap):
 
     front = label(key)
     if high - low < .1:
-        front = front.resize((168, 228)).quantize(64).convert("RGB")
+        front = front.resize((168, 228)).quantize(64, method=Image.Quantize.MEDIANCUT).convert("RGB")
     scale = front.height / (distance(high) - distance(low))
 
     def row(height):
