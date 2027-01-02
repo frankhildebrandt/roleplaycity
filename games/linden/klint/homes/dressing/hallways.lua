@@ -77,11 +77,13 @@ function Hallways.mats(places,class,dice)
     end
 end
 
+-- The runner comes first, so nothing that stands in a corridor can take its place.
 function Hallways.room(places,class,dice)
+    local kind = places.space.kind
     local _,wall = Finish.of(places.level.building,places.space)
-    for _,name in ipairs((rooms[places.space.kind] or {})[class] or {}) do Goods.put(places,dice,name,wall,class,name=="bank" and boxes(places)) end
-    if places.space.kind=="entrance" and class=="hotel" then Floors.emblem(places,Lodge.inlay) end
-    if places.space.kind=="corridor" and carpets[class] then Floors.runner(places,1,carpets[class]) end
+    if kind=="corridor" and carpets[class] then Floors.runner(places,1,carpets[class]) end
+    for _,name in ipairs((rooms[kind] or {})[class] or {}) do Goods.put(places,dice,name,wall,class,name=="bank" and boxes(places)) end
+    if kind=="entrance" and class=="hotel" then Floors.emblem(places,Lodge.inlay) end
 end
 
 function Hallways.ceiling(k,places,class,dice)
