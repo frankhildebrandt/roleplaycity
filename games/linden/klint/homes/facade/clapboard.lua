@@ -1,9 +1,10 @@
 local Masonry = require("games.linden.klint.houses.masonry")
 local Sills = require("games.linden.klint.homes.facade.sills")
 local Clapboard = {}
-local exposure,shadow,lift = 0.15,0.02,0.008
+-- A soft shadow as wide as this stays a line from across the street, where a dark and narrow one would break up and flicker.
+local exposure,shadow,lift,dusk = 0.15,0.03,0.008,0.74
 -- Share of the wall colour that is left where the shadows below the boards are too fine to be drawn.
-local blend = 0.94
+local blend = 1-(1-dusk)*shadow/exposure
 
 -- The shadow below every board gets lost with the distance, so the plain wall of the far stages takes its tone.
 function Clapboard.tone(color,detail)
@@ -65,7 +66,7 @@ function Clapboard.draw(k,b,face,list,low,high,colors,panel)
     local key = b.seed+math.floor(face.at*13)
     corners(k,face,low,high,colors,key,panel)
     if k.detail>0 then return end
-    local line = Masonry.shade(colors.wall,0.55)
+    local line = Masonry.shade(colors.wall,dusk)
     local rows = low<0 and 5 or 0
     for row=1,math.floor((high-low)/exposure) do
         local y = low+row*exposure
@@ -80,7 +81,7 @@ end
 -- The boards go on across the gable, each row shorter than the one below.
 function Clapboard.gable(k,length,depth,y,top,color)
     if k.detail>0 then return end
-    local line = Masonry.shade(color,0.55)
+    local line = Masonry.shade(color,dusk)
     for row=1,math.floor((top-y)/exposure) do
         local at = y+row*exposure
         local span = depth*(1-(at+shadow-y)/(top-y))
