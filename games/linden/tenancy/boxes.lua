@@ -16,7 +16,8 @@ local function add(row, house, n, door)
     unit.name = house.address .. (unit.label and " · " .. unit.label or "")
     unit.x, unit.z = row.x + u*unit.c, row.z - u*unit.s
     local x, z = Boxes.point(unit, 0, -3.25)
-    unit.bay = {x = x, z = z, yaw = yaw + math.pi, width = 4, level = 0}
+    -- A car in the bay looks out. Everybody who gets into it takes over its heading, which has to stay within half a turn.
+    unit.bay = {x = x, z = z, yaw = (yaw + 2*math.pi) % (2*math.pi) - math.pi, width = 4, level = 0}
     house.units[#house.units + 1], Boxes.byId[unit.id] = unit, unit
 end
 

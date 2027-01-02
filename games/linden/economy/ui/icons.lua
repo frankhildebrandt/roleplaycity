@@ -1,4 +1,7 @@
--- Draw the same pocket-sized illustrations at any UI scale, including the floating drag copy.
+local Goods = require("games.linden.economy.goods")
+local sign = require("games.linden.creations.signs").draw
+-- Draw the same pocket-sized illustrations at any UI scale, including the floating drag copy. An article of the project
+-- leadership shows its sign until it gets a picture of its own here.
 local art = {}
 local milk, lemon, amber, leaf = 0xfff0ce, 0xffdf87, 0xe9933b, 0x90d68d
 
@@ -497,6 +500,6 @@ end
 
 return function(id, x, y, size)
     overlay.push(x, y, size / 48)
-    art[id]()
+    if art[id] then art[id]() else sign(Goods[id]) end
     overlay.pop()
 end

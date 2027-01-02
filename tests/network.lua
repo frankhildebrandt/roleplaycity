@@ -4,6 +4,9 @@ local Signal = require("tests.signal")
 local Look = require("games.linden.character.look")
 
 local server, connect = require("tests.loopback")()
+-- The first look around builds the blocks there. That takes longer than a whole round trip on loopback, and ENet would
+-- hold back voice frames for a while afterwards.
+server.sim.world:openDoorsNear(Game.spawn(1, "Anna"), Game.visibility, function() end)
 local a, b = connect("Anna"), connect("Ben")
 local encoder = opus.Encoder.new()
 local pending, seed = {}, 24

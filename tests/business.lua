@@ -2,8 +2,12 @@
 -- who may do what, and neither a failing disk nor a crash loses or doubles anything.
 local Fixture = require("tests.economy.fixture")
 local Accounts = require("games.linden.accounts")
+local Bags = require("games.linden.economy.bags")
+local Created = require("games.linden.creations.fields")
 local Goods = require("games.linden.economy.goods")
+local Luggage = require("games.linden.economy.luggage")
 local Money = require("games.linden.economy.money")
+local Numbers = require("games.linden.creations.numbers")
 local Payroll = require("games.linden.jobs.payroll")
 local Places = require("games.linden.economy.places")
 local Profiles = require("engine.profiles")
@@ -154,6 +158,21 @@ assert(s:account().balance == balance and s:account().stock.coffee == 16 and s:a
 assert(Carried.count(nora.economy, "coffee") == 3 and Carried.count(nora.economy, "pastry") == 3)
 f:action(nora, "view", "ready")
 assert(f.inbox[nora.id].tills.cafe.left.pastry == 7)
+
+-- No business makes money out of what the project leadership creates: nobody orders, returns or sells it, even if the code
+-- gave it a price.
+local own = Created.apply({index = Numbers.first, name = "Werbetasse", text = "", grams = 1, w = 1, h = 1, stack = true, sign = "can", color = "red"})
+own.price = 1000
+local sum, drawn, mug = s:money(), s:flow("wholesale"), Bags.article(own.id, 5)
+bea.economy.worn.slots[Luggage.places.left], nora.economy.worn.slots[Luggage.places.left] = mug, Bags.copy(mug)
+for _, count in ipairs({1, 100, -1, -5}) do s:refused(bea, ("order %s%s %d"):format(firm, own.id, count), "invalid") end
+for _, row in ipairs(s:read(bea, "stock " .. cafe.id).rows) do assert(row[1] ~= own.id) end
+f:action(nora, "buy " .. own.id .. " bank", "unavailable")
+for _, shop in ipairs(Shops.list) do for _, good in ipairs(shop.stock) do assert(not Numbers.index(good), good) end end
+assert(s:money() == sum and s:flow("wholesale") == drawn and s:account().balance == balance and not s:account().stock[own.id])
+assert(Carried.count(bea.economy, own.id) == 5 and Carried.count(nora.economy, own.id) == 5)
+bea.economy.worn.slots[Luggage.places.left], nora.economy.worn.slots[Luggage.places.left] = nil, nil
+Created.forget()
 
 -- Bills go to a phone number and stay open until they are paid or taken back.
 s:refused(bea, ("bill %d 4500\t%s\tTorte"):format(cafe.id, "000000"), "number")

@@ -21,6 +21,7 @@ return {
     tended = "Versorgt. Die Verletzung heilt jetzt schneller.",
     eased = "Die Schmerzen lassen nach.", cleared = "Die Verletzung heilt jetzt auch ohne Klinik aus.",
     needless = "Das hilft hier nicht. Du behältst den Artikel.",
+    inert = "Das lässt sich nicht benutzen. Du behältst den Artikel.",
     script = "Dafür brauchst du ein Rezept der Klinik.", redeem = "Löse das Rezept in einer Apotheke ein.",
     bleeding = "Die Wunde blutet noch. Verbinde sie zuerst.",
     clinic = "Den Rest muss die Klinik versorgen. Du behältst den Artikel.",

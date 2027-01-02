@@ -16,17 +16,21 @@ local function inspect(ui, fonts, l, r, top)
     local detail = good and Items.detail(ui, r) or "Artikel hier ablegen"
     local weight = good and Items.measure(r) or ""
     if good and r.count == 0 then weight = "Nicht dabei" end
-    local art = math.min(94, h - 4.3*size)
-    local cy = top + (h + math.max(0, art))*.5
-    if art > 0 and good then
-        icon(r.id, s.cx, top+(h-3.1*size)*.5, art)
-    else
-        cy = top+h/2
-    end
     local inner = w-2*gap
+    local lines = good and Items.lines(good, detail, fonts.bold, size-1, inner, 3) or {detail}
+    local room = h - (#lines-1)*(size+1)
+    local art = math.min(94, room - 4.3*size)
+    local cy = top + (room + math.max(0, art))*.5
+    if art > 0 and good then
+        icon(r.id, s.cx, top+(room-3.1*size)*.5, art)
+    else
+        cy = top+room/2
+    end
     label(fonts.bold, title, s.cx, cy-size*1.1, size+2, paper, inner, "center")
     label(fonts.body, weight, s.cx, cy+size*.17, size, soft, inner, "center")
-    label(fonts.bold, detail, s.cx, cy+size*1.46, size-1, mint, inner, "center")
+    for i, line in ipairs(lines) do
+        label(fonts.bold, line, s.cx, cy+size*1.46+(i-1)*(size+1), size-1, mint, inner, "center")
+    end
 end
 
 -- A small window has no room beside the grid. One line has to do.

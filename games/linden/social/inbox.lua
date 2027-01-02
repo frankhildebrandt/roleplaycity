@@ -24,6 +24,8 @@ local Homes = require("games.linden.tenancy.inbox")
 local Stage = require("games.linden.dancing.stage")
 local Errands = require("games.linden.errands.inbox")
 local Economy = require("games.linden.treasury.inbox")
+local Creations = require("games.linden.creations.inbox")
+local Created = require("games.linden.creations.fields")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
@@ -36,9 +38,10 @@ function Inbox.new()
                          ink = {}, streams = {}}, Inbox)
 end
 
--- A new connection starts without the barriers of the last one.
+-- A new connection starts without the barriers and the created articles of the last one.
 function Inbox:enter(world)
     self.world, world.homes = world, self.homes
+    Created.forget()
     if world.barriers then world.barriers:clear() end
 end
 
@@ -48,7 +51,7 @@ function Inbox:inherit(previous)
     self.profile, self.mail = previous.profile, previous.mail
     self.contacts, self.order, self.lines = previous.contacts, previous.order, previous.lines
     self.mail.pending = nil
-    self.homes = previous.homes
+    self.homes, self.created = previous.homes, self.created or previous.created
     self.homes.rings, self.homes.reply = {}, nil
 end
 
@@ -144,7 +147,7 @@ end
 actions.board = Feed.receive
 actions.case = Cases.receive
 for _, part in ipairs({Phonebook, Log, Messages, Mail, Files, Garage, Jobs, Nearby, Police, Cars, Homes, Business, Stage,
-                        Errands, Economy}) do
+                        Errands, Economy, Creations}) do
     for name, action in pairs(part.actions) do actions[name] = action end
 end
 

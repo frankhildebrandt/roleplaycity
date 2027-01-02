@@ -55,4 +55,5 @@ require("games.linden.social.profile.schema"),
 require("games.linden.social.messages.schema"),
 require("games.linden.social.mail.schema"),
 require("games.linden.social.numbers.schema"), require("games.linden.treasury.schema"),
-require("games.linden.jobs.business_schema")}
+require("games.linden.jobs.business_schema"),
+require("games.linden.creations.schema")}

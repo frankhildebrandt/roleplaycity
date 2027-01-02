@@ -35,13 +35,18 @@ local function place(source, a, target, b, part)
     target.slots[b] = part
 end
 
+-- After a move everything has to be in order again. Only a container that was not before may stay so, see Bags.fault.
+-- That way things that lie in each other's way can be sorted out one by one.
+
 -- Put a whole bag from outside into a container of the person. Slot zero of the worn places finds the right one.
 function Moves.lift(e, bag, target, b)
     if target.id == "worn" and b == 0 then return Carried.wear(e, bag) and "lifted" or "hands" end
     if b > Space.count(target) then return "invalid" end
+    local before = Carried.faulty(e)
+    Bags.faulty(bag, before)
     local outside = {id = "worn", slots = {}}
     local failure = place(outside, Luggage.places.right, target, b, bag)
-    return failure or next(outside.slots) and "full" or Carried.fault(e) or "lifted"
+    return failure or next(outside.slots) and "full" or Carried.fault(e, before) or "lifted"
 end
 
 -- Move a thing, or one unit of it, between any two containers. Slot zero leaves the place to the target. A refused move
@@ -50,8 +55,9 @@ function Moves.drop(e, from, a, to, b, one)
     local source, target = Carried.container(e, from), Carried.container(e, to)
     if not source or not target or not source.slots[a] then return "missing" end
     if b > Space.count(target) or source == target and (a == b or b == 0) then return "invalid" end
+    local before = Carried.faulty(e)
     local part = Bags.take(source, a, one)
-    return place(source, a, target, b, part) or Carried.fault(e) or "moved"
+    return place(source, a, target, b, part) or Carried.fault(e, before) or "moved"
 end
 
 return Moves

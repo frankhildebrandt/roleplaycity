@@ -66,7 +66,7 @@ end
 local function belongings(e)
     if not e.pocket then return nil, "pocket" end
     for _, root in ipairs({"pocket", "worn", "locker"}) do
-        local wrong = e[root] and Bags.fault(e[root])
+        local wrong = e[root] and Bags.fault(e[root], true)
         if wrong then return nil, root .. " " .. wrong end
     end
     if not Slots.valid(e.quick) then return nil, "quick" end

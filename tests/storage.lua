@@ -130,6 +130,7 @@ Boxes.each(function(unit)
     stand(anna, 0, 0)
     for _, kind in ipairs(sold) do assert(Fleet.clear(world, kind, unit.bay), unit.id .. " has no room for " .. models[kind].name) end
     assert(Garages[unit.id].name == Units.name(unit), unit.id)
+    assert(math.abs(unit.bay.yaw) <= math.pi and math.abs(math.cos(unit.bay.yaw - unit.yaw) + 1) < 1e-9, unit.id)
 end)
 print(("%d units, %d of them garages and %d containers"):format(count, boxes, #Containers[1].units))
 

@@ -109,7 +109,9 @@ function Server:receive(id, channel, data)
                 self.packages:receive(self, player, data:sub(8))
             end
         elseif data:sub(1, 10) == "app admin " then
-            if self.admin and #data <= 66 then self.admin.receive(self, player, data:sub(11)) end
+            -- Only the description of an article takes more than a short line.
+            local most = data:sub(11, 16) == "goods " and Protocol.serviceLimit or 66
+            if self.admin and #data <= most then self.admin.receive(self, player, data:sub(11)) end
         elseif sim.service and #data <= Protocol.serviceLimit and data:sub(1, 4) == "app " then
             sim.service:receive(player, data:sub(5))
         elseif #data <= Protocol.stateLimit then
