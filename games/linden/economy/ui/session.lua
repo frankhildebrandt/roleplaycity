@@ -42,12 +42,13 @@ function Session:refresh()
     self.request = "view" .. (self.state and self.state.ground and " " .. self.state.ground.key or "")
 end
 
--- The bags at the feet, as far as the client knows the world around it.
+-- The bags at the feet and the cupboard in front, as far as the client knows the world around it.
 local function surroundings(ui, session)
     local world, player = session.world, session.players[session.id]
     ui.near = world and player and Reach.all(world, player, session.inbox.ground) or {}
+    ui.cupboard = world and player and session.inbox.homes:cupboard(world, player) ~= nil
     local open = ui.state and ui.state.ground
-    if not open then return end
+    if not open or ui.cupboard and open.id == "cupboard" then return end
     for _, item in ipairs(ui.near) do
         if item.key == open.key then return end
     end

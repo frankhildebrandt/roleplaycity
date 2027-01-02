@@ -197,7 +197,7 @@ local function request(exchange, player, here, data)
     local bill = action:match("^fine (%d+)$")
     if bill then return fine(exchange, player, draft, bill) end
     if action:sub(1, 5) == "haul " then
-        return require("games.linden.ownership.service").haul(exchange, player, action, draft, commit)
+        return require("games.linden.ownership.service").haul(exchange, player, action, draft)
     end
     if action:sub(1, 5) == "deal " then
         return require("games.linden.ownership.sale").accept(exchange, player, action, draft, commit)
@@ -206,11 +206,12 @@ local function request(exchange, player, here, data)
     if action:sub(1,5) == "rent " then
         return require("games.linden.klint.rental.service").request(exchange.sim, player, action, draft, commit)
     end
+    if action:sub(1, 5) == "home " then return exchange.tenancy:pay(player, action, draft) end
     if action:sub(1, 4) == "car " then
         return require("games.linden.ownership.service").buy(exchange, player, action, draft, commit)
     end
     if action:sub(1, 7) == "redeem " then
-        return require("games.linden.ownership.service").redeem(exchange, player, action, draft, commit)
+        return require("games.linden.ownership.service").redeem(exchange, player, action, draft)
     end
     if (action == "draw" or action:match("^quick ")) and Actions.handsBusy(player, true) then return "busy" end
     local handled = equipment(exchange, player, action)

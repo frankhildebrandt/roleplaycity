@@ -237,6 +237,36 @@ assert(layout().group.bag.key == pack.key)
 click(layout().places.pocket)
 drag(field("water"), layout().places[pack.key])
 assert(not field("water") and not f.sim.players[1].economy.pocket.slots[1])
+-- Somebody else moves things in the open bag. What was about to happen to the old field does not happen to the new one.
+click(layout().places[pack.key])
+step()
+local px, pz = peer.x, peer.z
+peer.x, peer.z = me.x, me.z
+f.sim.interest:update(peer)
+local function shuffle(to)
+    f:action(peer, "view " .. pack.key, "ready")
+    local state = inbox.economy.state
+    f:action(peer, ("drop %s %s %d"):format(Kit.at(state.ground, "water"), pack.key, to), "moved",
+        peer.economy.revision .. "." .. state.groundRevision)
+    assert(inbox.economy.state.ground.slots[to], "The bag on the screen is old")
+end
+right(field("water"))
+assert(editor.inventory.menu)
+shuffle(40)
+step()
+assert(not editor.inventory.menu)
+local from, to = field("water"), layout().places.pocket
+step({x = from.cx, y = from.cy, hold = true})
+step({x = to.cx, y = to.cy, hold = true, move = true})
+assert(editor.inventory.drag.moved)
+shuffle(1)
+session.sent = nil
+step({x = to.cx, y = to.cy, move = true})
+step()
+assert(not editor.inventory.drag and not session.sent and field("water"))
+peer.x, peer.z = px, pz
+f.sim.interest:update(peer)
+click(layout().places.pocket)
 right(layout().places[pack.key])
 command("Aufheben")
 pack = Kit.worn(me.economy, "back")

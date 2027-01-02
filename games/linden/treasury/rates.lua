@@ -5,6 +5,7 @@ local Errands = require("games.linden.errands.terms")
 local Impound = require("games.linden.ownership.impound")
 local Money = require("games.linden.economy.money")
 local Offences = require("games.linden.records.offences")
+local Rent = require("games.linden.tenancy.rent")
 local Tax = require("games.linden.treasury.tax")
 local Transfer = require("games.linden.berth.transfer")
 local Rates = {list = {}, byID = {}, leap = 2}
@@ -26,6 +27,10 @@ add("Stadt", "tax", "Abgabe auf Verkäufe von Betrieben", Tax, "sales", 0, 50, "
 add("Stadt", "haul.base", "Überführung, Grundpreis", Transfer.fee, "base", 0, 100000)
 add("Stadt", "haul.far", "Überführung, je Kilometer", Transfer.fee, "kilometre", 0, 50000)
 add("Stadt", "haul.ferry", "Überführung, Fähre", Transfer.fee, "ferry", 0, 100000)
+add("Miete für 30 Tage", "rent.basic", "Grundbetrag je Wohnung", Rent, "basic", 0, 100000)
+for _, entry in ipairs({{"slum", "sehr einfach"}, {"arm", "einfach"}, {"mittel", "mittel"}, {"gehoben", "gehoben"}, {"reich", "luxuriös"}}) do
+    add("Miete für 30 Tage", "rent." .. entry[1], "Je Quadratmeter, " .. entry[2], Rent, entry[1], 0, 10000)
+end
 for _, reason in ipairs(Impound.reasons) do
     add("Abschlepphof", "tow." .. reason.id, reason.name, reason, "fee", 0, 200000)
 end
