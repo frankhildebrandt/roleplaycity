@@ -296,9 +296,13 @@ function Service.step(exchange, player)
             exchange.send(player.id, "econ note " .. note)
         end)
     end
-    if transition == "awake" then Wounds.wake(player) end
-    if transition then Recovery[transition](exchange, player, cause) end
-    if transition == "awake" then keys(exchange, player) end
+    if transition == "awake" then
+        Wounds.wake(player)
+        Recovery.awake(exchange, player)
+        keys(exchange, player)
+    elseif transition then
+        Recovery.asleep(exchange, player, cause)
+    end
     Wounds.heal(player)
     player.state.influence = Wounds.visible(player) or Influence.visible(e)
     if e.online >= Money.interval then salary(exchange, player) end

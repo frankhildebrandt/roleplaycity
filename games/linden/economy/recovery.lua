@@ -70,8 +70,9 @@ end
 -- Somebody who left while unconscious comes back to the same countdown. An older profile does not tell what caused it.
 function Recovery.resume(player)
     local rest = player.economy.rest
-    local served = rest > Needs.recovery
-    player.faint = player.faint or {served = served, lying = served and Needs.rescue - rest or 0}
+    local faint = player.faint or {served = rest > Needs.recovery}
+    faint.lying = faint.served and Needs.rescue - rest or 0
+    player.faint = faint
 end
 
 -- Replicate only the existing prone pose. The countdown and its cause belong to the owner. It leaves the clinic time

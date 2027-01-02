@@ -1,5 +1,6 @@
 -- The end of a figure and the one that comes after it. `player.dead` names the cause and the time. Such a figure never
 -- plays again: its record is put aside, and the account goes on with a new figure that inherits nothing.
+local Economy = require("games.linden.economy.record")
 local Lineage = require("games.linden.character.lineage")
 local Succession = {causes = {consent = true, wound = true}}
 
@@ -23,9 +24,11 @@ function Succession.label(record)
 end
 
 -- Turn somebody who has just been spawned into the next figure of the account. Number, money, things, cars, job and
--- tattoos stay behind. `player.former` is whom this figure follows, until the server has settled what remains.
+-- tattoos stay behind. Only the count of bookings goes on, because it tells for an account whether a sale was paid.
+-- `player.former` is whom this figure follows, until the server has settled what remains.
 function Succession.follow(player, former)
     Lineage.follow(player, former)
+    player.economy.revision = Economy.next(former.economy)
     player.created, player.former = false, former
 end
 

@@ -67,7 +67,7 @@ Wer einen Bescheid ausgestellt hat, kann ihn zurücknehmen, solange er nicht bez
 
 Es gibt immer nur einen offenen Entwurf. Er bleibt liegen, bis du ihn speicherst oder verwirfst oder der Dienst endet. Hat inzwischen jemand anderes gespeichert, fragt das Tablet nach, bevor deine Fassung die andere ersetzt.
 
-Akten überdauern einen Neustart nur mit einer [Datenbank](betrieb.md#datenbank). Beginnt jemand mit einer neuen Figur, verschwinden die Einträge, die sie betreffen, ihre Merkmale und Bescheide. Aus der Liste der Beteiligten fällt sie heraus.
+Akten überdauern einen Neustart nur mit einer [Datenbank](betrieb.md#datenbank). Nach einem [einmaligen Neuanfang](charaktere.md#einmaliger-neuanfang) verschwinden die Einträge, die die alte Figur betreffen, ihre Merkmale und Bescheide. Aus der Liste der Beteiligten fällt sie heraus. Nach einem [Tod](charaktertod.md) bleibt alles erhalten.
 
 Was die Polizei auf der Straße tut, steht unter [Polizeiarbeit](polizeiarbeit.md).
 

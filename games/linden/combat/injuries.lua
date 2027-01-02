@@ -1,6 +1,5 @@
 -- The injuries of a figure as text for its profile: pairs of a name and a value in the order below, and only what there is.
 -- Nothing in here passes while somebody is away, so every time is the one that was left.
-local Needs = require("games.linden.economy.needs")
 local Injuries = {most = 999999}
 local causes = {wound = true, overdose = true, hunger = true}
 
@@ -54,12 +53,6 @@ function Injuries.encode(player)
     return #words > 0 and table.concat(words, " ") or nil, wrong
 end
 
--- Whoever left unconscious comes back to the same countdown.
-local function resume(player)
-    local faint, rest = player.faint, player.economy.rest
-    if faint then faint.lying = faint.served and math.max(0, Needs.rescue - rest) or 0 end
-end
-
 -- Read the text back into a player whose needs are already known. Whoever checks it encodes it again.
 function Injuries.decode(player, text)
     for name, value in text:gmatch("(%l+) (%S+)") do
@@ -71,7 +64,6 @@ function Injuries.decode(player, text)
         owner[key or name] = kind.read(value)
     end
     if player.wounds or player.faint and player.faint.cause == "wound" then player.injury = player.injury or {} end
-    resume(player)
     return (not player.relief or works(player.relief)) and (not player.remedy or works(player.remedy))
 end
 

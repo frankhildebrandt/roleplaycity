@@ -4,7 +4,9 @@ local Field = require("games.linden.devices.field")
 local Office = require("games.linden.fate.office")
 local Panel = require("games.linden.ui.panel")
 local Text = require("games.linden.social.text")
-local Figures = {shown = 4, entries = 6, wait = 0.3}
+local typed = require("games.linden.ui.typed")
+-- "shown" is how many figures or entries stand on the screen at once.
+local Figures = {shown = 4, wait = 0.3}
 local paper, soft, mint, amber = 0xfff9ee, 0xaac0c2, 0x91e2c6, 0xffc399
 local states = {[0] = "", "Permadeath", "Verstorben"}
 local deeds = {flagged = "Flag gesetzt", lifted = "Flag entfernt", died = "Verstorben"}
@@ -18,8 +20,9 @@ local function state(ui, view)
     return ui.figures
 end
 
+-- Ask for the figures that fit the search, or only for the one whose page is open.
 local function ask(ui, self)
-    self.asked, self.due = Text.trim(self.search.value) or "", nil
+    self.asked, self.due = self.person and self.person.number or Text.trim(self.search.value) or "", nil
     ui.hud:send("fate find " .. self.asked)
 end
 
@@ -42,8 +45,18 @@ local function renew(self)
     for _, person in ipairs(data and data.rows or {}) do
         if self.person and person.number == self.person.number then self.person = person end
     end
-    self.index = math.max(1, math.min(self.index, data and self.page == "list" and #data.rows or self.index))
 end
+
+-- Keys and wheel choose one of so many entries. Behind the last one comes the first.
+local function move(self, count)
+    local wheel, by = input.wheel(), 0
+    if typed(key.up) or wheel > 0 then by = -1 elseif typed(key.down) or wheel < 0 then by = 1 end
+    if by ~= 0 then self.note = nil end
+    self.index = (math.min(self.index, count) - 1 + by) % math.max(1, count) + 1
+end
+
+-- The first entry on the screen, so that the chosen one is always visible.
+local function top(self, count) return math.max(1, math.min(self.index, count) - Figures.shown + 1) end
 
 -- A verdict of the server ends the wait for it. After a change the list is asked for again.
 local function settle(ui, self)
@@ -64,7 +77,7 @@ end
 local function back(self)
     if self.confirm then self.confirm = nil return true end
     if self.page == "list" then return false end
-    self.page, self.person, self.index, self.note = "list", nil, 1, nil
+    self.page, self.person, self.index, self.note, self.due = "list", nil, 1, nil, clock.now()
     return true
 end
 
@@ -74,7 +87,6 @@ function Figures.back(ui)
 end
 
 local function choose(self, person)
-    if not person then return end
     self.page, self.person, self.reason, self.note, self.confirm = "person", person, Field.new(Office.reason), nil, nil
 end
 
@@ -90,21 +102,21 @@ end
 
 local pages = {}
 
+-- The line below the figures leads to the log. Enter never opens what an older search has found.
 function pages.list(ui, self, l, hit)
     local data, before = list(self), self.search.value
     local rows = data and data.rows or {}
     local chosen = Field.type(self.search)
     if self.search.value ~= before then self.due, self.index, self.note = clock.now() + Figures.wait, 1, nil end
-    local wheel = input.wheel()
-    if input.pressed(key.up) or wheel > 0 then self.index = self.index - 1 end
-    if input.pressed(key.down) or wheel < 0 then self.index = self.index + 1 end
-    self.index = math.max(1, math.min(self.index, math.max(1, #rows)))
-    local first = math.max(1, self.index - Figures.shown + 1)
+    move(self, #rows + 1)
+    local first = top(self, #rows)
     for i = 1, Figures.shown do
         if hit(l.rows[i + 1]) and rows[first + i - 1] then return choose(self, rows[first + i - 1]) end
     end
     if hit(l.rows[6]) then return read(ui, self, 0) end
-    if chosen or hit(l.next) then choose(self, rows[self.index]) end
+    if not (chosen or hit(l.next)) or not data then return end
+    if self.due then return ask(ui, self) end
+    if rows[self.index] then choose(self, rows[self.index]) else read(ui, self, 0) end
 end
 
 function pages.person(ui, self, l, hit)
@@ -115,11 +127,13 @@ function pages.person(ui, self, l, hit)
 end
 
 function pages.log(ui, self, l, hit)
-    local data, wheel = log(self), input.wheel()
+    local data = log(self)
     if not data then return end
-    if input.pressed(key.up) or wheel > 0 then self.index = self.index - 1 end
-    if input.pressed(key.down) or wheel < 0 then self.index = self.index + 1 end
-    self.index = math.max(1, math.min(self.index, math.max(1, #data.rows - Figures.entries + 1)))
+    move(self, #data.rows)
+    local first = top(self, #data.rows)
+    for i = 1, Figures.shown do
+        if hit(l.rows[i]) and data.rows[first + i - 1] then self.index = first + i - 1 end
+    end
     if data.count == 1 and (input.pressed(key.enter) or hit(l.next)) then read(ui, self, data.rows[#data.rows].id) end
 end
 
@@ -140,90 +154,113 @@ local draw = {}
 local function row(ui, l, i, title, detail, value, color, selected)
     local r, fonts, small = l.rows[i], ui.hud.fonts, l.small
     local pad, size = small and 10 or 16, small and 14 or 17
-    local dy = detail and detail ~= "" and r.h >= 34 and (small and 8 or 11) or 0
+    local dy = detail and r.h >= 30 and (small and 8 or 11) or 0
     Panel.row(r, selected)
     Panel.label(fonts.bold, title, r.x + pad, r.cy - dy, size, paper, (r.w - 2 * pad) * (value and 0.66 or 1))
     if dy > 0 then Panel.label(fonts.body, detail, r.x + pad, r.cy + dy, size - 2, soft, r.w - 2 * pad) end
     if value then Panel.label(fonts.bold, value, r.x + r.w - pad, r.cy - dy, size - 1, color, (r.w - 2 * pad) * 0.32, "right") end
 end
 
-local function typed(ui, l, i, field, hint)
-    local caret = clock.now() % 1 < 0.6 and "|" or ""
-    local r, fonts, size = l.rows[i], ui.hud.fonts, l.small and 14 or 17
-    Panel.row(r, true)
-    local room, lines = r.w - 2 * (l.small and 10 or 16), nil
-    lines = Text.wrap(field.value .. caret, fonts.body, size, room)
-    if field.value == "" then lines = {caret .. hint} end
-    -- Two lines fit, and the last ones show where the next letter appears.
-    local shown = r.h >= 40 and math.min(2, #lines) or 1
+-- The field that takes the keys, from one row to another. Of a text that is too long the last lines stay.
+local function entry(ui, l, from, to, field, hint)
+    local head, last, font = l.rows[from], l.rows[to], ui.hud.fonts.body
+    local size, pad = l.small and 14 or 17, l.small and 10 or 16
+    local area = Panel.rect(head.x, head.y, head.w, last.y + last.h - head.y)
+    local x, room, step = area.x + pad, area.w - 2 * pad, size + 3
+    local lines = Text.wrap(field.value, font, size, room)
+    local shown = math.max(1, math.min(#lines, math.floor((area.y + area.h - head.cy) / step)))
+    Panel.row(area, true)
     for n = 1, shown do
-        local cy = r.cy + (n - (shown + 1) / 2) * (size + 3)
-        Panel.label(fonts.body, lines[#lines - shown + n], r.x + (r.w - room) / 2, cy, size, field.value == "" and soft or paper, room)
+        Panel.label(font, lines[#lines - shown + n] or "", x, head.cy + (n - 1) * step, size, paper, room)
+    end
+    if #lines == 0 then Panel.label(font, hint, x + 5, head.cy, size, soft, room - 5) end
+    local caret = x + font:width(lines[#lines] or "", size, 0)
+    if clock.now() % 1 < 0.6 then
+        overlay.rect(caret + 1, head.cy + (shown - 1) * step - size / 2, 1.5, size, 0, mint)
     end
 end
 
-local function message(ui, l, i, text)
-    Panel.label(ui.hud.fonts.body, text, l.rows[i].x, l.rows[i].cy, l.small and 14 or 16, soft, l.rows[i].w)
+-- Running text from one row to another. A part is a text and its color. Long text gets smaller instead of losing its end.
+local function paragraph(ui, l, from, to, ...)
+    local font, y = ui.hud.fonts.body, l.rows[from].y
+    local room, size, lines = l.rows[to].y + l.rows[to].h - y, l.small and 15 or 18, nil
+    repeat
+        size, lines = size - 1, {}
+        for _, part in ipairs({...}) do
+            for _, line in ipairs(Text.wrap(part[1], font, size, l.size)) do lines[#lines + 1] = {line, part[2]} end
+        end
+    until #lines * (size + 4) <= room or size <= 10
+    for i, line in ipairs(lines) do
+        Panel.label(font, line[1], l.x, y + (i - 0.5) * (size + 4), size, line[2], l.size)
+    end
+end
+
+local function about(person)
+    return ("%s  ·  %s%s"):format(person.number, person.account, person.here and "  ·  online" or "")
 end
 
 function draw.list(ui, self, l)
-    typed(ui, l, 1, self.search, "Name, Nummer oder Konto")
+    entry(ui, l, 1, 1, self.search, "Name, Nummer oder Konto")
     local data = list(self)
     local rows = data and data.rows or {}
-    local first = math.max(1, self.index - Figures.shown + 1)
+    local first = top(self, #rows)
     for i = 1, Figures.shown do
         local person = rows[first + i - 1]
         if person then
-            row(ui, l, i + 1, person.name, ("%s  ·  %s%s"):format(person.number, person.account, person.here and "  ·  online" or ""),
-                states[person.state], person.state == 1 and amber or soft, first + i - 1 == self.index)
+            row(ui, l, i + 1, person.name, about(person), states[person.state], person.state == 1 and amber or soft,
+                first + i - 1 == self.index)
         end
     end
-    if data and #rows == 0 then message(ui, l, 2, "Niemand gefunden.") end
-    row(ui, l, 6, "Protokoll aller Flags und Todesfälle", nil, "Öffnen", mint)
-    local hint = data and ("%d von %d  ·  Pfeile wählen, Eingabe öffnet"):format(#rows > 0 and self.index or 0, data.count)
-    return hint or "Suche läuft ...", "Auswählen", #rows > 0
+    if data and #rows == 0 then paragraph(ui, l, 2, 2, {"Niemand gefunden.", soft}) end
+    row(ui, l, 6, "Protokoll aller Flags und Todesfälle", nil, "Ansehen", mint, data ~= nil and self.index > #rows)
+    if not data or self.due then return "Suche läuft ...", "Öffnen", false end
+    return ("%d gefunden  ·  Pfeile wählen, Enter öffnet"):format(data.count), "Öffnen", true
+end
+
+-- What the log says about a figure.
+local function history(person)
+    if person.at == 0 then return "Kein Flag. Diese Figur kann nur auf Wunsch ihres Spielers sterben." end
+    if person.state == 2 then return ("Verstorben am %s Uhr"):format(date(person.at)) end
+    return ("Flag %s von %s, %s:"):format(person.state == 1 and "gesetzt" or "entfernt", person.author, date(person.at))
 end
 
 function draw.person(ui, self, l)
     local person = self.person
-    row(ui, l, 1, person.name, ("%s  ·  %s%s"):format(person.number, person.account, person.here and "  ·  online" or ""),
-        states[person.state], person.state == 1 and amber or soft)
-    if person.at == 0 then
-        message(ui, l, 2, "Kein Flag. Diese Figur kann nur auf Wunsch ihres Spielers sterben.")
-    else
-        local verb = person.state == 2 and "Verstorben" or person.state == 1 and "Gesetzt" or "Zuletzt entfernt"
-        local by = person.state == 2 and "" or " von " .. person.author
-        message(ui, l, 2, ("%s%s am %s Uhr"):format(verb, by, date(person.at)))
-        local lines = Text.wrap(person.reason, ui.hud.fonts.body, l.small and 14 or 16, l.size)
-        for i = 1, math.min(2, #lines) do message(ui, l, 2 + i, lines[i]) end
-    end
-    if person.state == 2 then return "Die Entscheidung lässt sich nicht zurücknehmen.", "", false end
-    typed(ui, l, 5, self.reason, "Begründung")
-    message(ui, l, 6, person.state == 1 and "Ohne Flag endet jede Verletzung wieder mit dem Aufwachen."
-        or "Mit Flag stirbt die Figur, wenn die Klinik im Dienst ist und zehn Minuten nicht hilft.")
+    row(ui, l, 1, person.name, about(person), states[person.state], person.state == 1 and amber or soft)
+    paragraph(ui, l, 2, 3, {history(person), soft}, {person.reason, paper})
+    if person.state == 2 then return "Der Tod lässt sich nicht zurücknehmen.", "" end
+    entry(ui, l, 4, 5, self.reason, "Begründung")
+    paragraph(ui, l, 6, 6, {person.state == 1 and "Ohne Flag endet jede Verletzung wieder mit dem Aufwachen."
+        or "Mit Flag stirbt die Figur an einer Verletzung, wenn die Klinik im Dienst ist und zehn Minuten nicht hilft.", soft})
     local left = Office.reason - Text.length(self.reason.value)
     local action = person.state == 1 and "Flag entfernen" or "Flag setzen"
     if self.confirm then return action .. "? Die Person erfährt davon.", "Ja, " .. action, true end
     return self.pending and "Warte auf den Server ..." or ("Noch %d Zeichen"):format(left), action, not self.pending
 end
 
+-- Below the entries stands all about the chosen one.
 function draw.log(ui, self, l)
     local data = log(self)
-    for i = 1, Figures.entries do
-        local entry = data and data.rows[self.index + i - 1]
-        if entry then
-            local about = entry.deed == "died" and (causes[entry.cause] or "") or entry.author .. ": " .. entry.reason
-            row(ui, l, i, entry.person .. "  ·  " .. deeds[entry.deed], date(entry.at) .. "  ·  " .. about)
-        end
+    if not data then return "Protokoll wird geladen ...", "" end
+    if #data.rows == 0 then
+        paragraph(ui, l, 1, 1, {"Noch keine Einträge.", soft})
+        return "", ""
     end
-    if data and #data.rows == 0 then message(ui, l, 1, "Noch keine Einträge.") end
-    local more = data ~= nil and data.count == 1
-    return data and "Pfeile blättern" or "Protokoll wird geladen ...", "Ältere", more
+    local first = top(self, #data.rows)
+    for i = 1, Figures.shown do
+        local item = data.rows[first + i - 1]
+        if item then row(ui, l, i, item.person, date(item.at), deeds[item.deed], soft, first + i - 1 == self.index) end
+    end
+    local chosen = data.rows[math.min(self.index, #data.rows)]
+    if chosen.deed == "died" then paragraph(ui, l, 5, 6, {"Ursache: " .. (causes[chosen.cause] or "unbekannt"), paper})
+    else paragraph(ui, l, 5, 6, {("Von %s, Konto %s:"):format(chosen.author, chosen.account), soft}, {chosen.reason, paper}) end
+    if data.count == 0 then return "Pfeile wählen", "" end
+    return "Pfeile wählen, Enter zeigt ältere", "Ältere", true
 end
 
 function Figures.draw(ui, l, tabs, page, view)
     local self, fonts = state(ui, view), ui.hud.fonts
-    Panel.draw(l, fonts, "Figuren", "F5  ·  Projektleitung", tabs, page)
+    Panel.draw(l, fonts, "Figuren", "F5  ·  Leitung", tabs, page)
     local hint, action, ready = draw[self.page](ui, self, l)
     local note = self.note
     Panel.label(fonts.body, note and note.text or hint, l.x, l.note, l.small and 13 or 16,

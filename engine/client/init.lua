@@ -374,7 +374,7 @@ function Client:render(time, capture)
         self.hud:present(self.style.view(self), time)
     end
     if self.pause and (player or self.pause.asked) then self.pause:render(self) end
-    if player and not photo and self.hud and self.hud.notice then
+    if player and not photo and self.hud and self.hud.notice and not (self.pause and self.pause.asked) then
         self.hud:notice(inbox, editing and self.editor, player)
         if self.photos and not self.hud.device and not editing and not paused then self.photos:notice() end
     end

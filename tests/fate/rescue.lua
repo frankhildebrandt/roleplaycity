@@ -30,7 +30,8 @@ local function doom(s)
     assert(s.ben.faint.doomed)
 end
 
--- First aid that the police has begun in time holds the death like the defibrillator. Stopping it does not.
+-- First aid that the police has begun in time holds the death like the defibrillator, also if the clinic comes on duty
+-- meanwhile. Stopping it does not.
 local function police(stop)
     local s = new()
     doom(s)
@@ -40,6 +41,7 @@ local function police(stop)
     s:accepted(s.officer, "aid 3")
     s:run(7)
     assert(not s.ben.dead and s.ben.economy.rest == 1)
+    Scene.shift(s.doctor, 7)
     if stop then s.police:stop(s.officer) end
     s:run(2)
     assert(stop and s.ben.dead or not stop and not s.ben.dead and s.ben.economy.rest == 0)
@@ -89,6 +91,7 @@ local litter = world.litters:of(car)
 behind(5)
 world.litters:release(litter)
 s:run(.1)
+for _ = 1, 590 do world.litters:step(1) end
 s:put(ben, litter.x, litter.z - 1.3)
 doom(s)
 s.f:send(ben, "fate end ask")

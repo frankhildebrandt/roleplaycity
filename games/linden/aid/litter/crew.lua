@@ -129,7 +129,7 @@ function Crew:lay(litter, player)
     state.bed, state.lift, player.vertical, player.down, state.impact = litter.bed.id, nil, nil, nil, nil
     state.activity, state.remaining, state.emote, state.wave = nil, nil, nil, 0
     if player.economy.rest == 0 then state.ragdoll = nil end
-    litter.patient, player.speed, player.move = player, 0, nil
+    litter.patient, litter.idle, player.speed, player.move = player, 0, 0, nil
     self:carry(litter)
     report(self, litter)
     return true
@@ -226,9 +226,9 @@ local function remember(self, litter, often)
     end
 end
 
--- Nobody pushes the stretcher, and nobody who could get up lies on it. Returns whether that has lasted too long.
+-- A stretcher that stands around without anybody who could still get up from it. Returns whether that has lasted too long.
 local function forgotten(litter, dt, limit)
-    if litter.pusher or litter.patient and not litter.patient.dead then return false end
+    if litter.stage ~= "free" or litter.patient and not litter.patient.dead then return false end
     litter.idle = (litter.idle or 0) + dt
     return litter.idle > limit
 end
@@ -262,7 +262,7 @@ local function advance(self, litter, dt, often)
         self:carry(litter)
         remember(self, litter, often)
         if forgotten(litter, dt, patience) then self:rise(litter.patient) end
-    elseif litter.stage == "free" and forgotten(litter, dt, car and patience or orphan) then
+    elseif forgotten(litter, dt, car and patience or orphan) then
         forget(self, litter)
     end
 end

@@ -15,7 +15,7 @@ local function row(self, phone)
         last and ("%.0f"):format(last.at) or 0, last and last.author or "", last and last.reason or "", phone.name)
 end
 
-local requests, changes = {}, {}
+local requests = {}
 
 -- Flagged figures come first, then the others by name.
 function requests.find(self, player, query)
@@ -63,8 +63,8 @@ local function decide(self, player, data, deed)
     self.send(player.id, "fate done " .. deed)
 end
 
-function changes.flag(self, player, data) return decide(self, player, data, "flagged") end
-function changes.lift(self, player, data) return decide(self, player, data, "lifted") end
+function requests.flag(self, player, data) return decide(self, player, data, "flagged") end
+function requests.lift(self, player, data) return decide(self, player, data, "lifted") end
 
 local function afford(self, player)
     local tick = self.sim.tick
@@ -75,7 +75,7 @@ end
 
 function Office.receive(self, player, data)
     local verb, detail = data:match("^(%l+) ?(.*)$")
-    local handler = requests[verb] or changes[verb]
+    local handler = requests[verb]
     if not handler then return end
     local reason = "rights"
     if Permissions.allows(player, "permadeath") then
