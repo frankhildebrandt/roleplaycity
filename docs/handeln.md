@@ -19,7 +19,7 @@ Was du bei dir trägst, kannst du anderen auf zwei Wegen geben. Beim **Handeln**
 
 Jede Änderung hebt beide Bestätigungen auf. Geänderte Zeilen leuchten orange, und **Bestätigen** ist danach eine Sekunde gesperrt. So kann niemand im letzten Moment etwas austauschen. Eine Seite darf leer bleiben, dann ist es ein Geschenk. Auf jede Seite passen zwölf Zeilen. Hat jemand keinen Platz für alles, sagt das Fenster, wessen Taschen voll sind.
 
-Der Handel endet ohne Tausch, wenn sich jemand entfernt, ein Auto besteigt, bewusstlos wird, gefesselt wird oder die Verbindung verliert. Geld auf dem Bankkonto und Sachen im Schließfach gehören nicht dazu. Überweisungen gehen über die [Bank](wirtschaft.md#geld-und-zahlungen).
+Der Handel endet ohne Tausch, wenn sich jemand entfernt, ein Auto besteigt, bewusstlos wird, gefesselt wird oder die Verbindung verliert. Geld auf dem Bankkonto und Sachen in Schließfach, Schrank oder [Lager](lager.md) gehören nicht dazu. Überweisungen gehen über die [Bank](wirtschaft.md#geld-und-zahlungen).
 
 Pistolen behalten ihre Seriennummer. Nach dem Handel nennt das [Register der Polizei](polizeiarbeit.md#register-und-erlaubnisse) die neue Person.
 
