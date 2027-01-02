@@ -53,8 +53,8 @@ local function cue(beats)
 end
 
 -- Turn the description of a dance into a gesture that loops. The left side repeats the right one "shift" beats later
--- unless it has steps or keys of its own. Without keys the arms hang as they do in a standing figure. "move" sets the
--- body at a beat within the loop. Lifting the arms takes "span" seconds and lowering them "release" seconds.
+-- unless it has steps or keys of its own. "steps" and "arms" can name another "shift". Without keys the arms hang as
+-- they do in a standing figure. "move" sets the body at a beat within the loop. Lifting the arms takes "span" seconds and lowering them "release" seconds.
 -- "form" names the posture of the dance, see dancing/forms.lua. A link between two dances has "from" and "to" instead
 -- and plays its beats a single time.
 function Routine.new(data)
@@ -69,7 +69,7 @@ function Routine.new(data)
     if arms then routine.left = hand(arms.left or arms, arms.left and 0 or arms.shift or shift, beats, data.flow) end
     local steps = data.steps
     if steps then
-        routine.feet = {feet(steps.left or steps, steps.left and 0 or shift, beats), feet(steps, 0, beats)}
+        routine.feet = {feet(steps.left or steps, steps.left and 0 or steps.shift or shift, beats), feet(steps, 0, beats)}
         routine.reach = reach(routine.feet)
         for _, step in ipairs(steps) do routine.pivot = routine.pivot or step.axis ~= nil end
     end

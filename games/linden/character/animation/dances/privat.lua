@@ -1,12 +1,12 @@
 local Arms = require("games.linden.character.animation.dances.arms")
 local Rhythm = require("games.linden.character.animation.dances.rhythm")
 local Routine = require("games.linden.character.animation.dances.routine")
-local sway, rock, hit, between = Rhythm.sway, Rhythm.rock, Rhythm.hit, Rhythm.between
+local sway, rock, hit, between, awake = Rhythm.sway, Rhythm.rock, Rhythm.hit, Rhythm.between, Rhythm.awake
 
 -- Close, intimate hand goals kept safely clear of the trunk and head on both rigs and all body builds.
 local flankLow = {"upperarm_r", 0.30, -0.34, 0.16, fingers = {0.28, -0.88, 0.38}, palm = {-0.88, -0.18, 0.44}, elbow = {0.5, 0.1, -0.9},
                   wide = {0.36, -0.32, 0.20, 0.8}}
-local flankMid = {"upperarm_r", 0.32, -0.16, 0.20, fingers = {0.18, -0.62, 0.76}, palm = {-0.88, -0.22, 0.42}, elbow = {0.55, -0.3, -0.8},
+local flankMid = {"upperarm_r", 0.32, -0.16, 0.20, fingers = {0.18, -0.54, 0.82}, palm = {-0.88, -0.22, 0.42}, elbow = {0.55, -0.3, -0.8},
                   wide = {0.38, -0.14, 0.24, 0.8}}
 local invite = {"upperarm_r", 0.18, -0.06, 0.36, fingers = {-0.18, 0.28, 0.94}, palm = {-0.75, 0.42, -0.50}, elbow = {0.6, -0.85, -0.2},
                 wide = {0.24, -0.04, 0.40, 0.9}}
@@ -36,7 +36,7 @@ local leanIn = Routine.new{
         p.chest, p.twist, p.lean = -0.14 * side, 0.12 * side, 0.08 * side
         p.pitch = -0.04 - 0.14 * near
         p.yaw, p.roll = 0.12 * side, 0.06 * side
-        p.smile, p.brow, p.squint = 0.36, 0.14, 0.16
+        p.smile, p.brow, p.squint = 0.36, 0.14 + awake(beat), 0.16
     end,
 }
 
@@ -55,7 +55,7 @@ local hipCradle = Routine.new{
         p.dip, p.bow = 0.046 + 0.016 * hit(beat, 0.2), 0.07
         p.chest, p.twist, p.lean = -0.18 * sway(beat, 4, 0.4), 0.14 * side, 0.10 * side
         p.pitch, p.yaw, p.roll = -0.10, 0.14 * side, 0.06 * side
-        p.smile, p.brow, p.squint = 0.38, 0.14, 0.18
+        p.smile, p.brow, p.squint = 0.38, 0.14 + awake(beat), 0.18
     end,
 }
 
@@ -77,7 +77,7 @@ local gazeDraw = Routine.new{
         p.bow = 0.06 + 0.10 * draw
         p.chest, p.twist, p.lean = -0.16 * side, 0.12 * side, 0.08 * side
         p.pitch, p.yaw, p.roll = -0.12 - 0.06 * draw, 0.16 * side, 0.07 * side
-        p.smile, p.brow, p.squint = 0.40, 0.16, 0.18
+        p.smile, p.brow, p.squint = 0.40, 0.16 + awake(beat), 0.18
     end,
 }
 
@@ -101,7 +101,7 @@ local waistTrace = Routine.new{
         p.bow = 0.05 - 0.12 * up
         p.chest, p.lean = -0.18 * sway(beat, 4, 0.3), 0.10 * side
         p.pitch, p.yaw, p.roll = -0.06 + 0.10 * up, 0.14 * side, 0.05 * side
-        p.smile, p.brow = 0.38, 0.15
+        p.smile, p.brow = 0.38, 0.15 + awake(beat)
     end,
 }
 
@@ -130,7 +130,7 @@ local lowHold = Routine.new{
         p.chest, p.twist, p.lean = -0.14 * side, 0.12 * side, 0.07 * side
         p.pitch = -0.08 - 0.08 * low
         p.yaw, p.roll = 0.12 * side, 0.05 * side
-        p.smile, p.brow, p.squint = 0.36, 0.14, 0.16
+        p.smile, p.brow, p.squint = 0.36, 0.14 + awake(beat), 0.16
     end,
 }
 
@@ -141,7 +141,7 @@ local whisperArch = Routine.new{
     steps = {
         {0.5, 0.20, 0.06, turn = 0.26, span = 0.9},
         {2.6, 0.20, -0.02, turn = 0.26, heel = 0.20, span = 0.9},
-        {3.7, 0.20, 0.02, turn = 0.26, span = 0.8},
+        {3.5, 0.20, 0.02, turn = 0.26, span = 0.8},
     },
     arms = {{0.5, flankMid}, {2.4, invite}, {4.8, Arms.side}, {6.8, flankLow}, shift = 2},
     move = function(p, beat)
@@ -154,7 +154,7 @@ local whisperArch = Routine.new{
         p.chest, p.twist, p.lean = -0.16 * side, 0.14 * side, 0.08 * side
         p.pitch = -0.14 * near + 0.14 * back
         p.yaw, p.roll = 0.18 * near - 0.10 * back, 0.14 * near - 0.06 * back
-        p.smile, p.brow, p.squint = 0.40, 0.16, 0.14
+        p.smile, p.brow, p.squint = 0.40, 0.16 + awake(beat), 0.14
     end,
 }
 
@@ -175,7 +175,7 @@ local kneePulse = Routine.new{
         p.tilt = -0.06
         p.chest, p.twist, p.lean = -0.16 * side, 0.12 * side, 0.08 * side
         p.pitch, p.yaw, p.roll = -0.10, 0.12 * side, 0.05 * side
-        p.smile, p.brow, p.squint = 0.34, 0.14, 0.16
+        p.smile, p.brow, p.squint = 0.34, 0.14 + awake(beat), 0.16
     end,
 }
 
@@ -206,7 +206,7 @@ local slowRise = Routine.new{
         p.chest, p.twist, p.lean = -0.14 * side, 0.12 * side, 0.07 * side
         p.pitch = -0.10 * low + 0.14 * tall
         p.yaw, p.roll = 0.14 * side, 0.05 * side
-        p.smile, p.brow = 0.38 + 0.12 * tall, 0.16 + 0.08 * tall
+        p.smile, p.brow = 0.38 + 0.12 * tall, 0.16 + 0.08 * tall + awake(beat)
     end,
 }
 

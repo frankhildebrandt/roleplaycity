@@ -96,7 +96,7 @@ local push = curve(2, {0, -0.22, 0.8, -0.36, 1.6, 0.27})
 -- Push off the floor, the hands travel up in front of the body and open.
 local up = Routine.new{
     id = 45, from = "low", to = "open", label = "Hoch", note = "Aus den Knien zurück in den aufrechten Stand.",
-    beats = 2, span = 0.34, release = 0.40, shape = "loose", trail = 0.05,
+    beats = 2, span = 0.36, release = 0.40, shape = "loose", trail = 0.05,
     steps = {{0.9, 0.13, 0, turn = 0.20, span = 0.6}, left = {{1.8, 0.13, 0, turn = 0.20, span = 0.6}}},
     arms = {{0.6, Arms.fore}, {1.3, Arms.side}, {2, Arms.sideLow}, shift = 0},
     move = function(p, beat)

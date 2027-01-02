@@ -68,6 +68,9 @@ local function steps(f, label, before)
     return grounded
 end
 
+-- Both feet leave the ground only in these dances.
+local jumps = {Pogo = true, Shuffle = true}
+
 -- Watch two full loops. Only jumps leave the ground, and a figure on one leg carries its hips above that foot.
 local function perform(body, size, cut, dance, tempo)
     local f, before, last = start(dancer(body, size, cut), dance.id), {}, nil
@@ -75,7 +78,9 @@ local function perform(body, size, cut, dance, tempo)
     local label, lean, single = ("%s, body %d, size %d"):format(dance.label, body, size), 0, 0
     for frame = 1, math.ceil(2 * dance.period / dt) do
         f:step(dt)
-        if steps(f, label, before) == 1 and frame * dt > 1 then
+        local grounded = steps(f, label, before)
+        assert(grounded > 0 or jumps[dance.label], label .. ": floats")
+        if grounded == 1 and frame * dt > 1 then
             local foot = f.motion.gait.feet[1].planted and "ball_l" or "ball_r"
             lean, single = lean + abs((f:near("pelvis")) - f:near(foot)), single + 1
         end
@@ -185,8 +190,8 @@ local function cross(body, dance, angle)
     local f, before, last = start(dancer(body, 5), dance.id):run(1.5), {}, nil
     local player, pace = f.player, Travel.pace(dance.tempo)
     local label, walked = ("%s on the way, %d degrees"):format(dance.label, math.deg(angle)), 0
-    for frame = 1, 270 do
-        player.speed = frame <= 180 and min(pace, 9 * frame * dt) or 0
+    for frame = 1, 330 do
+        player.speed = frame <= 240 and min(pace, 9 * frame * dt) or 0
         local way = player.speed * dt
         player.x, player.z = player.x - math.sin(angle) * way, player.z - math.cos(angle) * way
         player.distance, player.state.wave = player.distance + way, 2 - (2 - player.state.wave + 2 * dt / dance.period) % 2
@@ -194,7 +199,7 @@ local function cross(body, dance, angle)
         for i, side in ipairs({"l", "r"}) do
             local low, slip, down = f:contact(i)
             assert(low > -0.001 and slip < 0.007, label .. ": foot slides")
-            if down and before[side] == false and frame <= 180 then walked = walked + 1 end
+            if down and before[side] == false and frame <= 240 then walked = walked + 1 end
             before[side] = down
         end
         last = Body.smooth(f, last, dt, label)

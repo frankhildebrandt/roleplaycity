@@ -1,7 +1,7 @@
 local Arms = require("games.linden.character.animation.dances.arms")
 local Rhythm = require("games.linden.character.animation.dances.rhythm")
 local Routine = require("games.linden.character.animation.dances.routine")
-local sway, rock, hit, between = Rhythm.sway, Rhythm.rock, Rhythm.hit, Rhythm.between
+local sway, rock, hit, between, awake = Rhythm.sway, Rhythm.rock, Rhythm.hit, Rhythm.between, Rhythm.awake
 
 -- Shared sensual hand goals kept clear of the torso and head on both rigs and all builds.
 local hipFrame = {"upperarm_r", 0.30, -0.34, 0.14, fingers = {0.32, -0.88, 0.34}, palm = {-0.88, -0.18, 0.42}, elbow = {0.5, 0.1, -0.9},
@@ -67,7 +67,7 @@ local silkWave = Routine.new{
         p.twist, p.lean = 0.12 * side, 0.08 * side
         p.pitch = -0.08 * sink + 0.16 * arch
         p.yaw, p.roll = 0.18 * side, 0.06 * side - 0.06 * arch
-        p.smile, p.brow, p.squint = 0.36 + 0.12 * arch, 0.16 + 0.10 * arch, 0.10
+        p.smile, p.brow, p.squint = 0.36 + 0.12 * arch, 0.16 + 0.10 * arch + awake(beat), 0.10
     end,
 }
 
@@ -130,7 +130,7 @@ local lowBounce = Routine.new{
         p.chest, p.twist = -0.16 * side, 0.14 * side
         p.lean = 0.08 * side
         p.pitch, p.yaw, p.roll = -0.04 * drop + 0.06 * (1 - drop), 0.14 * side, 0.05 * side
-        p.smile, p.brow, p.squint = 0.32, 0.12 + 0.08 * pulse, 0.14
+        p.smile, p.brow, p.squint = 0.32, 0.12 + 0.08 * pulse + awake(beat), 0.14
     end,
 }
 
@@ -155,7 +155,7 @@ local catwalk = Routine.new{
         p.chest, p.twist = -0.22 * side, 0.18 * side
         p.lean = 0.11 * side
         p.pitch, p.yaw, p.roll = 0.06 + 0.06 * hold, 0.22 * side, 0.07 * side
-        p.smile, p.brow = 0.42 + 0.12 * hold, 0.16 + 0.08 * hold
+        p.smile, p.brow = 0.42 + 0.12 * hold, 0.16 + 0.08 * hold + awake(beat)
     end,
 }
 
@@ -214,7 +214,7 @@ local stagePose = Routine.new{
         p.lean = 0.08 * side
         p.pitch = 0.02 + 0.18 * pose
         p.yaw, p.roll = 0.16 * side, 0.05 * side
-        p.smile, p.brow = 0.44 + 0.18 * pose, 0.18 + 0.14 * pose
+        p.smile, p.brow = 0.44 + 0.18 * pose, 0.18 + 0.14 * pose + awake(beat)
     end,
 }
 
@@ -225,14 +225,12 @@ local mirrorPose = Routine.new{
     steps = {
         {0.5, 0.24, 0.02, turn = 0.30, heel = 0.16, span = 0.9},
         {2.5, 0.16, -0.04, turn = 0.24, heel = 0.28, span = 0.9},
-        {4.5, 0.24, 0.02, turn = 0.30, span = 0.9},
-        {6.5, 0.16, 0.04, turn = 0.24, heel = 0.24, span = 0.9},
     },
     arms = {
         {0.5, crown}, {2.5, Arms.side}, {4.5, hipFrame}, {6.5, Arms.sideHigh},
     },
     move = function(p, beat)
-        local side = rock(beat, 8, 2.0)
+        local side = rock(beat, 8, 6.0)
         local turn = sway(beat, 4, 0.4)
         p.transfer, p.sway = 0.72 * side, 0.14 * side
         p.dip = 0.046 + 0.018 * hit(beat, 0.15)
@@ -276,7 +274,7 @@ local kneeArch = Routine.new{
         p.lean = 0.08 * side
         p.pitch = -0.06 * low + 0.16 * lift
         p.yaw, p.roll = 0.16 * side, 0.06 * side
-        p.smile, p.brow = 0.36 + 0.12 * lift, 0.14 + 0.10 * lift
+        p.smile, p.brow = 0.36 + 0.12 * lift, 0.14 + 0.10 * lift + awake(beat)
     end,
 }
 

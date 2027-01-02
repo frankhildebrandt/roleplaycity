@@ -1,7 +1,7 @@
 local Arms = require("games.linden.character.animation.dances.arms")
 local Rhythm = require("games.linden.character.animation.dances.rhythm")
 local Routine = require("games.linden.character.animation.dances.routine")
-local sway, rock, hit, between = Rhythm.sway, Rhythm.rock, Rhythm.hit, Rhythm.between
+local sway, rock, hit, between, awake = Rhythm.sway, Rhythm.rock, Rhythm.hit, Rhythm.between, Rhythm.awake
 
 -- Sultry lounge and burlesque hand goals, keeping safe clearance from torso and head on all body builds.
 local waist = {"upperarm_r", 0.31, -0.32, 0.14, fingers = {0.35, -0.86, 0.36}, palm = {-0.86, -0.20, 0.46}, elbow = {0.5, 0.1, -0.9},
@@ -17,10 +17,8 @@ local velvetStep = Routine.new{
     id = 65, label = "Samtschritt", note = "Langsamer Seitschritt mit weichem Hüftschwung und nachziehenden Armen.",
     form = "open", cue = 4, beats = 8, flow = 0.9, shape = "soft", trail = 0.09,
     steps = {
-        {0.5, 0.26, 0.02, turn = 0.30, span = 1.0},
-        {2.5, 0.14, 0.04, turn = 0.24, heel = 0.26, span = 1.0},
-        {4.5, 0.26, 0.02, turn = 0.30, span = 1.0},
-        {6.5, 0.14, -0.02, turn = 0.24, heel = 0.22, span = 1.0},
+        {0.5, 0.26, 0.02, turn = 0.30, span = 0.9},
+        {2.5, 0.14, 0.04, turn = 0.24, heel = 0.26, span = 0.9},
     },
     arms = {{0.4, drape}, {2.4, Arms.side}, {4.4, waist}, {6.4, Arms.sideLow}},
     move = function(p, beat)
@@ -29,7 +27,7 @@ local velvetStep = Routine.new{
         p.dip, p.bow = 0.050 + 0.020 * hit(beat, 0.2), 0.02 - 0.05 * math.abs(side)
         p.chest, p.twist, p.lean = -0.20 * sway(beat, 8, 5.4), 0.14 * side, 0.12 * side
         p.pitch, p.yaw, p.roll = 0.05, 0.20 * side, 0.07 * side
-        p.smile, p.brow, p.squint = 0.36, 0.14, 0.12
+        p.smile, p.brow, p.squint = 0.36, 0.14 + awake(beat), 0.12
     end,
 }
 
@@ -56,7 +54,7 @@ local fanArms = Routine.new{
         p.bow = 0.04 - 0.18 * bloom
         p.chest, p.twist, p.lean = -0.14 * side, 0.10 * side, 0.07 * side
         p.pitch, p.yaw, p.roll = 0.02 + 0.18 * bloom, 0.14 * side, 0.05 * side
-        p.smile, p.brow = 0.40 + 0.16 * bloom, 0.16 + 0.12 * bloom
+        p.smile, p.brow = 0.40 + 0.16 * bloom, 0.16 + 0.12 * bloom + awake(beat)
     end,
 }
 
@@ -78,7 +76,7 @@ local figureEight = Routine.new{
         p.dip, p.bow = 0.056 + 0.018 * hit(beat, 0.2), 0.02 - 0.04 * eight
         p.chest, p.lean = -0.22 * sway(beat, 4, 0.4), 0.11 * side
         p.pitch, p.yaw, p.roll = 0.04, 0.16 * side, 0.06 * side
-        p.smile, p.brow, p.squint = 0.36, 0.14, 0.14
+        p.smile, p.brow, p.squint = 0.36, 0.14 + awake(beat), 0.14
     end,
 }
 
@@ -88,9 +86,7 @@ local backSway = Routine.new{
     form = "open", cue = 4, beats = 8, flow = 0.85, shape = "soft", trail = 0.07,
     steps = {
         {0.5, 0.20, -0.08, turn = 0.26, heel = 0.24, span = 0.9},
-        {2.8, 0.22, 0.06, turn = 0.28, span = 0.9},
-        {4.5, 0.20, -0.08, turn = 0.26, heel = 0.24, span = 0.9},
-        {6.8, 0.22, 0.06, turn = 0.28, span = 0.9},
+        {2.5, 0.22, 0.06, turn = 0.28, span = 0.9},
     },
     arms = {{0.5, halo}, {2.5, Arms.side}, {4.5, waist}, {6.5, Arms.sideHigh}},
     move = function(p, beat)
@@ -132,19 +128,17 @@ local deepWave = Routine.new{
         p.chest, p.twist, p.lean = -0.14 * side, 0.12 * side, 0.08 * side
         p.pitch = -0.07 * drop + 0.14 * rise
         p.yaw, p.roll = 0.14 * side, 0.05 * side
-        p.smile, p.brow, p.squint = 0.34 + 0.10 * rise, 0.14, 0.14
+        p.smile, p.brow, p.squint = 0.34 + 0.10 * rise, 0.14 + awake(beat), 0.14
     end,
 }
 
 -- Poised balance on raised heels with alternating high reaches and narrow runway steps.
 local tipToe = Routine.new{
     id = 70, label = "Spitzenstand", note = "Auf den Spitzen schmale Schritte setzen und die Arme im Wechsel hochführen.",
-    form = "high", cue = 4, beats = 8, flow = 0.85, shape = "open", trail = 0.07,
+    form = "high", cue = 4, beats = 8, flow = 0.85, shape = "open", trail = 0.07, release = 0.47,
     steps = {
         {0.5, 0.16, 0.06, turn = 0.24, heel = 0.34, span = 0.9},
         {2.5, 0.20, -0.04, turn = 0.28, heel = 0.30, span = 0.9},
-        {4.5, 0.16, 0.06, turn = 0.24, heel = 0.34, span = 0.9},
-        {6.5, 0.20, -0.04, turn = 0.28, heel = 0.20, span = 0.9},
     },
     arms = {{0.5, Arms.sideHigh}, {2.5, Arms.high}, {4.5, halo}, {6.5, Arms.side}, shift = 2},
     move = function(p, beat)
@@ -179,7 +173,7 @@ local veilSweep = Routine.new{
         p.bow = 0.02 - 0.10 * open
         p.chest, p.twist, p.lean = -0.20 * sway(beat, 4, 0.3), 0.14 * side, 0.09 * side
         p.pitch, p.yaw, p.roll = 0.04 + 0.08 * open, 0.22 * sway(beat, 8, 1.0), 0.06 * side
-        p.smile, p.brow = 0.38, 0.16
+        p.smile, p.brow = 0.38, 0.16 + awake(beat)
     end,
 }
 
@@ -215,8 +209,8 @@ local finalePose = Routine.new{
         {6.2, 0.22, 0.02, turn = 0.30, span = 0.9},
         left = {
             {1.8, 0.28, 0.02, turn = 0.38, span = 0.9},
-            {4.0, 0.22, 0.02, turn = 0.30, heel = 0.34, span = 0.9},
-            {6.8, 0.22, 0.02, turn = 0.30, span = 0.9},
+            {4.2, 0.22, 0.02, turn = 0.30, heel = 0.34, span = 0.9},
+            {7.2, 0.22, 0.02, turn = 0.30, span = 0.9},
         },
     },
     arms = {{0.5, Arms.sideLow}, {2.2, Arms.side}, {3.8, Arms.sideHigh}, {5.4, halo}, {7.2, Arms.sideLow}, shift = 0},
@@ -229,7 +223,7 @@ local finalePose = Routine.new{
         p.chest, p.twist, p.lean = -0.16 * side, 0.10 * side, 0.08 * side
         p.pitch = 0.02 + 0.20 * hold
         p.yaw, p.roll = 0.16 * side, 0.05 * side
-        p.smile, p.brow = 0.46 + 0.18 * hold, 0.18 + 0.14 * hold
+        p.smile, p.brow = 0.46 + 0.18 * hold, 0.18 + 0.14 * hold + awake(beat)
     end,
 }
 

@@ -1,14 +1,14 @@
 local Arms = require("games.linden.character.animation.dances.arms")
 local Rhythm = require("games.linden.character.animation.dances.rhythm")
 local Routine = require("games.linden.character.animation.dances.routine")
-local sway, rock, hit, between = Rhythm.sway, Rhythm.rock, Rhythm.hit, Rhythm.between
+local sway, rock, hit, between, awake = Rhythm.sway, Rhythm.rock, Rhythm.hit, Rhythm.between, Rhythm.awake
 
 -- Slow whisper-close couch/booth hand goals, clear of torso and head on all builds.
 local hipRest = {"upperarm_r", 0.31, -0.34, 0.16, fingers = {0.30, -0.88, 0.36}, palm = {-0.88, -0.18, 0.44}, elbow = {0.5, 0.1, -0.9},
                  wide = {0.37, -0.32, 0.20, 0.8}}
 local softReach = {"upperarm_r", 0.20, -0.08, 0.36, fingers = {-0.14, 0.22, 0.96}, palm = {-0.70, 0.48, -0.52}, elbow = {0.6, -0.85, -0.2},
                    wide = {0.26, -0.06, 0.40, 0.9}}
-local ribGlide = {"upperarm_r", 0.32, -0.14, 0.20, fingers = {0.20, -0.56, 0.80}, palm = {-0.88, -0.20, 0.42}, elbow = {0.55, -0.35, -0.75},
+local ribGlide = {"upperarm_r", 0.32, -0.14, 0.20, fingers = {0.20, -0.48, 0.85}, palm = {-0.88, -0.20, 0.42}, elbow = {0.55, -0.35, -0.75},
                   wide = {0.38, -0.12, 0.24, 0.8}}
 local browFrame = {"upperarm_r", 0.28, 0.34, 0.18, fingers = {-0.20, 0.88, 0.42}, palm = {-0.52, -0.26, 0.80}, elbow = {0.85, -0.35, 0.1}, raise = 0.18}
 
@@ -31,7 +31,7 @@ local approach = Routine.new{
         p.chest, p.twist, p.lean = -0.16 * side, 0.12 * side, 0.08 * side
         p.pitch = -0.06 - 0.12 * close
         p.yaw, p.roll = 0.14 * side, 0.06 * side
-        p.smile, p.brow, p.squint = 0.38, 0.14, 0.16
+        p.smile, p.brow, p.squint = 0.38, 0.14 + awake(beat), 0.16
     end,
 }
 
@@ -51,7 +51,7 @@ local flatter = Routine.new{
         p.dip, p.bow = 0.052 + 0.016 * hit(beat, 0.2), 0.10
         p.chest, p.twist, p.lean = -0.18 * sway(beat, 4, 0.3), 0.14 * side, 0.08 * side
         p.pitch, p.yaw, p.roll = -0.12, 0.16 * side, 0.07 * side
-        p.smile, p.brow, p.squint = 0.42, 0.16, 0.16
+        p.smile, p.brow, p.squint = 0.42, 0.16 + awake(beat), 0.16
     end,
 }
 
@@ -73,7 +73,7 @@ local tightCircle = Routine.new{
         p.dip, p.bow = 0.054 + 0.014 * hit(beat, 0.2), 0.08 - 0.04 * front
         p.chest, p.lean = -0.18 * sway(beat, 4, 0.3), 0.09 * side
         p.pitch, p.yaw, p.roll = -0.10, 0.12 * side, 0.05 * side
-        p.smile, p.brow, p.squint = 0.36, 0.14, 0.18
+        p.smile, p.brow, p.squint = 0.36, 0.14 + awake(beat), 0.18
     end,
 }
 
@@ -102,7 +102,7 @@ local lowGaze = Routine.new{
         p.chest, p.twist, p.lean = -0.14 * side, 0.10 * side, 0.07 * side
         p.pitch = -0.08 - 0.10 * low
         p.yaw, p.roll = 0.14 * side, 0.05 * side
-        p.smile, p.brow, p.squint = 0.38, 0.14, 0.18
+        p.smile, p.brow, p.squint = 0.38, 0.14 + awake(beat), 0.18
     end,
 }
 
@@ -122,7 +122,7 @@ local shoulderTilt = Routine.new{
         p.dip, p.bow = 0.046 + 0.016 * hit(beat, 0.2), 0.08
         p.chest, p.twist, p.lean = 0.18 * side, -0.10 * side, 0.12 * side
         p.pitch, p.yaw, p.roll = -0.08, -0.18 * side, 0.14 * side
-        p.smile, p.brow, p.squint = 0.40, 0.16, 0.16
+        p.smile, p.brow, p.squint = 0.40, 0.16 + awake(beat), 0.16
     end,
 }
 
@@ -148,7 +148,7 @@ local holdMoment = Routine.new{
         p.dip, p.bow = 0.068 + 0.014 * breath, 0.07 - 0.04 * breath
         p.chest, p.twist, p.lean = -0.14 * breath, 0.08 * breath, 0.06 * breath
         p.pitch, p.yaw, p.roll = -0.08 + 0.04 * breath, 0.14 * breath, 0.06 * breath
-        p.smile, p.brow, p.squint = 0.40, 0.16, 0.16
+        p.smile, p.brow, p.squint = 0.40, 0.16 + awake(beat), 0.16
     end,
 }
 
@@ -178,7 +178,7 @@ local glideArc = Routine.new{
         p.chest, p.twist, p.lean = -0.14 * side, 0.10 * side, 0.07 * side
         p.pitch = -0.10 * drop + 0.14 * arch
         p.yaw, p.roll = 0.14 * side, 0.05 * side
-        p.smile, p.brow = 0.38 + 0.12 * arch, 0.16 + 0.08 * arch
+        p.smile, p.brow = 0.38 + 0.12 * arch, 0.16 + 0.08 * arch + awake(beat)
     end,
 }
 
@@ -199,7 +199,7 @@ local partingGaze = Routine.new{
         p.dip, p.bow = 0.046 + 0.014 * hit(beat, 0.2), 0.02 - 0.06 * glance
         p.chest, p.twist, p.lean = -0.22 * glance - 0.10 * side, 0.14 * side, 0.08 * side
         p.pitch, p.yaw, p.roll = 0.02 - 0.06 * glance, -0.34 * glance + 0.10 * side, 0.08 * glance
-        p.smile, p.brow, p.squint = 0.42, 0.16, 0.14
+        p.smile, p.brow, p.squint = 0.42, 0.16 + awake(beat), 0.14
     end,
 }
 

@@ -1,7 +1,7 @@
 local Arms = require("games.linden.character.animation.dances.arms")
 local Rhythm = require("games.linden.character.animation.dances.rhythm")
 local Routine = require("games.linden.character.animation.dances.routine")
-local sway, rock, hit = Rhythm.sway, Rhythm.rock, Rhythm.hit
+local sway, rock, hit, awake = Rhythm.sway, Rhythm.rock, Rhythm.hit, Rhythm.awake
 
 local reach = {"upperarm_r", 0.43, 0.24, 0.10, fingers = {0.86, 0.50, 0.10}, palm = {-0.15, -0.35, 0.92}, elbow = {0.3, -0.5, -0.8}, raise = 0.18}
 local behind = {"upperarm_r", 0.28, -0.35, 0.02, fingers = {0.55, -0.82, 0.10}, palm = {-0.50, -0.3, 0.8}, elbow = {0.3, 0.1, -1}}
@@ -113,14 +113,14 @@ local crossStep = Routine.new{
         p.dip, p.bow = 0.046 + 0.022 * pulse, 0.04 - 0.04 * pulse
         p.chest, p.twist, p.lean = -0.24 * side, 0.16 * side, 0.09 * side
         p.pitch, p.yaw, p.roll = 0.04, 0.16 * side, 0.05 * side
-        p.smile, p.brow = 0.46, 0.18
+        p.smile, p.brow = 0.46, 0.18 + awake(beat)
     end,
 }
 
 -- High-energy double-arm overhead pump with bouncy knee dips and alternating heel accents.
 local highPump = Routine.new{
     id = 76, label = "Hochzug", note = "Beide Arme im Takt nach oben pumpen, dazu federnde Knie und Fersenakzente.",
-    form = "high", cue = 4, beats = 4, flow = 0.75, shape = "open", trail = 0.04,
+    form = "high", cue = 4, beats = 4, flow = 0.75, shape = "open", trail = 0.04, release = 0.47,
     steps = {
         {0.5, 0.22, 0.02, turn = 0.28, span = 0.65},
         {2.0, 0.22, 0.02, turn = 0.28, heel = 0.36, span = 0.65},
@@ -151,7 +151,7 @@ local lowPulse = Routine.new{
         p.dip, p.bow = 0.105 + 0.030 * beatHit, 0.10 + 0.04 * beatHit
         p.chest, p.twist, p.lean = -0.20 * side, 0.14 * side, 0.09 * side
         p.pitch, p.yaw, p.roll = -0.02 - 0.04 * beatHit, 0.14 * side, 0.05 * side
-        p.smile, p.brow, p.squint = 0.36, 0.14, 0.14
+        p.smile, p.brow, p.squint = 0.36, 0.14 + awake(beat), 0.14
     end,
 }
 
@@ -178,7 +178,7 @@ local armFan = Routine.new{
         p.dip, p.bow = 0.050 + 0.022 * math.abs(side) - 0.014 * pulse, 0.02 - 0.08 * pulse
         p.chest, p.twist, p.lean = -0.18 * side, 0.12 * side, 0.09 * side
         p.pitch, p.yaw, p.roll = 0.04 + 0.08 * pulse, 0.16 * side, 0.05 * side
-        p.smile, p.brow = 0.46, 0.20
+        p.smile, p.brow = 0.46, 0.20 + awake(beat)
     end,
 }
 
