@@ -3,8 +3,7 @@ local Masonry = require("games.linden.klint.houses.masonry")
 local Landings = require("games.linden.klint.houses.landings")
 local Heads = require("games.linden.klint.houses.heads")
 local Units = require("games.linden.klint.houses.units")
-local iron, zinc = M.iron+0x2d3132, M.iron+0x666456
-local limestone = M.concrete+0xc6b79f
+local iron = M.iron+0x2d3132
 
 -- From here on up a window only keeps its upright bar, the nearest level of detail alone, and its unit.
 local high = 32
@@ -63,8 +62,7 @@ return function(face, b, floor, floors, y, step, count, gap, w, h, side, scheme,
     end
     if b.style == "luxury" and (floor == 1 or floor == floors) then
         local at = y + (floor == 1 and -0.39 or 0.39)*step
-        Masonry.band(face,side,at,0.21,0.102,0.238,0.14,limestone)
-        Masonry.band(face,side,at+0.145,0.08,0.083,0.277,0.16,zinc)
+        Masonry.band(face,side,at,0.21,0.102,0.238,0.14,scheme.trim)
     end
     if scheme.ribbon then
         Masonry.band(face,side,y-h/2-0.12,0.18,0.125,0.245,0.14,scheme.trim)

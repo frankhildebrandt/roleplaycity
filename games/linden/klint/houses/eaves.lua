@@ -5,11 +5,12 @@ local Masonry = require("games.linden.klint.houses.masonry")
 local Rooms = require("games.linden.klint.window_rooms")
 local Wall = require("games.linden.scenery.buildings.wall")
 local crests = require("games.linden.klint.houses.crests")
+local Crown = require("games.linden.klint.houses.gilt.crown")
 local Eaves = {}
 local louvres,felt = M.iron+0x3b4246,M.iron+0x3a4144
 local kinds = {
     tenement={"tin","pediment","corbels","tin","scar","pediment","tin"}, estate={"parapet","corbels","parapet"}, loft={"stepped","parapet","cornice"},
-    quay={"parapet","cornice","stepped"}, luxury={"cornice","parapet"},
+    quay={"parapet","cornice","stepped"}, luxury={"tin","pediment"},
 }
 
 -- Four blocks around the roof. The ones along the street fill the corners.
@@ -113,6 +114,7 @@ function Eaves.draw(k,b,color)
     local kind = pick(b)
     if not kind then return b.h end
     local tall = (b.style=="luxury" or b.style=="estate") and b.h>34 and b.w>=20 and b.d>=17
+    if tall and b.style=="luxury" then return Crown.draw(Eaves.parapet,k,b) end
     if b.frontage and b.frontage.kind=="art deco apartments" then kind = "parapet" end
     local trim = Masonry.scheme(b).trim
     if not tall and crests[kind] then return crested(k,b,color,trim,kind) or b.h end

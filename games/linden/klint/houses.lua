@@ -9,18 +9,22 @@ local windows = require("games.linden.klint.houses.windows")
 local tower = require("games.linden.klint.houses.towers")
 local roof = require("games.linden.klint.houses.roofs")
 local street = require("games.linden.klint.houses.street")
+local Gilt = require("games.linden.klint.houses.gilt.design")
+local Ground = require("games.linden.klint.houses.gilt.ground")
 local Houses = {shops = Shops.list, label = Shops.label}
 
 local stone, brick, granite = M.exterior(M.concrete), M.exterior(M.brick), M.concrete
 local finishes = {
     finance = {granite+0x9b9586, granite+0x51575a, granite+0xb6ab95, granite+0x42494d, granite+0x717777},
-    luxury = {granite+0xc1b499, brick+0x745246, granite+0xada592, granite+0x796f63},
 }
 local Masonry = require("games.linden.klint.houses.masonry")
 local slate = M.iron+0x303638
 
 -- Only the horizon replaces the street front by a row of windows. The side keeps its small barred ones.
 local function ground(face, b, side)
+    if face.kit.detail < 3 and Gilt.clad(b) and (side or face.offset < 0 or Gilt.whole(b)) then
+        return Ground.wall(face, b, side)
+    end
     local upper = face.color
     face.bottom, face.color = -0.5, Masonry.scheme(b).base
     if face.kit.detail > 2 then
@@ -54,9 +58,7 @@ local function tier(k, b, scale, low, high, color)
 end
 
 function Houses.color(b)
-    local palette = Masonry.scheme(b).walls or finishes[b.style]
-    local finish = b.frontage and b.frontage.seed or b.seed+math.floor(b.seed/31)
-    return palette[finish%#palette+1]
+    return Masonry.finish(b, Masonry.scheme(b).walls or finishes[b.style])
 end
 
 -- A course closes the ground floor. In a club it only runs around the walls, so a hall can reach through it.
@@ -81,7 +83,8 @@ function Houses.draw(g, b, detail)
     end
     if detail < 3 then
         course(k, b)
-        if not b.club then street(k, b) end
+        if Gilt.whole(b) then Ground.draw(k, b)
+        elseif not b.club then street(k, b) end
         if b.frontage then Addresses.draw(k,b) end
         g:wallUV(first, b.x, b.y, b.z, b.w, b.d)
     end

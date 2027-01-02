@@ -1,5 +1,5 @@
 local M = require("games.linden.scenery.materials")
-local upper = require("games.linden.klint.houses.avenue.upper")
+local Entrance = require("games.linden.klint.houses.gilt.entrance")
 local Avenue = {}
 local iron, brass = M.iron+0x252928, 0xc49962
 local stone = M.exterior(M.concrete)
@@ -7,7 +7,6 @@ local colors = {
     hotel = {0x452332, 0x21342d, 0x482922, 0x242c3c},
     bank = {0x182e36, 0x292a29, 0x302a23, 0x2a3732},
     offices = {0x253038, 0x313336, 0x343032, 0x344442},
-    residences = {0x293d32, 0x342832, 0x28343b, 0x47382f},
 }
 
 -- Only the Crown Point landmark and the hotel by Ravenmere Park carry names.
@@ -87,7 +86,7 @@ end
 
 -- Follow the ground-floor bay spacing on either side of the lobby.
 local function bays(k, b, p, color, z)
-    local gap = b.style == "finance" and 4.5 or 3.4
+    local gap = 4.5
     local span = b.w/2-gap-0.32
     local count = math.floor(span/2.63)
     local hotel = p.kind == "hotel"
@@ -95,7 +94,7 @@ local function bays(k, b, p, color, z)
     local stride = 1+math.floor(p.seed/17)%2
     for s = -1,1,2 do
         if hotel then banner(k,s*(b.w/2-0.39),z,color,p.seed) end
-        if (hotel or p.kind == "residences") and k.detail == 0 and b.w >= 17 then
+        if hotel and k.detail == 0 and b.w >= 17 then
             topiary(k,s*(gap-0.56),z+0.79,p.seed)
         end
         if count > 0 then
@@ -117,15 +116,13 @@ local function bays(k, b, p, color, z)
 end
 
 function Avenue.draw(k, b, p)
+    if b.club then return end
+    if b.style == "luxury" then return Entrance.draw(k,b,p) end
     local palette = colors[p.kind]
     local tint = p.brand and palette[1] or palette[math.floor(p.seed/7)%#palette+1]
     local color = M.iron+tint
-    local w = b.style == "finance" and 7.6 or 5.3
-    if not b.club then
-        marquee(k,b,p,color,w,b.d/2)
-        bays(k,b,p,color,b.d/2)
-    end
-    if b.style ~= "finance" then upper(k,b,p,color) end
+    marquee(k,b,p,color,7.6,b.d/2)
+    bays(k,b,p,color,b.d/2)
 end
 
 return Avenue

@@ -123,6 +123,12 @@ Mietshäuser in Slate Row und Wohnblöcke in Ashbank haben je eine Liste fertige
 Erdgeschosses, Stürze, Steinbänder und Gesims zusammen fest, der Seed wählt ihn aus. Bei den Wohnblöcken muss jeder zweite
 Entwurf Fensterbänder haben, weil sich die Wohnungen dahinter nach deren Achsen richten.
 
+Die Etagenhäuser in Gilt Terrace haben ihre Entwürfe in
+[gilt/schemes.lua](../games/linden/klint/houses/gilt/schemes.lua). Dort stehen Fenster in Gruppen symmetrisch zur
+Hausmitte, als Paar, einzeln oder breit mit zwei schmalen daneben. Ein gefugter Steinsockel, ein ruhiger Schaft und ein
+bis zwei Abschlussgeschosse teilen die Wand. Nah liegen die Scheiben 20 Zentimeter tief, fern bündig. Häuser mit
+begehbaren Wohnungen übernehmen nur Farben, Ecksteine und Gesims, weil ihre Fenster zu echten Zimmern gehören.
+
 - [crests.lua](../games/linden/klint/houses/crests.lua) krönt die Straßenseite mit Blechgesims, Giebel, vorkragenden
   Ziegeln oder der verputzten Narbe eines verlorenen Gesimses, auch vor begehbaren Dächern.
 - [flanks.lua](../games/linden/klint/houses/flanks.lua) merkt sich beim Füllen der Kachel, welche Seite zur Gasse liegt und

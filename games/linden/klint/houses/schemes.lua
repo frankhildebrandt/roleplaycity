@@ -15,11 +15,7 @@ local schemes = {
     residents = Looks.residents, mill = Looks.mill, loft = Looks.loft, quay = Looks.quay,
     estate = require("games.linden.klint.houses.residential.estate_schemes"),
     tenement = require("games.linden.klint.houses.residential.tenement_schemes"),
-    luxury = {
-        {base=stone+0x837362, trim=limestone, frame=stone+0xb8ab93, piers=1, field=0x4f4a42},
-        {base=stone+0xb6a789, trim=stone+0xd3c5a9, frame=stone+0xa59a86, piers=1, field=0x5d4a3e},
-        {base=stone+0x58534a, trim=buff, frame=bronze, belt=3},
-    },
+    luxury = require("games.linden.klint.houses.gilt.schemes"),
     finance = {
         {base=stone+0x474a48, trim=bronze, frame=iron},
         {base=stone+0x978c77, trim=limestone, frame=bronze},
