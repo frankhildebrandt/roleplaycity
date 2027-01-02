@@ -1,5 +1,6 @@
 local Cart = require("games.linden.economy.cart")
 local Economy = require("games.linden.economy.service")
+local Flows = require("games.linden.treasury.flows")
 local Record = require("games.linden.economy.record")
 local Money = require("games.linden.economy.money")
 local Numbers = require("games.linden.creations.numbers")
@@ -9,7 +10,7 @@ local function cash(e, text)
     local cents = Money.read(text)
     if not cents or cents > Grants.limit then return "invalid" end
     if not Money.valid(e.cash + cents) then return "limit" end
-    e.cash = e.cash + cents
+    Flows.change(e, "cash", cents, "admin")
     return "paid"
 end
 

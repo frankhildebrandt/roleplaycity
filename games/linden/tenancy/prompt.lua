@@ -8,7 +8,7 @@ local Money = require("games.linden.economy.money")
 local Service = require("games.linden.service")
 local Spot = require("games.linden.tenancy.spot")
 local hint = require("games.linden.ui.hint")
-local rent = require("games.linden.tenancy.rent")
+local rent = require("games.linden.tenancy.rent").quote
 
 local function guidance(view)
     local me, world, homes = view.me, view.world, view.inbox.homes

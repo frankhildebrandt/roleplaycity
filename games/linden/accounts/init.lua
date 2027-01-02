@@ -40,7 +40,7 @@ function Accounts:book(key, change, player, draft)
     copy.revision = account.revision + 1
     local data = Record.encode(copy)
     if not data then return "full" end
-    assert(Record.decode(data), "An account would be unreadable")
+    assert(Record.sound(copy), "An account would be unreadable")
     local saved
     if player then
         saved = book({[player] = draft}, function()

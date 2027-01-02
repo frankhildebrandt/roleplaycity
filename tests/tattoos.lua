@@ -12,8 +12,9 @@ local Catalog = require("games.linden.tattoos.catalog")
 local Look = require("games.linden.character.look")
 local Journal = require("games.linden.tattoos.journal")
 local ready = require("tests.ink_ready")
-local store = Profiles.new("unused")
 local temp = os.tmpname()
+assert(os.remove(temp) and os.ensureDirectory(temp))
+local store = Profiles.new(temp)
 function store:path(name) return temp .. "." .. name end
 function store:write(name, data)
     if self.failed then return false end
@@ -22,7 +23,8 @@ end
 local clients, messages = {}, 0
 local sim = Simulation.new(Game, store)
 sim.service = Game.service.new(sim, function(id, data)
-    assert(#data+4 <= (data:sub(1,5) == "inkp " and 1152 or 420))
+    local long = data:sub(1,5) == "inkp " or data:sub(1,6) == "rates\n"
+    assert(#data+4 <= (long and 1152 or 420), #data)
     clients[id]:receive(data)
     messages = messages+1
 end)
