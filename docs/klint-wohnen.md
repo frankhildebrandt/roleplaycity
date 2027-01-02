@@ -114,9 +114,9 @@ Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses ents
 
 Eine freie Wohnung steht allen offen. Geh hinein und sieh sie dir an. Vor der Tür nennt ein Hinweis Größe und Miete. Die App **Wohnen** auf Telefon und Tablet zeigt unter **Frei** alle Häuser mit freien Wohnungen, das nächste zuerst.
 
-**Mieten.** Stell dich vor die Wohnungstür oder in die Wohnung und öffne **Wohnen**. Prüfe Miete, Enddatum und Kontostand und bestätige. Die Miete geht einmalig vom Bankkonto ab, Bargeld nimmt die Stadt nicht. Jede Figur kann eine Wohnung mieten. Bestätigen zwei gleichzeitig, bekommt sie die erste Person. Die zweite zahlt nichts.
+**Mieten.** Stell dich vor die Wohnungstür oder in die Wohnung und öffne **Wohnen**. Prüfe Miete, Enddatum und Kontostand und bestätige. Die Miete geht einmalig vom Bankkonto ab, Bargeld nimmt die Stadt nicht. Sie fließt in die [Stadtkasse](geldkreislauf.md#stadtkasse). Jede Figur kann eine Wohnung mieten. Bestätigen zwei gleichzeitig, bekommt sie die erste Person. Die zweite zahlt nichts.
 
-**Preis.** Die Miete besteht aus 60 EUR Grundbetrag und einem Preis je Quadratmeter, gerundet auf 5 EUR.
+**Preis.** Die Projektleitung kann die Preise [ändern](geldkreislauf.md#einen-betrag-ändern). Zu Beginn besteht die Miete aus 60 EUR Grundbetrag und einem Preis je Quadratmeter, gerundet auf 5 EUR.
 
 | Kategorie | In der App | Je m² für 30 Tage |
 | --- | --- | ---: |
