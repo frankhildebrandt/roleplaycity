@@ -20,7 +20,7 @@ def stock(image):
     rng = np.random.default_rng(42)
     grain = rng.choice([-9, 0, 8], (*image.size[::-1], 1), p=(.07, .86, .07))
     rgb = np.clip(np.asarray(image) + grain, 0, 255).astype("uint8")
-    return Image.fromarray(rgb).quantize(96).convert("RGB")
+    return Image.fromarray(rgb).quantize(96, method=Image.Quantize.MEDIANCUT).convert("RGB")
 
 
 def harbor():

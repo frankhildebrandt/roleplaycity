@@ -60,5 +60,5 @@ def coated(models):
             values = np.asarray(tile(key)[1])
             padded = np.pad(values, ((4, 4), (4, 4), (0, 0)), "edge")
             finish.paste(Image.fromarray(padded), (x-4, y-4))
-    atlas.image = atlas.image.quantize(256)
+    atlas.image = atlas.image.quantize(256, method=Image.Quantize.MEDIANCUT)
     return atlas, finish.reduce(2)

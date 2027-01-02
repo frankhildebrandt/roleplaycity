@@ -72,7 +72,7 @@ class Atlas:
         empty = ~self.colour.any(axis=2)
         self.colour[empty] = self.colour[~empty].mean(axis=0)
         pixels = Image.fromarray(np.clip(self.colour, 0, 255).astype("uint8"))
-        return pixels.quantize(80, dither=Image.Dither.NONE).convert("RGB")
+        return pixels.quantize(80, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
 
     def maps(self):
         """Occlusion, roughness and metal in one image, followed by the normal map."""
