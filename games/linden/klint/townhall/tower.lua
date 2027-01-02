@@ -4,7 +4,7 @@ local Paint = require("games.linden.scenery.traces.paint")
 local Site = require("games.linden.klint.townhall.site")
 local Arch = require("games.linden.klint.townhall.arch")
 local Tower = {}
-local half,proud = 3.2,0.5
+local half,proud = 3.2,Site.tower.proud
 local middle = -Site.d/2-proud+half
 local dial = {y=15.9,r=1.3}
 local slate,copper,gold,dark = M.roof+0x465057,M.iron+0x5f8f7e,0xcaa565,0x1f2628
@@ -87,7 +87,7 @@ end
 
 function Tower.draw(k,s)
     for side=-1,1,2 do
-        k:box(side*(half-0.4),(9+4.5)/2,-Site.d/2-proud/2+0.05,0.8,4.6,proud+0.1,s.face)
+        k:box(side*(half-0.4),7.025,-Site.d/2-proud/2+0.05,0.8,4.05,proud+0.1,s.face)
     end
     k:box(0,8.7,-Site.d/2-proud/2,2*half,1.2,proud,s.face)
     local t = k:at(0,0,middle)

@@ -53,7 +53,7 @@ local function incline(k)
             for _,h in ipairs({0.55,rail}) do k:rod(a,low+h,z,b,h,z,0.028,iron,6) end
             for i=0,6 do
                 local u = a+(b-a)*i/6
-                k:post(u,slope(u),z,0.024,rail,iron)
+                k:post(u,slope(u),z,0.024,rail-0.01,iron)
             end
         end
     end
@@ -65,7 +65,7 @@ local function stairs(k)
         local y = -i*rise
         k:box(0,(y+low)/2,terrace.front-(i-0.5)*steps.tread,2*steps.half,y-low,steps.tread,M.concrete+0xcfc4aa)
         if k.detail==0 then
-            k:box(0,y-0.02,terrace.front-i*steps.tread-0.01,2*steps.half,0.05,0.03,M.concrete+0xdfd5bd)
+            k:box(0,y-0.02,terrace.front-i*steps.tread-0.01,2*steps.half-0.006,0.05,0.03,M.concrete+0xdfd5bd)
         end
     end
     local run = (n-1)*steps.tread
@@ -86,6 +86,7 @@ end
 local function entrance(k,s)
     local depth = front-porch.front
     local pier = porch.half-porch.opening
+    local parapet = depth-0.2-Site.tower.proud
     for side=-1,1,2 do
         local x = side*(porch.opening+pier/2)
         k:box(x,roof/2,porch.front+depth/2,pier,roof,depth,s.stone)
@@ -100,7 +101,7 @@ local function entrance(k,s)
     k:box(0,roof+0.06,porch.front+depth/2-0.08,2*porch.half+0.36,0.2,depth+0.2,s.stone)
     if k.detail>2 then return end
     balustrade(k,0,porch.front+0.12,2*porch.half,0.2,roof+0.16)
-    for side=-1,1,2 do balustrade(k,side*(porch.half-0.1),porch.front+0.2+(depth-0.2)/2,0.2,depth-0.2,roof+0.16) end
+    for side=-1,1,2 do balustrade(k,side*(porch.half-0.1),porch.front+0.2+parapet/2,0.2,parapet,roof+0.16) end
     if k.detail>1 then return end
     Arch.ring(face,porch.opening,porch.opening+0.3,0.04,s.stone,k.detail==0 and 16 or 8)
     face:box(0,porch.opening+0.14,0.05,0.3,0.44,0.14,s.stone)

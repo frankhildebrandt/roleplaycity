@@ -23,7 +23,7 @@ local function lane(k,x,dir)
 end
 
 local function edge(k,x,side)
-    k:box(x,0.19,19,0.34,0.42,38,stone)
+    k:box(x,0.2,19,0.34,0.4,38,stone)
     k:rod(x,1.16,0.1,x,1.16,38,0.057,iron,8)
     k:rod(x,0.76,0.1,x,0.76,38,0.029,iron,6)
     for i=0,19 do

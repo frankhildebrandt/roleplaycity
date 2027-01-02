@@ -10,19 +10,19 @@ local oak,stone = M.planks+0x614334,M.concrete+0x666860
 -- Keep exterior runoff on the outside. Interior sills carry the window rails and the heaters.
 function F.sill(k,w,side)
     local f=k:at(0,0,0,side==1 and 0 or 180)
-    f:box(0,0.67,0.19,w,0.76,0.043,stone)
+    f:box(0,0.67,0.19,w-0.006,0.76,0.043,stone)
     f:box(0,0.16,0.215,w,0.26,0.06,iron)
     f:box(0,1.038,0.155,w,0.076,0.167,teal)
     f:box(0,1.039,0.239,w,0.022,0.015,brass)
-    f:box(0,5.565,0.215,w,1.4,0.04,M.plaster+0x979487)
-    f:box(0,4.76,0.238,w,0.21,0.09,iron)
+    f:box(0,5.565,0.215,w-0.006,1.4,0.04,M.plaster+0x979487)
+    f:box(0,4.76,0.238,w+0.006,0.21,0.09,iron)
     f:box(0,4.69,0.289,w,0.037,0.026,brass)
 end
 
 -- Two-tone glazed dado, kick plate and hardwood bumper below the existing stripe.
 function F.dado(k,w,d)
     w = w-0.034
-    k:box(0,0.728,0,w,1.39,d+0.034,M.plaster+0x586864)
+    k:box(0,0.728,0,w-0.006,1.39,d+0.034,M.plaster+0x586864)
     k:box(0,0.123,0,w,0.192,d+0.068,iron)
     k:bevel(0,1.37,0,w,0.114,d+0.089,oak,0.017)
     k:box(0,1.44,0,w,0.019,d+0.078,brass)

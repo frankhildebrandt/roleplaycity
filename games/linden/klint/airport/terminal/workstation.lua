@@ -57,8 +57,8 @@ end
 local function apron(k,w,front)
     k:box(0,0.41,0,w,0.55,0.064,recess)
     if k.detail>1 then return end
-    k:box(0,0.167,0.032,w,0.076,0.042,steel)
-    k:box(0,0.638,0.034,w,0.021,0.027,brass)
+    k:box(0,0.167,0.032,w+0.01,0.076,0.042,steel)
+    k:box(0,0.638,0.034,w+0.01,0.021,0.027,brass)
     k:box(0,0.416,0.037,w-1.42,0.404,0.032,enamel)
     for s=-1,1,2 do
         local x=s*(w/2-0.348)

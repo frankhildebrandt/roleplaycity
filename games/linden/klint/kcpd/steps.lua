@@ -51,7 +51,7 @@ end
 
 function Steps.draw(k)
     draw(k,Steps.front,Steps.door)
-    draw(k:at(18,0,30,-90),Steps.side,0)
+    draw(k:at(18,0,30,-90),Steps.side,-0.08)
 end
 
 function Steps.build(b)

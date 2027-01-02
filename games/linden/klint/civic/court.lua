@@ -76,7 +76,7 @@ local function chamber(b)
     b:light(1,3.78,-13.6,4.7,0xffd792,0.87)
     for i=-3,3 do
         b:box(1,4.08,0.7+i*4.05,12.4,0.3,0.22,F.oak)
-        b:box(1,3.92,0.7+i*4.05,12.4,0.04,0.17,F.brass)
+        b:box(1,3.92,0.7+i*4.05,12.41,0.04,0.17,F.brass)
     end
     R.rug(b,1,-6.8,5,5.1)
     for sign=-1,1,2 do

@@ -36,16 +36,19 @@ function Stairs.advance(p,previousZ)
     return true
 end
 
--- Visit the floor around every opening in one pass, from west to east.
-function Stairs.bays(s,fill)
-    local left,back,front = -s.w/2,-s.d/2,s.d/2
+-- Visit the floor around every opening in one pass, from west to east. A recess keeps the edges inside the walls of the
+-- house and of the stairs.
+function Stairs.bays(s,fill,recess)
+    recess = recess or 0
+    local shaft = half+recess
+    local left,back,front = -s.w/2+recess,-s.d/2+recess,s.d/2-recess
     for _,a in ipairs(s.stairs) do
-        fill(left,a.x-half,back,front)
-        fill(a.x-half,a.x+half,back,a.z-length)
-        fill(a.x-half,a.x+half,a.z,front)
-        left = a.x+half
+        fill(left,a.x-shaft,back,front)
+        fill(a.x-shaft,a.x+shaft,back,a.z-length-recess)
+        fill(a.x-shaft,a.x+shaft,a.z,front)
+        left = a.x+shaft
     end
-    fill(left,s.w/2,back,front)
+    fill(left,s.w/2-recess,back,front)
 end
 
 -- Cut the slab and its collider. The ground floor has no openings.
@@ -54,7 +57,7 @@ function Stairs.slab(b)
     if b.floor==0 then return b:box(0,-slab/2,0,s.w,slab,s.d,s.stone) end
     Stairs.bays(s,function(x1,x2,z1,z2)
         b:wall((x1+x2)/2,-slab/2,(z1+z2)/2,x2-x1,slab,z2-z1,s.stone)
-    end)
+    end,s.recess)
 end
 
 function Stairs.build(b)
@@ -69,14 +72,14 @@ function Stairs.build(b)
         F.cover(b,x,z-length,2*half+0.28,0.15)
         b:solid(x,pitch/2,z-run/2,0.12,pitch,run)
         local h = b.floor==b.site.top and ceiling or pitch
-        b:box(x,h/2,z-run/2,0.12,h,run,F.steel)
+        b:box(x,h/2,z-run/2,0.12,h,run+0.01,F.steel)
         if b.floor==0 then
             b:wall(x-half/2,1.08,z+0.55,half,2.16,0.12,b.finish.panel)
             b:part(Boards.cork,x-half/2,0,z+0.62,0,{w=1.3,h=0.8,seed=math.floor(b.site.w)})
         end
         if b.floor==b.site.top then
             b:solid(x+half/2,pitch/2,z,half,pitch,0.12)
-            b:box(x+half/2,ceiling/2,z,half,ceiling,0.12,b.site.trim)
+            b:box(x+half/2+0.03,ceiling/2,z,half-0.06,ceiling,0.12,b.site.trim)
         else
             b:box(x,pitch/2-0.1,z-(run+length)/2,2*half,0.2,length-run,F.chalk)
             b:light(x,pitch/2+1.7,z-length+0.4,5.4,0xffedcd,0.92)

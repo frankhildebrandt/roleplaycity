@@ -5,11 +5,12 @@ local brick, stone = M.exterior(M.brick)+0x6b4d45, M.concrete+0x88816f
 local soot,salt = M.exterior(M.brick)+0x3f2c28, M.exterior(M.brick)+0xa58d7c
 local glass, lit = M.glass+0x384546, M.lit+0xa99670
 
-local function windows(k,n,north)
+-- The two middle windows of one floor can make room for a canopy or a door.
+local function windows(k,n,closed)
     for i = 1,n do
         local x = 3*(i-(n+1)/2)
         for floor = 0,3 do
-            if not (north and floor == 1 and math.abs(x)<4) then
+            if floor ~= closed or math.abs(x)>4 then
                 local y = 2.07+3.4*floor
                 k:box(x,y,0.07,1.93,2.1,0.16,(i+floor*3)%5==0 and lit or glass)
                 k:box(x,y-1.08,0.16,2.21,0.16,0.34,stone)
@@ -34,7 +35,7 @@ local function dispatch(k)
     k:post(-3,18.93,0,0.12,6.7,iron,0.064)
     k:box(-3,25.69,0,0.17,0.18,0.17,0x18ed3920)
     if k.detail == 3 then return end
-    windows(k:at(0,0,-6,180),6,true)
+    windows(k:at(0,0,-6,180),6,1)
     windows(k:at(0,0,6),6)
     if k.detail<2 then
         for i=0,3 do
@@ -43,7 +44,7 @@ local function dispatch(k)
         end
     end
     for s = -1,1,2 do
-        windows(k:at(9*s,0,0,90*s),4)
+        windows(k:at(9*s,0,0,90*s),4,s==1 and 0 or nil)
         k:box(4,15.46,2.88*s,4.6,1.62,3.83,zinc)
         k:post(4,16.27,2.88*s,1.44,0.17,iron)
         k:box(-3,16.61,3.28*s,4.12,1.17,0.13,glass)

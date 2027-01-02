@@ -43,7 +43,7 @@ end
 function Ornament.tickets(k,color)
     k:box(0,0.02,0,0.4,0.04,0.34,dark)
     k:box(0,0.6,0,0.12,1.14,0.1,brass)
-    k:box(0,1.2,0.02,0.34,0.36,0.14,color)
+    k:box(0,1.2,0.015,0.34,0.36,0.15,color)
     k:box(0,1.26,0.092,0.26,0.17,0.006,0x01356a6d)
     k:box(0,1.09,0.093,0.14,0.022,0.008,dark)
     if k.detail==0 then k:box(0.01,1.06,0.11,0.09,0.06,0.003,cream) end

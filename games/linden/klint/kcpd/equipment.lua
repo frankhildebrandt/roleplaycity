@@ -146,7 +146,7 @@ function Equipment.belongings(k)
             local kind,x,y = (i*3+j*2)%7,-0.84+j*0.42,0.115+i*0.46
             if i<4 and kind<3 then
                 k:box(x,y+0.13,0,0.28,0.26,0.18,0xb58d5e)
-                k:box(x,y+0.27,0,0.28,0.04,0.05,0xa37c50)
+                k:box(x,y+0.27,0,0.27,0.04,0.05,0xa37c50)
                 k:box(x,y+0.14,0.092,0.14,0.09,0.004,white)
             elseif i<4 and kind<6 then
                 k:box(x,y+0.1,0,0.34,0.2,0.36,kind==3 and 0x3f5f73 or 0x6b7377)

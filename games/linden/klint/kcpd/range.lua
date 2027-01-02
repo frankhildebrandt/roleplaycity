@@ -12,7 +12,7 @@ local function entrance(b)
     b:door(-4,37,2,90,"steel")
     b:box(-3.85,2.9,37,0.08,0.68,3.5,foam)
     b:sign("FIRING RANGE",-3.79,2.9,37,0.23,90)
-    for _,z in ipairs({35.93,38.07}) do
+    for _,z in ipairs({35.935,38.065}) do
         b:box(-4,1.23,z,0.32,2.46,0.14,steel)
         b:box(-3.82,1.85,z,0.04,0.49,0.075,amber)
     end
