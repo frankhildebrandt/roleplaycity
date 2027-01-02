@@ -1,5 +1,7 @@
 -- The lines on plain fields of the villas stay inside their field, in front of it, and vanish with the distance.
+-- Every closed villa opens up towards its garden, and far off it shows the same openings.
 local Cladding = require("games.linden.klint.breakers.cladding")
+local Walls = require("games.linden.klint.breakers.walls")
 local Frame = require("games.linden.scenery.city.frame")
 local origin = {x=0,y=0,z=0,yaw=0}
 
@@ -28,4 +30,30 @@ for _,b in ipairs(joints) do
     assert(b.y-b.h/2>=block.low and b.y+b.h/2<=block.high and over<=block.d+0.07,"joint leaves its block")
 end
 assert(#boxes(2,function(k) Cladding.formwork(k,block) end)==0)
-print("PASS Breakers cladding")
+
+local function glazed(b,width,depth,detail)
+    local masonry,glass,nothing = 0,0,function() end
+    local function rear(z) return z<-depth/2+0.01 end
+    local mesh = setmetatable({box=function(_,_,y,z,w,h,_,color)
+        if rear(z) and color==b.palette.stone and math.abs(y-1.5)<h/2 then masonry = masonry+w end
+        if color==b.palette.glass and w>width-0.1 then glass = glass+w end
+    end,triangle=function(_,x1,_,z1,x2,_,_,_,_,_,color)
+        if rear(z1) and color==b.palette.glass then glass = glass+math.abs(x2-x1)/2 end
+    end},{__index=function() return nothing end})
+    Walls.draw(Frame.new(mesh,origin,origin,detail),b,width,depth,b.seed)
+    return detail<2 and 1-masonry/width or glass/width
+end
+
+local villas = 0
+for _,b in ipairs(require("games.linden.klint.oldtown").houses) do
+    if b.home=="villa" and b.palette.garden and not b.residents then
+        villas = villas+1
+        for _,width in ipairs({6.5,9,14}) do
+            local near,far = glazed(b,width,11,0),glazed(b,width,11,2)
+            assert(near>0.7,b.address.." turns a closed wall to its garden")
+            assert(math.abs(near-far)<0.15,b.address.." changes its garden front with the distance "..near.." "..far)
+        end
+    end
+end
+assert(villas>60)
+print("PASS Breakers cladding · "..villas.." villas open to their gardens")

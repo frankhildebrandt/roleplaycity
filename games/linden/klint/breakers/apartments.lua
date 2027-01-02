@@ -3,6 +3,7 @@ local Rooms = require("games.linden.klint.window_rooms")
 local M = require("games.linden.scenery.materials")
 local Eaves = require("games.linden.klint.breakers.eaves")
 local Railings = require("games.linden.klint.breakers.railings")
+local Relief = require("games.linden.klint.breakers.relief")
 local Rhythm = require("games.linden.klint.breakers.rhythm")
 local Terraces = require("games.linden.klint.breakers.terraces")
 local Crate = require("games.linden.scenery.planter.crate")
@@ -11,7 +12,7 @@ local Openings = require("games.linden.klint.homes.openings")
 local Portal = require("games.linden.klint.homes.facade.portal")
 local Skin = require("games.linden.klint.homes.facade.skin")
 local Slab = require("games.linden.klint.homes.facade.slab")
-local brass,joint = M.iron+0xac895a,M.wear+0x8d8676
+local brass = M.iron+0xac895a
 local leaves = M.palette(M.leaves,{0x2b3a27,0x354830,0x42573a,0x5a714a,0x72895a})
 
 -- Masonry and real openings start a new row of rooms. Further away a few wide panes stand
@@ -41,22 +42,8 @@ local function elevation(k,b,width,z,height,seed,open,solid)
     end
 end
 
--- A shadow joint marks every storey. A wide wall without windows also carries a tall field of timber louvres.
-local function seams(k,b,x,w,z,low,high,bays)
-    local pitch = b.h/b.floors
-    for y=math.ceil((low+0.1)/pitch)*pitch-0.3,high-0.2,pitch do
-        if y>low+0.2 then k:panel(x,y,z,w,0.045,joint) end
-    end
-    if bays<2 or high-low<pitch then return end
-    local from = math.max(low,pitch)+0.5
-    local at,wide,tall = x+w*(b.seed%2==0 and 0.2 or -0.2),1.5,high-from-0.5
-    k:panel(at,from+tall/2,z+0.004,wide+0.16,tall+0.16,b.palette.metal)
-    k:panel(at,from+tall/2,z+0.012,wide,tall,b.palette.wood)
-    for i=1,4 do k:box(at+(i-2.5)*0.36,from+tall/2,z+0.03,0.09,tall,0.06,b.palette.wood) end
-end
-
 -- Masonry in front of the slab edges. Far off only its face remains.
-local function piers(k,b,runs,step,count,z,low,high,flat)
+local function piers(k,b,runs,step,count,z,low,high,flat,side)
     k.b,k.panel = b,Kit.panel
     for _,r in ipairs(runs) do
         local x,w = ((r.from+r.to-1)/2-count/2)*step,(r.to-r.from+1)*step
@@ -64,7 +51,8 @@ local function piers(k,b,runs,step,count,z,low,high,flat)
         if r.to==count then x,w = x+0.17,w+0.34 end
         if flat then k:panel(x,(low+high)/2,z+0.35,w,high-low,b.palette.stone)
         else k:box(x,(low+high)/2,z+0.16,w,high-low,0.4,b.palette.stone) end
-        if k.detail<2 then seams(k,b,x,w,z+0.362,low,high,r.to-r.from) end
+        if k.detail<2 then Relief.draw(k,b,x,w,z+0.362,low,high,side)
+        elseif k.detail==2 then Relief.far(k,b,x,w,z+0.362,low,high,side) end
     end
 end
 
@@ -167,9 +155,9 @@ local function masonry(k,b,side,width,z)
     local step,pitch = width/count,b.h/b.floors
     local r = Rhythm.of(b,side,count,step)
     local top,flat = (b.floors-1)*pitch-0.3,k.detail==3 or k.detail==2 and side==2
-    if r.through then return piers(k,b,r.piers,step,count,z,0,top,flat) end
-    piers(k,b,r.foot,step,count,z,0,pitch-0.3,flat)
-    piers(k,b,r.piers,step,count,z,pitch-0.3,top,flat)
+    if r.through then return piers(k,b,r.piers,step,count,z,0,top,flat,side) end
+    piers(k,b,r.foot,step,count,z,0,pitch-0.3,flat,side)
+    piers(k,b,r.piers,step,count,z,pitch-0.3,top,flat,side)
 end
 
 -- Closed bays of one storey. In the loggias they are lined with timber, and only walls without a real window may close.

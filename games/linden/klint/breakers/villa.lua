@@ -55,7 +55,8 @@ local function masses(k,b,form)
     end
     for _,m in ipairs(form.blocks) do
         k:box(m.x,(m.low+m.high)/2,m.z,m.w,m.high-m.low,m.d,m.color)
-        if m.color==b.palette.stone and (b.palette.joints or b.interior) then Cladding.formwork(k,m) end
+        if not b.interior then Cladding.block(k,m,b.palette)
+        elseif m.color==b.palette.stone then Cladding.formwork(k,m) end
     end
     if k.detail>1 then return end
     if form.name=="gable" then Flank.block(k,b,form.blocks[1]) end
@@ -80,7 +81,7 @@ return function(k,b)
     else masses(k,b,form) end
     if b.variant==2 then
         local m = form[1]
-        Kit.gable(k:at(m.x,Form.pitch,m.z),0,0,m.w+0.7,d-0.46,3.35,5.08,p.wood,p.pitched or M.roof+0x31363a)
+        Kit.gable(k:at(m.x,Form.pitch,m.z),0,0,m.w+0.7,d-0.46,3.35,5.08,p.garden and p.stone or p.wood,p.pitched or M.roof+0x31363a)
     elseif form.pitched then
         local m = form[#form]
         Eaves.hip(k,m.x,#form*Form.pitch+3.35,m.z,m.w+1.3,m.d+1.3,form.pitched,p.pitched)
