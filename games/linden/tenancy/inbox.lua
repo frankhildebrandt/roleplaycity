@@ -40,8 +40,7 @@ local function read(line)
     local entry = {unit = unit, mine = parts[2] == "1", holders = {}}
     if entry.mine then entry.ends = clock.now() + (tonumber(parts[3]) or 0) end
     for i = 4, #parts do
-        local number, person = parts[i]:match("^(%d+) (.+)$")
-        if number then entry.holders[#entry.holders + 1] = {number = number, name = person} end
+        if parts[i]:match("^%d+$") then entry.holders[#entry.holders + 1] = parts[i] end
     end
     return entry
 end

@@ -130,7 +130,7 @@ Die günstigste Wohnung kostet 155 EUR, die größte Villa 11.565 EUR.
 
 **Abschließen.** Nach dem Vertrag ist die Tür abgeschlossen. **E** öffnet sie mit Schlüssel, **F** schließt auf oder ab. Die Tür fällt von selbst zu und bleibt dann verschlossen. Von innen öffnet sie jeder, auch ohne Schlüssel. Niemand ist eingesperrt. Liegt vor dir eine verletzte Person oder eine Tasche, gilt **F** zuerst ihr.
 
-**Schlüssel.** In der App gibst du Kontakten, die neben dir stehen, einen Schlüssel, höchstens acht. Zurückholen geht von überall, auch wenn die Person nicht da ist. Wer einen Schlüssel hat, darf die Tür auf- und abschließen, Besuch einlassen und den Schrank benutzen.
+**Schlüssel.** In der App gibst du Kontakten, die neben dir stehen, einen Schlüssel, höchstens acht. Zurückholen geht von überall, auch wenn die Person nicht da ist. Die Liste zeigt die Namen aus deinem Kontaktbuch. Wer einen Schlüssel hat, darf die Tür auf- und abschließen, Besuch einlassen und den Schrank benutzen.
 
 **Klingel.** An einer verschlossenen fremden Tür klingelst du mit **E**. Alle mit Schlüssel bekommen eine Meldung und können dich 30 Sekunden lang von überall einlassen oder ablehnen. Sie sehen deinen Namen aus ihrem Kontaktbuch, sonst „Unbekannt“. Bleib so lange an der Tür. Ob gerade jemand erreichbar ist, erfährst du nicht.
 

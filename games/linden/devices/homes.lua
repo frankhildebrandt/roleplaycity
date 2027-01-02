@@ -84,9 +84,11 @@ local function review(ui, order)
 end
 
 -- People with a key to the own flat, then the flats somebody else gave a key to.
-local function keys(ui, hud, homes, asked, top)
-    local list = {}
-    for _, person in ipairs(homes.own and homes.own.holders or {}) do list[#list + 1] = person end
+local function keys(ui, hud, inbox, asked, top)
+    local homes, list = inbox.homes, {}
+    for _, number in ipairs(homes.own and homes.own.holders or {}) do
+        list[#list + 1] = Phonebook.find(inbox, number) or {number = number, name = number}
+    end
     for _, entry in pairs(homes.keys) do if not entry.mine then list[#list + 1] = entry end end
     Widgets.list(ui, hud, list, top, ui.h - 40, 52, function(item, x, y, w)
         if item.unit then
@@ -115,7 +117,7 @@ local function contract(ui, view, hud, state)
     Widgets.quiet(ui, "@quit", state.asked == "quit" and "Ohne Erstattung?" or "Ausziehen", x + half + 10, 282, half, 42)
     local failed = answer(view, state)
     if failed then text(ui, failed, 340, 15, ui.theme.warn) end
-    keys(ui, hud, homes, state.asked, 352)
+    keys(ui, hud, view.inbox, state.asked, 352)
 end
 
 -- The flat around somebody or behind the door in front of them, if they could rent it.
@@ -143,7 +145,7 @@ local function home(ui, view, hud, state)
         ui:text(counter.name .. ", Schalter im Erdgeschoss", x + 8, top + 41, 15, ui.theme.soft, w - 16)
         top = top + 66
     end
-    keys(ui, hud, homes, state.asked, top)
+    keys(ui, hud, view.inbox, state.asked, top)
 end
 
 -- The houses with free flats, the nearest one first.
@@ -184,7 +186,7 @@ end
 local function lending(ui, view, hud, own)
     text(ui, "Wer bekommt einen Schlüssel?", 106, 17)
     local list, known = {}, {}
-    for _, person in ipairs(own.holders) do known[person.number] = true end
+    for _, number in ipairs(own.holders) do known[number] = true end
     for _, person in ipairs(Phonebook.sorted(view.inbox)) do
         local peer = person.slot and not person.stranger and not known[person.number] and view.players[person.slot]
         if peer and nearby(view.world, view.me, peer) then list[#list + 1] = person end

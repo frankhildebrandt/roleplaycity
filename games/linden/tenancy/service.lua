@@ -43,11 +43,12 @@ local function city(self, player)
     end
 end
 
+-- Only numbers. Each phone names them from its own contact book.
 local function holders(self, lease)
     local list = {}
     for figure in pairs(lease.keys) do
         local phone = self.exchange.directory.figures[figure]
-        if phone then list[#list + 1] = phone.number .. " " .. phone.name end
+        if phone then list[#list + 1] = phone.number end
     end
     table.sort(list)
     return list
