@@ -4,7 +4,7 @@ local Width = require("games.linden.klint.expressway.width")
 local Mesh = require("games.linden.klint.expressway.mesh")
 local iron, oxide = M.iron+0x353d40,M.iron+0x763e31
 local stone, base = M.concrete+0x79776d,M.concrete+0x555753
-local road, stripe, yellow = M.road+0x333536, M.chalk+0xc9c4b4,M.chalk+0xc08d41
+local road, stripe, yellow = M.road+0x4f4e4c, M.chalk+0xc9c4b4,M.chalk+0xc08d41
 local point = Width.point
 
 -- The arrow follows the direction and pitch of the ramp panel.

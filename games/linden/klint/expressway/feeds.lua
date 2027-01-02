@@ -100,7 +100,7 @@ function Feeds.apron(distance)
 end
 
 local function approach(k,entry)
-    local road = M.road+0x333536
+    local road = M.road+0x4f4e4c
     local w,h,t = Width.mouth,Feeds.apron(avenue),Feeds.apron(12)
     local start = avenue-12
     k:tri(-w,h,start,-w,t,0,w,t,0,road)

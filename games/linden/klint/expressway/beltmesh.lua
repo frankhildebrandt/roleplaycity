@@ -6,18 +6,20 @@ local Paint = require("games.linden.scenery.traces.paint")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
 local concrete, base = M.concrete+0x79776d, M.concrete+0x555753
 local iron, rust, zinc = M.iron+0x323d40, M.iron+0x794435, M.iron+0x5c6360
-local road, stripe, yellow = M.road+0x333536, M.chalk+0xc9c4b4, M.chalk+0xc08d41
+local Line = require("games.linden.klint.lanes.line")
+local road, stripe, yellow = M.road+0x4f4e4c, Line.white, Line.yellow
+local rim = Line.rim
 
 -- Intersect each edge of the section with both mitre planes, including the rail caps.
 local function ends(p,z)
     return -p.length/2+p.left*z,p.length/2+p.right*z
 end
 
-local function face(k,p,y,z,h,v,color)
+local function face(k,p,y,z,h,v,color,second)
     local a,b = ends(p,z)
     local c,d = ends(p,v)
     k:tri(a,y,z, c,h,v, d,h,v, color)
-    k:tri(a,y,z, d,h,v, b,y,z, color)
+    k:tri(a,y,z, d,h,v, b,y,z, second or color)
 end
 
 local function barrier(k,p,z)
@@ -42,20 +44,28 @@ local function barrier(k,p,z)
     end
 end
 
+local function line(k,p,z,paint)
+    face(k,p,9.061,z-rim,9.061,z+rim,Line.tints(k,paint,"highway",-rim,rim))
+end
+
+local function dash(k,x,y,z,length)
+    Line.draw(k,x-length/2,x+length/2,y,z,stripe,"highway",-rim,rim)
+end
+
 local function markings(k,p,s,open)
     local z,edge = s*Deck.lane,s*Deck.stripe
-    face(k,p,9.061,s*0.49-0.0625,9.061,s*0.49+0.0625,yellow)
+    line(k,p,s*0.49,yellow)
     if open then
         local n = math.ceil(p.length/4)
         local step = p.length/n
-        for i=1,n do Paint.sheet(k,(i-0.5)*step-p.length/2,9.065,edge,step/2,0.19,stripe) end
+        for i=1,n do dash(k,(i-0.5)*step-p.length/2,9.065,edge,step/2) end
     else
-        face(k,p,9.061,edge-0.069,9.061,edge+0.069,stripe)
+        line(k,p,edge,stripe)
     end
     local a,b = ends(p,z)
     local n = math.max(1,math.floor(p.length/12+0.5))
     local step = (b-a)/n
-    for i = 1,n do Paint.sheet(k,a+step*(i-0.5),9.061,z,step/3,0.147,stripe) end
+    for i = 1,n do dash(k,a+step*(i-0.5),9.061,z,step/3) end
     if k.detail > 0 then return end
     if p.pier then
         local width = 2*Deck.lane-0.59
