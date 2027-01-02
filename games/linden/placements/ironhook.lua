@@ -18,12 +18,12 @@ local function changing(site)
 end
 
 local function armory(site)
-    site:row("polizei_waffenschrank",{x=119.38,z=11.46,count=5,dz=1.04,yaw=-90})
-    site:row("polizei_waffenschrank",{x=114,z=16.29,count=4,dx=1.04,yaw=180})
-    site:place("polizei_schalter",{x=116.84,z=13.41,yaw=-90})
+    site:row("kcpd_safe",{x=119.38,z=11.46,count=5,dz=1.04,yaw=-90})
+    site:row("kcpd_safe",{x=114,z=16.29,count=4,dx=1.04,yaw=180})
+    site:place("kcpd_counter",{x=116.84,z=13.41,yaw=-90})
     site:place("polizei_transportkoffer",{x=116.89,z=13.72,yaw=-83,lift=1.04})
-    site:place("polizei_formular",{x=116.76,z=12.78,yaw=-97,lift=1.04})
-    site:place("polizei_pinnwand",{x=117.4,z=10.65,lift=1.37})
+    site:place("kcpd_report",{x=116.76,z=12.78,yaw=-97,lift=1.04})
+    site:place("kcpd_notices",{x=117.4,z=10.65,lift=1.37})
 end
 
 local function interrogation(site)
