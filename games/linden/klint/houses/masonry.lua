@@ -8,7 +8,7 @@ local iron, bronze = M.iron+0x353c3e, M.iron+0x806444
 Masonry.infill = M.exterior(M.brick)+0x6a5347
 
 function Masonry.scheme(b)
-    local list = schemes[b.style]
+    local list = b.residents and schemes.residents[b.style] or schemes[b.style]
     return list[math.floor(b.seed/23)%#list+1]
 end
 

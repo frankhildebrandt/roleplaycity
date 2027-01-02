@@ -413,6 +413,10 @@ In den Wartehallen und am ZOB wechseln sich Hochformate von Signal, Morrow’s,
 Langford, Vega und den acht Modemarken ab. Mercer Marine, Cutler & Pike, Thornvane und Tansy Drugs nutzen Querformate auf beleuchteten
 [Dachträgern und Wandflächen](../games/linden/klint/transit/boards.lua).
 
+Fünf Seitenwände von Fabriken und Lagerhäusern tragen verblasste [gemalte Reklame](../games/linden/klint/houses/industrial/murals.lua)
+für Mercer Marine, Holt Structural Steel, Kent Foundry, Benton Press und Union Grocery. Die Farbe mischt sich mit dem
+Ziegel darunter.
+
 Auf sechs Bauzäunen sitzen acht [Plakate](../games/linden/placements/klint_ads.lua)
 zwischen den Pfosten. Unter dem Crosscut Expressway wirbt Signal Records neben
 Fordham Radio und Vega Cycle Repair neben Grant Tire.

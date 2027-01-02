@@ -131,6 +131,17 @@ Entwurf Fensterbänder haben, weil sich die Wohnungen dahinter nach deren Achsen
   bleibt alles, wie es war.
 - [units.lua](../games/linden/klint/houses/units.lua) entscheidet je Fenster über Klimagerät, Bretter und Ablaufspur.
 
+Fabriken, Lagerhäuser und Lofts bekommen ihre Wände aus [works.lua](../games/linden/klint/houses/industrial/works.lua).
+Das Glas bleibt in der Hausebene, Pfeiler und Brüstungen stehen bis zu 34 cm davor.
+
+- [looks.lua](../games/linden/klint/houses/industrial/looks.lua) listet die Entwürfe: Speicher mit Bogenfenstern und
+  Eisenläden, Beton- und Ziegelraster, Ziegelarkaden und Gusseisenfronten. Straßenseite und übrige Wände können sich
+  unterscheiden. Bewohnte Häuser wählen aus einer eigenen Liste ohne Läden und behalten die Fenster ihrer Räume.
+- [axes.lua](../games/linden/klint/houses/industrial/axes.lua) legt die Fensterachsen fest. Kräne, Lüfter und Galerien aus
+  [industrial.lua](../games/linden/klint/houses/industrial.lua) ersetzen ganze Achsen und lesen sie dort ebenfalls.
+- [ageing.lua](../games/linden/klint/houses/industrial/ageing.lua) verteilt ausgebesserte Ziegelfelder, Sternanker, Rostläufe
+  und Abzugsrohre. Alle Streuung folgt dem Seed des Hauses.
+
 ## Rahmen, Sprossen und Gardinen
 
 `Kit:window` und `Kit:framed` zeichnen ein Fenster aus zwei Dreiecken. Rahmen und Sprossen malt

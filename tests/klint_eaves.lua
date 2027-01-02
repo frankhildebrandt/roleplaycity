@@ -30,10 +30,11 @@ local function outline(b,detail)
     return table.concat(text,"|"),reach-b.w/2,high,base
 end
 
+-- Every 23 seeds choose the next design, and the longest list has eight of them.
 local shapes,kinds = {},0
 for _,style in ipairs({"tenement","estate","loft","quay","luxury"}) do
     for _,size in ipairs({{17.9,30,24},{24,22,28},{35,32,38},{35,32,60}}) do
-        for seed=1,80 do
+        for seed=1,183 do
             local b = {kind="block",style=style,seed=seed,x=0,y=0,z=0,w=size[1],d=size[2],h=size[3],facing=1}
             local near,side,high,base = outline(b,0)
             for detail=1,3 do assert(outline(b,detail)==near,style.." changes its roof line") end

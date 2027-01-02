@@ -99,7 +99,7 @@ end
 
 local function pick(b)
     local list = kinds[b.style]
-    return list and list[math.floor(b.seed/13)%#list+1]
+    return list and (Masonry.scheme(b).crown or list[math.floor(b.seed/13)%#list+1])
 end
 
 -- A roof for everybody already has its parapet. Only the crest of the house is missing in front of it.
