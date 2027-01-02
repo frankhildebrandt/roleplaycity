@@ -1,7 +1,7 @@
 local Protocol = require("engine.protocol")
 local publish = require("engine.publish")
 -- A full closet of a thousand named pieces fits several times over.
-local Profiles = {limit = 262144}
+local Profiles = {limit = 262144, most = 4}
 Profiles.__index = Profiles
 local limit = Profiles.limit
 
@@ -80,6 +80,19 @@ function Profiles.temporary(capacity)
         records[a], records[b] = first, second
         return true
     end
+    function store:writeAll(list)
+        for _, record in ipairs(list) do
+            local _, err = self:read(record[1])
+            if err or not valid(record[2]) then return false end
+        end
+        for _, record in ipairs(list) do self:write(record[1], record[2]) end
+        return true
+    end
+    function store:names()
+        local names = {}
+        for name in pairs(records) do names[#names + 1] = name end
+        return names
+    end
     return store
 end
 
@@ -111,7 +124,35 @@ function Profiles:write(name, data)
     return path ~= nil and valid(data) and self:recover() and publish(path, data)
 end
 
--- A single server owns this directory. Replay both complete images before any later read or write.
+-- The names of all characters and accounts on the disk, including those of an open journal. Nothing if the directory
+-- cannot be listed.
+function Profiles:names()
+    local files, names = os.files and self:recover() and os.files(self.directory), {}
+    if not files then return end
+    for _, file in ipairs(files) do
+        local key, word = file:match("^profile%-(%x+)%.txt$"), file:match("^account%-(%w+)%.txt$")
+        local name = key and key:gsub("%x%x", function(code) return string.char(tonumber(code, 16)) end) or word and "$" .. word
+        if name and self:path(name) == self.directory .. "/" .. file then names[#names + 1] = name end
+    end
+    return names
+end
+
+-- Cut a journal into its records again. Everything in it has to fit exactly.
+local function split(self, journal)
+    local header, start = journal:match("^pair1 ([^\n]+)\n()")
+    local records, paths, labels = {}, {}, {}
+    for name, size in (header or ""):gmatch("(%S+) (%d+)") do
+        local path, length = self:path(name), tonumber(size)
+        if not path or paths[path] or length < 1 or length > limit then return end
+        paths[path], labels[#labels + 1] = true, name .. " " .. size
+        records[#records + 1] = {path = path, data = journal:sub(start, start + length - 1)}
+        start = start + length
+    end
+    if #records < 2 or #records > Profiles.most or table.concat(labels, " ") ~= header or start ~= #journal + 1 then return end
+    return records
+end
+
+-- A single server owns this directory. Replay all complete images before any later read or write.
 function Profiles:recover()
     if self.clean then return true end
     local path = self.directory .. "/profile-pair.txn"
@@ -120,28 +161,37 @@ function Profiles:recover()
         self.clean = code == 2
         return self.clean
     end
-    local bound = 2 * limit + 64
-    local record, err = file:read(bound + 1)
-    if not file:close() or err or not record or #record > bound then return false end
-    local a, n, b, m, start = record:match("^pair1 (%S+) (%d+) (%S+) (%d+)\n()")
-    local first, second = self:path(a), self:path(b)
-    n, m = tonumber(n), tonumber(m)
-    if not first or not second or first == second or n < 1 or m < 1 or n > limit or m > limit
-        or start + n + m ~= #record + 1 then return false end
-    self.clean = publish(first, record:sub(start, start + n - 1))
-        and publish(second, record:sub(start + n)) and os.remove(path) == true
+    local bound = Profiles.most * (limit + 32)
+    local journal, err = file:read(bound + 1)
+    if not file:close() or err or not journal or #journal > bound then return false end
+    local records = split(self, journal)
+    if not records then return false end
+    for _, record in ipairs(records) do
+        if not publish(record.path, record.data) then return false end
+    end
+    self.clean = os.remove(path) == true
     return self.clean
 end
 
--- The rename of the journal commits the pair. A later failure must never roll back just one side.
-function Profiles:writePair(a, first, b, second)
-    if not self:path(a) or not self:path(b) or a == b or not valid(first) or not valid(second)
-        or not self:recover() then return false end
-    local record = ("pair1 %s %d %s %d\n"):format(a, #first, b, #second) .. first .. second
-    if not publish(self.directory .. "/profile-pair.txn", record) then return false end
+-- Write up to four records or none of them. The rename of the journal commits them. A later failure must never roll back
+-- just one. Servers from before only finish a journal of two.
+function Profiles:writeAll(list)
+    local labels, images, paths = {}, {}, {}
+    for i, record in ipairs(list) do
+        local path = self:path(record[1])
+        if not path or paths[path] or not valid(record[2]) then return false end
+        paths[path], labels[i], images[i] = true, record[1] .. " " .. #record[2], record[2]
+    end
+    if #list < 2 or #list > Profiles.most or not self:recover() then return false end
+    local journal = ("pair1 %s\n%s"):format(table.concat(labels, " "), table.concat(images))
+    if not publish(self.directory .. "/profile-pair.txn", journal) then return false end
     self.clean = false
     if not self:recover() then io.stderr:write("Character profile pair pending recovery\n") end
     return true
+end
+
+function Profiles:writePair(a, first, b, second)
+    return self:writeAll({{a, first}, {b, second}})
 end
 
 return Profiles

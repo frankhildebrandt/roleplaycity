@@ -14,7 +14,7 @@ local Record = require("games.linden.economy.record")
 local Spot = require("games.linden.tenancy.spot")
 local Stock = require("games.linden.klint.homes.stock")
 local Storeys = require("games.linden.klint.homes.storeys")
-local rent = require("games.linden.tenancy.rent")
+local rent = require("games.linden.tenancy.rent").quote
 local radius = Game.radius
 Stock.all()
 

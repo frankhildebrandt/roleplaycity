@@ -3,7 +3,7 @@
 local Money = require("games.linden.economy.money")
 local Ledger = require("games.linden.economy.ledger")
 local answers = require("games.linden.economy.notices")
-local Offences = require("games.linden.records.offences")
+local Dues = require("games.linden.devices.dues")
 local People = require("games.linden.devices.people")
 local Phonebook = require("games.linden.social.phonebook")
 local Field = require("games.linden.devices.field")
@@ -44,6 +44,8 @@ function Bank.field(hud)
     return state.mode == "amount" and not state.review and not state.waiting and state.amount
 end
 
+local paid = {wire = "Überweisung ausgeführt.", fine = "Bußgeld bezahlt.", invoice = "Rechnung bezahlt."}
+
 -- A lost answer only triggers a fresh look at the balance, never a second payment.
 local function settle(view, hud)
     local state = sheet(hud)
@@ -52,7 +54,7 @@ local function settle(view, hud)
     if answer and answer ~= waiting.last and not answer.key then
         state.waiting = nil
         if waiting.action == "view" then return end
-        state.note = answer.status == "paid" and (waiting.action:find(" fine ") and "Bußgeld bezahlt." or "Überweisung ausgeführt.") or answers[answer.status]
+        state.note = answer.status == "paid" and paid[waiting.action:match("^%d+ (%l+)")] or answers[answer.status]
         state.review = nil
         if answer.status == "paid" then state.mode, state.amount, hud.number = nil, nil, nil end
         if answer.status == "busy" or answer.status == "changed" then request(view, hud, "view") end
@@ -85,24 +87,11 @@ local function movement(ui)
     end
 end
 
--- Fines of the police that are still open. The first tap asks before the money leaves the account.
-local function bills(ui, view, state, x, y, w)
-    for i = 1, math.min(2, #view.inbox.bills) do
-        local bill = view.inbox.bills[i]
-        overlay.rect(x, y, w, 54, 13, ui.theme.panel)
-        ui:text(Offences.describe(bill.offences), x + 12, y + 17, 16, ui.theme.ink, w - 128, nil, "bold")
-        ui:text("Bußgeld  ·  " .. Money.format(bill.cents), x + 12, y + 37, 15, ui.theme.warn, w - 128)
-        ui:button("@fine " .. bill.id, state.waiting and "..." or state.bill == bill.id and "Sicher?" or "Bezahlen", x + w - 106, y + 10, 96, 34)
-        y = y + 62
-    end
-    return y
-end
-
 local function overview(ui, view, hud, state)
     local x, w = Widgets.column(ui)
     card(ui, account(view), x, 98, w)
     ui:button("@choose", "Überweisen", x, 214, w, 42)
-    local top = bills(ui, view, state, x, 266, w)
+    local top = Dues.preview(ui, view, state, x, 266, w)
     ui:text(state.note or "Bewegungen seit der Anmeldung", x + 3, top + 9, 15, state.note and ui.theme.accent or ui.theme.soft, w - 6,
         nil, "bold")
     local list = view.inbox.ledger
@@ -158,6 +147,8 @@ function Bank.draw(ui, view, hud, time)
     settle(view, hud)
     local state = sheet(hud)
     if state.mode == "choose" then return recipients(ui, view, hud) end
+    if state.mode == "dues" then return Dues.draw(ui, view, hud, state) end
+    if state.mode == "due" then return Dues.detail(ui, view, state, account(view)) end
     if state.mode == "amount" then return amount(ui, view, hud, state, time) end
     overview(ui, view, hud, state)
 end
@@ -168,24 +159,26 @@ local function pay(view, hud, state)
     request(view, hud, ("%d wire %s %d"):format(money.revision, hud.number, cents))
 end
 
-local function fine(view, hud, state, id)
+-- Pay something that is open. `words` is the request without its revision.
+local function settleDue(view, hud, state, words)
     local money = account(view)
-    if state.waiting or not money then return end
-    if state.bill ~= id then state.bill = id return end
-    state.bill = nil
-    request(view, hud, ("%d fine %d"):format(money.revision, id))
+    if not state.waiting and money then request(view, hud, money.revision .. " " .. words) end
 end
 
-function Bank.badge(inbox) return #inbox.bills end
+Bank.badge = Dues.count
 
 function Bank.press(action, view, hud)
     local state = sheet(hud)
-    local bill = tonumber(action:match("^fine (%d+)$"))
-    if bill then return fine(view, hud, state, bill) end
+    if action:find("^fine ") and state.bill ~= action then state.bill = action return end
     state.bill = nil
+    local words = action:match("^fine %d+$") or action:match("^settle (.+)$")
+    if words then return settleDue(view, hud, state, words) end
+    local due = action:match("^due (.+)$")
+    if due then state.mode, state.due, state.note = "due", due, nil return end
     local number = action:match("^to (%d+)$")
     if number then return hud:show("bank", view, number) end
-    if action == "choose" then state.mode, state.note, hud.scroll = "choose", nil, 0
+    if action == "dues" then state.mode, state.note, hud.scroll = "dues", nil, 0
+    elseif action == "choose" then state.mode, state.note, hud.scroll = "choose", nil, 0
     elseif action == "review" and state.amount and not hint(account(view), Money.parse(state.amount.value)) then
         state.review, state.note = true, nil
     elseif action == "change" and not state.waiting then state.review = nil

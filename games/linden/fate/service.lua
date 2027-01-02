@@ -9,6 +9,7 @@ local Payroll = require("games.linden.jobs.payroll")
 local Recovery = require("games.linden.economy.recovery")
 local Register = require("games.linden.fate.register")
 local Succession = require("games.linden.character.succession")
+local Wages = require("games.linden.business.wages")
 -- The answer to the second question counts after one second, so that no double click decides it, and for one minute.
 local Fate = {pause = 60, patience = 60 * 60}
 Fate.__index = Fate
@@ -146,11 +147,12 @@ function Fate:die(player, cause)
     return true
 end
 
--- What follows from a death: the log, the estate, the wage that nobody gets any more, and the tattoos and the cupboard that
+-- What follows from a death: the log, the estate, the wages that nobody gets any more, and the tattoos and the cupboard that
 -- wait beside the record of the figure.
 function Fate:settle(former)
     close(self, Lineage.figure(former), former.characterName, former.name, former.dead.cause)
     Payroll.forfeit(self.exchange.accounts, former)
+    Wages.forfeit(self.exchange, former)
     local label = "dead-" .. former.dead.at
     if self.sim.profiles then Journal.archive(self.sim.profiles.store, former, label) end
     self.exchange.tenancy.cupboards:archive(former.name, label)

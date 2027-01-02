@@ -41,7 +41,8 @@ end
 
 -- Whether somebody works in this job right now.
 function Shift.works(player, job)
-    return player.state.duty ~= nil and player.rank ~= nil and player.rank.job == job
+    local rank = working(player)
+    return rank ~= nil and rank.job == job
 end
 
 -- Whether a job lets somebody take the wheel. Cars of a pool belong to one job, the ambulances to every clinic.

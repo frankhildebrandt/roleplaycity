@@ -1,5 +1,6 @@
 -- A log that stays in memory and in one table of the database. The oldest entries make room. A log names its table,
 -- its columns in the order of the wire, which of them are numbers, and how many entries it keeps and shows at once.
+-- `along` is a change of the database that belongs to every entry, so both arrive together or not at all.
 local Wire = require("games.linden.records.wire")
 local Chronicle = {}
 
@@ -29,8 +30,8 @@ end
 local function insertion(log)
     local marks = {}
     for i = 1, #log.columns do marks[i] = "$" .. i + 2 end
-    return ("INSERT INTO %s (id, at, %s) VALUES ($1, to_timestamp($2), %s) ON CONFLICT DO NOTHING")
-        :format(log.table, table.concat(log.columns, ", "), table.concat(marks, ", "))
+    return ("%sINSERT INTO %s (id, at, %s) VALUES ($1, to_timestamp($2), %s) ON CONFLICT DO NOTHING")
+        :format(log.along and ("WITH along AS (%s) "):format(log.along) or "", log.table, table.concat(log.columns, ", "), table.concat(marks, ", "))
 end
 
 local function values(self, item)

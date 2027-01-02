@@ -38,6 +38,8 @@
 | Krankenhaus in Lindenholm und East Cut Medical Center auf Klint | Am Empfang | [Verband und Defibrillator](erste-hilfe.md) |
 | Motel Strandläufer | Geradeaus bis zur Rezeption | Fachschlüssel und persönliches Schließfach |
 
+Führt ein [Betrieb](betriebe.md) den Laden, verkauft er nur, was in seinem Lager liegt, und nur, solange jemand aus dem Betrieb im Dienst ist. Sonst steht an der Kasse „Hier bedient gerade niemand“, und an leeren Waren „ausverkauft“. Alle anderen Läden sind immer offen.
+
 ## Taschen und Hände
 
 Links im Reiter **Taschen** steht alles, was etwas aufnehmen kann: die Hosentaschen, Rücken, Hüfte, linke und rechte Hand, an der Rezeption das Schließfach und darunter der **Boden** mit den vier nächsten Taschen in Reichweite. Ein Klick auf eine Zeile öffnet ihren Inhalt im Raster. Liegt darin eine weitere Tasche, öffnet **Rechtsklick → Öffnen** auch diese. Sie erscheint eingerückt in der Liste.
@@ -104,13 +106,14 @@ Drücke im Spiel eine belegte Ziffer, um **ein Stück** zu verwenden. Die Leiste
 
 ## Geld und Zahlungen
 
-Neue und bestehende Profile bekommen einmalig **500 € Bargeld** und **5.000 € Bankguthaben**. Für jeweils **30 volle Minuten Onlinezeit** gehen **100 € Grundgehalt** auf das Konto. Dazu kommt der [Lohn für die Zeit im Dienst](jobs.md#gehalt). Auch angebrochene Minuten und Sekunden bleiben beim Abmelden erhalten. Die Zeit läuft während der aktiven Spielsitzung ab der abgeschlossenen Registrierung. Es gibt keine Offline-Zahlung. Die Anzeige unter **Grundgehalt** schätzt die verbleibende Zeit. Verbindlich ist die Gutschrift des Servers.
+Neue und bestehende Profile bekommen einmalig **500 € Bargeld** und **5.000 € Bankguthaben**. Für jeweils **30 volle Minuten Onlinezeit** gehen **100 € Grundgehalt** auf das Konto. Dazu kommt der [Lohn für die Zeit im Dienst](jobs.md#gehalt). Auch angebrochene Minuten und Sekunden bleiben beim Abmelden erhalten. Die Zeit läuft während der aktiven Spielsitzung ab der abgeschlossenen Registrierung. Es gibt keine Offline-Zahlung. Die Projektleitung kann [alle Beträge ändern](geldkreislauf.md), die Anzeigen im Spiel nennen immer den gültigen Wert. Die Anzeige unter **Grundgehalt** schätzt die verbleibende Zeit. Verbindlich ist die Gutschrift des Servers.
 
 - **Bar bezahlen** nutzt die Geldbörse, **Mit Karte bezahlen** das Bankkonto. [Kleidung](kleidung.md) kostet Geld, im Laden weniger als beim Schneider.
 - **Einzahlen** und **Abheben** verschieben Geld zwischen Geldbörse und Bankkonto. Stell dich vor einen Automaten der Inselbank oder geh bei Korn & Koje an die Kasse. Öffne **Tab → Geld**. Außerhalb der Reichweite zeigt dir die Auswahl **Standorte** den Weg.
 - Für eine Zahlung an eine andere Figur tauscht ihr zuerst mit [AirShare](geraete.md#handyprofil-und-airshare) eure Telefonnummern aus. Für **Bargeld geben** braucht ihr Sichtkontakt auf derselben Ebene und höchstens 3,25 Meter Abstand. **Überweisen** geht von überall, im Inventar oder in der App **Langford Pay** auf dem [Telefon](geraete.md). Der Empfänger muss in deinem Kontaktbuch stehen und online sein.
 - Wähle die Person, gib zum Beispiel `12,50` ein und drücke **Prüfen**. Kontrolliere Name, Telefonnummer und Betrag. Erst **Bestätigen** sendet die Zahlung. Bei einem Verbindungsabbruch prüfe nach dem Wiederbeitritt zuerst deinen Bestand. Die App wiederholt eine Zahlung ohne Antwort nicht von selbst.
-- Ein **Bußgeld** der [Polizei](dienst.md#dienstakten-auf-dem-tablet) steht in **Langford Pay** über den Bewegungen. **Bezahlen** und danach **Sicher?** bucht den Betrag vom Konto ab. Bargeld nimmt die Polizei dafür nicht an, und bezahlte Bescheide kommen nicht zurück.
+- Ein **Bußgeld** der [Polizei](dienst.md#dienstakten-auf-dem-tablet) steht in **Langford Pay** über den Bewegungen. **Bezahlen** und danach **Sicher?** bucht den Betrag vom Konto ab. Es geht an die [Stadtkasse](geldkreislauf.md). Bargeld nimmt die Polizei dafür nicht an, und bezahlte Bescheide kommen nicht zurück.
+- Eine [Rechnung](betriebe.md#rechnungen) eines Betriebs zahlst du ebenfalls in **Langford Pay**, vom Konto von überall oder bar vor Ort.
 - Ein [eigenes Auto](autos.md#eigenes-auto) bezahlst du beim Händler vom Bankkonto. Das Geld wird erst abgebucht, wenn ein Übergabeplatz frei ist.
 - Ein [Auto von einer anderen Figur](autos.md#an-andere-spieler-verkaufen) bezahlst du vom Bankkonto auf ihr Bankkonto.
 - Eine [Überführung](autos.md#überführung) durch Berth kostet je nach Strecke 20 € bis 145 € vom Bankkonto.

@@ -1,6 +1,6 @@
 -- What Berth takes for bringing a parked car to another car park, and how long its driver needs. Money is in cents.
-local Transfer = {}
-local fee = {base = 1500, kilometre = 500, ferry = 3000, step = 500}
+local Transfer = {fee = {base = 1500, kilometre = 500, ferry = 3000, step = 500}}
+local fee = Transfer.fee
 local minutes = {base = 2, kilometre = 0.5, ferry = 3}
 
 -- Klint lies far to the south of Lindenholm.

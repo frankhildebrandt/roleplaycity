@@ -41,17 +41,22 @@ end
 
 -- Cash out of the wallet, or nothing if there is not enough.
 function Transfer.pay(draft, cents)
-    if cents > draft.cash then return end
-    draft.cash = draft.cash - cents
-    return {kind = "cash", amount = cents, serial = ""}
+    local package = {kind = "cash", amount = 0, serial = ""}
+    return Money.move(draft, "cash", package, "amount", cents) == "paid" and package or nil
+end
+
+-- Cash only changes hands here, so unlike an exhibit it needs no source. The package itself stays as it is.
+local function receive(draft, package)
+    if package.kind ~= "cash" then return Seizure.restore(draft, package) end
+    return Money.move({amount = package.amount}, "amount", draft, "cash", package.amount) == "paid"
 end
 
 -- What somebody would have with all packages, or nothing if there is no room for them.
 local function credit(draft, packages)
     for _, package in ipairs(packages) do
-        if not Seizure.restore(draft, package) then return end
+        if not receive(draft, package) then return end
     end
-    return not Carried.fault(draft) and Money.valid(draft.cash) and draft or nil
+    return not Carried.fault(draft) and draft or nil
 end
 
 -- Each side is {player, draft, packages}, with the packages already taken out of the draft. Without them a side only

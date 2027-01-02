@@ -160,7 +160,8 @@ local function pressed(code) act({key = code}) end
 local function clicked(area) act({x = area.cx, y = area.cy}) end
 local function pick() return ui.menu.figures end
 
-pressed(key.left)
+ui:tab(6)
+ui:step()
 assert(ui.menu.tab == 6 and last == "app fate find ")
 shown(ui, "Figuren", "Name, Nummer oder Konto", "Emil West", "8 gefunden  ·  Pfeile wählen, Enter öffnet")
 

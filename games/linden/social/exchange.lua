@@ -1,5 +1,6 @@
 local nearby = require("games.linden.social.nearby")
 local Text = require("games.linden.social.text")
+local Bills = require("games.linden.business.bills")
 local Calls = require("games.linden.social.calls")
 local Ink = require("games.linden.tattoos.service")
 local Economy = require("games.linden.economy.service")
@@ -10,6 +11,7 @@ local Combat = require("games.linden.combat")
 local Directory = require("games.linden.social.directory")
 local Board = require("games.linden.social.board")
 local Hotline = require("games.linden.social.hotline")
+local Companies = require("games.linden.business")
 local Consent = require("games.linden.character.consent")
 local History = require("games.linden.social.history")
 local Schema = require("games.linden.social.schema")
@@ -34,7 +36,10 @@ local Fate = require("games.linden.fate.service")
 local Errands = require("games.linden.errands.service")
 local Parcels = require("games.linden.errands.parcels")
 local Sale = require("games.linden.ownership.sale")
+local Till = require("games.linden.business.till")
 local Tenancy = require("games.linden.tenancy.service")
+local City = require("games.linden.treasury.city")
+local Treasury = require("games.linden.treasury.service")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
 Exchange.__index = Exchange
@@ -67,10 +72,13 @@ function Exchange.new(sim, send, database)
         sim.world.exchange, self.accounts, self.ground = self, Accounts.new(sim.profiles), Ground.new(sim.profiles, function(entries)
             return Parcels.sift(entries, self.errands.void)
         end)
+        self.companies = Companies.new(self.accounts, sim)
         self.fates = Fate.new(self, database)
+        self.treasury = Treasury.new(self, database)
         self.tenancy = Tenancy.new(self)
     end
     if database then sim.world.roster:adopt() end
+    if self.treasury then City.recall(self) end
     Sale.start(self, database)
     if self.fates then self.fates:reconcile() end
     return self
@@ -120,6 +128,7 @@ local function connect(self, player)
     end
     self.records:join(player)
     self.jobs:tell(player)
+    Bills.tell(self, player)
     self.police:join(player)
     self.robbery:join(player)
     Ownership.join(self, player)
@@ -129,6 +138,8 @@ end
 
 function Exchange:join(player)
     player.credits, player.refill = 6, self.sim.tick
+    -- The amounts come first, as the lists that follow take their prices from them.
+    if self.treasury then self.treasury:join(player) end
     if not player.managed or player.created then connect(self, player) end
     Ink.join(self, player)
     if self.fates then
@@ -533,11 +544,13 @@ function Exchange:update()
         if self.sim.world.deeds then Ownership.update(self) Sale.update(self) end
         if self.tenancy then self.tenancy:update() end
         if self.errands then self.errands:update() end
+        if self.treasury then self.treasury:update() end
     end
     if self.sim.tick % 600 == 0 and self.sim.world.deeds then Road.watch(self.sim.world) end
     self.turn = (self.turn + 1) % Exchange.shares
     if self.ground then self:look(self.turn) end
     if self.accounts then self.accounts:update(self.sim.tick) end
+    if self.companies and self.sim.tick % 30 == 0 then Till.update(self) end
     self.police:update()
     self.messages:update()
     self.mail:update()

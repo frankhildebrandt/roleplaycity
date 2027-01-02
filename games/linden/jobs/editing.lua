@@ -32,7 +32,8 @@ function requests.job(jobs, who, data)
         local rank = job.ranks[i]
         rows[#rows + 1] = Wire.row(rank.id, rank.pay, rank.grade, Rights.write(rank.rights), rank.title)
     end
-    jobs:answer(who.player, "job " .. data, rows, job.revision, job.base, job.name)
+    jobs:answer(who.player, "job " .. data, rows, job.revision, job.base, job.name,
+        jobs:business(job) and 1 or 0)
 end
 
 -- The job that a change means, or the reason why it can not be made.
@@ -45,6 +46,7 @@ local function open(jobs, who, id, revision)
     return job
 end
 
+-- The next number may belong to an old business whose account nobody can read right now.
 function changes.create(jobs, who, data)
     local base, name = data:match("^([0-3]) (.+)$")
     if who.role ~= "admin" then return "rights" end
@@ -52,6 +54,7 @@ function changes.create(jobs, who, data)
     name = Text.trim(name)
     if jobs.jobs:taken(name) then return "taken" end
     if jobs.jobs:full() then return "full" end
+    if jobs.world.exchange and not jobs.world.exchange.companies:readable({id = jobs.jobs:unused()}) then return "error" end
     jobs.jobs:create(name, tonumber(base), who.by)
 end
 
@@ -67,12 +70,14 @@ function changes.rename(jobs, who, data)
     jobs:renew(job)
 end
 
--- Everybody loses the job first, so each of them appears in the log.
+-- Everybody loses the job first, so each of them appears in the log. A business has to close before.
 function changes.drop(jobs, who, data)
     local id, revision = data:match("^(%d+) (%d+)$")
     local job, reason = open(jobs, who, id, revision)
     if not job then return reason end
     if job.id <= 3 then return "invalid" end
+    if jobs:business(job) then return "company" end
+    if jobs.world.exchange and not jobs.world.exchange.companies:readable(job) then return "error" end
     for figure in pairs(jobs.roster:members(job)) do
         local entry = jobs.directory.figures[figure]
         jobs:dismiss(figure, job, entry and entry.name or figure:match("^[^:]+"), who.by)

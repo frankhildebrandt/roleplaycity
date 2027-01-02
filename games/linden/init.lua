@@ -44,6 +44,7 @@ local Game = {
     id = "linden", title = "Lindenholm", layout = Layout,
     updateDoors = Doors.step,
     profile = require("games.linden.character.save"),
+    ledger = require("games.linden.treasury.ledger").new,
     characters = require("games.linden.character.service"),
     capacity = 128, visibility = 84, radius = 0.32, reach = 2.5,
     voice = require("games.linden.voice"), radio = require("games.linden.duty.radio"),

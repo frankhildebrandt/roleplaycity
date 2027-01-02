@@ -1,5 +1,6 @@
 local Bags = require("games.linden.economy.bags")
 local Carried = require("games.linden.economy.carried")
+local Flows = require("games.linden.treasury.flows")
 local Goods = require("games.linden.economy.goods")
 local Luggage = require("games.linden.economy.luggage")
 local Places = require("games.linden.economy.places")
@@ -94,19 +95,27 @@ function Cart.redeem(e, cart)
     return true
 end
 
-local function purchase(e, site, cart, payment)
+-- A shop that a business runs has a till, see business/till.lua.
+local function purchase(e, site, cart, payment, till)
     if payment ~= "cash" and (payment ~= "bank" or site.id == "gaengeviertel") then return "invalid" end
     if cart.locker and cart.locker ~= 1 then return "invalid" end
     if cart.locker and e.locker then return "owned" end
+    local refusal = till and till:refuse(cart)
+    if refusal then return refusal end
     local total = Cart.total(cart)
     if e[payment] < total then return "funds" end
     if not Cart.redeem(e, cart) then return "script" end
     if not add(e, site.stock, cart) then return "full" end
-    e[payment] = e[payment] - total
+    if till then
+        e[payment] = e[payment] - total
+        till:note(cart, total)
+    else
+        Flows.change(e, payment, -total, "shops")
+    end
     return "bought"
 end
 
-function Cart.checkout(e, here, counter, payment, quote, counts)
+function Cart.checkout(e, here, counter, payment, quote, counts, till)
     local site = Places[here]
     if not site or here ~= counter then return "far" end
     if #counts ~= #site.stock or counts:find("[^0-8]") then return "invalid" end
@@ -117,15 +126,15 @@ function Cart.checkout(e, here, counter, payment, quote, counts)
     end
     if not next(cart) then return "invalid" end
     if quote ~= tostring(Cart.total(cart)) then return "price" end
-    return purchase(e, site, cart, payment)
+    return purchase(e, site, cart, payment, till)
 end
 
 -- The original one-item command shares the same stock, capacity and payment checks.
-function Cart.buy(e, here, id, payment)
+function Cart.buy(e, here, id, payment, till)
     local site = Places[here]
     if not site then return "far" end
     for _, article in ipairs(site.stock) do
-        if id == article then return purchase(e, site, {[id] = 1}, payment) end
+        if id == article then return purchase(e, site, {[id] = 1}, payment, till) end
     end
     return "unavailable"
 end

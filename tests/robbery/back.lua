@@ -71,6 +71,7 @@ assert(s:raid(ben, "take 7 pocket haze") == "search" and not next(s.raids.victim
 Scene.shift(doctor, 8)
 assert(Medics.ready(sim, ida) and Shift.base(officer) == 1 and Shift.may(officer, "arrest"))
 officer.hotline = Shift.desk(officer)
-assert(Hotline.desk(officer))
+assert(Hotline.desk(officer) and Shift.works(officer, officer.rank.job))
 for _, player in pairs(sim.players) do if Medics.is(player) or Shift.base(player) == 1 then player.absent = sim.tick end end
 assert(not Medics.ready(sim, ida) and not Shift.base(officer) and not Shift.may(officer, "arrest") and not Hotline.desk(officer))
+assert(not Shift.works(officer, officer.rank.job))

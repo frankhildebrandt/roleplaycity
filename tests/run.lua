@@ -12,7 +12,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "mode_haus", "mode_salon", "friseur",
                 "characters", "settings", "crash_report", "hair", "hair_rest", "hair_picker", "beards", "body_hair",
                 "hair_motion", "wetness", "prop_catalog", "gestures", "gesture_switches", "dances", "dancing", "dancing_network", "pole_dance",
-                "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage", "tuning_setting", "tuning_shop", "jobs", "memberships", "payroll",
+                "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage", "tuning_setting", "tuning_shop", "jobs", "memberships", "payroll", "business", "treasury.ledger", "treasury.rates", "treasury.sources", "treasury.ui",
                 "vehicle_power", "suspension", "coachwork", "makers", "vehicle_damage", "instruments", "stations",
                 "maintenance",
                 "drivetrain",

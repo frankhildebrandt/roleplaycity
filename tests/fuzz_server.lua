@@ -1,3 +1,4 @@
+local Business = require("tests.fuzz.business")
 local Collector = require("tests.fuzz.collector")
 local Crowd = require("tests.fuzz.crowd")
 local Requests = require("tests.fuzz.requests")
@@ -6,6 +7,7 @@ local shift = require("tests.shift")
 -- on the phone that reads the answer. Usage for a longer search: roleplaycity-server test fuzz_server SEED ROUNDS
 local collector = Collector.new(tonumber(arg[3]) or 31)
 local crowd, random = Crowd.new(collector), math.random
+Business(crowd.sim)
 
 local changes = {
     function(player) shift(player, random(15)) end,
