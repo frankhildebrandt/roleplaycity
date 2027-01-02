@@ -12,8 +12,9 @@ local Catalog = require("games.linden.tattoos.catalog")
 local Look = require("games.linden.character.look")
 local Journal = require("games.linden.tattoos.journal")
 local ready = require("tests.ink_ready")
-local store = Profiles.new("unused")
 local temp = os.tmpname()
+assert(os.remove(temp) and os.ensureDirectory(temp))
+local store = Profiles.new(temp)
 function store:path(name) return temp .. "." .. name end
 function store:write(name, data)
     if self.failed then return false end

@@ -4,10 +4,12 @@ local Combat = require("games.linden.combat")
 local Closet = require("games.linden.closet")
 local Carried = require("games.linden.economy.carried")
 local Consume = require("games.linden.consume")
+local City = require("games.linden.treasury.city")
 local Conditions = require("games.linden.economy.conditions")
 local Actions = require("games.linden.economy.actions")
 local Assistance = require("games.linden.vehicles.assistance")
 local book = require("games.linden.economy.booking")
+local Flows = require("games.linden.treasury.flows")
 local Gear = require("games.linden.gear")
 local Handling = require("games.linden.ground.handling")
 local Influence = require("games.linden.influence")
@@ -107,14 +109,14 @@ local function transfer(exchange, player, draft, verb, number, amount)
     return status
 end
 
--- A fine leaves the bank account. The files only call it settled once the profile is saved.
+-- A fine goes to the city. The files only call it settled once both sides are saved.
 local function fine(exchange, player, draft, id)
     local records = exchange.records
     local bill = records.tickets:bill(player.number, tonumber(id))
     if not bill then return "settled" end
     if draft.bank < bill.cents then return "funds" end
-    draft.bank = draft.bank - bill.cents
-    if not commit(exchange.sim, player, draft) then return "error" end
+    local reason = City.charge(exchange, player, draft, bill.cents, City.fine:format(bill.id))
+    if reason then return reason end
     records:settle(player, bill)
     return "paid"
 end
@@ -263,18 +265,20 @@ function Service.receive(exchange, player, data)
 end
 
 -- Everybody gets the basic pay, and on top of it the wage for the time on duty. Keep both due if the basic pay does not fit
--- on the account any more or the profile cannot be written. A wage that fits only in part keeps the rest due.
+-- on the account any more or the profile cannot be written. What does not fit or what the city cannot pay stays due.
 local function salary(exchange, player)
     local e = player.economy
     local room = Money.limit - e.bank - Money.salary
-    local wage = math.min(room, Payroll.due(exchange.accounts, player))
+    local wage, relief = Payroll.share(exchange.accounts, player, room)
     if room < 0 then
         if e.online == Money.interval then exchange.send(player.id, "econ note limit") end
         return
     end
     local draft = Record.copy(e)
-    draft.online, draft.bank = e.online - Money.interval, e.bank + Money.salary + wage
-    if wage > 0 and Payroll.settle(exchange.accounts, player, draft, wage) or wage == 0 and commit(exchange.sim, player, draft) then
+    draft.online, draft.bank = e.online - Money.interval, e.bank + wage - relief
+    Flows.change(draft, "bank", Money.salary, "basic")
+    Flows.change(draft, "bank", relief, "minimum")
+    if wage > 0 and Payroll.settle(exchange.accounts, player, draft, wage, relief) or wage == 0 and commit(exchange.sim, player, draft) then
         exchange.send(player.id, ("econ salary %d %d"):format(Money.salary, wage))
         keys(exchange, player)
     end

@@ -1,4 +1,6 @@
 -- Buying a car, fetching it, having it brought elsewhere and passing keys on. The server decides everything, the phone and the dealer only ask.
+local City = require("games.linden.treasury.city")
+local Flows = require("games.linden.treasury.flows")
 local Lots = require("games.linden.berth.lots")
 local Transfer = require("games.linden.berth.transfer")
 local Dealers = require("games.linden.ownership.dealers")
@@ -68,11 +70,11 @@ function Ownership.join(exchange, player)
     Ownership.tell(exchange, player)
 end
 
--- Take money only while the database can remember what it was for. Returns the reason why nothing was paid. Work out
--- everything that can fail beforehand and write down right afterwards what the money was for.
-local function pay(exchange, player, draft, cents, commit)
-    draft.bank = draft.bank - cents
-    if exchange.sim.world.deeds:offline() or not commit(exchange.sim, player, draft) then return "error" end
+-- Take money for the city only while the database can remember what it was for. Returns the reason why nothing was paid.
+-- Work out everything that can fail beforehand and write down right afterwards what the money was for.
+local function charge(exchange, player, draft, cents, purpose)
+    if exchange.sim.world.deeds:offline() then return "error" end
+    return City.charge(exchange, player, draft, cents, purpose)
 end
 
 -- Take no money before a bay and a number are free, and hand over nothing before the payment is safe.
@@ -90,8 +92,8 @@ function Ownership.buy(exchange, player, action, draft, commit)
     local fit = Tuning.decode(models[kind], Tuning.stock)
     fit.paint = paint
     local figure, code, condition = Roster.figure(player), Tuning.encode(fit), Dealers.condition(dealer)
-    reason = pay(exchange, player, draft, price, commit)
-    if reason then return reason end
+    Flows.change(draft, "bank", -price, "dealer")
+    if world.deeds:offline() or not commit(exchange.sim, player, draft) then return "error" end
     local deed = world.deeds:issue(figure, kind, code, condition, dealer.id)
     deliver(exchange, player, deed, found)
     return "delivered"
@@ -102,7 +104,7 @@ local function destination(id)
 end
 
 -- Berth brings a parked car to another car park, from any place through the phone. The fee leaves the account first.
-function Ownership.haul(exchange, player, action, draft, commit)
+function Ownership.haul(exchange, player, action, draft)
     local id, quote, plate = action:match("^haul (%l+) (%d+) (.+)$")
     local deeds, lot = exchange.sim.world.deeds, destination(id)
     local deed = deeds.plates[plate]
@@ -115,7 +117,7 @@ function Ownership.haul(exchange, player, action, draft, commit)
     if quote ~= tostring(cents) then return "changed" end
     if draft.bank < cents then return "funds" end
     local arrival = math.floor(clock.unix()) + minutes * 60
-    local reason = pay(exchange, player, draft, cents, commit)
+    local reason = charge(exchange, player, draft, cents, "Überführung " .. plate)
     if reason then return reason end
     deeds:move(deed, id, arrival)
     share(exchange, deed)
@@ -137,7 +139,7 @@ function Ownership.free(exchange, deed)
 end
 
 -- Pay at the counter of Hookline Recovery and get the car right away. Like a sale, it needs a free bay first.
-function Ownership.redeem(exchange, player, action, draft, commit)
+function Ownership.redeem(exchange, player, action, draft)
     local quote, plate = action:match("^redeem (%d+) (.+)$")
     local deeds = exchange.sim.world.deeds
     local deed = deeds.plates[plate]
@@ -150,7 +152,7 @@ function Ownership.redeem(exchange, player, action, draft, commit)
     if draft.bank < cents then return "funds" end
     local found, reason = room(exchange, Impound, deed.kind)
     if not found then return reason end
-    reason = pay(exchange, player, draft, cents, commit)
+    reason = charge(exchange, player, draft, cents, "Abschlepphof " .. plate)
     if reason then return reason end
     deeds:impound(deed)
     deliver(exchange, player, deed, found)

@@ -1,4 +1,5 @@
 local Aid = require("games.linden.aid")
+local Book = require("games.linden.treasury.book")
 local Bonds = require("games.linden.police.bonds")
 local Care = require("games.linden.combat.care")
 local Cells = require("games.linden.ground.cells")
@@ -50,7 +51,7 @@ local function bookkeeping()
 end
 
 local calls, writes = 0, {}
-for _, method in ipairs({"write", "writePair"}) do
+for _, method in ipairs({"write", "writePair", "writeAll"}) do
     local write = f.store[method]
     f.store[method] = function(...)
         writes[#writes + 1] = calls
@@ -217,6 +218,14 @@ local function grounded()
     end
 end
 
+-- No deal leaves money behind that the books do not know. The scene itself hands out some without a source.
+local function booked()
+    local ledger = sim.profiles.store
+    local sum = ledger:circulation()
+    assert(sum.cash + sum.bank + sum.till == Book.net(ledger:books().all), "The books differ from the money")
+    return ledger:books().all.unknown or {0, 0}
+end
+
 -- Send the request of a deal over the connection and read what the server would know after a restart. A deal that
 -- the simulation closes brings its step instead. An error in there ends the server after everything is saved.
 local function play(name, number)
@@ -225,6 +234,7 @@ local function play(name, number)
     for _, other in pairs(sim.players) do assert(sim.profiles:save(other)) end
     sim.tick = sim.tick + 60
     local before = Wealth.saved(f, field, s.car) .. Wealth.treatment(player)
+    local came, went = unpack(booked())
     if message then host:push("data", player.id, Protocol.events, "app " .. message) end
     local log = Host.logged(function()
         interrupted(number, function()
@@ -239,6 +249,8 @@ local function play(name, number)
     writes = {}
     sim:flush()
     grounded()
+    local unknown = booked()
+    assert(unknown[1] == came and unknown[2] == went, name .. " moved money without a source")
     manned(name)
     if not sim.players[player.id] then f:join(player.id, player.name) end
     return Wealth.saved(f, field, s.car) .. Wealth.treatment(player), before, total, moments
