@@ -8,8 +8,9 @@ local Look = require("games.linden.character.look")
 local M = require("games.linden.scenery.materials")
 local Profile = require("games.linden.klint.lanes.profile")
 local Shell = require("games.linden.klint.clubs.shell")
-local outlook = require("games.linden.klint.clubs.outlook")
+local Outlook = require("games.linden.klint.clubs.outlook")
 local Ruby = require("games.linden.klint.clubs.ruby.plan")
+local Loft = require("games.linden.klint.clubs.ruby.loft")
 
 -- The entrance and service paths join the main aisle of each club. The lobby of Ruby Rooms turns twice.
 local clubs = {
@@ -292,17 +293,51 @@ end
 -- begin behind the back wall.
 local function enclosed(world,p)
     local o,back = p.origin,Shell.back(p)
-    local function from(x,y,z) return outlook({x=o.x+x,y=y,z=o.z+z}) end
+    local function from(x,y,z) return Outlook.from({x=o.x+x,y=y,z=o.z+z}) end
     for _,z in ipairs({-0.1,-3,-back/2,-back+0.1}) do
         local view = from(0,1.62,z)
-        assert(view.eye==o and view.yaw==math.pi,p.name)
+        if p.id=="rubyrooms" and z<-Outlook.depth then assert(view.reach==1,p.name)
+        else assert(view.eye==o and view.yaw==math.pi and not view.reach,p.name) end
     end
     assert(not (from(0,1.62,0.1) or from(0,1.62,-back-0.1) or from(7.1,1.62,-3) or from(0,8,-3) or from(0,-1.62,-3)),p.name)
     assert(back<55-world.grid.size/2,p.name)
 end
 
+-- With every door open, no straight line leads from either floor at the outlook depth of Ruby Rooms to its entrance.
+-- Lines from farther back pass the same depth first.
+local function secluded()
+    local walls = {}
+    local function add(x,z,w,d,h,y) walls[#walls+1] = {x-w/2,x+w/2,y,y+h,z-d/2,z+d/2} end
+    for _,w in ipairs(Ruby.walls) do add(unpack(w)) end
+    for _,w in ipairs(Loft.walls) do add(unpack(w)) end
+    for _,f in ipairs(Loft.floors) do add((f[1]+f[2])/2,(f[3]+f[4])/2,f[2]-f[1],f[4]-f[3],Loft.y-Loft.under,Loft.under) end
+    local function hits(wall,from,to)
+        local near,far = 0,1
+        for axis=1,3 do
+            local way = to[axis]-from[axis]
+            local a,b = (wall[2*axis-1]-from[axis])/way,(wall[2*axis]-from[axis])/way
+            near,far = math.max(near,math.min(a,b)),math.min(far,math.max(a,b))
+        end
+        return near<far
+    end
+    for x=-6.83,6.9,0.1 do
+        for _,y in ipairs({0.41,1.11,1.71,2.31,3.51,4.61,5.61,6.51}) do
+            for u=-1.1,1.1,0.1 do
+                for _,v in ipairs({0.1,0.9,1.7,2.65}) do
+                    local free = true
+                    for _,wall in ipairs(walls) do
+                        if hits(wall,{x,y,-Outlook.depth},{u,v,0}) then free = false break end
+                    end
+                    assert(not free,("The entrance shows from %.2f / %.2f"):format(x,y))
+                end
+            end
+        end
+    end
+end
+
 local function check(world)
     assert(#Clubs.sites==3)
+    secluded()
     local performers = DJs.new()
     for i,p in ipairs(Clubs.sites) do
         local found = 0

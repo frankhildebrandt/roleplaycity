@@ -178,8 +178,9 @@ function Horizon:progress()
     return count, self.required and #self.queue or 0
 end
 
--- A shadow pass gives its reach in metres. Only a wide one also needs the distant patches. The view picks the patches
--- ahead and is the camera itself unless a closed room narrows it. Water and sky always follow the camera.
+-- A shadow pass or a room without windows gives its reach in metres. Only a wide one also needs the distant patches, and
+-- none needs the sky. The view picks the patches ahead and is the camera itself unless a closed room narrows it. Water
+-- and sky always follow the camera.
 function Horizon:draw(renderer, camera, shadow, view)
     view = view or camera
     local dx, dz = math.sin(view.yaw), -math.cos(view.yaw)

@@ -153,19 +153,21 @@ function Scene:update(player, actors, time, warmup, defer)
 end
 
 -- Terrain, buildings and objects. A shadow pass gives its reach in metres instead of a view. In a closed room the
--- outlook replaces the view for tiles and horizon, so that nothing behind its walls is drawn.
+-- outlook replaces the view for tiles and horizon, so that nothing behind its walls is drawn. Without any window it also
+-- gives a reach.
 function Scene:scenery(player, camera, reach)
     local renderer, scenery = self.renderer, self.style.scenery
     local batch, i = self.tiles:view(), 0
     local outlook = not reach and scenery.outlook and scenery.outlook(camera.eye)
     local view = outlook or camera
+    local span = reach or view.reach
     local all = view.overview or view.free
     local dx = all and 0 or math.sin(view.yaw)
     local dz = all and 0 or math.cos(view.yaw)
     if outlook or camera.free then player = view.eye end
     while true do
         i = batch.meshes:drawTiles(renderer, i, player.x, player.z, dx, dz,
-                                   reach or -1, camera.reflected or false, self.tiles.now)
+                                   span or -1, camera.reflected or false, self.tiles.now)
         if i == 0 then break end
         if self.door then
             local draw = scenery.drawDoor
@@ -183,7 +185,7 @@ function Scene:scenery(player, camera, reach)
     if self.moorings then self.moorings:draw(renderer) end
     if self.toppled then self.toppled:draw(renderer) end
     if scenery.street then scenery.street(renderer, self.world, camera.eye) end
-    if self.horizon then self.horizon:draw(renderer, camera, reach, view) end
+    if self.horizon then self.horizon:draw(renderer, camera, span, view) end
 end
 
 -- Vehicles, machines at work, people, what they carry and what they have laid down.
