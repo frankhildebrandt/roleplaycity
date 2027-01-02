@@ -44,7 +44,7 @@ end
 function Admissions:allows(server, id, name)
     if server.pending[id].name ~= name or self:name(server.host, id) ~= name then return false end
     for _, player in pairs(server.sim.players) do
-        if player.name == name then return false end
+        if (player.account or player.name) == name then return false end
     end
     return true
 end
@@ -55,7 +55,7 @@ function Admissions:refresh(server, now)
     self.nextCheck = now + 0.25
     for id, player in pairs(server.sim.players) do
         local name, reset, roles = self:name(server.host, id)
-        if name ~= player.name then
+        if name ~= (player.account or player.name) then
             server.host:disconnect(id)
             server.sim:leave(id)
         else

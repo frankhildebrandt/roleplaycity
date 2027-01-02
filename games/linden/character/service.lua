@@ -12,7 +12,7 @@ local Characters = {}
 
 -- Names, precise age and reset permission only travel on the owner's reliable channel.
 function Characters.packet(player, status)
-    local reset = player.created and player.resetGranted and not player.resetUsed
+    local reset = player.created and not player.guest and player.resetGranted and not player.resetUsed
     return ("profile %s %s %d %d %d %s"):format(status, player.state.look,
         reset and 1 or 0, player.consentDue and 1 or 0, player.characterAge or 0, player.characterName or "-")
 end
@@ -41,11 +41,16 @@ local function fastened(look)
     return look.coatClosure ~= 2 or Outfit.fastening(look) ~= nil
 end
 
--- Everything put on must hang in the player's own closet, wherever the player changes.
+-- Whether a look may be worn at all, no matter who owns the clothes.
+function Characters.wearable(code)
+    return Look.valid(code) and fastened(Look.decode(code))
+end
+
+-- Everything put on must hang in the player's own closet, wherever the player changes. A guest role may wear anything.
 function Characters.equip(player, code)
     if Ranks.uniform(player.state.duty) or player.state.cuffs or not player.created or not Look.valid(code) then return false end
     local before, after = Look.decode(player.state.look), Look.decode(code)
-    if not Closet.accepts(player.closet, before, after, venue(player) == "salon") then return false end
+    if not player.guest and not Closet.accepts(player.closet, before, after, venue(player) == "salon") then return false end
     if not fastened(after) then return false end
     player.state.look = code
     return true
@@ -68,21 +73,13 @@ local function create(sim, player, action, age, look, name)
     fresh.created, fresh.characterAge, fresh.characterName = true, age, name
     fresh.state.look, fresh.closet, fresh.resetUsed = look, closet, reset or player.resetUsed
     Characters.join(fresh)
-    fresh.teamRoles = player.teamRoles
     if sim.game.arrive then sim.game.arrive(sim.world, fresh, sim.players, player) end
     if sim.profiles and not sim.profiles:save(fresh) then
         if sim.world.occupants then sim.world.occupants:remove(fresh) end
         return "error"
     end
     if reset then require("games.linden.tattoos.journal").discard(sim.profiles.store, player) end
-    if sim.game.depart then sim.game.depart(sim.world, player) end
-    fresh.snapshots, fresh.voiceBudget = player.snapshots, player.voiceBudget
-    fresh.resetGranted, fresh.nextEdit = player.resetGranted, player.nextEdit
-    if sim.service then sim.service:leave(player) end
-    sim.interest:remove(player)
-    sim.players[player.id] = fresh
-    sim.interest:update(fresh)
-    if sim.service then sim.service:join(fresh) end
+    sim:replace(player, fresh)
     return reset and "reset" or "saved"
 end
 
@@ -105,12 +102,13 @@ function Characters.request(sim, player, data)
     if data:sub(1, 3) == "ch:" then
         local before = player.state.look
         if not Characters.equip(player, data:sub(4)) then return "denied" end
-        if sim.profiles and not sim.profiles:save(player) then
+        if sim.profiles and not player.guest and not sim.profiles:save(player) then
             player.state.look = before
             return "error"
         end
         return "saved"
     end
+    if player.guest then return "denied" end
     local action, age, code, name = data:match("^(%a+) (%d%d) (%S+) (.+)$")
     return create(sim, player, action, tonumber(age), code, name)
 end

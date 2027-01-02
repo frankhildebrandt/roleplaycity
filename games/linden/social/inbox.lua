@@ -17,6 +17,8 @@ local Aid = require("games.linden.aid.inbox")
 local Police = require("games.linden.police.inbox")
 local Cars = require("games.linden.ownership.inbox")
 local Stage = require("games.linden.dancing.stage")
+local Announcements = require("games.linden.social.announcements")
+local Direction = require("games.linden.gamemaster.inbox")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
@@ -24,7 +26,7 @@ Inbox.flush = require("games.linden.tattoos.painting").flush
 function Inbox.new()
     return setmetatable({contacts = {}, order = {}, calls = {}, missed = 0, notices = {}, fresh = 0, ledger = {},
                          boards = Feed.new(), cases = {}, files = Files.new(), garage = Garage.new(), jobs = Jobs.new(),
-                         police = Police.new(), dance = Stage.new(), cars = Cars.new(), bills = {}, ground = {}, ink = {}, streams = {}}, Inbox)
+                         police = Police.new(), dance = Stage.new(), cars = Cars.new(), bills = {}, announcements = {}, ground = {}, ink = {}, streams = {}}, Inbox)
 end
 
 -- A new connection starts without the barriers of the last one.
@@ -37,6 +39,23 @@ end
 function Inbox:inherit(previous)
     self.number, self.closet, self.calls, self.world = previous.number, previous.closet, previous.calls, previous.world
     self.contacts, self.order, self.lines = previous.contacts, previous.order, previous.lines
+end
+
+-- A guest role gets an empty phone of its own. The phone of the own figure waits behind it with its conversations and
+-- events. Everything else comes anew from the server.
+function Inbox:follow(status)
+    if status ~= "guest" and not (status == "returned" and self.shelf) then return self end
+    local fresh, own = Inbox.new(), self.shelf
+    fresh.world = self.world
+    if status == "guest" then
+        fresh.shelf = own or self
+        return fresh
+    end
+    for _, key in ipairs({"number", "contacts", "order", "missed", "notices", "serial", "fresh", "ledger", "banked"}) do
+        fresh[key] = own[key]
+    end
+    Announcements.forget(fresh)
+    return fresh
 end
 
 function Inbox:notify(title, detail, app, number)
@@ -153,7 +172,7 @@ end
 actions.post = message
 actions.board = Feed.receive
 actions.case = Cases.receive
-for _, part in ipairs({Phonebook, Log, Files, Garage, Jobs, Nearby, Police, Cars, Stage}) do
+for _, part in ipairs({Phonebook, Log, Files, Garage, Jobs, Nearby, Police, Cars, Stage, Announcements, Direction}) do
     for name, action in pairs(part.actions) do actions[name] = action end
 end
 

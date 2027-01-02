@@ -27,4 +27,16 @@ function Notices.add(inbox, title, detail, app, number)
     inbox.fresh = math.min(Notices.most, inbox.fresh + 1)
 end
 
+-- Take back events that no longer apply. Without a number all events of the app go.
+function Notices.drop(inbox, app, number)
+    local function gone(event) return event.app == app and (not number or event.number == number) end
+    if inbox.alert and gone(inbox.alert) then inbox.alert = nil end
+    for i = #inbox.notices, 1, -1 do
+        if gone(inbox.notices[i]) then
+            table.remove(inbox.notices, i)
+            if i <= inbox.fresh then inbox.fresh = inbox.fresh - 1 end
+        end
+    end
+end
+
 return Notices

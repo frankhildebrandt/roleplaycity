@@ -1,6 +1,7 @@
 -- The people of the jobs: lists, search, log, and who gets which rank.
 local Text = require("games.linden.social.text")
 local Wire = require("games.linden.records.wire")
+local Alias = require("games.linden.gamemaster.alias")
 local People = {requests = {}, changes = {}}
 local requests, changes = People.requests, People.changes
 
@@ -98,12 +99,12 @@ function requests.log(jobs, who, data)
 end
 
 -- Give somebody a rank, or none with the number 0. The old rank goes along, so two people never overwrite each other
--- unseen.
+-- unseen. The guest role of a game master takes no job.
 function changes.set(jobs, who, data)
     local id, before, after = data:match("^(%S+) (%d+) (%d+)$")
     before, after = tonumber(before), tonumber(after)
     local figure, called = find(jobs, id, who)
-    if not figure or before == after then return "invalid" end
+    if not figure or before == after or Alias.is(figure) then return "invalid" end
     local old, new = jobs.roster.list[figure], jobs.jobs.ranks[after]
     if after > 0 and not new then return "gone" end
     if (old and old.id or 0) ~= before then return "changed" end

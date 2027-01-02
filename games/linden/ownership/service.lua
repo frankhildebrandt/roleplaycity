@@ -190,7 +190,7 @@ end
 function verbs.lend(exchange, player, deed, number)
     local peer = player.phone.contacts[number] and exchange:reach(player, number)
     if not peer then return "contact" end
-    if not nearby(exchange.sim.world, player, peer) then return "near" end
+    if peer.guest or not nearby(exchange.sim.world, player, peer) then return "near" end
     exchange.sim.world.deeds:grant(deed, Roster.figure(peer))
     share(exchange, deed)
     exchange.send(peer.id, "cars given " .. deed.plate)

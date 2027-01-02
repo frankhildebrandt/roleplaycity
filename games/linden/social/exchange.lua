@@ -22,6 +22,7 @@ local Stream = require("games.linden.ground.stream")
 local Police = require("games.linden.police.service")
 local Ownership = require("games.linden.ownership.service")
 local Road = require("games.linden.ownership.road")
+local Gamemaster = require("games.linden.gamemaster.service")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
 Exchange.__index = Exchange
@@ -45,6 +46,7 @@ function Exchange.new(sim, send, database)
     }, Exchange)
     self.police = Police.new(self, database)
     self.records.police = self.police
+    self.gamemaster = Gamemaster.new(self, database)
     if sim.game.id == "linden" then
         sim.world.exchange, self.ground = self, Ground.new(sim.profiles)
     end
@@ -116,6 +118,7 @@ end
 
 function Exchange:leave(player)
     Ink.leave(self, player)
+    self.gamemaster:leave(player)
     if not player.phone then return end
     self:interrupt(player)
     self.police:leave(player)
@@ -402,6 +405,7 @@ local function linden(self, player, data)
 end
 
 function Exchange:receive(player, data)
+    if data:sub(1, 7) == "direct " then return self.gamemaster:receive(player, data:sub(8)) end
     if #data > (data:sub(1, 5) == "file " and Records.limit or Exchange.short) then return end
     if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
     if player.economy and player.economy.rest > 0 and data ~= "aid rise" then return end
@@ -437,6 +441,7 @@ function Exchange:update()
         self.garage:update()
         self.hotline:update()
         self.jobs:update()
+        self.gamemaster:update()
         if self.sim.world.deeds then Ownership.update(self) end
     end
     if self.sim.tick % 600 == 0 and self.sim.world.deeds then Road.watch(self.sim.world) end

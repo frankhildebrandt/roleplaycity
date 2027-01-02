@@ -31,6 +31,21 @@ function Simulation:join(id, name)
     return player
 end
 
+-- Put another figure in the place of the one this connection has played. With a status its owner learns of the change
+-- between the farewell of the old figure and everything the service sends about the new one.
+function Simulation:replace(player, fresh, status)
+    if self.game.depart then self.game.depart(self.world, player) end
+    for _, key in ipairs({"snapshots", "voiceBudget", "teamRoles", "resetGranted", "nextEdit"}) do
+        fresh[key] = player[key]
+    end
+    if self.service then self.service:leave(player) end
+    self.interest:remove(player)
+    self.players[player.id] = fresh
+    self.interest:update(fresh)
+    if status and self.introduce then self.introduce(fresh.id, status) end
+    if self.service then self.service:join(fresh) end
+end
+
 function Simulation:leave(id)
     local player = self.players[id]
     if not player then return end
