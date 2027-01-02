@@ -87,11 +87,14 @@ end
 local Phonebook = require("games.linden.social.phonebook")
 assert(#Phonebook.sorted(one) == 42 and one.contacts[number] == peer and not peer.slot)
 send(a, "text " .. number .. " Bist du da?")
-assert(one.alert.failed and one.alert.detail == "Kontakt nicht erreichbar")
+assert(peer.history[64].text == "Bist du da?" and not peer.pending)
+send(a, "call " .. number)
+assert(not a.call and one.alert.detail == "Kontakt nicht erreichbar")
 
 -- The figure comes back on another slot with its number, its contact book and the name it gave a contact.
 b, two = join(5, "Bo")
 assert(b.number == number and peer.slot == 5 and two.contacts[a.number].name == "Jo" and two.contacts[a.number].slot == 1)
+assert(two.contacts[a.number].unread == 64 and two.contacts[a.number].history[1].text == "Bist du da?")
 send(b, "save " .. a.number .. " Jo vom Hafen")
 sim:leave(5)
 b, two = join(5, "Bo")
@@ -109,12 +112,12 @@ assert(#Phonebook.sorted(two) == 1 and three.contacts[number].stranger)
 send(b, "save " .. c.number .. " Mo")
 assert(not stranger.stranger and stranger.name == "Mo" and stranger.slot == 3)
 
--- A blocked caller learns nothing more than that nobody can be reached.
+-- A blocked caller learns nothing more than that nobody can be reached, and a text just stays without an answer.
 send(b, "block " .. c.number .. " 1")
 send(c, "text " .. number .. " Hallo?")
-assert(three.alert.detail == "Kontakt nicht erreichbar" and #stranger.history == 1)
+assert(#stranger.history == 1 and #three.contacts[number].history == 2)
 send(c, "call " .. number)
-assert(not c.call and not two.call)
+assert(three.alert.detail == "Kontakt nicht erreichbar" and not c.call and not two.call)
 send(b, "text " .. c.number .. " Nein")
 assert(two.alert.detail == "Du hast die Nummer blockiert")
 send(b, "block " .. c.number .. " 0")

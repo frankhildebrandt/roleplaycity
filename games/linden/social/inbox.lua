@@ -9,6 +9,7 @@ local Notices = require("games.linden.social.notices")
 local Feed = require("games.linden.social.feed")
 local Cases = require("games.linden.social.cases")
 local Log = require("games.linden.social.log")
+local Messages = require("games.linden.social.messages.inbox")
 local Files = require("games.linden.records.inbox")
 local Garage = require("games.linden.garage.inbox")
 local Jobs = require("games.linden.jobs.inbox")
@@ -46,13 +47,13 @@ function Inbox:notify(title, detail, app, number)
 end
 
 function Inbox:post(contact, entry)
-    entry.time = Notices.time(self)
+    entry.at = entry.at or clock.now()
     local history = contact.history
-    if #history == 64 then table.remove(history, 1) end
+    if #history == Messages.most then table.remove(history, 1) end
     history[#history + 1] = entry
     Phonebook.touch(self, contact)
     if entry.me then return end
-    contact.unread = math.min(64, contact.unread + 1)
+    contact.unread = math.min(Messages.most, contact.unread + 1)
     if entry.status then return end
     local hint = entry.x and "Standort geteilt" or entry.card and "Kontakt geteilt" or "Neue Nachricht"
     self:notify(contact.name, hint, "thread", contact.number)
@@ -62,34 +63,6 @@ function Inbox:unread()
     local n = 0
     for _, contact in ipairs(self.order) do n = n + contact.unread end
     return n
-end
-
-local kinds = {}
-
-function kinds.text(value)
-    return Text.valid(value) and {text = value}
-end
-
-function kinds.pin(value)
-    local x, z = value:match("^(%-?%d+) (%-?%d+)$")
-    x, z = tonumber(x), tonumber(z)
-    return x and math.abs(x) <= 25000 and math.abs(z) <= 25000 and {x = x, z = z}
-end
-
-function kinds.card(value)
-    local number, name = value:match("^(%d%d%d%d%d%d) (.+)$")
-    return number and #name <= 64 and Text.valid(name) and {card = number, name = name}
-end
-
-local function message(self, data)
-    local number, author, kind, value = data:match("^(%d+) (%a+) (%a+) (.+)$")
-    local contact = self.contacts[number]
-    if not contact or (author ~= "me" and author ~= "them") then return end
-    local entry = kinds[kind] and kinds[kind](value)
-    if not entry then return end
-    entry.me = author == "me"
-    if entry.me and entry.text and contact.pending == value then contact.pending, contact.draft = nil, "" end
-    self:post(contact, entry)
 end
 
 local actions = {}
@@ -158,10 +131,9 @@ function actions.error(self, detail)
     self:notify("Telefon", Notices.reasons[detail] or "Nicht verfügbar", "home")
 end
 
-actions.post = message
 actions.board = Feed.receive
 actions.case = Cases.receive
-for _, part in ipairs({Phonebook, Log, Files, Garage, Jobs, Nearby, Police, Cars, Stage, Errands}) do
+for _, part in ipairs({Phonebook, Log, Messages, Files, Garage, Jobs, Nearby, Police, Cars, Stage, Errands}) do
     for name, action in pairs(part.actions) do actions[name] = action end
 end
 

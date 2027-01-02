@@ -28,6 +28,12 @@ Mit **Esc**, **Einstecken** oder einem Klick neben das Gerät läuft das Gesprä
 
 Beide Geräte zeigen dieselben Kontakte und Unterhaltungen. Der Balken am unteren Rand führt zum Startbildschirm. Die Zahl am Nachrichtensymbol zählt ungelesene Einträge, die am Telefon verpasste Anrufe. Pro Nachricht sind bis zu 180 Zeichen möglich, einschließlich Umlauten und ß. Es gelten die druckbaren Zeichen der eingebauten Schriften aus ASCII und Latin-1. Erst die Bestätigung des Servers leert den Entwurf.
 
+Nachrichten, Standorte und geteilte Kontakte erreichen auch jemanden, der gerade nicht auf der Insel ist. Der [Server](../games/linden/social/messages/init.lua) speichert sie. Beim nächsten Anmelden stehen sie in der Liste und zählen als ungelesen. Ohne erreichbare Datenbank meldet das Telefon **Der Server kann gerade nichts speichern** und der Entwurf bleibt im Feld.
+
+Jede Seite hat ihre eigene Kopie mit den letzten 64 Einträgen je Unterhaltung. **Kontakt → Verlauf löschen** entfernt nur deine. Anrufe stehen bis zum Abmelden als Notiz dazwischen, danach nur noch in der Anrufliste.
+
+Wer dich blockiert hat, bekommt deine Nachricht nicht. Das Spiel sagt es dir nicht: Bei dir steht sie wie jede andere im Verlauf. Ein Neuanfang löscht alle Unterhaltungen der alten Figur, die neue sieht nichts davon. Bei den anderen bleibt deren Kopie unter der alten Nummer stehen. Die Polizei kann Anruflisten lesen, aber keine Nachrichten.
+
 Das Teilen übermittelt einmalig die auf Meter gerundete Position des Absenders. Die Markierung folgt der Person anschließend nicht. Die Karte zeigt die Luftlinie und die Richtung. Für die Schnellreise wählt sie den nächsten Ankunftspunkt auf der Insel der Markierung. Bist du auf der anderen Insel, nennt die Karte den Anleger der [Fähre](insel.md#weitere-inseln). Nach der Ankunft führt **M** zur näheren Ansicht. **Entfernen** oder die Wahl eines anderen Ziels hebt die Markierung auf. Im Gespräch bleibt der Eintrag verfügbar.
 
 ![Geteilter Standort auf der Tablet-Karte](treffpunkt.png)
@@ -46,9 +52,9 @@ Jede Figur hat eine sechsstellige Nummer. Sie bleibt über Abmeldungen hinweg gl
 
 Ein Klick auf einen Kontakt öffnet seine Seite. Dort kannst du anrufen, schreiben, Geld überweisen, den Kontakt an jemanden weitergeben, umbenennen, blockieren und löschen. Den Namen siehst nur du.
 
-Unter **Telefon → Tasten** erreichst du auch Nummern, die nicht im Kontaktbuch stehen. Die angerufene Person sieht dann nur deine Nummer. Ist eine Nummer blockiert, erfährt die andere Seite lediglich, dass niemand erreichbar ist.
+Unter **Telefon → Tasten** erreichst du auch Nummern, die nicht im Kontaktbuch stehen. Die angerufene Person sieht dann nur deine Nummer. Ist eine Nummer blockiert, erfährt sie beim Anrufen lediglich, dass niemand erreichbar ist.
 
-Die [Anrufliste](../games/linden/social/history.lua) gehört wie Nummer und Kontaktbuch zur Figur. Sie behält die letzten 64 Anrufe mit Nummer, Richtung, Dauer und Zeitpunkt. Nachrichten gehören zur Verbindung. Der Client hält je Unterhaltung 64 Einträge im Speicher, der Server speichert davon nichts.
+Die [Anrufliste](../games/linden/social/history.lua) gehört wie Nummer und Kontaktbuch zur Figur. Sie behält die letzten 64 Anrufe mit Nummer, Richtung, Dauer und Zeitpunkt. Auch die [Nachrichten](#nachrichten-und-treffpunkte) gehören zur Figur. Im LAN gelten sie wie das Kontaktbuch bis zum Ende des Servers.
 
 Das Spiel ist für ein vertrautes LAN ausgelegt. Der Server verteilt Gespräche gezielt, aber der Transport ist unverschlüsselt. Verwende Testdaten und ein Headset, wenn du beide Clients auf demselben Rechner hörst.
 

@@ -45,7 +45,7 @@ Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzei
 
 ### Datenbank
 
-Nummern, Namen aus den Handyprofilen, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
+Nummern, Namen aus den Handyprofilen, Kontaktbücher, Anruflisten, Nachrichten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
 
 ```sh
 sudo apt install postgresql
@@ -70,7 +70,7 @@ sudo -u postgres pg_dump -h /run/postgresql -p "$pgport" --format=custom rolepla
 pg_restore --list roleplaycity.dump
 ```
 
-Beim Löschen eines Spielstands auch die Jobzuordnung, die eigenen Autos samt Halterwechseln, die geliehenen Schlüssel und die Nummer entfernen. Daran hängen Handyprofil, Kontaktbuch, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
+Beim Löschen eines Spielstands auch die Jobzuordnung, die eigenen Autos samt Halterwechseln, die geliehenen Schlüssel und die Nummer entfernen. Daran hängen Handyprofil, Kontaktbuch, Nachrichten, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
 
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM job_members WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
@@ -79,6 +79,8 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DEL
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM car_keys WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM phones WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 ```
+
+Bei den Gesprächspartnern bleiben deren Kopien der Nachrichten stehen. Sollen auch diese weg, vorher die Nummer mit `SELECT number FROM phones WHERE figure LIKE 'PSEUDONYM:_'` nachsehen und danach `DELETE FROM messages WHERE peer = NUMMER` ausführen.
 
 Die Zustimmung zu den Regeln und die Jobhistorie bleiben bei einem Neuanfang bestehen. Bei einer Kontolöschung auch die Zustimmung entfernen und die Namen im Jobprotokoll für beide Figuren ersetzen.
 

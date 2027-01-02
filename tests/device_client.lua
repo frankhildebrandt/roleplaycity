@@ -17,7 +17,7 @@ client.session = session
 client.world = sim.world
 client.scene:replace(sim.world, true)
 local service = Game.service.new(sim, function(id, data)
-    if id == 1 then inbox:receive(data) else peer:receive(data) end
+    if id == 1 then session.inbox:receive(data) else peer:receive(data) end
 end)
 service:join(me)
 service:join(guest)
@@ -30,7 +30,7 @@ end
 
 function session:voice(packet)
     assert(opus.valid(packet))
-    self.destination = inbox.line or "room"
+    self.destination = self.inbox.line or "room"
 end
 
 function session:move(x, z, run)

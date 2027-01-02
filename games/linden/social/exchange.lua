@@ -14,6 +14,7 @@ local Consent = require("games.linden.character.consent")
 local History = require("games.linden.social.history")
 local Schema = require("games.linden.social.schema")
 local Profile = require("games.linden.social.profile")
+local Messages = require("games.linden.social.messages")
 local Records = require("games.linden.records.service")
 local Garage = require("games.linden.garage.service")
 local Jobs = require("games.linden.jobs.service")
@@ -47,6 +48,7 @@ function Exchange.new(sim, send, database)
         jobs = Jobs.new(sim, send, directory),
         directory = directory, profile = Profile.new(send, database), board = Board.new(send, database), hotline = Hotline.new(sim, send), turn = 0,
     }, Exchange)
+    self.messages = Messages.new(self, database)
     self.police = Police.new(self, database)
     self.records.police = self.police
     if sim.game.id == "linden" then
@@ -79,6 +81,7 @@ local function connect(self, player)
         self.records:purge(retired)
         self.history:purge(retired)
         self.profile:purge(retired)
+        self.messages:purge(retired)
         self.police:purge(retired)
         self.jobs:retire(player)
     end
@@ -92,6 +95,7 @@ local function connect(self, player)
     for _, entry in pairs(player.phone.contacts) do book[#book + 1] = entry end
     table.sort(book, function(a, b) return a.name < b.name end)
     for _, entry in ipairs(book) do contact(self, player, entry) end
+    self.messages:join(player)
     for _, other in pairs(self.sim.players) do
         if other ~= player and knows(other, player.number) then
             self.send(other.id, ("here %s %d"):format(player.number, player.id))
@@ -180,19 +184,17 @@ function Exchange:agree(player, number)
     self.send(sender.id, "agreed " .. player.number)
 end
 
--- A caller who is not in the contact book appears with the number only.
-local function introduce(self, player, peer)
-    if knows(player, peer.number) then return end
-    player.strangers[peer.number] = true
-    self.send(player.id, ("stranger %s %d"):format(peer.number, peer.id))
+-- Somebody who is not in the contact book appears with the number only.
+function Exchange:hint(player, number)
+    if not knows(player, number) then self.send(player.id, ("stranger %s 0"):format(number)) end
 end
 
--- Send only to the two participants, including an authoritative echo to the author.
-function Exchange:deliver(player, peer, payload)
-    introduce(self, player, peer)
-    introduce(self, peer, player)
-    self.send(player.id, "post " .. peer.number .. " me " .. payload)
-    self.send(peer.id, "post " .. player.number .. " them " .. payload)
+-- Whoever talks to a stranger also learns when they come and go.
+function Exchange:introduce(player, number)
+    if knows(player, number) then return end
+    local peer = self.online[number]
+    player.strangers[number] = true
+    self.send(player.id, ("stranger %s %d"):format(number, peer and peer.id or 0))
 end
 
 -- Only acknowledge explicit locker use. A held key must not generate a stream of notices.
@@ -249,6 +251,8 @@ function own.cancel(self, player)
     if player.offer then withdraw(self, player, player.offer, "cancelled") end
 end
 
+function own.read(self, player, number) self.messages:read(player, number) end
+
 -- Everything else shares a small budget per player. A verb returns the reason if it is refused.
 local verbs = {}
 
@@ -266,17 +270,13 @@ end
 function verbs.text(self, player, data)
     local number, text = data:match("^(%d+) (.+)$")
     if not number then return end
-    local peer, reason = reachable(self, player, number)
-    if not peer then return reason end
     if not Text.valid(text) then return "invalid" end
-    self:deliver(player, peer, "text " .. Text.trim(text))
+    return self.messages:send(player, number, "text " .. Text.trim(text))
 end
 
 function verbs.pin(self, player, number)
-    local peer, reason = reachable(self, player, number)
-    if not peer then return reason end
     local x, z = math.floor(player.x + 0.5), math.floor(player.z + 0.5)
-    self:deliver(player, peer, ("pin %d %d"):format(x, z))
+    return self.messages:send(player, number, ("pin %d %d"):format(x, z))
 end
 
 -- Pass on a saved contact.
@@ -284,17 +284,18 @@ function verbs.card(self, player, data)
     local number, about = data:match("^(%d+) (%d+)$")
     local entry = about and player.phone.contacts[about]
     if not entry or number == about then return "invalid" end
-    local peer, reason = reachable(self, player, number)
-    if not peer then return reason end
-    self:deliver(player, peer, ("card %s %s"):format(about, entry.name))
+    return self.messages:send(player, number, ("card %s %s"):format(about, entry.name))
 end
+
+function verbs.talk(self, player, number) self.messages:open(player, number) end
+function verbs.wipe(self, player, number) self.messages:wipe(player, number) end
 
 function verbs.call(self, player, number)
     local peer, reason = reachable(self, player, number)
     if not peer then return reason end
     if peer.economy and peer.economy.rest > 0 then return "busy" end
-    introduce(self, player, peer)
-    introduce(self, peer, player)
+    self:introduce(player, peer.number)
+    self:introduce(peer, player.number)
     self.calls:dial(player, peer, self.sim.tick)
 end
 
@@ -346,7 +347,7 @@ function verbs.ring(self, player, number)
     if player.call then return "busy" end
     local operator, line = self.hotline:operator(player, tonumber(number))
     if not operator then return line end
-    introduce(self, operator, player)
+    self:introduce(operator, player.number)
     self.calls:dial(player, operator, self.sim.tick, tostring(line.number))
     self.send(operator.id, "case ring " .. line.name)
 end
@@ -462,6 +463,7 @@ function Exchange:update()
     self.turn = (self.turn + 1) % Exchange.shares
     if self.ground then self:look(self.turn) end
     self.police:update()
+    self.messages:update()
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end

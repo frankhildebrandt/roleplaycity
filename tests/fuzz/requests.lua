@@ -14,6 +14,7 @@ local services = {
     [[device {small}|speaker {small}|hang|pick|offer {id}|agree {number}|decline {number}|cancel|text {number} Hallo {word}
     pin {number}|card {number} {number}|call {number}|ring {small}|save {number} {word}|block {number} {small}|forget {number}
     board news|board ads|write news {word}|write ads {word}|like {small} {small}|delete {small}|cases|desk {small}|take {small}
+    talk {number}|wipe {number}|read {number}|profile {word}|profile
     solve {small}|alarm {small} {word}|roof|signal {small}|ink 1 {small} {small} {word}|ink studio {small} {word}]],
     [[econ view|econ view {bag}|econ lift {bag}|econ conway|econ {rev} use {bag} {small}|econ {rev} drop {bag} {small} {bag} {small}
     econ {rev} drop {bag} {small} {bag} {small} {small}|econ {rev} bind {small} {good}|econ {rev} quick {small}|econ {rev} draw

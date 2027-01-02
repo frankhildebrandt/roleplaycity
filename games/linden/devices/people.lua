@@ -28,7 +28,7 @@ local function summary(contact, messages)
     return contact.number .. (contact.blocked and "  ·  Blockiert" or not contact.slot and "  ·  Nicht erreichbar" or "")
 end
 
--- Every conversation of this session, the latest first.
+-- Every conversation, the latest first.
 local function conversations(inbox)
     local list = {}
     for _, contact in ipairs(inbox.order) do

@@ -71,7 +71,6 @@ function Hud:show(app, view, number, pin)
     if app == "call" and not inbox.call then app = "messages" end
     if app == "thread" and not Phonebook.open(inbox, number) then app = "messages" end
     if app == "call" then number = inbox.call.contact.number end
-    if app == "thread" then inbox.contacts[number].unread = 0 end
     local device = self.device
     if screen and screen.device then device = screen.device end
     if app == "call" then device = "phone" end

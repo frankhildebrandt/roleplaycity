@@ -3,10 +3,10 @@ local Text = require("games.linden.social.text")
 local Phonebook = {recent = 96}
 
 local function forgettable(entry)
-    return entry.stranger and not entry.slot
+    return entry.stranger and not entry.slot and #entry.history == 0
 end
 
--- Recent conversations come first. Only strangers who left can fall off the end, saved contacts always stay.
+-- Recent conversations come first. Only strangers who left without a word can fall off the end.
 function Phonebook.touch(inbox, entry)
     local list = inbox.order
     for i, item in ipairs(list) do
@@ -14,7 +14,7 @@ function Phonebook.touch(inbox, entry)
     end
     table.insert(list, 1, entry)
     if #list <= Phonebook.recent then return end
-    for i = #list, 1, -1 do
+    for i = #list, 2, -1 do
         if forgettable(list[i]) then
             inbox.contacts[table.remove(list, i).number] = nil
             return
@@ -63,6 +63,11 @@ end
 -- Nobody knows whether a stranger is online before trying.
 function Phonebook.reachable(known)
     return not known.blocked and (known.slot ~= nil or known.stranger == true)
+end
+
+-- Messages also reach people who are away.
+function Phonebook.writable(known)
+    return not known.blocked
 end
 
 function Phonebook.sorted(inbox)
