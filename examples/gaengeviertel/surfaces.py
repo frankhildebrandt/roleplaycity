@@ -18,7 +18,7 @@ GLOW = lamp(LENS)
 def tile(data):
     """Keep cost bounded when a facade texture is embedded in several independent models."""
     pixels = np.clip(data, 0, 255).astype("uint8")
-    return Image.fromarray(pixels).quantize(64, dither=Image.Dither.NONE)
+    return Image.fromarray(pixels).quantize(64, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
 
 
 def grain(rng, shape, step):

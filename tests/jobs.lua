@@ -250,6 +250,17 @@ guest.x, guest.z, guest.state.floor, guest.state.duty = 635.4, 11994.9, 0, guest
 assert(site.inside(guest.x, guest.z) and Computers.near(world, guest) == 1 and Hands.at(world, guest, inbox(guest)) == "computer")
 guest.state.duty = nil
 assert(Hands.at(world, guest, inbox(guest)) ~= "computer")
+local clinic, screens = require("games.linden.klint.hospital.site"), 0
+for _, item in ipairs(world.objects.all) do
+    local id = item.shape and item.shape.id
+    if (id == "krankenhaus_bildschirm_en" or id == "klint_laptop") and clinic.inside(item.x, item.z) then
+        screens = screens + 1
+        local found
+        for floor = 0, 5 do found = found or Computers.near(world, {x = item.x, z = item.z, state = {floor = floor}}) end
+        assert(found == 2, "A computer of the medical center stays dark")
+    end
+end
+assert(screens > 12)
 guest.x, guest.z, guest.state.floor = 520, 11994.2, 0
 assert(not Computers.near(world, guest), "The town hall is no station")
 

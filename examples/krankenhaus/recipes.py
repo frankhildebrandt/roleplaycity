@@ -37,5 +37,11 @@ MODELS = {
     "waschplatz": waschplatz, "wasserspender": wasserspender, "becher": becher, "zeitschrift": zeitschrift,
 }
 
+# The same furniture with the prints of english.py for the hospital in Klint.
+for key, recipe, artwork in (("aufnahmemappe", aufnahmemappe, "admission"), ("bildschirm", bildschirm, "checkin"),
+                             ("klemmbrett", klemmbrett, "progress"), ("monitor", monitor, "vitals"),
+                             ("tastatur", tastatur, "keys"), ("zeitschrift", zeitschrift, "ledger")):
+    MODELS[key + "_en"] = partial(recipe, artwork=artwork)
+
 for key in ("empfang", "warten", "untersuchung", "zimmer", "ausgang", "buero", "wc", "ost"):
     MODELS["schild_" + key] = partial(plaque, image=key)

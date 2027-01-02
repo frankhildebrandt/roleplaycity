@@ -3,6 +3,7 @@ local Outfits = require("tests.clipping.outfits")
 
 -- check3d clipping [seconds] [seed]    draws new outfits and saves a picture of the worst spots.
 -- check3d clipping show <seed> ...     repeats single outfits of the same wardrobe.
+-- check3d clipping known <seed> ...    repeats single outfits of the recorded wardrobe.
 -- check3d clipping check | record      compares fixed outfits with the known spots, or stores them anew.
 window.open(1500, 1200, "Clipping", true)
 assert(not window.visible())
@@ -58,15 +59,17 @@ local function search(seconds, first)
     print(("Clipping | %d of %d outfits from seed %d, %d spots"):format(faulty, outfits, first, #spots))
 end
 
-local function show(seeds)
+local function show(name, catalogue, seeds)
     local spots = {}
     for _, seed in ipairs(seeds) do
-        for _, spot in ipairs(Scan.outfit(Outfits.draw(tonumber(seed), Outfits.catalogue()))) do spots[#spots + 1] = spot end
+        for _, spot in ipairs(Scan.outfit(Outfits.draw(tonumber(seed), catalogue))) do spots[#spots + 1] = spot end
     end
-    report("clipping-show", spots)
+    report(name, spots)
 end
 
 local mode = arg[3]
-if mode == "show" then show({select(4, unpack(arg))})
+if mode == "show" then show("clipping-show", Outfits.catalogue(), {select(4, unpack(arg))})
+elseif mode == "known" then
+    show("clipping-known", require("tests.clipping.known").catalogue, {select(4, unpack(arg))})
 elseif mode == "check" or mode == "record" then require("tests.clipping.baseline")[mode](report)
 else search(tonumber(mode or 20), tonumber(arg[4] or os.time() % 1000000)) end

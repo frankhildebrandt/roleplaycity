@@ -48,7 +48,7 @@ local function storey(b,plan)
     end
     for _,d in ipairs(plan.doors) do assert(placed(d),name..": "..d.style.." door without wall") end
     for _,o in ipairs(plan.openings) do
-        assert(o.line==lines[o.face] and placed(o),name..": window off the facade")
+        assert((not o.face or o.line==lines[o.face]) and placed(o),name..": window off the facade")
     end
 end
 

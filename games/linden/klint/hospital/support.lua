@@ -6,14 +6,14 @@ local teal,oak,light = 0x125359,0xb38a5a,0x01fff4dd
 function S.office(b,x,z,wall)
     b:prop("polizei_schreibtisch",x,z)
     b:prop("polizei_drehstuhl",x,z+1.05,180)
-    b:prop("krankenhaus_bildschirm",x,z-0.18,-8,0.77)
-    b:prop("krankenhaus_tastatur",x,z+0.19,0,0.77)
-    b:prop("krankenhaus_aufnahmemappe",x-0.62,z+0.1,10,0.77)
+    b:prop("krankenhaus_bildschirm_en",x,z-0.18,-8,0.77)
+    b:prop("krankenhaus_tastatur_en",x,z+0.19,0,0.77)
+    b:prop("krankenhaus_aufnahmemappe_en",x-0.62,z+0.1,10,0.77)
     b:prop("polizei_schreibtischlampe",x+0.62,z-0.15,30,0.77)
     for s=-1,1,2 do
         b:prop("krankenhaus_wartestuhl",x+s*0.56,z-1.11,-s*12)
         wall:prop("polizei_regal",-2.4+s*0.69,0,0.24)
-        wall:prop("polizei_akten",-2.4+s*0.62,1.91,0.24)
+        wall:prop("klint_files",-2.4+s*0.62,1.91,0.24)
         wall:part(Equipment.binders,-2.4+s*0.69,b.floor+s+2,0.26,1.06)
     end
     wall:part(Boards.cork,1.7,{w=1.5,seed=b.floor*3+#b.props})
@@ -25,10 +25,10 @@ function S.meeting(b,x,z,wall)
     wall:part(Equipment.screen,1.6,b.color+0x01000000,0,1.6)
     for s=-1,1,2 do
         b:prop("polizei_besprechungstisch",x,z+s*1.07)
-        b:prop("krankenhaus_aufnahmemappe",x+0.22*s,z+s*1.07,90*s,0.77)
+        b:prop("krankenhaus_aufnahmemappe_en",x+0.22*s,z+s*1.07,90*s,0.77)
         for i=-1,1 do b:prop("polizei_stuhl",x+1.23*s,z+i*1.22,-90*s) end
     end
-    b:prop("polizei_notebook",x,z-1.83,0,0.77)
+    b:prop("klint_laptop",x,z-1.83,0,0.77)
     b:prop("krankenhaus_wasserspender",x-3.46,z-2.21)
     b:prop("krankenhaus_gruenpflanze",x+3.46,z-2.21)
 end
@@ -50,7 +50,7 @@ function S.seating(b,x,z)
     for s=-1,1,2 do
         local u = x+s*1.94
         b:prop("krankenhaus_tisch",u,z)
-        b:prop("krankenhaus_zeitschrift",u,z,15*s,0.537)
+        b:prop("krankenhaus_zeitschrift_en",u,z,15*s,0.537)
         for t=-1,1,2 do
             b:prop("krankenhaus_wartestuhl",u,z+t,90+t*90)
             b:prop("krankenhaus_wartestuhl",u+t,z,-90*t)
@@ -93,10 +93,10 @@ function S.desk(b,x,z)
     b:prop("krankenhaus_empfang",x,z)
     b:prop("krankenhaus_klingel",x+0.64,z+0.18,0,counter)
     b:prop("krankenhaus_blumen",x-1.66,z+0.22,0,counter)
-    b:prop("krankenhaus_bildschirm",x-0.55,z-0.12,180,worktop)
-    b:prop("krankenhaus_tastatur",x-0.55,z-0.36,180,worktop)
+    b:prop("krankenhaus_bildschirm_en",x-0.55,z-0.12,180,worktop)
+    b:prop("krankenhaus_tastatur_en",x-0.55,z-0.36,180,worktop)
     b:prop("krankenhaus_hocker",x-0.55,z-1.26)
-    b:prop("krankenhaus_klemmbrett",x+1.5,z+0.2,12,worktop)
+    b:prop("krankenhaus_klemmbrett_en",x+1.5,z+0.2,12,worktop)
 end
 
 function S.lobby(b,floors)
@@ -117,7 +117,7 @@ function S.lobby(b,floors)
             for i=-2,2 do b:prop("krankenhaus_wartestuhl",x+i*0.82,40+t*1.77,90+t*90) end
         end
         b:prop("krankenhaus_tisch",x,40)
-        b:prop("krankenhaus_zeitschrift",x,40,9,0.537)
+        b:prop("krankenhaus_zeitschrift_en",x,40,9,0.537)
         b:prop("krankenhaus_gruenpflanze",x+s*2.9,43.32)
         b:prop("krankenhaus_wasserspender",x+s*2.9,37.58)
     end

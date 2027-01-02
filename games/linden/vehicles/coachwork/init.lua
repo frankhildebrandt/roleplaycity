@@ -18,12 +18,17 @@ local cladding = require("games.linden.vehicles.coachwork.cladding")
 local mask = require("games.linden.vehicles.coachwork.mask")
 local rails = require("games.linden.vehicles.coachwork.rails")
 local Visor = require("games.linden.vehicles.coachwork.visor")
+local seal = require("games.linden.vehicles.coachwork.seal")
 local seams = require("games.linden.vehicles.coachwork.seams")
 local distant = require("games.linden.vehicles.coachwork.distant")
 local grille = require("games.linden.vehicles.coachwork.grille")
+local skirt = require("games.linden.vehicles.coachwork.skirt")
 local snout = require("games.linden.vehicles.coachwork.snout")
 local engine = require("games.linden.vehicles.coachwork.engine")
+local airbox = require("games.linden.vehicles.coachwork.airbox")
+local canards = require("games.linden.vehicles.coachwork.canards")
 local vents = require("games.linden.vehicles.coachwork.vents")
+local blades = require("games.linden.vehicles.coachwork.blades")
 local casts = setmetatable({}, {__mode = "k"})
 
 local function shape(spec, level)
@@ -39,7 +44,7 @@ local function shape(spec, level)
     if not body.near then Flank.lines(body) end
     Deck.build(body, flank)
     if spec.coach.mask then mask(body)
-    elseif spec.coach.snout then snout(body)
+    elseif spec.coach.snout then snout(body, flank)
     else
         local opening, left = Ends.nose(body)
         if opening then grille(body, opening) end
@@ -55,14 +60,19 @@ local function shape(spec, level)
     Bumper.build(body)
     Fittings.build(body, flank)
     if spec.coach.cladding then cladding(body) end
+    if spec.coach.skirt then skirt(body) end
     if spec.coach.vents then vents(body) end
+    if spec.coach.blades then blades(body) end
     if spec.coach.engine and body.near then engine(body) end
+    if spec.coach.airbox then airbox(body) end
+    if spec.coach.canards and body.near then canards(body) end
     if spec.coach.gear then Gear.build(body) end
     if spec.coach.rails then rails(body) end
     if spec.coach.visor then Visor.build(body) end
     Seats.build(body)
     if spec.coach.trim then Cockpit.build(body) end
     seams(body)
+    if spec.coach.sealed and body.near then seal(body) end
     return cast
 end
 

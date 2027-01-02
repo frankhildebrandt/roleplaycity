@@ -12,7 +12,7 @@ local portals = require("games.linden.klint.oldtown.portals")
 local residences = {villa=require("games.linden.klint.breakers.villa"),apartments=require("games.linden.klint.breakers.apartments")}
 local shell = require("games.linden.klint.hotels.shell")
 local windows = require("games.linden.klint.houses.windows")
-local tint, suites = Rooms.tint, Rooms.plan({frontage={kind="hotel"}})
+local tint, suites, offices = Rooms.tint, Rooms.plan({frontage={kind="hotel"}}), Rooms.plan({frontage={kind="offices"}})
 
 local function ignore() end
 local mesh = setmetatable({},{__index=function() return ignore end})
@@ -30,15 +30,21 @@ local function varied(row,alike)
     for _,series in ipairs({"([^@])"..("%1"):rep(alike),"([^@][^@])%1%1","([^@][^@][^@])%1%1"}) do assert(not text:find(series),text) end
 end
 
--- A varied row changes nothing but the motif, which still belongs to the use of the house.
+local function tone(color)
+    return color%0x1000000-motif(color)
+end
+
+-- A varied row changes nothing but the motif, which still belongs to the use of the house. Offices share one tone as well.
 local function row(plan,seed)
-    local known,list,shown = {},{},{}
+    local known,list,shown,first = {},{},{}
     for _,style in ipairs(plan) do known[style] = true end
     for i=1,16 do
         local plain,color = tint(plan,seed+i*11),tint(plan,seed+i*11,list)
         shown[i] = motif(color)
-        assert(known[shown[i]] and plain-motif(plain)==color-shown[i])
-        assert(i>2 or plain==color)
+        assert(known[shown[i]] and math.floor(plain/0x1000000)==math.floor(color/0x1000000))
+        if i==1 then first = tone(color) end
+        assert(tone(color)==(plan==offices and first or tone(plain)))
+        assert(i>(plan==offices and 1 or 2) or plain==color)
     end
     varied(shown,plan==suites and 3 or 2)
 end
@@ -89,9 +95,9 @@ local function same(a,b,bits)
 end
 
 local function whole(color) return color end
-local function light(color) return color-motif(color) end
+local function light(color) return math.floor(color/0x1000000) end
 
--- Both near detail levels show the same rooms. Without the memory of a row only the motifs differ.
+-- Both near detail levels show the same rooms. Without the memory of a row the same lamps burn.
 local function check(draw,alike,reach)
     local panes,rows = collect(draw,0,reach)
     for _,styles in pairs(rows) do varied(styles,alike) end

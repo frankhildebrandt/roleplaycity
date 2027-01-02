@@ -62,7 +62,7 @@ Die [Dreiecksreihenfolge](../native/graphics/ink_mesh.cpp) der sechs bisherigen 
 
 Eine Anfrage an den Server enthält 1 bis 24 Schichten zu 14 Zeichen und bleibt unter der Grenze von 420 Byte. Der Server prüft alle, schreibt sie an einem Stück und bestätigt sie mit einem einzigen Profilwechsel. Einzelne Schichten sendet der Client wie bisher. Mehrere auf einmal nimmt erst ein Server mit diesem Stand an.
 
-Mit `python3 scripts/characters/ink/nocturne.py` erzeugst du die Motive 33–64, den Farbkatalog und die Lua-Namen aus den lokalen Zeichnungen. Dafür brauchst du Pillow. Die Bauanleitungen für [Schichtwechsel](rollenmode-ink.md#reproduzieren-und-prüfen), [Fundstücke](betriebsmode-tinte.md#bauen-und-prüfen) und [Revierwechsel](reviermode-tinte.md#bauen-und-prüfen) beschreiben die Motive 265–296, 297–308 und 309–320 sowie die Aufnahmen auf beiden Modellen.
+Mit `python3 scripts/characters/ink/nocturne.py` erzeugst du die Motive 33–64, den Farbkatalog und die Lua-Namen aus den lokalen Zeichnungen. Dafür brauchst du Pillow 13.0.0. Neuere Versionen zeichnen runde Linienverbindungen etwas anders, und die Tests melden dann Abweichungen von den ausgelieferten Motiven. Das gilt für alle Tattoos. Die Bauanleitungen für [Schichtwechsel](rollenmode-ink.md#reproduzieren-und-prüfen), [Fundstücke](betriebsmode-tinte.md#bauen-und-prüfen) und [Revierwechsel](reviermode-tinte.md#bauen-und-prüfen) beschreiben die Motive 265–296, 297–308 und 309–320 sowie die Aufnahmen auf beiden Modellen.
 
 ## Modelle neu bauen
 

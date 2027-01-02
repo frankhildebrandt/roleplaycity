@@ -32,10 +32,10 @@ def shelf(m):
     m.solid("regal", (0, 0, .77), (1.2, .48, 1.54))
 
 
-def cooler(m):
+def cooler(m, title="Kühl & frisch"):
     image = Image.new("RGB", (864, 122), SEA)
     draw = ImageDraw.Draw(image)
-    text(draw, 432, 64, "Kühl & frisch", 85, WHITE, "italic", 544)
+    text(draw, 432, 64, title, 85, WHITE, "italic", 544)
     for x in (94, 770):
         for i in range(3):
             a = i * pi / 3
@@ -70,14 +70,14 @@ def cooler(m):
     m.solid("kuehlung", (0, 0, 1.06), (1.56, .795, 2.12))
 
 
-def price(m, euros, colour, unit=""):
+def price(m, amount, colour, unit=""):
     image = Image.new("RGB", (288, 108), CREAM)
     d = ImageDraw.Draw(image)
     d.rounded_rectangle((2, 2, 285, 105), 9, outline=colour, width=6)
     d.rounded_rectangle((0, 0, 66, 107), 8, fill=colour)
     gull(d, 33, 39, 20, WHITE)
     waves(d, 10, 68, 47, GOLD, 3, 5)
-    text(d, 177, 42 if unit else 54, euros + " €", 66, NAVY, width=197)
+    text(d, 177, 42 if unit else 54, amount, 66, NAVY, width=197)
     if unit:
         text(d, 177, 84, unit, 22, NAVY, width=185)
     m.paint("preis", image)

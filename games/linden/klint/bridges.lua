@@ -1,13 +1,14 @@
 local Plan = require("games.linden.klint.plan")
 local Frame = require("games.linden.scenery.city.frame")
 local Markings = require("games.linden.klint.markings")
-local Paint = require("games.linden.scenery.traces.paint")
+local Line = require("games.linden.klint.lanes.line")
 local M = require("games.linden.scenery.materials")
 local Truss = require("games.linden.klint.truss")
+local Aged = require("games.linden.klint.expressway.retaining.paint")
 local half = require("games.linden.klint.lanes.profile").road
-local Bridges = {}
+local Bridges = {asphalt=M.road+0x5f5d59}
 local iron, rust, curb = M.iron+0x303736, M.iron+0x643e32, M.concrete+0x655f57
-local paint, road = M.chalk+0xbd8b44, M.road+0x33363a
+local road = require("games.linden.klint.sidewalk").asphalt
 local horizon = {x=0, z=0}
 local footing = {w=6,d=4.2}
 local path,rail,tower = half+1,half+1.64,half+2.6
@@ -74,7 +75,10 @@ local function height(x, kind)
     return 35-1.04*(math.abs(x)-48)
 end
 
+-- Painters never finish a bridge. Each panel keeps the shade of the year it was last reached.
 local function span(k, b, x, z, color)
+    local shade = math.floor(Aged.chance(b.x+math.floor(x/8),b.z+z,50)*4)
+    color = color+shade*0x080907
     if b.kind == "truss" then return Truss.panel(k,x,z,color) end
     local a, c = height(x,b.kind), height(x+4,b.kind)
     k:rod(x,a,z, x+4,c,z, b.kind == "cable" and 0.24 or 0.51,color,6)
@@ -106,7 +110,7 @@ function Bridges.draw(g, cell, detail)
     end
     -- Asphalt and sidewalks share the steel seat at -0.07. Their top faces match lanes/decks.lua.
     k:box(mid,-0.665,0,width,1.19,2*half+3.92,iron)
-    k:box(mid,-0.018,0,width,0.104,2*half,road)
+    k:box(mid,-0.018,0,width,0.104,2*half,Bridges.asphalt)
     if b.kind == "cable" and math.abs(offset)==24 then pylon(k,2*offset,color) end
     if b.kind == "truss" and math.abs(offset)==24 then k:box(offset*5/3,-5,0,4,8,2*half+3,curb) end
     for s = -1, 1, 2 do
@@ -129,8 +133,8 @@ function Bridges.draw(g, cell, detail)
         end
         if detail < 3 then
             local a,b = math.max(-82,offset-24),math.min(82,offset+24)
-            Paint.sheet(k,(a+b)/2,0.045,0.16*s,b-a,0.1,paint)
-            Paint.sheet(k,(a+b)/2,0.045,(half-0.52)*s,b-a,0.1,M.chalk+0xbdb9ad)
+            Line.draw(k,a,b,0.045,0.16*s,Line.yellow,"bridge",s==1 and -0.16 or -Line.rim,s==1 and Line.rim or 0.16)
+            Line.draw(k,a,b,0.045,(half-0.52)*s,Line.white,"bridge",-Line.rim,Line.rim)
         end
     end
 end

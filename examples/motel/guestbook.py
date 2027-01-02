@@ -11,6 +11,10 @@ from examples.finish import Finish
 from palette import BRASS, CORAL, GOLD, INK, NAVY, PETROL, RUST, SAND
 
 
+ENTRIES = ("Danke für den Kaffee!", "Jonte & Ida", "Morgen wieder ans Kap.", "Grüße aus Klint",
+           "Zwei Robben am Kai!", "Mira", "Bis zum nächsten Sommer", "Was für ein Licht!", "Ole + Pia")
+
+
 def leather():
     image = Image.new("RGB", (474, 333), RUST)
     d = ImageDraw.Draw(image)
@@ -24,7 +28,7 @@ def leather():
     return paper.rubbed(image, 46)
 
 
-def pages():
+def pages(title="Gästebuch", entries=ENTRIES):
     """Leave the lower right of the ruled spread clear for today's arrivals and the pen."""
     image = Image.new("RGB", (888, 604), "#FFF2D3")
     d = ImageDraw.Draw(image)
@@ -34,7 +38,7 @@ def pages():
         d.line((x+111, 112, x+111, 551), fill="#E1A288", width=2)
         for i in range(7):
             d.line((x+33, 176+i*62, x+409, 176+i*62), fill="#CAB18A", width=2)
-    art.lettering(d, (221, 55), "Gästebuch", 51, PETROL, "name")
+    art.lettering(d, (221, 55), title, 51, PETROL, "name")
     d.ellipse((628, 22, 704, 98), fill=GOLD)
     for x, y, w in ((659, 51, 24), (687, 37, 13), (677, 74, 16)):
         for side in (-1, 1):
@@ -42,8 +46,6 @@ def pages():
     for x in (522, 724):
         for i in range(3):
             d.line((x, 48+i*8, x+80, 48+i*8), fill=BRASS, width=3)
-    entries = ("Danke für den Kaffee!", "Jonte & Ida", "Morgen wieder ans Kap.", "Grüße aus Klint",
-               "Zwei Robben am Kai!", "Mira", "Bis zum nächsten Sommer", "Was für ein Licht!", "Ole + Pia")
     for i, text in enumerate(entries):
         x, y = 444*(i//7), 145+62*(i%7)
         ink = (NAVY, "#495992", RUST, INK)[i%4]
@@ -84,7 +86,7 @@ def fountain_pen(m):
     m.tube(GOLD, clip, .0011, last=0, sides=6)
 
 
-def book(m):
+def book(m, spread=pages):
     m.finishes = {BRASS: Finish(.29, .83), GOLD: Finish(.25, .92), INK: Finish(.24),
                   NAVY: Finish(.28), leather: Finish(.61), RUST: Finish(.63)}
     m.box(RUST, (0, 0, .007), (.474, .333, .014), .004, top=leather)
@@ -95,5 +97,5 @@ def book(m):
         [(.11, .0495), (.222, .042)],
     )):
         profile = [(-x, z) for x, z in reversed(half)] + [(0, .031)] + half
-        paper.spread(m, pages, profile, [(-.151, 0), (.151, 0)], level, base=.014)
+        paper.spread(m, spread, profile, [(-.151, 0), (.151, 0)], level, base=.014)
     fountain_pen(m)

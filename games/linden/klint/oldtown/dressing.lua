@@ -3,6 +3,7 @@ local Crate = require("games.linden.scenery.planter.crate")
 local sill = require("games.linden.scenery.planter.sill")
 local plans = require("games.linden.klint.sills").oldtown
 local iron, zinc = M.iron+0x303636, M.iron+0x797e78
+local Storeys = require("games.linden.klint.oldtown.storeys")
 local fabric = M.palette(M.wear,{0x31534f,0x964935,0xc0ad86,0x614651,0x384c63})
 local accents = {}
 
@@ -87,9 +88,10 @@ return function(k,b,p)
     local step = b.w/count
     local x = p.side*(b.w-step)/2
     local floor = math.floor(b.seed/41)%math.min(3,b.floors-1)
-    local y = 5.52+floor*3.1-p.height/2
+    local middle,height = Storeys.window(b,p,floor+2)
+    local y = middle-height/2
     local bay = k:at(x,y,b.d/2+0.11)
     local width = math.min(step-0.32,step*p.width+0.25)
-    accents[p.accent](bay,width,b.seed,p.height)
-    laundry(k,b,p,-x,math.min(2.62,step-0.26),y+p.height-0.23)
+    accents[p.accent](bay,width,b.seed,height)
+    laundry(k,b,p,-x,math.min(2.62,step-0.26),y+height-0.23)
 end

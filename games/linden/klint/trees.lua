@@ -7,6 +7,7 @@ local Waterfront = require("games.linden.klint.waterfront")
 local Height = require("games.linden.klint.lanes.height")
 local Species = require("games.linden.scenery.nature.species")
 local Model = require("games.linden.scenery.nature.trees")
+local grow = require("games.linden.scenery.nature.growth")
 local M = require("games.linden.scenery.materials")
 local pit = 24-require("games.linden.klint.lanes.profile").road-0.9
 local Trees = {}
@@ -14,12 +15,12 @@ local abs = math.abs
 
 -- Each block owns the first half of a row, measured from the nearest crossing.
 local rows = {
-    luxury   = {Species.lime,  16,29,42},
-    finance  = {Species.oak,   17,29,41},
-    estate   = {Species.birch, 18,31,42},
-    tenement = {Species.alder, 16,33},
-    loft     = {Species.birch, 20,41},
-    mill     = {Species.birch, 23},
+    luxury   = {Species.zelkova, 16,29,42},
+    finance  = {Species.plane, 17,29,41},
+    estate   = {Species.locust, 18,31,42},
+    tenement = {Species.ginkgo, 16,33},
+    loft     = {Species.locust, 20,41},
+    mill     = {Species.locust, 23},
     quay     = {Species.alder, 18,40},
 }
 
@@ -42,6 +43,7 @@ local function plant(cell,form,x,y,z,seed)
         x=x,y=y,z=z,w=diameter,d=diameter,h=h,kind=form.kind,species=form.name,
         variant=form.first+seed%form.count,yaw=seed%37,vegetation=true,
     }
+    grow(tree,0.80)
     cell.streetTrees = cell.streetTrees or {}
     cell.streetTrees[#cell.streetTrees+1] = tree
     cell.solids[#cell.solids+1] = tree

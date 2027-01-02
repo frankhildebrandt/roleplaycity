@@ -24,7 +24,7 @@ end
 
 function Furnish.lobby(b)
     wheelchairs(b)
-    b:prop("autohaus_prospektstaender",22.34,37.2,90)
+    b:prop("autohaus_prospektstaender_en",22.34,37.2,90)
     b:prop("klint_bild_gezeiten",22.12,40,90,1.45)
 end
 

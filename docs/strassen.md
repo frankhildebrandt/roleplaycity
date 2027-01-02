@@ -28,6 +28,12 @@ Das [Höhenprofil](../games/linden/island/streets/surface.lua) folgt denselben B
 
 An den Rasterkreuzungen fällt der Streifen hinter dem [Gehweg](../games/linden/klint/sidewalk.lua) von 15 cm auf 1,2 cm zur Hauswand ab. Die Streifen beider Straßen treffen sich an der Hausecke auf Gehrung. Steht dahinter bis zu 2 m zurück eine Wand, füllt ebenes Pflaster die Lücke. Die [Suche nach diesen Wänden](../games/linden/klint/flanks.lua) nutzt die Kollisionskörper der fertigen Kachel. Bild, Laufhöhe und Schrittklang lesen dieselben Streifen. `test klint_apron` prüft alle 228 Ecken, `check3d klint build/ecken cornerpress,cornerpress_night` zeichnet ein Beispiel.
 
+## Fahrbahnen in Klint
+
+Die Rasterstraßen tragen keine Texturkoordinaten. [avenue.glsl](../shaders/avenue.glsl) erkennt sie an der Farbe `Walk.asphalt` aus [sidewalk.lua](../games/linden/klint/sidewalk.lua) und berechnet ihren Querschnitt aus dem Straßenraster: helle Radspuren, Ölstreifen, Nähte und Risse mit und ohne Bitumen, Aufgrabungen, Reifenspuren vor der Haltelinie und Schmutz am Bord. Der Querschnitt beginnt an der Haltelinie. Die Kreuzung selbst bleibt eine ruhige Fläche mit höchstens einem eigenen Flicken, und jede Aufgrabung endet in ihrem Abschnitt. Brücken liegen im Raster über Stellen, an denen sich sonst Straßen kreuzen würden, und haben deshalb eine eigene Farbe. Wer die Farbe, das Raster oder [profile.lua](../games/linden/klint/lanes/profile.lua) ändert, passt beide Stellen an. Gekrümmte Straßen haben nur den grauen Belag ohne Querschnitt. Hochstraßen und Rampen folgen keinem Raster. Dort schreibt [asphalt.lua](../games/linden/klint/expressway/asphalt.lua) den Abstand zur Mitte in die Farbe der Ecken, und [highway.glsl](../shaders/highway.glsl) zeichnet daraus Radspuren, Naht und Randschmutz. Bei Nässe dunkelt der helle Belag nach.
+
+Linien sind schmaler als ein Bildpunkt, sobald man einige Meter entfernt steht. Als eigene Flächen zerfallen sie dann in Striche. [line.lua](../games/linden/klint/lanes/line.lua) legt deshalb einen breiteren Streifen und schreibt den Abstand zur Linienmitte in die Farbe der Ecken. [road_paint.glsl](../shaders/road_paint.glsl) zeichnet daraus Linie und Straße daneben, in der Ferne wird die Linie blasser. Gelbe Linien bleiben länger sichtbar, damit man die Straßenmitte auch aus großer Höhe erkennt.
+
 ## Lokal prüfen
 
 Aus dem Ressourcenverzeichnis mit dem passenden Pfad zum Programm ausführen.

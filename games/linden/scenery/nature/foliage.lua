@@ -89,4 +89,30 @@ function Foliage.spray(g, x, y, z, w, h, seed, colors, tone, count, hanging)
     end
 end
 
+-- Loose sprays of leaves around the end of a twig, scattered through a cloud instead of closing around it.
+-- The first corner of every triangle points down to the wood. The last triangle touches the very top.
+-- The middle distance keeps every other one at its place and a little larger, so count has to be even.
+function Foliage.twigs(g, x, y, z, w, h, seed, colors, tone, count, detail, hanging)
+    local step, size = detail == 0 and 1 or 2, detail == 0 and 1 or 1.12
+    for i = step, count, step do
+        local a, last = seed + i * 2.39996, i == count
+        local u, v = cos(a), sin(a)
+        local tilt = last and 0.35 or (2*i - 1) / count - 1
+        local side = math.sqrt(1 - tilt*tilt)
+        local depth = 0.42 + 0.26 * sin(a * 7.1)
+        local reach = math.sqrt(1 - depth*depth) * (0.93 + 0.07 * sin(a * 4.7)) * (last and 1 or size)
+        local turn = last and 0 or 0.8 * sin(a * 3.3)
+        local middle = last and 1 - cos(0.94) * reach * side or depth * tilt
+        local function corner(angle)
+            local across, up = sin(angle) * reach, cos(angle) * reach
+            local out, high = depth*side - up*tilt, math.min(1, middle + up*side)
+            return x + w * (out*u - across*v), y + h * high * (hanging and high < 0 and 1.18 or 1), z + w * (out*v + across*u)
+        end
+        local ax, ay, az = corner(turn + math.pi)
+        local bx, by, bz = corner(turn - 0.94)
+        local cx, cy, cz = corner(turn + 0.94)
+        g:triangle(ax,ay,az, bx,by,bz, cx,cy,cz, colors[tilt < -0.5 and tone-1 or tilt > 0.5 and tone+1 or tone])
+    end
+end
+
 return Foliage

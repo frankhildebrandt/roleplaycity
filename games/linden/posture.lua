@@ -9,7 +9,7 @@ local Dance = require("games.linden.gestures.dance")
 local Numbers = require("games.linden.aid.litter.numbers")
 local Restraint = require("games.linden.police.restraint")
 -- Enough for more than fifty cars of each model beside the parked ones. Poses and packets have room up to 4095.
-local Posture = {maxCar = 999}
+local Posture = {maxCar = 1199}
 local floor, min = math.floor, math.min
 
 -- Hand actions use fewer than 16 bits. Reserve the high two bits for a ladder and reuse

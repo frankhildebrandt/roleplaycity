@@ -4,6 +4,7 @@ local Lenses = require("games.linden.vehicles.lenses")
 local Lights = require("games.linden.vehicles.lights")
 local Wheels = require("games.linden.vehicles.wheels")
 local Moisture = require("games.linden.vehicles.moisture")
+local Saloon = require("games.linden.vehicles.saloon")
 local Snowy = require("games.linden.vehicles.snowy")
 local Wipers = require("games.linden.vehicles.wipers")
 local body = require("games.linden.vehicles.body")
@@ -14,6 +15,7 @@ local slope = require("games.linden.vehicles.slope")
 local Registration = require("games.linden.vehicles.registration")
 local Parts = require("games.linden.vehicles.articulation")
 local Aero = require("games.linden.vehicles.custom.aero")
+local factorywing = require("games.linden.vehicles.custom.factorywing")
 local Custom = require("games.linden.vehicles.custom")
 local Flames = require("games.linden.vehicles.custom.flames")
 local Makers = require("games.linden.vehicles.makers")
@@ -53,12 +55,12 @@ local function lacquer(color)
     return color and Materials.lacquer + color
 end
 
-local function shell(g, car, level, fit, paint, accent, trim, separate)
+local function shell(g, car, level, fit, paint, accent, trim, separate, saloon)
     local spec = car.spec
     if spec == Chassis then
         body(g, car.model, level, paint, accent)
     else
-        spec.build(g, level, paint, accent, car.display)
+        spec.build(g, level, paint, accent, car.display, saloon)
     end
     if level == 0 then Makers.fit(g, car.kind, spec) end
     if g.smooth and level < 2 then g:smooth(spec.smooth or 32) end
@@ -67,6 +69,7 @@ local function shell(g, car, level, fit, paint, accent, trim, separate)
     if level == 0 and spec ~= Chassis then Interior.dials(g, spec) end
     if level == 0 then Wipers.fit(g) end
     Aero.build(g, spec, car.kind, level, fit, paint or lacquer(Chassis.paints[car.model]))
+    factorywing(g, spec, level, fit)
     Custom.finish(g, spec, level, fit.wrap+1, fit.service+1, trim or 0xe7dcb7)
 end
 
@@ -161,23 +164,25 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
     local paint, accent = lacquer(palette[fit.paint] or stock.paint), lacquer(palette[fit.accent] or stock.accent)
     local trim = palette[fit.trim]
     local separate = level == 1 and not spec.cycle and car.suspension and distance2 <= near2
+    local saloon = not shadow and Saloon.lit(car, fleet.world.environment)
     local key = separate and "sprung" or level
+    if saloon then key = key .. "lit" end
     local lod = parts[key]
     if not lod then
-        lod = {hull = build(shell, car, level, fit, paint, accent, trim, separate)}
+        lod = {hull = build(shell, car, level, fit, paint, accent, trim, separate, saloon)}
         lod[key], parts[key] = lod.hull, lod
     end
     local pitch, roll = slope(fleet, car)
     local height = Chassis.bodyY(car)
     weather(renderer, look)
     if level < 2 and Doors.apart(car) then
-        local pieces = dismantled(cache, lod, car, key, car, level, fit, paint, accent, trim, separate)
+        local pieces = dismantled(cache, lod, car, key, car, level, fit, paint, accent, trim, separate, saloon)
         renderer:draw(pieces.body, car.x, height, car.z, car.yaw, pitch, roll)
         Doors.doors(renderer, pieces.doors, car, pitch, roll)
         Debris.keep(fleet, car, pieces.doors)
     else
         local body = level == 2 and lod.hull
-            or bodywork(cache, lod, car, key, shell, car, level, fit, paint, accent, trim, separate)
+            or bodywork(cache, lod, car, key, shell, car, level, fit, paint, accent, trim, separate, saloon)
         renderer:draw(body, car.x, height, car.z, car.yaw, pitch, roll)
     end
     if fleet.drawDamage then fleet.drawDamage(renderer, car, pitch, roll, level, shadow) end

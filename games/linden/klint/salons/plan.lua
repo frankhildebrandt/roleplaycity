@@ -31,7 +31,7 @@ end
 
 function Plan:light(x,y,z,r,color,power)
     local o = self.site.origin
-    self.lights[#self.lights+1] = {o.x+x,y,o.z+z,r,color,power,true}
+    self.lights[#self.lights+1] = {o.x+x,y,o.z+z,r,color,power,false}
 end
 
 function Plan:door(x,y,z,w,h,style)

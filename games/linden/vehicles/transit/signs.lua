@@ -44,13 +44,15 @@ local letters = {
     Z = {{0,6, 4,6, 0,0, 4,0}},
 }
 
--- Orient the lettering in the vehicle mesh, including on the opposite side of the box.
+-- Orient the lettering in the vehicle mesh, including on the opposite side of the box. Instead of a side, a function may
+-- carry the way to the right and upwards over to a curved surface.
 return function(g, text, x, y, z, height, ink, side, width)
     text = tostring(text):upper():gsub("[\128-\191]", "")
     if text == "" then return end
     local step = height/7
     local advance = width and math.min(step,width/(6*#text-1)) or step
     local function point(u, v)
+        if type(side) == "function" then return side(u*advance, (v-3)*step) end
         if side then return {x, y+(v-3)*step, z-side*u*advance} end
         return {x+(z < 0 and -u or u)*advance, y+(v-3)*step, z}
     end

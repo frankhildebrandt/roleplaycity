@@ -1,6 +1,8 @@
 local M = require("games.linden.scenery.materials")
+local Weather = require("games.linden.klint.civic.weather")
 local iron, zinc = M.iron+0x293333, M.iron+0x777c75
-local brick, stone = M.exterior(M.brick)+0x804734, M.concrete+0x88816f
+local brick, stone = M.exterior(M.brick)+0x6b4d45, M.concrete+0x88816f
+local soot,salt = M.exterior(M.brick)+0x3f2c28, M.exterior(M.brick)+0xa58d7c
 local glass, lit = M.glass+0x384546, M.lit+0xa99670
 
 local function windows(k,n,north)
@@ -13,6 +15,10 @@ local function windows(k,n,north)
                 k:box(x,y-1.08,0.16,2.21,0.16,0.34,stone)
                 k:box(x,y,0.17,0.085,2.1,0.07,iron)
                 k:box(x,y+0.38,0.17,1.99,0.08,0.07,iron)
+                if k.detail<2 then
+                    local n = i+floor
+                    Weather.streak(k,x+n%3*0.5-0.5,y-1.16,0.012,0.5,0.5+(n+2*i)%4*0.2,n%3==0 and salt or soot,brick)
+                end
             end
         end
     end
@@ -30,6 +36,12 @@ local function dispatch(k)
     if k.detail == 3 then return end
     windows(k:at(0,0,-6,180),6,true)
     windows(k:at(0,0,6),6)
+    if k.detail<2 then
+        for i=0,3 do
+            local long = i%2==0
+            Weather.wash(k:at(0,0,0,i*90),0,14.1,(long and 6 or 9)+0.011,long and 18 or 12,1.1,soot,brick)
+        end
+    end
     for s = -1,1,2 do
         windows(k:at(9*s,0,0,90*s),4)
         k:box(4,15.46,2.88*s,4.6,1.62,3.83,zinc)

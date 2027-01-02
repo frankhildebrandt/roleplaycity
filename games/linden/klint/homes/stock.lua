@@ -4,9 +4,10 @@ local decor = require("games.linden.klint.homes.villa.decor")
 local salon = require("games.linden.klint.homes.residence.decor")
 local lobby = require("games.linden.klint.homes.hotel.lobby")
 local Buckets = require("engine.world.buckets")
+local Tower = require("games.linden.klint.homes.studio.tower")
 local Villa = require("games.linden.klint.homes.villa")
 local Stock = {level=0.02}
-local sites = {"slate","cinder","ashbank","lofts","uptown","edges","breakers","villas","gateway"}
+local sites = {"slate","cinder","ashbank","lofts","uptown","edges","breakers","villas","gateway","studios"}
 local shell,cap = 0.12,0.39
 -- Wide window bays give rooms in which the camera stays behind the figure. Halls and corridors grow with them.
 local slim,wide = {corridor=1.7,strip=1.3},{corridor=2.2,strip=1.6,rhythm=4.2}
@@ -127,6 +128,7 @@ local function resident(p,b)
 end
 
 local function describe(p)
+    if p.studio then return Building.new(Tower.describe(p)) end
     local b = {id=p.id,number=p.number,address=p.address,name=p.name,district=p.district,type=p.kind,category=p.class,seed=p.seed,
         style=p.style,skin=p.skin,shop=p.shop,layout=p.layout or "block",shared=p.shared,yard=p.yard,raised=p.raised,above=p.above,
         served=p.served,floors=p.floors,site=p,residents=true,

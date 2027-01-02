@@ -19,13 +19,13 @@ end
 
 -- Rings between loops that "at" provides for a margin and a depth. Margins count in parts of the radius. The
 -- last number of a unit is its half width, if that is another one.
-local function rings(body, at, unit, steps, color)
+local function rings(body, at, unit, steps, color, surface)
     local loops, x, y, r, w = {}, unpack(unit)
     for i, step in ipairs(steps) do
         loops[i] = at(step[1]*r, step[2])
         if color == mirror then mirrored(loops[i], x, y, r, w) end
     end
-    Ends.ring(body, -1, loops, color)
+    Ends.ring(body, -1, loops, color, surface)
 end
 
 -- What stands in the middle of a bowl: its bulb, or the dark barrel of a projector with its lens.
@@ -59,11 +59,11 @@ local function single(body, field, s, depth, color)
 end
 
 -- A bowl of its own in a dark housing, with a chrome rim.
-local function bowl(body, unit, floor)
+local function bowl(body, unit, floor, surface, pieces)
     local x, y, r = unpack(unit)
-    local function at(margin, depth) return body.sink(Outline.circle(x, y, r-margin, 16), depth) end
-    rings(body, at, unit, {{0,floor}, {0.02,floor-0.03}, {0.12,floor-0.03}}, chrome)
-    rings(body, at, unit, {{0.12,floor-0.03}, {0.3,floor-0.008}, {0.62,floor-0.002}, {0.999,floor-0.001}}, mirror)
+    local function at(margin, depth) return body.sink(Outline.circle(x, y, r-margin, pieces or 16), depth) end
+    rings(body, at, unit, {{0,floor}, {0.02,floor-0.03}, {0.12,floor-0.03}}, chrome, surface)
+    rings(body, at, unit, {{0.12,floor-0.03}, {0.3,floor-0.008}, {0.62,floor-0.002}, {0.999,floor-0.001}}, mirror, surface)
 end
 
 -- The corners of a field, moved inwards.
@@ -72,32 +72,45 @@ local function inset(corners, m)
     return {{a[1]+m,a[2]+m}, {b[1]-m,b[2]+m}, {c[1]-m,c[2]-m}, {d[1]+m,d[2]-m}}
 end
 
+-- The outline of a lamp on the wing, where a stencil has left the metal open.
+local function wing(body)
+    local s = body.shape.headlamp
+    body.stencil:fill(body)
+    body.stencil = nil
+    return function(margin, depth)
+        return body.sink(Outline.round(s.corners, margin, math.max(0.001, s.round-margin), body:steps(3, 1), body.near and s.pieces or {1,1,1,1}), depth)
+    end
+end
+
 -- A wide lamp that may reach around the corner of the car: bowls in a dark housing above a bright line, an indicator at
--- the outer end and one clear cover over everything.
-local function band(body, field)
+-- the outer end and one clear cover over everything. The "ground" around it is painted unless it has a colour. A lamp on
+-- the wing has no field of its own.
+local function band(body, field, ground)
     local s, floor = body.shape.headlamp, 0.05
-    local at = Ends.opening(body, -1, field, {corners = s.corners, radius = s.round, pieces = s.pieces})
+    local surface = s.wing and "wing"
+    local at = surface and wing(body) or Ends.opening(body, -1, field, {corners = s.corners, radius = s.round, pieces = s.pieces, far = s.far}, nil, nil, ground)
     local rim = s.dark and rubber or chrome
-    local function fill(corners, depth, color) Ends.patch(body, -1, corners, depth, color) end
+    local function fill(corners, depth, color) Ends.patch(body, -1, corners, depth, color, surface) end
+    local function ring(loops, color) Ends.ring(body, -1, loops, color, surface) end
     if not body.near then
-        Ends.ring(body, -1, {at(0,0), at(0.01,0.004)}, rim)
-        fill(inset(s.corners, 0.01), 0.004, black)
+        if not surface then ring({at(0,0), at(0.01,0.004)}, rim) end
+        fill(surface and s.corners or inset(s.corners, 0.01), 0.004, black)
         for _, u in ipairs(s.units) do fill(Ends.box(u[1]-0.8*u[3], u[2]-0.8*u[3], u[1]+0.8*u[3], u[2]+0.8*u[3]), 0.001, tints.white) end
         return fill(s.amber, 0.001, tints.clear)
     end
-    Ends.ring(body, -1, {at(0,0), at(0.002,-0.003), at(0.006,-0.003), at(0.008,0.003)}, rim)
-    Ends.ring(body, -1, {at(0.008,0.003), at(0.012,floor)}, black)
+    ring({at(0,0), at(0.002,-0.003), at(0.006,-0.003), at(0.008,0.003)}, rim)
+    ring({at(0.008,0.003), at(0.012,floor)}, black)
     fill(inset(s.corners, 0.008), floor, black)
-    for _, unit in ipairs(s.units) do bowl(body, unit, floor) end
+    for _, unit in ipairs(s.units) do bowl(body, unit, floor, surface, s.facets) end
     if s.line then fill(s.line, 0.008, 0x3df4f6f8) end
     fill(s.amber, 0.011, tints.clear)
-    fill(inset(s.corners, 0.006), 0.001, Glass.clear)
+    Ends.patch(body, -1, inset(s.corners, 0.006), 0.001, Glass.clear, surface, surface and 3)
 end
 
 -- A mask has several lamps and names each of them with the depth and the colour of its ground.
 function Lamps.head(body, field, lamp, depth, color)
     lamp = lamp or body.shape.headlamp
-    if not lamp.radius then return band(body, field) end
+    if not lamp.radius then return band(body, field, color) end
     return single(body, field, lamp, depth, color)
 end
 

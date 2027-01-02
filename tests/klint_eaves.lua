@@ -10,9 +10,21 @@ local function recorder(list)
         vertexCount=function() return 0 end},{__index=function() return ignore end})
 end
 
+-- The open sheets of a cornice count as the blocks around each of their triangles. The walls of a storey that steps back
+-- may lose details, its roof is a block.
+local function sheets(list,b)
+    local g = recorder(list)
+    function g.triangle(_,x,y,z,u,v,w,a,e,c)
+        local x1,x2,y1,y2,z1,z2 = math.min(x,u,a),math.max(x,u,a),math.min(y,v,e),math.max(y,v,e),math.min(z,w,c),math.max(z,w,c)
+        if math.max(-x1,x2)<b.w/2-1 and math.max(-z1,z2)<b.d/2-1 then return end
+        list[#list+1] = {x=(x1+x2)/2,y=(y1+y2)/2,z=(z1+z2)/2,w=x2-x1,h=y2-y1,d=z2-z1}
+    end
+    return g
+end
+
 local function outline(b,detail)
     local list,text,reach,high = {},{},0,b.h
-    local base = Eaves.draw(Kit.new(recorder(list),b,detail),b,0)
+    local base = Eaves.draw(Kit.new(sheets(list,b),b,detail),b,0)
     for i,p in ipairs(list) do
         text[i] = ("%.3f %.3f %.3f %.3f %.3f %.3f"):format(p.x,p.y,p.z,p.w,p.h,p.d)
         reach,high = math.max(reach,math.abs(p.x)+p.w/2),math.max(high,p.y+p.h/2)
@@ -20,10 +32,11 @@ local function outline(b,detail)
     return table.concat(text,"|"),reach-b.w/2,high,base
 end
 
+-- Every 23 seeds choose the next design, and the longest list has eight of them.
 local shapes,kinds = {},0
 for _,style in ipairs({"tenement","estate","loft","quay","luxury"}) do
     for _,size in ipairs({{17.9,30,24},{24,22,28},{35,32,38},{35,32,60}}) do
-        for seed=1,80 do
+        for seed=1,183 do
             local b = {kind="block",style=style,seed=seed,x=0,y=0,z=0,w=size[1],d=size[2],h=size[3],facing=1}
             local near,side,high,base = outline(b,0)
             for detail=1,3 do assert(outline(b,detail)==near,style.." changes its roof line") end
@@ -33,7 +46,7 @@ for _,style in ipairs({"tenement","estate","loft","quay","luxury"}) do
         end
     end
 end
-assert(kinds==14,kinds.." roof lines")
+assert(kinds==58,kinds.." roof lines")
 
 local checked
 local world = require("engine.world").new(require("games.linden").layout)

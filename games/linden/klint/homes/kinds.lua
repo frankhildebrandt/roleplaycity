@@ -25,6 +25,8 @@ local Kinds = {
     gallery = {name="Laubengang", outdoor=true, common=true},
     terrace = {name="Dachterrasse", outdoor=true, common=true},
     landing = {name="Außentreppe", outdoor=true, common=true},
+    venue = {common=true, venue=true},
+    ascent = {common=true},
     solid = {closed=true, filled=true},
     void = {closed=true},
 }

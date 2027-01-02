@@ -79,7 +79,7 @@ function Shell.build(b)
         local proud = s.rooms=="shelter" and 0 or Flanks.proud
         b:solid(x+side*proud/2,pitch/2,0,0.28+proud,pitch,s.d-0.54)
         b:box(x,(0.68+ceiling)/2,0,0.28,ceiling-0.68,s.d-0.54,s.stone)
-        b:box(x,0.34,0,0.31,0.68,s.d-0.54,s.trim)
+        b:box(x,0.34,0,0.31,0.68,s.d-0.54,s.rooms=="shelter" and s.trim or M.concrete+0x6f6b65)
         F.cover(b,side*(s.w/2-0.3),0,0.04,s.d-0.56)
     end
     if b.floor==s.top then b:wall(0,pitch-Sites.slab/2,0,s.w,Sites.slab,s.d,s.stone) end
@@ -87,7 +87,7 @@ end
 
 -- Keep the distant skyline solid when interior geometry is culled.
 function Shell.draw(k,s)
-    local roof = (s.top+1)*pitch
+    local roof,stone = (s.top+1)*pitch,s.ashlar or s.stone
     if k.detail>1 then
         k:box(0,roof/2,0,s.w,roof,s.d,s.face)
         for side=-1,1,2 do
@@ -96,15 +96,15 @@ function Shell.draw(k,s)
             end
         end
         for n=1,s.top+1 do
-            k:box(0,n*pitch-0.19,0,s.w+0.09,0.33,s.d+0.42,s.stone)
+            k:box(0,n*pitch-0.19,0,s.w+0.09,0.33,s.d+0.42,stone)
         end
     else
         -- Only the projecting rim belongs here. The interior slabs leave the stairs open.
         for n=1,s.top+1 do
             local y = n*pitch-0.19
             for side=-1,1,2 do
-                k:box(0,y,side*(s.d+0.21)/2,s.w+0.09,0.33,0.21,s.stone)
-                k:box(side*(s.w+0.045)/2,y,0,0.045,0.33,s.d,s.stone)
+                k:box(0,y,side*(s.d+0.21)/2,s.w+0.09,0.33,0.21,stone)
+                k:box(side*(s.w+0.045)/2,y,0,0.045,0.33,s.d,stone)
             end
         end
     end

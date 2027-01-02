@@ -25,7 +25,7 @@ local function concourse(site)
     site:place("motel_krug",{x=86.46,z=11.78,lift=1.085})
     site:place("motel_strauss",{x=86.46,z=11.78,lift=1.337})
     site:place("motel_glocke",{x=88.46,z=11.36,lift=1.085})
-    site:place("polizei_akten",{x=89.75,z=11.85,lift=1.085,yaw=9})
+    site:place("klint_files",{x=89.75,z=11.85,lift=1.085,yaw=9})
     for _,p in ipairs({{77,6},{77,11},{89.3,6},{87,18.96},{65.7,33.29}}) do
         site:place("ironhook_terrazzo",{x=p[1],z=p[2],lift=0.025})
     end
@@ -43,28 +43,28 @@ local function concourse(site)
         site:place("restaurant_serviette",{x=x-0.09,z=5.43,lift=0.83,yaw=22})
         site:place("motel_becher",{x=x-0.277,z=5.91,lift=0.83,yaw=152})
     end
-    site:place("polizei_wanduhr",{x=87,z=17.15,lift=2.41,scale=1.5})
+    site:place("kcpd_clock",{x=87,z=17.15,lift=2.41,scale=1.5})
 end
 
 local function interview(site)
     for _,z in ipairs({21.5,30.5}) do
-        site:place("polizei_wanduhr",{x=56.8,z=z-1.6,yaw=-90,lift=2.44})
+        site:place("kcpd_clock",{x=56.8,z=z-1.6,yaw=-90,lift=2.44})
         site:place("ironhook_directory",{x=56.8,z=z+1.76,yaw=-90,lift=1.24,scale=0.64})
-        site:place("polizei_akten",{x=51.27,z=z-0.65,lift=1.085,yaw=-12})
+        site:place("kcpd_files",{x=51.27,z=z-0.65,lift=1.085,yaw=-12})
         site:place("motel_becher",{x=52.61,z=z-1.04,lift=1.085,yaw=136})
         site:place("krankenhaus_gruenpflanze",{x=49.14,z=z-3.49,lift=0.03})
         site:place("ironhook_terrazzo",{x=52.5,z=z-1.19,lift=0.025})
     end
     site:place("ironhook_directory",{x=51.86,z=35.2,lift=1.19,scale=1.05})
     site:place("ironhook_harbor",{x=64.92,z=35.2,lift=1.49,scale=0.67})
-    site:place("polizei_wanduhr",{x=57.14,z=35.2,lift=2.34})
+    site:place("kcpd_clock",{x=57.14,z=35.2,lift=2.34})
     site:place("krankenhaus_wasserspender",{x=48.58,z=38.33,yaw=90,lift=0.03})
     site:place("polizei_kaffeeautomat",{x=58.18,z=47.45,lift=1.173,yaw=180})
     site:row("motel_becher",{x=58.74,z=47.3,lift=1.173,dx=0.214,count=3})
     site:place("krankenhaus_gruenpflanze",{x=60.69,z=47.02,lift=0.03})
     for _,x in ipairs({54,64.41}) do
-        site:place("polizei_akten",{x=x-1.42,z=38.33,lift=1.085,yaw=13})
-        site:place("polizei_formular",{x=x+0.08,z=38.42,lift=1.085,yaw=-7})
+        site:place("kcpd_files",{x=x-1.42,z=38.33,lift=1.085,yaw=13})
+        site:place("kcpd_report",{x=x+0.08,z=38.42,lift=1.085,yaw=-7})
         site:place("motel_becher",{x=x+0.24,z=37.91,lift=1.085})
         site:place("ironhook_terrazzo",{x=x,z=37.87,lift=0.025})
     end
@@ -75,9 +75,9 @@ local function police(site)
     site:row("polizei_ordner",{x=105.31,z=13.29,yaw=-90,count=7,dz=0.093,lift=1.173})
     site:place("polizei_kaffeeautomat",{x=105.29,z=12.52,yaw=-90,lift=1.173})
     site:place("ironhook_harbor",{x=105.64,z=13.13,yaw=-90,lift=1.93,scale=0.44})
-    site:place("polizei_akten",{x=98.88,z=12.86,lift=1.085,yaw=-17})
+    site:place("kcpd_files",{x=98.88,z=12.86,lift=1.085,yaw=-17})
     site:place("polizei_becher",{x=100.11,z=12.61,lift=1.085})
-    site:place("polizei_funkgeraet",{x=91.32,z=25.46,lift=1.14,yaw=80})
+    site:place("kcpd_radio",{x=91.32,z=25.46,lift=1.14,yaw=80})
     site:place("ironhook_directory",{x=94.4,z=17.15,lift=1.35,scale=0.7})
 end
 

@@ -6,6 +6,7 @@ local Dealers = {}
 
 local prices = {
     240000, 290000, 520000, 420000, 790000, 560000, 460000, nil, nil, 890000, 740000, 15000, 29000, 95000, 340000, 2490000,
+    [18] = 1390000, [19] = 1690000, [20] = 6490000,
 }
 -- What a used car costs of its price, and how the last owner left it.
 local worn = {share = 0.6, condition = Condition.sample({energy = 0.25, damage = 0.06, dirt = 0.45})}
@@ -36,8 +37,8 @@ dealer("chain", "Chain Street Motors", "11 Chain Street", klint.used, {1, 2, 4, 
     {{30, -7.64, 76}, {30, -11.76, 76}, {30, -15.88, 76}}).used = worn
 dealer("highside", "Highside Cycles", "5 Ravenmere Drive", klint.cycles, {12, 13, 14, 15}, {5.4, -20.2},
     {{30, -3.52, 76}, {30, -7.64, 76}, {30, -11.76, 76}})
-dealer("halcyon", "Halcyon Motors", "17 Ravenmere Drive", klint.classic, {11, 10, 16}, {7.4, -25},
-    {{30, -12, 76}, {30, -16.2, 76}, {-30, -16.2, -76}})
+dealer("halcyon", "Halcyon Motors", "17 Ravenmere Drive", klint.classic, {11, 10, 18, 19, 16, 20}, {7.4, -25},
+    {{30, -17.8, 76}, {30, -22, 76}, {-30, -17.8, -76}})
 
 -- The price of a model at a dealer, or nothing if it is not on sale there.
 function Dealers.price(dealer, kind)

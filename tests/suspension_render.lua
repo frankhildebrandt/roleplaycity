@@ -8,7 +8,7 @@ local abs = math.abs
 local function ignore() end
 local function geometry()
     return {box = ignore, tube = ignore, triangle = ignore, oval = ignore, upload = ignore,
-            windscreen = ignore}
+            windscreen = ignore, smooth = ignore, triangles = function() return 0 end}
 end
 
 local function wheels(slots, car)

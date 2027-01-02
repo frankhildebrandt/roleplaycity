@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Paint = require("games.linden.scenery.traces.paint")
 local Hall = {}
 local oak,brass = 0x754c32,0xc3a36a
 
@@ -89,11 +90,33 @@ end
 
 function Hall.arch(k,x,y,z,rx,ry,r,color)
     local u,v = x+rx,y
-    for i=1,16 do
-        local a = i*math.pi/16
+    local count,sides = k.detail<2 and 16 or 8,k.detail<2 and 6 or 4
+    for i=1,count do
+        local a = i*math.pi/count
         local p,q = x+rx*math.cos(a),y+ry*math.sin(a)
-        k:rod(u,v,z,p,q,z,r,color,6)
+        k:rod(u,v,z,p,q,z,r,color,sides)
         u,v = p,q
+    end
+end
+
+-- A filled arch: the straight part up to y and a round or pointed head above it. Blind windows fill their frames with it.
+function Hall.blind(k,x,low,y,z,rx,ry,color,pointed)
+    Paint.face(k,x,(low+y)/2,z,2*rx,y-low,color)
+    if pointed then return k:tri(x-rx,y,z,x+rx,y,z,x,y+ry,z,color) end
+    local u,v = x+rx,y
+    for i=1,6 do
+        local a = i*math.pi/6
+        local p,q = x+rx*math.cos(a),y+ry*math.sin(a)
+        k:tri(x,y,z,u,v,z,p,q,z,color)
+        u,v = p,q
+    end
+end
+
+-- Courses of a second stone run across both closed fields beside the hall windows.
+function Hall.courses(k,half,low,high,pitch,h,color)
+    local w = half-6.38
+    for side=-1,1,2 do
+        for y=low,high,pitch do Paint.face(k,side*(half+6.02)/2,y,0.166,w,h,color) end
     end
 end
 

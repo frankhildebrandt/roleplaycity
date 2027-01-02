@@ -61,16 +61,19 @@ function Ends.opening(body, sign, field, hole, open, depth, color)
     end
 end
 
-function Ends.ring(body, sign, loops, tint)
-    return body:ring("wall", Ends.onto(body, sign, loops), tint, sign > 0)
+-- "surface" names another one than the wall.
+function Ends.ring(body, sign, loops, tint, surface)
+    return body:ring(surface or "wall", Ends.onto(body, sign, loops), tint, sign > 0)
 end
 
--- A field between four corners that follows the wall at some depth.
-function Ends.patch(body, sign, corners, depth, color)
+-- A field between four corners that follows the wall at some depth, in pieces of this "length". It needs several "rows"
+-- where the metal bends upwards.
+function Ends.patch(body, sign, corners, depth, color, surface, rows, length)
     local hull = body.hull
-    local function place(x, y) return hull:at("wall", hull:across(sign, x), y, depth) end
+    local function place(x, y) return hull:at(surface or "wall", hull:across(sign, x), y, depth) end
     local wide = math.abs(corners[2][1]-corners[1][1])
-    body:grid(patch(corners, body:steps(math.max(1, math.ceil(wide/0.05)), 1), 1, place), color, sign > 0)
+    local columns = body:steps(math.max(1, math.ceil(wide/(length or 0.05))), length and math.ceil(wide/0.3) or 1)
+    body:grid(patch(corners, columns, rows or 1, place), color, sign > 0)
 end
 
 -- A rib across a dark ground at some depth, with its ends open.
@@ -84,11 +87,13 @@ function Ends.rib(body, sign, to, y, half, depth, color)
     body:grid(rows, color, sign > 0)
 end
 
--- A raised glass: the field and its four edges, which reach down to the depth of its "root".
-function Ends.lens(body, sign, corners, height, color, root)
-    Ends.patch(body, sign, corners, -height, color)
+-- A raised glass: the field and its four edges, which reach down to the depth of its "root". Around a corner of the car
+-- the "length" of its pieces makes the edges bend with the field.
+function Ends.lens(body, sign, corners, height, color, root, length)
+    Ends.patch(body, sign, corners, -height, color, nil, nil, length)
     if not body.near then return end
-    local edge = Outline.round(corners, 0, 0, 1, {1,1,1,1})
+    local count = length and math.ceil((corners[2][1]-corners[1][1]) / length) or 1
+    local edge = Outline.round(corners, 0, 0, 1, {count,1,count,1})
     Ends.ring(body, sign, {body.sink(edge, root or 0.004), body.sink(edge, -height)}, color)
 end
 

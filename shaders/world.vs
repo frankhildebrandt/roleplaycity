@@ -12,6 +12,7 @@ in vec2 vertexTexCoord2;
 #include "cloth.glsl"
 #include "fire_uv.glsl"
 #include "cards.glsl"
+#include "material_list.glsl"
 #include "joints.glsl"
 #include "casing.glsl"
 out vec3 offset;        // from origin, precise enough for derivatives far from the world centre
@@ -86,6 +87,11 @@ bool isFoliage(vec2 mark) {
     return mark.y <= -4.0 && mark.y > -5.0;
 }
 
+// The stems keep the colour of their bark.
+bool isLeaf(float tag) {
+    return abs(tag * 255.0 - float(0x20 + LEAVES) - 0.5) < 1.0;
+}
+
 #ifdef RPC_GPU
 // Low plants carry their height above the root, see foliageMark() in native/graphics/plants.cpp. They bend away from
 // whoever brushes past, and feet and wheels crush what grows right below them.
@@ -128,6 +134,9 @@ void main() {
     uv = corner;
     secondary = vertexTexCoord2;
     if (pictured) secondary = vec2(card.height, 0.0);
+#ifdef RPC_GPU
+    if (pictured) tint.rgb = foliageTone(vertexPosition.xz + model[3].xz + origin.xz);
+#endif
     if (surface == 13 && vertexTexCoord2.y <= -100.0) {
         point = drift(vertexTexCoord, normal, secondary.x);
     } else if (surface == 13 && vertexTexCoord2.y <= -50.0) {
@@ -168,6 +177,7 @@ void main() {
         // A plant's root is only needed for wind. Pass triangle coordinates on to the foliage mask.
         int corner = gl_VertexID % 3;
         uv = vec2(corner == 1, corner == 2);
+        if (isLeaf(vertexColor.a)) tint.rgb *= foliageTone(vertexTexCoord + model[3].xz + origin.xz);
     }
     if (surface == 12 && hearthUV(uv)) {
         vec4 place = placement[2 * gl_InstanceID];

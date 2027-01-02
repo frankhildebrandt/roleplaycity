@@ -4,6 +4,7 @@ local Frame = require("games.linden.scenery.city.frame")
 local shell = require("games.linden.klint.motors.shell")
 local yard = require("games.linden.klint.motors.yard")
 local trade = require("games.linden.klint.motors.trade")
+local report = require("games.linden.klint.lamp")
 local Motors = {}
 local lots,tiles,buildings = {},{},{}
 local horizon = {x=0,z=0}
@@ -45,7 +46,7 @@ function Motors.lights(renderer,cell,power)
     local t = tile(cell.x,cell.z)
     if not t then return end
     for _,l in ipairs(t.lights) do
-        renderer:light(l.x,l.y,l.z,l.r,l.color,l.power*(0.6+0.4*power),true)
+        report(renderer,l.x,l.y,l.z,l.r,l.color,l.power*(0.6+0.4*power),l.open,1.5)
     end
 end
 

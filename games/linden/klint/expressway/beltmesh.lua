@@ -3,21 +3,27 @@ local Mesh = require("games.linden.klint.expressway.mesh")
 local Deck = require("games.linden.klint.expressway.deck")
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local Steel = require("games.linden.klint.expressway.steel")
+local Framing = require("games.linden.klint.expressway.framing")
+local Aged = require("games.linden.klint.expressway.retaining.paint")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
 local concrete, base = M.concrete+0x79776d, M.concrete+0x555753
-local iron, rust, zinc = M.iron+0x323d40, M.iron+0x794435, M.iron+0x5c6360
-local road, stripe, yellow = M.road+0x333536, M.chalk+0xc9c4b4, M.chalk+0xc08d41
+local Line = require("games.linden.klint.lanes.line")
+local iron, rust = M.iron+0x323d40, M.iron+0x794435
+local Asphalt = require("games.linden.klint.expressway.asphalt")
+local stripe, yellow = Line.white, Line.yellow
+local rim = Line.rim
 
 -- Intersect each edge of the section with both mitre planes, including the rail caps.
 local function ends(p,z)
     return -p.length/2+p.left*z,p.length/2+p.right*z
 end
 
-local function face(k,p,y,z,h,v,color)
+local function face(k,p,y,z,h,v,color,second)
     local a,b = ends(p,z)
     local c,d = ends(p,v)
     k:tri(a,y,z, c,h,v, d,h,v, color)
-    k:tri(a,y,z, d,h,v, b,y,z, color)
+    k:tri(a,y,z, d,h,v, b,y,z, second or color)
 end
 
 local function barrier(k,p,z)
@@ -42,20 +48,28 @@ local function barrier(k,p,z)
     end
 end
 
+local function line(k,p,z,paint)
+    face(k,p,9.061,z-rim,9.061,z+rim,Line.tints(k,paint,"highway",-rim,rim))
+end
+
+local function dash(k,x,y,z,length)
+    Line.draw(k,x-length/2,x+length/2,y,z,stripe,"highway",-rim,rim)
+end
+
 local function markings(k,p,s,open)
     local z,edge = s*Deck.lane,s*Deck.stripe
-    face(k,p,9.061,s*0.49-0.0625,9.061,s*0.49+0.0625,yellow)
+    line(k,p,s*0.49,yellow)
     if open then
         local n = math.ceil(p.length/4)
         local step = p.length/n
-        for i=1,n do Paint.sheet(k,(i-0.5)*step-p.length/2,9.065,edge,step/2,0.19,stripe) end
+        for i=1,n do dash(k,(i-0.5)*step-p.length/2,9.065,edge,step/2) end
     else
-        face(k,p,9.061,edge-0.069,9.061,edge+0.069,stripe)
+        line(k,p,edge,stripe)
     end
     local a,b = ends(p,z)
     local n = math.max(1,math.floor(p.length/12+0.5))
     local step = (b-a)/n
-    for i = 1,n do Paint.sheet(k,a+step*(i-0.5),9.061,z,step/3,0.147,stripe) end
+    for i = 1,n do dash(k,a+step*(i-0.5),9.061,z,step/3) end
     if k.detail > 0 then return end
     if p.pier then
         local width = 2*Deck.lane-0.59
@@ -66,31 +80,40 @@ local function markings(k,p,s,open)
     end
 end
 
+-- Rivets hold the gusset. Water from the joint above runs over the edge of the slab.
+local function gusset(k,x,z,s)
+    local out = s*(Deck.edge+0.004)
+    local dark = Aged.tint(k,Aged.rust,Aged.rust,concrete,Aged.rust)
+    local w = 0.13*s
+    k:tri(x-w,9.02,out, x-w*0.2,8.47,out, x+w,9.02,out,dark)
+    for side=-1,1,2 do
+        for j=-1,1 do Steel.stud(k,x+0.15*j,8.39,z+side*0.244,0.062,side,Steel.rivet) end
+    end
+    for j=0,3 do Steel.stud(k,x,7.45+j*0.2,z+s*0.194,0.055,s,Steel.rivet) end
+end
+
 -- Warren trusses run continuously along the fascia, with transverse floor beams at each panel.
-local function girder(k,p,s)
+local function girder(k,p,s,coat)
     local z = Deck.girder*s
     local a,b = ends(p,z)
-    face(k,p,7.115,z+0.37,7.115,z-0.37,iron)
-    face(k,p,7.115,z-0.37,7.33,z-0.37,iron)
-    face(k,p,7.33,z-0.37,7.33,z+0.37,iron)
-    face(k,p,7.33,z+0.37,7.115,z+0.37,iron)
+    face(k,p,7.115,z+0.37,7.115,z-0.37,coat.lattice)
+    face(k,p,7.115,z-0.37,7.33,z-0.37,coat.plate)
+    face(k,p,7.33,z-0.37,7.33,z+0.37,coat.plate)
+    face(k,p,7.33,z+0.37,7.115,z+0.37,coat.plate)
     if k.detail == 3 then
-        face(k,p,7.33,z-0.1,8.45,z-0.1,rust)
-        face(k,p,8.45,z+0.1,7.33,z+0.1,rust)
+        face(k,p,7.33,z-0.1,8.45,z-0.1,coat.lattice)
+        face(k,p,8.45,z+0.1,7.33,z+0.1,coat.lattice)
         return
     end
     local n = 2*math.max(1,math.floor((b-a)/6+0.5))
     local step = (b-a)/n
     for i = 0,n-1 do
         local x,h = a+i*step,i%2 == 0 and 7.29 or 8.45
-        k:rod(x,h,z,x+step,15.74-h,z,0.146,rust)
+        Steel.bar(k,x,h,z,x+step,15.74-h,0.11,coat.lattice)
         if i%2 == 1 and k.detail < 2 then
-            k:box(x,7.87,z,0.17,1.22,0.38,iron)
-            k:box(x,8.39,z,0.47,0.28,0.48,rust)
-            if k.detail == 0 then
-                k:box(x,8.71,(Deck.edge-0.005)*s,0.15,0.43,0.024,0x535147)
-                for j = -1,1 do k:box(x+0.15*j,8.39,z+s*0.25,0.061,0.07,0.032,zinc) end
-            end
+            k:box(x,7.87,z,0.17,1.22,0.38,coat.plate)
+            k:box(x,8.39,z,0.47,0.28,0.48,coat.plate)
+            if k.detail == 0 then gusset(k,x,z,s) end
         end
     end
 end
@@ -113,9 +136,10 @@ end
 return function(k,p)
     local edge = Deck.edge
     face(k,p,8.45,-edge,9.049,-edge,concrete)
-    face(k,p,9.049,-edge,9.049,edge,road)
+    face(k,p,9.049,-edge,9.049,edge,Asphalt.tints(k,"deck",-edge,edge))
     face(k,p,9.049,edge,8.45,edge,concrete)
-    face(k,p,8.45,edge,8.45,-edge,base)
+    local coat = Steel.at(p.x,p.z)
+    Framing.soffit(k,p,ends)
     barrier(k,p,0)
     for s = -1,1,2 do
         local open = p.open=="both" or p.open==s
@@ -127,9 +151,11 @@ return function(k,p)
             Mesh.rail(k,a,9,z,b,9,z,s,true)
         end
         if k.detail < 3 then markings(k,p,s,open) end
-        girder(k,p,s)
+        girder(k,p,s,coat)
     end
-    k:box(0,8.03,0,0.48,0.91,Deck.width-1.12,iron)
+    Framing.beam(k,coat)
+    if k.detail<3 then Framing.stringers(k,p,ends,coat) end
+    Framing.walkway(k,p,ends)
     if p.pier then pier(k) end
     if p.lamp then Mesh.lamp(k,0,9) end
 end

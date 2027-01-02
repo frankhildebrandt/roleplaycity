@@ -10,3 +10,12 @@ Neu bauen mit Python 3.12 und `greenware` 0.1.7:
 python examples/klint_strand/build.py
 ./build/roleplaycity test rest
 ```
+
+## Barhocker von Saltlight
+
+[stool.py](stool.py) beschreibt den Hocker an der Bar des Beach Clubs in dessen Hausfarben. Er hat die Sitzhöhe von 47 cm und die Kollision des Kneipenhockers, damit Figuren auf beiden gleich sitzen.
+
+```sh
+python examples/klint_strand/build.py saltlight_barhocker
+./build/roleplaycity test klint_saltlight
+```

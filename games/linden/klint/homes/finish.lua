@@ -57,10 +57,14 @@ local function estate(b) return b.form and b.form.name=="estate" end
 
 local function residential(b) return b.spec.suite or b.site.facade=="layover" or estate(b) end
 
-function Finish.ceiling(b) return residential(b) and Residence.ceiling or ceiling end
+function Finish.ceiling(b,space)
+    return space and space.look and space.look.ceiling or residential(b) and Residence.ceiling or ceiling
+end
 
 -- Floor, wall, skirting and dado for one side of a wall. Wet rooms get tiles.
 function Finish.of(b,space)
+    local own = space.look
+    if own then return own.floor,own.wall,own.trim,own.dado end
     local unit = space.unit
     if not unit then
         local hall = common(b,space)

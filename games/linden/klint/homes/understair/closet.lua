@@ -25,7 +25,7 @@ return function(box,b,lane)
     wall(box,0,left,0,lane.high,looks)
     wall(box,right,lane.wide,0,lane.high,looks)
     wall(box,left,right,height,lane.high,looks)
-    span(box,left,right,0,height,0.088,0.02,shadow)
+    span(box,left,right,0,height+0.01,0.088,0.02,shadow)
     local leaf = {}
     function leaf:box(x,y,z,w,h,d,color)
         if z>=0 then box(lane.wide/2-x,y,0.06-z,w,h,d,color) end

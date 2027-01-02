@@ -2,6 +2,20 @@ local Outline = require("games.linden.vehicles.coachwork.outline")
 -- Upholstered cushions with rounded edges: a shell of leather around a raised panel of cloth.
 local Seats = {}
 
+-- Coloured stitching along both edges of the panel in the middle of a cushion.
+local function stitches(body, rows, up, color, only)
+    for i = 1, #rows-1 do
+        if rows[i][1].inside ~= rows[i+1][1].inside then
+            local p, strip = rows[i][1].inside and rows[i] or rows[i+1], {}
+            for k = 1, #p do
+                local x, y, z = p[k][1], p[k][2] + 0.003*up[1], p[k][3] + 0.003*up[2]
+                strip[k] = {{x-0.004,y,z}, {x+0.004,y,z}}
+            end
+            body:grid(strip, color, true, only)
+        end
+    end
+end
+
 -- A cushion between two ends. Each end names its middle, its half width and half thickness; the thickness points along
 -- "up" {y, z}. The last colour covers the panel in the middle of the upper side. "only" keeps it from being mirrored.
 local function cushion(body, from, to, up, leather, cloth, only)
@@ -25,9 +39,13 @@ local function cushion(body, from, to, up, leather, cloth, only)
         return rows[i][k].inside and rows[i+1][k].inside and k > 1 and k < #stations-1 and cloth or leather
     end
     body:grid(rows, color, false, only)
+    local seats = body.shape.seats
+    if body.near and seats and seats.seam then stitches(body, rows, up, seats.seam, only) end
     body:fill(caps[2], leather, false, only)
     body:fill(caps[1], leather, true, only)
 end
+
+Seats.cushion = cushion
 
 -- A headrest on two pins above a backrest. One in the middle of the car stands alone.
 local function headrest(body, x, y, z, leather, cloth)

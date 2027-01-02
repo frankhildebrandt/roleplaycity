@@ -23,7 +23,7 @@ def pflaster(m):
 
 
 @lru_cache
-def directions(reverse=False):
+def directions(reverse=False, ways=("Eingang", "Übergabe")):
     image = Image.new("RGB", (432, 864), INK)
     d = ImageDraw.Draw(image)
     d.ellipse((35, 38, 397, 400), fill=GOLD)
@@ -33,7 +33,7 @@ def directions(reverse=False):
     car(d, 216, 319, 1.085)
     text(d, 216, 419, "AUTOHAUS", 61, width=389)
     text(d, 216, 484, "L I N D E N H O L M", 29, GOLD, 383)
-    for i, words in enumerate(("Eingang", "Übergabe")):
+    for i, words in enumerate(ways):
         y = 618+i*152
         d.rectangle((0, y-74, 432, y+69), fill=SEA)
         side = 1-i if reverse else i
@@ -44,17 +44,17 @@ def directions(reverse=False):
     return image
 
 
-def stele(m):
+def stele(m, artwork=directions):
     m.slab("navy", (0, 0, .111), (1.384, .684, .222), .116)
     m.box("oak", (0, 0, .691), (.795, .253, 1.041))
     m.slab("petrol", (0, 0, 2.157), (1.222, 2.517, .327), .162, turn=(90, 0, 0))
-    m.images["druck"] = directions()
+    m.images["druck"] = artwork()
     m.panel("druck", (0, -.178, 2.147), 1.128, 2.256)
     m.solid("mast", (0, 0, 1.695), (1.228, .468, 3.39))
     if m.lod < 2:
         m.slab("gold", (0, 0, 2.157), (1.367, 2.588, .204), .175, turn=(90, 0, 0))
         m.box("gold", (0, 0, .284), (1.201, .53, .096))
-        m.images["rueckseite"] = directions(reverse=True)
+        m.images["rueckseite"] = artwork(reverse=True)
         m.panel("rueckseite", (0, .178, 2.147), 1.128, 2.256, turn=(0, 0, 180))
     if not m.lod:
         for x in range(-4, 5):

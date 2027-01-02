@@ -126,7 +126,7 @@ end
 local function klintDesks(objects)
     local site = require("games.linden.klint.hospital.site")
     local tiers = {krankenhaus_klingel = 1.083, krankenhaus_blumen = 1.083,
-                   krankenhaus_bildschirm = .805, krankenhaus_tastatur = .805, krankenhaus_klemmbrett = .805}
+                   krankenhaus_bildschirm_en = .805, krankenhaus_tastatur_en = .805, krankenhaus_klemmbrett_en = .805}
     local desks, parts = {}, {}
     for _, item in ipairs(objects.all) do
         local id = item.shape.id
@@ -145,7 +145,7 @@ local function klintDesks(objects)
                 local box = Objects.volume(part, part.shape.bounds)
                 assert(not seen[id] and close(box.y - desk.y, tiers[id]), id)
                 if tiers[id] == 1.083 then assert(z - box.rz > .04, id) end
-                if id == "krankenhaus_klemmbrett" then assert(x - box.rx > 1.19 and z > 0 and z + box.rz < .475) end
+                if id == "krankenhaus_klemmbrett_en" then assert(x - box.rx > 1.19 and z > 0 and z + box.rz < .475) end
                 seen[id] = true
             end
         end

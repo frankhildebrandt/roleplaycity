@@ -33,8 +33,8 @@ local function clear(b,cell,g,p,level)
                 error(("%s LOD %d: %.3f m at %s, y=%.2f"):format(name,level,gap,f.kind,f.low))
             end
             gaps[f.kind] = min(gaps[f.kind] or math.huge,gap)
-            if level==0 and name=="27 East Cut Avenue" and f.kind=="sill" and f.high<1
-                and abs(b.x-8.15-f.x-cell.x)<f.w/2 then pressLane=gap end
+            if level==0 and name=="29 East Cut Avenue" and f.kind=="sill" and f.high<1
+                and abs(b.x+8.15-f.x-cell.x)<f.w/2 then pressLane=gap end
         end
     end
     assert(not p.socket or backed,("%s: unsupported socket at %.3f"):format(name,p.low))
@@ -66,7 +66,7 @@ local function check(b,cell,near,medium,home)
     local tall = b.community and b.community.height>5
     assert(outlet and clamps==(tall and 3 or 2) and upper==bends and upper<=1,name)
     assert(outlet.low-b.y>=0.1 and outlet.low-b.y<0.18,name)
-    if name=="27 East Cut Avenue" then assert(b.seed==18587 and b.frontage.kind=="nightclub" and pressLane>0.20) end
+    if name=="29 East Cut Avenue" then assert(b.seed==18654 and b.frontage.kind=="sculpture studio" and pressLane>0.20) end
     exposed=exposed+upper
     if home then homes=homes+1
     elseif b.rebuilt then
@@ -118,12 +118,12 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
 end)
 assert(pressLane and gaps.pane and gaps.post and gaps.shutter and gaps.planter)
 assert(gaps.canopy and gaps["window frame"] and gaps["wing window"])
-assert(streets+clubs==199 and homes==26 and rebuilt-clubs==25 and high==3 and mid+clubs==162)
+assert(streets+clubs==196 and homes==26 and rebuilt-clubs==25 and high==3 and mid+clubs==161)
 assert(exposed>0 and exposed<streets+homes)
 print(("Klint · %d downpipes (%d street, %d residential, %d rebuilt, including %d high halls)")
     :format(streets+homes+rebuilt,streets,homes,rebuilt,high))
 print(("  %d bends, %d collars, %d at LOD 1, none at LOD 2 or 3"):format(exposed,collars,mid))
-print(("  27 East Cut Avenue sill clearance %.1f mm"):format(pressLane*1000))
+print(("  29 East Cut Avenue sill clearance %.1f mm"):format(pressLane*1000))
 for _,kind in ipairs({"sill","pane","post","pier","shutter","meter","planter","canopy","wing window","window frame","fitting"}) do
     if gaps[kind] then print(("  %s clearance %.1f mm"):format(kind,gaps[kind]*1000)) end
 end

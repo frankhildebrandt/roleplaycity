@@ -1,6 +1,7 @@
 local Shift = require("games.linden.jobs.shift")
 local Permissions = require("engine.permissions")
 local Clinic = require("games.linden.klint.hospital.clearance")
+local Townhall = require("games.linden.klint.townhall.clearance")
 local Clearance = {x=66.5, desk=13076.7, mark=13078.15, lane=59.85, gate=13073, detector=13075.65}
 
 -- The Discord role alone decides, also for passengers admitted at the counter.
@@ -34,6 +35,7 @@ function Clearance.allowed(world,player,door)
             or Clearance.listed(player) and Shift.staff(player,1,"doors")
     end
     if door.access=="clinic" then return Clinic.allowed(world,player) end
+    if door.access=="townhall" then return Townhall.allowed(world,player) end
     if door.access=="staff" then return Clearance.staff(player) end
     if door.access=="apron" then return true end
     return Clearance.listed(player) or Clearance.staff(player)

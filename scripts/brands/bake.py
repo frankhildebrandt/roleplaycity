@@ -14,7 +14,8 @@ def main():
     sheet = Image.new("RGB", (3840, 1280))
     for i, plate in enumerate(RUN):
         sheet.paste(plate().paper(637+i), (i%4*960, i//4*640))
-    sheet.quantize(colors=256, dither=Image.Dither.NONE).save(ASSETS / "posters.png", optimize=True)
+    reduced = sheet.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    reduced.save(ASSETS / "posters.png", optimize=True)
 
 
 if __name__ == "__main__":

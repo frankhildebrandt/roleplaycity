@@ -13,6 +13,7 @@ from anbau import anbau
 from auftrag import auftragsmappe
 from ausstellung import fahrzeugpodest, felgendisplay, preisaufsteller, prospekt, prospektstaender
 from beratung import beratungstisch, sessel, teppich
+from english import RECIPES as ENGLISH
 from export import assemble
 from halle import halle
 from inventar import treteimer, uebergabeplan
@@ -32,7 +33,7 @@ RECIPES = (
     teppich, verkaufstheke, terminal, schluessel, anbau, schiebetuer, bueroschild, wcschild,
     uebergabeplan, treteimer, polstermusterbuch, auftragsmappe,
 )
-ASSETS = {"autohaus_" + recipe.__name__: recipe for recipe in RECIPES}
+ASSETS = {"autohaus_" + recipe.__name__: recipe for recipe in RECIPES} | ENGLISH
 
 
 def build(asset_id, work, output):

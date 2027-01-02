@@ -2,7 +2,7 @@ local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Coast = require("games.linden.scenery.coast.frame")
 local C = require("games.linden.scenery.traces.palette")
-local Quayside = {}
+local Quayside = {depth = 9}
 local iron, worn, rust = M.iron + 0x2c3638, M.iron + 0x6a6f6b, M.iron + 0x6d4a35
 local enamel = M.lacquer + 0x2d4a52
 local paint, lime = M.lacquer + 0xb8823f, M.plaster + 0xdcd8ca
@@ -31,6 +31,14 @@ function Quayside.bollard(k, seed)
         k:post(0.205 * math.cos(a), 0.048, 0.205 * math.sin(a), 0.02, 0.02, rust, 0.02, 6)
     end
     droppings(k, 0.51, 0.2, seed)
+end
+
+-- A timber pile reaches from the bed to an iron cap that carries a lantern. The waves keep its lower part dark.
+function Quayside.pile(k)
+    local sides = k.detail == 0 and 12 or 6
+    k:post(0, -Quayside.depth, 0, 0.25, Quayside.depth - 2.2, M.planks + 0x2c3026, 0.25, sides)
+    k:post(0, -2.2, 0, 0.25, 2.16, M.planks + 0x6b6357, 0.24, sides)
+    k:post(0, -0.12, 0, 0.27, 0.12, iron, 0.27, sides)
 end
 
 -- Three turns around the waist. The loose end drops over the edge of the quay.

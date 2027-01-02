@@ -42,6 +42,11 @@ eine Korsage unter einem Bolero breit genug, und auf der offenen Seite des
 einseitigen Crop-Tops bleibt der Bikiniträger sichtbar. Die Unterlage behält
 ihre eigene Farbe und ihren Aufdruck.
 
+Die Haut im Oberteil (`topTrim`) geht denselben Weg und endet 4 mm unter dem
+Stoff. Unter einer Jacke mit Ärmeln gibt nur der Rumpf nach, Arme und Ausschnitt
+bleiben. Hinter dem Jackenbündchen hält ein Ärmel Abstand zum nackten Unterarm,
+und die Seiten einer Kapuze legen sich unter den Jackenkragen.
+
 ### Jacke über der Hose
 
 Weite Hosen sind an der Hüfte oft ein bis zwei Zentimeter breiter als eine

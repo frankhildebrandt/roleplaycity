@@ -33,7 +33,7 @@ local function gallery(place)
     place("eigenheim_buecherwand",-6.34,4.28)
     place("klint_wohn_sessel",-4.93,4.9,42)
     place("klint_wohn_beistelltisch",-5.86,5.01)
-    place("restaurant_buch",-5.86,5.01,-20,0.56)
+    place("motel_gaestebuch_en",-5.86,5.01,-20,0.56)
     place("eigenheim_samtsofa",-1.55,3.14)
     place("klint_teppich_rund",-1.55,4.3,0,0,0.9)
     place("klint_wohn_couchtisch",-1.55,4.68,0,0.01)
@@ -54,7 +54,7 @@ local function deck(place)
     place("eigenheim_terrassensessel",6.79,0.36,-23)
     for _,x in ipairs({2.73,7.23}) do
         place("eigenheim_wegleuchte",x,1.92)
-        place("baudi_hof_lavendel",x,1.25,0,0,0.68)
+        place("eigenheim_kraeutertopf",x,1.25)
     end
 end
 

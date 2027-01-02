@@ -4,6 +4,7 @@ local Openings = {}
 -- The four outer faces in the frame of the house. A face runs along X or, for the two sides, along Z.
 function Openings.faces(b,level)
     if b.outline then return b.outline(level) end
+    if b.faces then return b.faces(level) end
     return {
         {name="front",at=b.d/2+(level==0 and b.porch or 0),span=b.w,key="z2",low="x1",high="x2"},
         {name="rear",at=-b.d/2,span=b.w,key="z1",low="x1",high="x2"},

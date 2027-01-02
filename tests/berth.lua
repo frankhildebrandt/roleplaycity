@@ -76,7 +76,7 @@ for _, lot in ipairs(Lots) do
     leave(lot, deed.car, room.pose)
     Road.store(world, deed, lot.id)
 end
-assert(count == 24 + 3*4 + 174)
+assert(count == 24 + 3*4 + 191 + 20)
 assert(not Garages.bay({x = 0, y = 0, z = 0, yaw = 0}))
 
 -- Turn from the lane into every painted bay at the coast and stop with E at hand.

@@ -106,9 +106,9 @@ return function(g,cell,s,detail,fine)
     k:box(0,3.4,z-0.93,9.82,0.85,2.09,s.tint)
     k:box(0,3.01,z-0.95,9.93,0.063,2.16,s.trim)
     if s.serif then
-        k:box(0,4.78,z-0.18,10.64,1.42,0.44,s.tint)
+        k:box(0,4.78,z+(0.04-s.fascia)/2,10.64,1.42,s.fascia+0.04,s.tint)
         for side=-1,1,2 do
-            k:box(0,4.78+side*0.66,z-0.415,10.68,0.063,0.05,s.trim)
+            k:box(0,4.78+side*0.66,z-s.fascia-0.015,10.68,0.063,0.05,s.trim)
             signet(k,s,side*3.97,z-2.013)
         end
     else
