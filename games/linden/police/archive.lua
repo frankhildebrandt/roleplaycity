@@ -98,8 +98,18 @@ function Archive.cars(self, player, query)
     return search(self, player, "cars", query, vehicles(self.sim.world, self.directory), function(car)
         return table.concat({car.plate, car.model, car.name, car.yard}, " ")
     end, function(car)
-        return Wire.row(car.plate, wanted[car.plate] and 1 or 0, car.number, car.role, car.yard, car.model, car.name)
+        return Wire.row(car.plate, wanted[car.plate] and 1 or 0, car.number, car.role, car.yard, car.model, car.name, car.sales)
     end)
+end
+
+-- Everybody who passed a private car on, the latest change first.
+function Archive.keepers(self, player, plate)
+    local deeds, rows = self.sim.world.deeds, {}
+    if not deeds.plates[plate] then return "gone" end
+    for i, sale in ipairs(reversed(deeds.history:of(plate))) do
+        rows[i] = Wire.row(("%.0f"):format(sale.at), sale.sellerName, sale.buyerName)
+    end
+    Desk.rows(self, player, "keepers", plate, rows)
 end
 
 function Archive.arms(self, player, query)

@@ -1,11 +1,12 @@
 -- What the server told about the own cars and the borrowed ones. `keys` lists the plates, `handover` is the plate of the
 -- car that was just brought to the door. A car with `arrives` is on the way to its garage until that time,
 -- and `impound` tells why a car was towed.
+local Deal = require("games.linden.ownership.sale.inbox")
 local Garages = require("games.linden.ownership.garages")
 local Impound = require("games.linden.ownership.impound")
 local Wire = require("games.linden.records.wire")
 local models = require("games.linden.vehicles.catalog")
-local Cars = {actions = {}}
+local Cars = {actions = {deal = Deal}}
 Cars.__index = Cars
 
 Cars.reasons = {
@@ -16,6 +17,8 @@ Cars.reasons = {
     rights = "Der Wagen gehört dir nicht.", contact = "Dieser Kontakt ist nicht erreichbar.",
     near = "Ihr müsst euch sehen und nah beieinander stehen.", gone = "Der Schlüssel ist schon zurück.",
     stand = "Dafür musst du am Steuer sitzen und anhalten.", bay = "Stell den Wagen gerade in eine Bucht.",
+    driven = "Erst müssen alle aussteigen.", pending = "Hier läuft schon ein Angebot.",
+    busy = "Die Person kann gerade nicht antworten.",
     wait = "Bitte kurz warten.", cuffed = "Mit Handschellen geht das nicht.", invalid = "Das geht gerade nicht.",
 }
 
