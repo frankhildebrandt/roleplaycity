@@ -7,6 +7,7 @@ local margin,shaft,doorway = 0.12,2.3,1.3
 
 local houses = {
     foghorn=function() return require("games.linden.klint.homes.studio.foghorn") end,
+    dredgeline=function() return require("games.linden.klint.homes.studio.dredgeline") end,
 }
 
 -- One outer wall of a block with its even bays. Out points away from the house.

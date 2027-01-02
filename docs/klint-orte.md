@@ -35,7 +35,7 @@ Am Eingang zum Hinterhof von **20 East Cut Avenue** geht es zur Musikbar Side B.
 
 ## Wohnungen
 
-In 97 Häusern sind 933 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
+In 98 Häusern sind 938 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
 
 ## Geschäfte und Werkstätten
 
@@ -52,6 +52,8 @@ In 97 Häusern sind 933 Wohnungen begehbar, vom Mobilheim in Ironhook über den 
 ## Tonstudios
 
 **Foghorn Sound** in 10 Ravenmere Drive steht auf der Karte unter Gebäude. Hinter dem Empfang wählst du im Aufzug zwischen Studio, Ateliers und Penthouse. Die drei Studioetagen verbindet eine eigene Treppe. Unten liegt der große, zwei Etagen hohe Aufnahmeraum mit Flügel, Schlagzeug und Orchesterstühlen, daneben Regie, Gesangskabine und Lounge. Darüber folgen Produktionsräume, Mastering und Sprecherstudio, ganz oben Proberaum und Büros. Alle Sitzplätze lassen sich benutzen. Instrumente und Technik sind Einrichtung, Aufnahmen macht hier niemand.
+
+**Dredgeline** in 26 East Cut Avenue liegt auf der Ostinsel neben und über Malik Foods, der Kartenpunkt steht ebenfalls unter Gebäude. Hier entstehen Beats, Synthesizer-Musik und Videos zwischen Sichtbeton und Wandbildern. Die erste Studioetage hat den hohen Aufnahmeraum, die Regie, zwei Kabinen, einen Podcastraum und die Lounge mit Bar. Darüber liegen drei Produktionsräume, das zweite Studio, Mastering, Synthesizerraum und Videostudio. Auf der dritten Etage findest du Probebühne, Plattenarchiv, Übungsraum für DJs und die Büros.
 
 ## Öffentliche Gebäude
 

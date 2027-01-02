@@ -118,7 +118,7 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
 end)
 assert(pressLane and gaps.pane and gaps.post and gaps.shutter and gaps.planter)
 assert(gaps.canopy and gaps["window frame"] and gaps["wing window"])
-assert(streets+clubs==199 and homes==26 and rebuilt-clubs==25 and high==3 and mid+clubs==162)
+assert(streets+clubs==198 and homes==26 and rebuilt-clubs==25 and high==3 and mid+clubs==161)
 assert(exposed>0 and exposed<streets+homes)
 print(("Klint · %d downpipes (%d street, %d residential, %d rebuilt, including %d high halls)")
     :format(streets+homes+rebuilt,streets,homes,rebuilt,high))

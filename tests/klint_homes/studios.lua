@@ -94,4 +94,4 @@ for _,b in ipairs(Stock.all()) do
         print(("%s · %d seats, %d sealed storeys"):format(b.address,seats,sealed))
     end
 end
-assert(towers>0,"No studio tower in the stock")
+assert(towers==2,"Both studio towers belong to the stock")

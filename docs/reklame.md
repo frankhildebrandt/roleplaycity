@@ -330,9 +330,15 @@ Namen auf der Ziegelwand über den zugemauerten Fenstern der Aufnahmeräume. Dun
 Stoffbahnen in Ochsenblut, Ocker und Moos führen die Hausfarben bis in die Regie. Die drei leeren Läden im
 Erdgeschoss tragen nur „Zu vermieten“.
 
+Das Tonstudio [**Dredgeline**](../games/linden/klint/homes/studio/dredgeline) in Ashbank sitzt neben und über
+Malik Foods. Der Name steht einmal auf der Stahlkante des Eingangs. Die Baggerschaufel hängt ohne Namen an
+den blinden Feldern des Videostudios. Ein Wandbild in Koralle, Seegrün, Sand und Tinte zieht sich an der
+Kreuzung zwischen den Betonstützen entlang. Dieselben Farbbänder kehren im Empfang und im Aufnahmeraum wieder.
+
 | Betrieb | Adresse | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
 | --- | --- | --- | --- | --- | --- |
 | Foghorn Sound | 10 Ravenmere Drive | Nebelhorn mit drei Schallbögen | #6a9a86 | #f6e6c4 | Antiqua |
+| Dredgeline | 26 East Cut Avenue | Baggerschaufel am Seil | #22313a | #e06a4e | Grotesk |
 
 Der Ausrüster **Thornvane** in 17 Chain Street verkauft Werkzeug, Sportgerät und
 [Waffen](waffen.md). Sein Signet ist ein Windpfeil auf einem Ständer. Er sitzt links auf der Blende
