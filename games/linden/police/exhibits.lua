@@ -65,7 +65,7 @@ function Exhibits:purge(number)
 end
 
 -- The first sorts inside of a whole bag and how many more there are.
-local function inside(content)
+local function inside(content, sorts)
     local bag, counts, names = Codec.decode(content), {}, {}
     if not bag then return "" end
     Bags.each(bag, function(thing)
@@ -74,19 +74,21 @@ local function inside(content)
     end)
     if #names == 0 then return ", leer" end
     local words = {}
-    for i = 1, math.min(#names, Exhibits.sorts) do
+    for i = 1, math.min(#names, sorts) do
         local count = counts[names[i]]
         words[i] = (count > 1 and count .. " × " or "") .. Goods[names[i]].name
     end
-    return " mit " .. table.concat(words, ", ") .. (#names > #words and (" und %d weiteren Sorten"):format(#names - #words) or "")
+    local more = #names - #words
+    return " mit " .. table.concat(words, ", ")
+        .. (more > 0 and (" und %d weitere%s"):format(more, more == 1 and "r Sorte" or "n Sorten") or "")
 end
 
--- What was packed, in words.
-function Exhibits.title(entry)
+-- What was packed, in words. "sorts" says how many of the sorts in a bag have a name.
+function Exhibits.title(entry, sorts)
     if entry.kind == "cash" then return "Bargeld " .. Money.format(entry.amount) end
     if entry.kind == "casing" then return entry.amount == 1 and "Patronenhülse" or entry.amount .. " Patronenhülsen" end
     if entry.kind == "blood" then return "Blutprobe" end
-    if entry.kind == "bag" then return Goods[entry.good].name .. inside(entry.content) end
+    if entry.kind == "bag" then return Goods[entry.good].name .. inside(entry.content, sorts or Exhibits.sorts) end
     return (entry.amount > 1 and entry.amount .. " × " or "") .. (Goods[entry.good] and Goods[entry.good].name or "Gegenstand")
 end
 

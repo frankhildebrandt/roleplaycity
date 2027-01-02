@@ -12,6 +12,7 @@ local Diving = require("games.linden.diving.hud")
 local Store = require("games.linden.dancing.store")
 local DanceBar = require("games.linden.dancing.bar")
 local Surroundings = require("games.linden.police.surroundings")
+local Request = require("games.linden.trade.prompt")
 Hud.__index = Hud
 Hud.screens = {elevator = true, bus = true, garage = true, service = true, phone = true, tablet = true, computer = true,
                map = true, help = true, police = true}
@@ -247,6 +248,7 @@ end
 -- Critical gameplay messages stay readable over menus even when phone banners are disabled.
 function Hud:notice(inbox, editor, player)
     if player and not (inbox and inbox.paused) then Diving.warning(self.fonts, player) end
+    if inbox and not inbox.paused then Request.draw(self, inbox, editor) end
     if not inbox or not inbox.paused and not inbox.warning then return end
     local now, message = clock.now()
     if inbox.paused then

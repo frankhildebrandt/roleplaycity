@@ -28,6 +28,7 @@ local Rack = require("games.linden.editor.rack")
 local Shops = require("games.linden.closet.catalog")
 local venue = require("games.linden.character.venues")
 local Account = require("games.linden.editor.account")
+local Request = require("games.linden.trade.prompt")
 local Roles = require("games.linden.editor.roles")
 local Motifs = require("games.linden.closet.motifs")
 local ZoneRows = require("games.linden.editor.zone_rows")
@@ -333,7 +334,9 @@ function Editor:randomize()
     end
 end
 
+-- The end of a trade may have closed the editor in the same frame, see trade/watch.lua.
 function Editor:control(dt)
+    if not self.active then return end
     if self.pending or not window.focused() then
         self.drag = nil
         if self.inventory then self.inventory.drag, self.inventory.menu = nil, nil end
@@ -341,6 +344,8 @@ function Editor:control(dt)
     end
     if self.form then return self.form:control() end
     if self.studio then return self.studio:control() end
+    local function dispatch(action) self.session:action(action) end
+    if self.session and Request.control(self.session.inbox, dispatch, self) then return end
     if self.inventory then return self.inventory:control() end
     if self.sheet and self.sheet.duty then return Duty.control(self) end
     edit(self, dt)
@@ -419,6 +424,7 @@ end
 
 -- Retry after the server's short action cooldown until its snapshot confirms this selection.
 function Editor:sync(session)
+    self.session = session
     if session.closed then
         if self.active then self:finish() end
         self.profile = nil
@@ -426,6 +432,7 @@ function Editor:sync(session)
     end
     local me = session.players[session.id]
     if session.inbox and session.inbox.paused then
+        if self.inventory and self.inventory.alone then return self:finish() end
         self.inventory = nil
         return
     end

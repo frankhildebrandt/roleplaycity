@@ -1,7 +1,7 @@
 -- Who can hand something to whom. The server and the menu on the screen ask the same questions.
 local Actions = require("games.linden.economy.actions")
 local nearby = require("games.linden.social.nearby")
-local Reach = {distance = 2, slack = 0.5}
+local Reach = {distance = 2, slack = 0.5, close = 1.5}
 
 -- Both hands are free for a moment, on foot or on a chair. Bags and goods in them do not matter.
 function Reach.free(player)
@@ -18,6 +18,12 @@ end
 function Reach.to(world, a, b, slack)
     local distance = nearby(world, a, b)
     return distance and distance <= Reach.distance + (slack or 0) and distance or nil
+end
+
+-- The distance to somebody close enough to slip them something. Nobody reaches into a car or under water.
+function Reach.slip(world, a, b)
+    local distance = not (b.state.car or b.state.depth) and nearby(world, a, b)
+    return distance and distance <= Reach.close and distance or nil
 end
 
 return Reach

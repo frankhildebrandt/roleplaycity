@@ -7,9 +7,11 @@ local Layout = require("games.linden.economy.ui.layout")
 local Luggage = require("games.linden.economy.luggage")
 local Moves = require("games.linden.economy.moves")
 local Pawn = require("games.linden.economy.pawn")
+local Offer = require("games.linden.trade.offer")
 local Places = require("games.linden.economy.ui.places")
 local Space = require("games.linden.economy.space")
-local Grid = {draw = require("games.linden.economy.ui.tiles")}
+local Tiles = require("games.linden.economy.ui.tiles")
+local Grid = {draw = Tiles.draw, field = Tiles.field}
 
 local function tile(group, slot, good)
     local x, y = (slot-1)%group.columns, math.floor((slot-1)/group.columns)
@@ -28,17 +30,18 @@ local function opened(ui)
     return bag
 end
 
-local function fields(ui, l, x, width, height)
+-- The fields of the open container inside of an area, under its caption.
+function Grid.fields(ui, l, x, y, width, height)
     local bag = opened(ui)
     local kind, head = Luggage[bag.id], l.small and 23 or 36
     local gap = l.small and 2 or 4
-    local top = l.main.y + head
+    local top = y + head
     local dy = math.min((height-head+gap)/kind.rows, l.small and 44 or 74)
     local dx = math.min((width+gap)/kind.columns, dy*1.25)
     dy = math.min(dy, dx*1.3)
     local group = {
         bag = bag, kind = kind, columns = kind.columns, rows = kind.rows, gap = gap, dx = dx, dy = dy, cells = {},
-        x = x + (width-kind.columns*dx+gap)/2, y = top, captionX = x, captionY = l.main.y+head*.42, width = width,
+        x = x + (width-kind.columns*dx+gap)/2, y = top, captionX = x, captionY = y+head*.42, width = width,
     }
     local map = Space.map(bag)
     l.group, l.slots = group, {}
@@ -66,10 +69,12 @@ function Grid.layout(ui, l)
     local h = math.min(l.small and 42 or 86, (m.w-7*gap)/8, m.h*.16)
     local y = m.y + m.h - h
     l.quickY = y - (l.small and 11 or 20)
+    local wide, high = l.small and 104 or 150, l.small and 19 or 32
+    l.deal = Offer.open(ui) and Layout.box(m.x+m.w-wide, l.quickY-high/2, wide, high)
     local height = l.quickY - m.y - (l.small and 11 or 20)
     local list = l.small and 128 or math.min(230, m.w*.27)
     Places.layout(ui, l, list, height)
-    fields(ui, l, m.x+list+2*gap, m.w-list-2*gap, height)
+    Grid.fields(ui, l, m.x+list+2*gap, m.y, m.w-list-2*gap, height)
     l.quick = Hotbar.row(ui.state, m.x, y, m.w, h, gap)
     for _, cell in ipairs(l.quick) do l:add(cell) end
 end

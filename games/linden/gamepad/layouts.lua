@@ -39,9 +39,10 @@ local dance = with(foot, {
 -- A drawn weapon is raised with the left trigger. Only then does the right one attack instead of running.
 local armed = with(foot, {lefttrigger = pad and pad.aim})
 
-return {
+local Layouts = {
     foot = foot,
     dance = dance,
+    -- At a bus stop.
     stop = with(foot, {dpright = letter("N")}),
     armed = armed,
     aim = with(armed, {righttrigger = pad and pad.click}),
@@ -53,3 +54,10 @@ return {
     asleep = asleep,
     pointer = with(menu, {a = pad and pad.click or key.enter}),
 }
+
+-- While somebody asks for a trade, the same button says no in every stance.
+for _, name in ipairs({"foot", "stop", "dance", "armed", "aim"}) do
+    Layouts["asked " .. name] = with(Layouts[name], {dpright = letter("N")})
+end
+
+return Layouts

@@ -50,7 +50,7 @@ function Side:put(key, slot, count)
         self.rows[place] = before
         return "inside"
     end
-    self.rows[place].title = Exhibits.title(side.packages[place])
+    self.rows[place].title = Exhibits.title(side.packages[place], math.huge)
 end
 
 function Side:drop(key, slot)

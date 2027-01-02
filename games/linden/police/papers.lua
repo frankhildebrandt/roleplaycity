@@ -15,7 +15,7 @@ return function(self, number)
         local valid, entry = self.police.licences:valid(number, kind.key)
         rows[#rows + 1] = "licence\t" .. Wire.row(kind.key, valid and 1 or 0, entry and Desk.age(entry.at) or "", entry and entry.officer or "")
     end
-    for _, entry in ipairs(self.police.firearms:of(number)) do
+    for _, entry in ipairs(self.police.firearms:owned(number)) do
         rows[#rows + 1] = "arm\t" .. Wire.row(entry.serial, Firearms.name(entry))
     end
     return rows

@@ -71,7 +71,7 @@ function Archive.giveback(self, player, id)
     if self.police.exhibits:offline() or not Economy.commit(self.sim, owner, draft) then return "error" end
     self.police.exhibits:remove(entry)
     Economy.show(self.police.exchange, owner)
-    self.police.firearms:mark(entry, Firearms.held)
+    self.police.firearms:pass(entry, owner)
     self.police.firearms:follow(owner)
     self.police:tell(owner, "giveback")
     Desk.note(self, player, "zurückgegeben", Exhibits.title(entry) .. " · " .. self.directory:called(entry.person))

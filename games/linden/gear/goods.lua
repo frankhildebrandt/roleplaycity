@@ -1,6 +1,6 @@
 -- How a single hand holds each good. "upright" closes the fingers around it, "palm" carries it on the open hand, "tray"
 -- further in front of the body, and "club" lets a weapon hang from the lowered fist, like "finger" a cigarette. "at" is the held point of the model,
--- "round" the radius at that height. A "long" one finds no room on a seat.
+-- "round" the radius at that height. A "long" one finds no room on a seat and a "loose" one leaves the arm to its swing.
 local Cigarettes = require("games.linden.economy.cigarettes")
 
 local function object(name, rest)
@@ -49,6 +49,7 @@ local Goods = {
     beer = bottle(0xe3a63a), spirit = bottle(0xa4322c),
     haze = pouch(0x6f8f5a), spark = pouch(0xd6b24a), tide = pouch(0x5a7f9c),
     moewenrot = pizza(), sturmflut = pizza(), deichgruen = pizza(), leuchtfeuer = pizza(),
+    parcel = {grip = "upright", form = "packet", color = 0x9a8f7d, at = {0, 0.036, 0}, round = 0.030, loose = true},
     knife = weapon("knife"), bat = weapon("bat", true), crowbar = weapon("crowbar", true), pistol = weapon("pistol"),
 }
 for _, pack in ipairs(Cigarettes) do Goods[pack.id] = pouch(pack.color) end

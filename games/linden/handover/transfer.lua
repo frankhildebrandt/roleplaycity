@@ -80,4 +80,15 @@ function Transfer.book(exchange, one, other)
     Economy.show(exchange, other.player)
 end
 
+-- Book a package into the bags of somebody who must not notice. Their client asks with the last revision it knows, and the
+-- booking counts up, so it starts one below. The register keeps the former owner of a weapon, because nobody took it over.
+function Transfer.slip(exchange, from, draft, to, package)
+    local credit = Record.copy(to.economy)
+    if not Carried.store(credit, Bags.article(package.good, package.amount), true) then return "full" end
+    credit.revision = credit.revision - 1
+    if not Economy.commit(exchange.sim, from, draft, to, credit) then return "error" end
+    exchange.police.firearms:slip(package, to)
+    Economy.show(exchange, from)
+end
+
 return Transfer

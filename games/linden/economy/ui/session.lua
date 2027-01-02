@@ -1,6 +1,8 @@
 local notices = require("games.linden.economy.notices")
+local Handover = require("games.linden.handover.reach")
 local Ledger = require("games.linden.economy.ledger")
 local Opened = require("games.linden.ground.opened")
+local People = require("games.linden.trade.people")
 local Reach = require("games.linden.ground.reach")
 local Session = {}
 -- The end of a meal arrives without a request and never answers one.
@@ -11,6 +13,20 @@ function Session:send(action)
     self.drag, self.menu = nil, nil
     self.request = Opened.revision(self.state) .. " " .. action
     self.note = nil
+end
+
+-- Ask the server for something between two people, which needs no revision and no answer about the own bags.
+function Session:tell(message)
+    self.letters = self.letters or {}
+    self.letters[#self.letters+1] = "app " .. message
+end
+
+-- A warning or a remark that comes before everything else the last line says.
+function Session:alert()
+    local inbox, now = self.inbox, clock.now()
+    for _, note in ipairs({inbox and inbox.warning or false, inbox and inbox.aidNote or false}) do
+        if note and note.untilTime > now then return note.text end
+    end
 end
 
 local function apply(ui, answer)
@@ -42,10 +58,11 @@ function Session:refresh()
     self.request = "view" .. (self.state and self.state.ground and " " .. self.state.ground.key or "")
 end
 
--- The bags at the feet, as far as the client knows the world around it.
+-- The bags at the feet and the people in reach, as far as the client knows the world around it.
 local function surroundings(ui, session)
     local world, player = session.world, session.players[session.id]
     ui.near = world and player and Reach.all(world, player, session.inbox.ground) or {}
+    ui.partners, ui.targets = People.near(session, Handover.to), People.near(session, Handover.slip)
     local open = ui.state and ui.state.ground
     if not open then return end
     for _, item in ipairs(ui.near) do
@@ -57,9 +74,11 @@ end
 -- A lost answer may trigger a fresh read, never another payment. Only one request can be pending.
 function Session:sync(session)
     local inbox = session.inbox
-    if not self.inbox then self.reply = inbox.economy end
+    if not self.inbox then self.reply, self.slipped = inbox.economy, inbox.slipped end
     self.inbox = inbox
     if session.world then surroundings(self, session) end
+    for _, letter in ipairs(self.letters or {}) do session:action(letter) end
+    self.letters = nil
     if self.request then
         self.reading = self.request:find("^view") ~= nil
         self.pending, self.reply, self.credit = clock.now(), inbox.economy, inbox.credit
@@ -85,6 +104,10 @@ function Session:sync(session)
     end
     if not self.pending and inbox.credit ~= self.credit then
         self:select(self.tab)
+        self:refresh()
+    end
+    if not self.pending and inbox.slipped ~= self.slipped then
+        self.slipped = inbox.slipped
         self:refresh()
     end
 end

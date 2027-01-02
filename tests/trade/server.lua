@@ -68,9 +68,9 @@ s:trade(ida, "confirm 9")
 assert(#s.f.sent == 0 and Scene.total("haze", ben, ida) == 5)
 
 -- Everybody sees the two reach out, but not what for.
-assert(ben.state.pass == 1 and ida.state.pass == 2 and ben.state.passOpen and not ben.state.passGood)
+assert(ben.state.pass == 1 and ida.state.pass == 2 and not ben.state.passGood)
 s:run(2.2)
-assert(not ben.state.pass and not ben.handover and not s:told(ben))
+assert(not ben.state.pass and not ben.handover)
 
 -- An empty side is a gift, two empty ones are nothing. A whole bag keeps its content.
 s:change(ben, function(e)

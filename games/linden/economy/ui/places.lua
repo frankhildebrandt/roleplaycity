@@ -70,6 +70,23 @@ function Places.layout(ui, l, width, height)
     end
 end
 
+-- Only what somebody carries, as tiles in lines of three above the grid. Returns the height of the lines.
+function Places.tray(ui, l, x, y, width)
+    local rows = {}
+    for _, row in ipairs(collect(ui)) do
+        if row.kind == "place" and row.key == "pocket" or row.id and row.kind ~= "ground" then rows[#rows+1] = row end
+    end
+    local gap, height = l.small and 3 or 6, l.small and 24 or 40
+    local step = (width+gap) / 3
+    for i, row in ipairs(rows) do
+        local r = Layout.box(x+(i-1)%3*step, y+math.floor((i-1)/3)*(height+gap), step-gap, height)
+        for key, value in pairs(row) do r[key] = value end
+        r.row, r.place = true, nil
+        l:add(r)
+    end
+    return math.ceil(#rows/3) * (height+gap)
+end
+
 local function draw(ui, l, r, focus, source)
     local fonts, size = ui.editor.fonts, math.min(l.small and 14 or 17, r.h*.72)
     local open = r.key and r.key == ui.container
@@ -88,6 +105,7 @@ local function draw(ui, l, r, focus, source)
     end
     label(fonts.bold, name, x, r.cy, size, open and mint or filled and paper or soft, right-x)
     if source then overlay.rect(r.x, r.y, r.w, r.h, 7, 0x9910232b) end
+    if r.laid then overlay.rect(r.x+8, r.y+r.h-3, r.w-16, 3, 1, mint) end
 end
 
 function Places.draw(ui, l, focus, target)

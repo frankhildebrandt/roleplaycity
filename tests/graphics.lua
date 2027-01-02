@@ -8,6 +8,8 @@ if arg[2] == "waist_layers" then return require("tests.waist_layers_graphics") e
 if arg[2] == "harness" then return require("tests.harness_graphics") end
 if arg[2] == "taschen" then return require("tests.gear_graphics") end
 if arg[2] == "konsum" then return require("tests.consume_graphics") end
+if arg[2] == "uebergabe" then return require("tests.handover_graphics") end
+if arg[2] == "handel" then return require("tests.handel_graphics") end
 if arg[2] == "taschensitz" then return require("tests.gear_fit") end
 if arg[2] == "taschenkosten" then return require("tests.gear_cost") end
 if arg[2] == "lining" then return require("tests.sheer_lining") end

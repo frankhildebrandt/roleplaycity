@@ -1,16 +1,15 @@
 local Carried = require("games.linden.economy.carried")
 local Goods = require("games.linden.economy.goods")
-local Grid = require("games.linden.economy.ui.grid")
 local Items = require("games.linden.economy.ui.items")
 local Layout = require("games.linden.economy.ui.layout")
-local Luggage = require("games.linden.economy.luggage")
 local Money = require("games.linden.economy.money")
 local Panel = require("games.linden.ui.panel")
 local Pawn = require("games.linden.economy.pawn")
-local Places = require("games.linden.economy.ui.places")
+local Offer = require("games.linden.trade.offer")
 local Slots = require("games.linden.economy.slots")
 local Weapons = require("games.linden.combat.weapons")
 local icon = require("games.linden.economy.ui.icons")
+local repack = require("games.linden.economy.ui.repack")
 local Menu = {}
 local label = Panel.label
 
@@ -33,52 +32,6 @@ local function usage(good)
     return use .. " · 1 Stück"
 end
 
--- Everywhere this thing could go: free places on the body and every container within reach.
-local function destinations(ui, r)
-    local e, list = ui.state, {}
-    local function offer(name, to, slot)
-        local status = Grid.try(ui, r, to, slot)
-        if status == "moved" or status == "lifted" then list[#list+1] = {name = name, to = to, slot = slot} end
-    end
-    local function container(bag, name)
-        if bag and bag.key ~= r.kind and bag.key ~= r.key then offer(name or Goods[bag.id].name, bag.key, 0) end
-    end
-    container(e.pocket, Luggage.pocket.name)
-    for slot, place in ipairs(Luggage.places) do
-        local thing = e.worn.slots[slot]
-        if not thing and r.kind ~= "worn" then offer(Places.names[place], "worn", slot) end
-        if thing and thing.slots then container(thing, Goods[thing.id].name .. " · " .. Places.names[place]) end
-    end
-    if r.kind == "worn" then
-        for _, hand in ipairs({"left", "right", "back", "hip"}) do
-            local slot = Luggage.places[hand]
-            if not e.worn.slots[slot] then offer(Places.names[hand], "worn", slot) end
-        end
-    end
-    if ui.here == "motel" then container(e.locker, Luggage.locker.name) end
-    container(e.ground, e.ground and Goods[e.ground.id].name .. " am Boden")
-    return list
-end
-
-local function request(r, place, one)
-    if r.kind == "ground" then return ("lift %s %s %d"):format(r.key, place.to, place.slot) end
-    return ("drop %s %d %s %d%s"):format(r.kind, r.slot, place.to, place.slot, one and " one" or "")
-end
-
--- A second menu with the destinations replaces the first one.
-local function repack(ui, r, one)
-    local places = destinations(ui, r)
-    if #places == 0 then ui.note = "Dafür ist gerade nirgends Platz." return end
-    local choices = {}
-    for i, place in ipairs(places) do
-        choices[i] = {name = place.name, action = function() ui:send(request(r, place, one)) end}
-    end
-    ui.menu = {
-        id = r.id, row = 1, x = ui.menuX, y = ui.menuY, choices = choices,
-        caption = one and "1 Stück umpacken nach" or "Umpacken nach",
-    }
-end
-
 local function stowed(ui, r, add)
     if r.key then add("Öffnen", function() ui:look(r) end) end
     if r.kind == "ground" then add("Aufheben", function() ui:send("lift " .. r.key .. " worn 0") end) end
@@ -96,6 +49,7 @@ local function stowed(ui, r, add)
             ui:send(("pawn %s %d"):format(r.kind, r.slot))
         end)
     end
+    if own then Offer.entries(ui, r, add) end
     if own and not r.key then bind(ui, r.id, add) end
 end
 
@@ -156,9 +110,13 @@ function Menu.draw(ui, l)
     overlay.rect(x+3, y+6, w, h, 12, 0x58050c12)
     overlay.rect(x, y, w, h, 12, 0x71b5a7)
     overlay.rect(x+1, y+1, w-2, h-2, 11, 0x10232b)
-    icon(m.id, x+head/2, y+head/2, head*.73)
-    label(fonts.bold, good.name, x+head, y+head*.34, size, 0xfff9ee, w-head-8)
-    label(fonts.body, m.caption or Items.describe(good), x+head, y+head*.68, size-1, 0xb8c9cd, w-head-8)
+    if good then
+        icon(m.id, x+head/2, y+head/2, head*.73)
+        label(fonts.bold, good.name, x+head, y+head*.34, size, 0xfff9ee, w-head-8)
+        label(fonts.body, m.caption or Items.describe(good), x+head, y+head*.68, size-1, 0xb8c9cd, w-head-8)
+    else
+        label(fonts.bold, m.caption, x+12, y+head/2, size, 0xfff9ee, w-20)
+    end
     for i, r in ipairs(box.rows) do
         local hover = Panel.row(r, i == m.row)
         label(fonts.bold, m.choices[i].name, r.x+12, r.cy, size, hover and 0x91e2c6 or 0xfff9ee, r.w-20)

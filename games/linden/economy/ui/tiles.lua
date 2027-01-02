@@ -3,8 +3,10 @@ local Goods = require("games.linden.economy.goods")
 local Hotbar = require("games.linden.economy.ui.hotbar")
 local Items = require("games.linden.economy.ui.items")
 local Places = require("games.linden.economy.ui.places")
-local label = require("games.linden.ui.panel").label
+local Panel = require("games.linden.ui.panel")
 local icon = require("games.linden.economy.ui.icons")
+local Tiles = {}
+local label, button = Panel.label, Panel.button
 local mint, paper, soft, amber = 0x98e7c9, 0xfff9ee, 0xb5cdd0, 0xffc288
 
 local function caption(ui, l, group)
@@ -33,6 +35,14 @@ local function content(r)
     overlay.triangle(r.x+r.w-size-2, r.y+2, r.x+r.w-2, r.y+size+2, r.x+r.w-2, r.y+2, amber)
 end
 
+-- What lies on the table of a trade stays in the bag until both agree. The label tells how much of it.
+local function laid(fonts, r)
+    overlay.rect(r.x, r.y, r.w, r.h, 6, 0xa010232b)
+    overlay.rect(r.x, r.y+r.h-3, r.w, 3, 1, mint)
+    local size = math.min(15, r.h*.4)
+    label(fonts.bold, r.laid == r.count and "Tisch" or r.laid .. " / " .. r.count, r.cx, r.cy, size, mint, r.w-4, "center")
+end
+
 local function tile(fonts, l, r, selected, source)
     if not r.id then return empty(r, selected) end
     local w, h, edge = r.w, r.h, selected and 2 or 1
@@ -44,16 +54,22 @@ local function tile(fonts, l, r, selected, source)
     local foot = name and px*1.4 or 0
     icon(r.id, r.cx, r.cy-foot*.45, math.min(w*(good.h > good.w and 1.2 or .86), (h-foot)*.9, 136))
     if name then label(fonts.bold, good.name, r.cx, r.y+h-foot*.62, px, paper, w-10, "center") end
-    if r.count > 1 then units(fonts, r, px) end
+    if r.count > 1 and not r.laid then units(fonts, r, px) end
     if r.key and next(r.thing.slots) then content(r) end
     if source then overlay.rect(r.x, r.y, w, h, 6, 0x9910232b) end
+    if r.laid then laid(fonts, r) end
 end
 
-return function(ui, l, focus, target)
+-- The open container.
+function Tiles.field(ui, l, focus)
+    caption(ui, l, l.group)
+    for _, r in ipairs(l.group.cells) do tile(ui.editor.fonts, l, r, r == focus, Hotbar.source(ui, r)) end
+end
+
+function Tiles.draw(ui, l, focus, target)
     local fonts, m = ui.editor.fonts, l.main
     local size = l.small and 13 or 19
-    caption(ui, l, l.group)
-    for _, r in ipairs(l.group.cells) do tile(fonts, l, r, r == focus, Hotbar.source(ui, r)) end
+    Tiles.field(ui, l, focus)
     Places.draw(ui, l, focus, target and (target.row == true and l.places[target.key] or target.row))
     if target and not target.row and target.kind ~= "quick" then
         local x, y, w, h = target.x, target.y, target.w, target.h
@@ -62,6 +78,12 @@ return function(ui, l, focus, target)
         icon(target.id, target.cx, target.cy, math.min(w, h)*.84)
     end
     label(fonts.bold, "Schnellleiste", m.x, l.quickY, size, paper, m.w*.4)
-    label(fonts.body, "Artikel auf 1 bis 8 ziehen", m.x+m.w, l.quickY, size-1, soft, m.w*.58, "right")
+    if l.deal then
+        button(fonts.bold, l.deal, "H   Handeln", false, l.small)
+    else
+        label(fonts.body, "Artikel auf 1 bis 8 ziehen", m.x+m.w, l.quickY, size-1, soft, m.w*.58, "right")
+    end
     for _, r in ipairs(l.quick) do Hotbar.draw(fonts, r, r == focus or r == target) end
 end
+
+return Tiles

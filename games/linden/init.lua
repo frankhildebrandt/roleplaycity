@@ -221,7 +221,6 @@ function Game.action(world, player, players, action)
         return action == "cancel" and Aid.stop(world.exchange, player, "moved")
     end
     if action == "cancel" and Consume.stop(world.exchange, player) then return true end
-    if action == "cancel" and player.handover and world.exchange.handover:cancel(player) then return true end
     local id = action:match("^travel:(%w+)$")
     local destination = id and Island.destination(player, id)
     if id and not destination then return false end
