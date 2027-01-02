@@ -19,7 +19,7 @@ return {
         bright={[6]=true},
         within={[0]=1,2,2,2,3,3,4},
         windows={[0]={width=2.3,low=0.3,high=3.3},{width=1.7,low=0.9,high=3.2},{width=1.7,low=0.9,high=3.2},{width=1.7,low=0.9,high=3.2},
-            {width=2.3,low=0.5,high=3.9},{width=2.3,low=0.5,high=3.9},{width=2.2,low=0.1,high=3.9}},
+            {width=2.3,low=0.6,high=3.75},{width=2.3,low=0.6,high=3.75},{width=2.2,low=0.1,high=3.9}},
     },
     {number=139,id="dredgeline",title="Dredgeline",studio="dredgeline",district="Ashbank",kind="tower",address="26 East Cut Avenue",
         x=917,front=11891,facing=-1,w=36,d=30,style="estate",seed=168,class="gehoben",shop={"estate",1},gap=3.576,pitch=4.2,height=43.9,
