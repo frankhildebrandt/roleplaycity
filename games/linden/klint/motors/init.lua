@@ -46,7 +46,7 @@ function Motors.lights(renderer,cell,power)
     local t = tile(cell.x,cell.z)
     if not t then return end
     for _,l in ipairs(t.lights) do
-        report(renderer,l.x,l.y,l.z,l.r,l.color,l.power*(0.6+0.4*power),l.open)
+        report(renderer,l.x,l.y,l.z,l.r,l.color,l.power*(0.6+0.4*power),l.open,1.5)
     end
 end
 

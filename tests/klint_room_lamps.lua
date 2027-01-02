@@ -6,10 +6,11 @@ local lots = require("games.linden.klint.motors.sites")
 local garages = require("games.linden.klint.parking.sites")
 local bounds = require("games.linden.klint.plan").bounds
 local police = require("games.linden.klint.kcpd.site")
+local hospital = require("games.linden.klint.hospital.site")
 local abs = math.abs
 
--- Yards and car parks took the place of these houses. The hospital still reports its rooms as street lamps.
-local yards = {Motors,Parking,require("games.linden.klint.hospital.site")}
+-- Yards, car parks and the hospital took the place of these houses.
+local yards = {Motors,Parking,hospital}
 local function cleared(b)
     for _,plot in ipairs(yards) do if plot.replace(b) then return true end end
 end
@@ -23,7 +24,7 @@ end
 local function rooms(houses)
     local list = {
         {name="KCPD",inside=function(x,z,y) return police.inside(x,z) and z>police.z+3 and y<police.heights[2] end},
-        box("airport",48,120,13056,13104), box("bus workshop",996,1018,12096,12144),
+        {name="hospital",inside=hospital.inside}, box("airport",48,120,13056,13104), box("bus workshop",996,1018,12096,12144),
     }
     for _,b in ipairs(houses) do
         if not cleared(b) then list[#list+1] = box(b.address,b.x-b.w/2+1.1,b.x+b.w/2-1.1,b.z-b.d/2+1.1,b.z+b.d/2-1.1) end
@@ -64,7 +65,7 @@ return function(world)
         end
     end
     Scenery.lights(renderer,tiles,{lamps=1})
-    assert(count>600,"Rooms in Klint lost their lamps")
+    assert(count>800,"Rooms in Klint lost their lamps")
     function renderer:light(_,_,_,_,_,_,open) assert(not open,"Street lamp in a flat") end
     homes(renderer)
     print(("Klint · %d lamps stay in their rooms"):format(count))

@@ -32,7 +32,7 @@ end
 
 function Rooms.lights(renderer,x,z)
     Rooms.fixtures(function(u,y,v,r,color,level)
-        report(renderer,x+u,y,z+v,r,color,level,false)
+        report(renderer,x+u,y,z+v,r,color,level,false,1.7)
     end,Rooms.seam)
 end
 

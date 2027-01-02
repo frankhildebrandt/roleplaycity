@@ -6,6 +6,7 @@ local shell = require("games.linden.klint.hospital.shell")
 local floor = require("games.linden.klint.hospital.floor")
 local finish = require("games.linden.klint.hospital.finish")
 local slabs = require("games.linden.klint.hospital.slabs")
+local report = require("games.linden.klint.lamp")
 local Hospital = {replace=Site.replace,ground=Site.ground,height=Site.height,advance=Site.advance}
 local origin = {x=Site.x,y=0,z=Site.z,yaw=0}
 local horizon = {x=0,z=0}
@@ -55,7 +56,7 @@ end
 
 function Hospital.lights(renderer,cell,power)
     if power<=0 or not Site.lot(cell.x,cell.z) then return end
-    for _,l in ipairs(tile(cell.x,cell.z).lights) do renderer:light(unpack(l)) end
+    for _,l in ipairs(tile(cell.x,cell.z).lights) do report(renderer,unpack(l)) end
 end
 
 function Hospital.label(fonts,cell)

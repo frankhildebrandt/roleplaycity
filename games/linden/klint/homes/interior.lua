@@ -183,9 +183,9 @@ function Interior:lights(renderer)
             local b = room.b
             for _,l in ipairs(room.level.lamps) do
                 local x,z = b:point(l.x,l.z)
-                report(renderer,x,b.y+l.y,z,l.range,0xffdfb4,l.space.unit and 0.6 or 0.68,false)
+                report(renderer,x,b.y+l.y,z,l.range,0xffdfb4,l.space.unit and 0.6 or 0.68,false,1.35)
             end
-            for _,l in ipairs(room.glow) do report(renderer,l.x,l.y,l.z,l.range,0xffc890,l.gain,false) end
+            for _,l in ipairs(room.glow) do report(renderer,l.x,l.y,l.z,l.range,0xffc890,l.gain,false,1.35) end
         end
     end
 end

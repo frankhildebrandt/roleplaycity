@@ -47,7 +47,7 @@ end
 function Interior.lamp(renderer,p,seam)
     return function(u,y,v,r,color,level)
         local x,z = Sites.point(p,u,v)
-        if not seam or v>0 or v< -seam then return report(renderer,x,y,z,r,color,level,v>0) end
+        if not seam or v>0 or v< -seam then return report(renderer,x,y,z,r,color,level,v>0,1.4) end
         renderer:light(x,y,z,r,color,level*(v> -5 and 0.76 or 0.71),false)
     end
 end

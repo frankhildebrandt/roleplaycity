@@ -32,7 +32,7 @@ end
 
 -- Only the lamps of both forecourts count as street lamps.
 function site.light(x,y,z,r,color,power)
-    add(bucket(x,z).lights,{x,y,z+base,r,color,power,z<0 or z>48})
+    add(bucket(x,z).lights,{x,y,z+base,r,color,power,z<0 or z>48,1.6})
 end
 
 function site.sign(text,x,y,z,degrees,size,ink,font)

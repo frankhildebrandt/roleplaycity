@@ -38,7 +38,7 @@ end
 
 -- Only the lamps before both entrances count as street lamps.
 function Floor:light(x,y,z,range,tint,power)
-    self.lights[#self.lights+1] = {self.site.x+x,self.y+y,self.site.z+z,range,tint,power,math.abs(z)>self.site.d/2}
+    self.lights[#self.lights+1] = {self.site.x+x,self.y+y,self.site.z+z,range,tint,power,math.abs(z)>self.site.d/2,1.7}
 end
 
 function Floor:door(x,z,width,degrees,style)

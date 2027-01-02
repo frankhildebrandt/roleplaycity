@@ -104,7 +104,7 @@ end
 function Garage.lights(renderer)
     for _,z in ipairs(aisles) do
         for _,x in ipairs({0,10,20,30,39}) do
-            if x<39 or z==52 then report(renderer,Ramp.x+x,-0.96,Ramp.z+z,9,0xe3f3ff,1.1,false) end
+            if x<39 or z==52 then report(renderer,Ramp.x+x,-0.96,Ramp.z+z,9,0xe3f3ff,1.1,false,1.6) end
         end
     end
 end

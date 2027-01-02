@@ -95,7 +95,7 @@ end
 function Transit.lights(renderer,cell,power)
     if not cell.transit or power <= 0 then return end
     for _,p in ipairs(cell.transit.lights) do
-        report(renderer,p.x,p.y,p.z,p.r,p.color,power*p.power,p.open)
+        report(renderer,p.x,p.y,p.z,p.r,p.color,power*p.power,p.open,1.4)
     end
 end
 

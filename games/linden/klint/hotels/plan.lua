@@ -66,7 +66,7 @@ end
 function Plan:illuminate(renderer,y)
     local s = self.site
     for _,l in ipairs(self.lights) do
-        report(renderer,s.x+l[1],y+l[2],s.z+l[3],l[4],l[6],l[5],l[3]<=-s.d/2)
+        report(renderer,s.x+l[1],y+l[2],s.z+l[3],l[4],l[6],l[5],l[3]<=-s.d/2,1.6)
     end
 end
 

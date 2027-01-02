@@ -49,7 +49,7 @@ end
 
 -- A design can dim all of its lamps at once. Only a lamp before the threshold counts as a street lamp.
 function Build:light(x,y,z,r,color,power)
-    self.lights[#self.lights+1] = {self.x+x,self.y+y,self.z+z,r,color,power*(self.design.dim or 1),z>0}
+    self.lights[#self.lights+1] = {self.x+x,self.y+y,self.z+z,r,color,power*(self.design.dim or 1),z>0,1.5}
 end
 
 function Build:sign(name,x,y,z,size,yaw,ink,serif)

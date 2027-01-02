@@ -97,7 +97,7 @@ function Morrow.label(fonts,x,z)
 end
 
 function Morrow.lights(renderer,x,z)
-    for _,l in ipairs(lights) do report(renderer,x+l.x,3.29,z+l.z,4.1,l.color,0.92,false) end
+    for _,l in ipairs(lights) do report(renderer,x+l.x,3.29,z+l.z,4.1,l.color,0.92,false,1.4) end
 end
 
 return Morrow
