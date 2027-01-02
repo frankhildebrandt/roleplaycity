@@ -10,13 +10,14 @@ class Mesh {
     friend class Disk;
     explicit Mesh(std::string label) : name(std::move(label)) {}
     std::vector<Index> indices;
-    std::array<std::vector<float>, 12> streams;
-    std::array<cgltf_buffer_view, 13> views{};
-    std::array<cgltf_accessor, 13> accessors{};
-    std::array<cgltf_attribute, 12> attributes{};
-    std::array<cgltf_morph_target, 5> targets{};
-    std::array<std::string, 5> names{"build-decr", "fitness-decr", "build-incr", "fitness-incr", "backEase"};
-    std::array<char*, 5> labels{};
+    std::array<std::vector<float>, 16> streams;
+    std::array<cgltf_buffer_view, 17> views{};
+    std::array<cgltf_accessor, 17> accessors{};
+    std::array<cgltf_attribute, 16> attributes{};
+    std::array<cgltf_morph_target, 9> targets{};
+    std::array<std::string, 9> names{"build-decr", "fitness-decr", "build-incr", "fitness-incr", "backEase",
+                                     "bustSmall", "bustLarge", "bustFull", "bustLift"};
+    std::array<char*, 9> labels{};
     std::string name, detail = "_DETAIL";
     cgltf_primitive primitive{};
     void bind(bool skin);

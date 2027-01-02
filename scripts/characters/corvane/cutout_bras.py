@@ -64,7 +64,7 @@ def tailor_bra(piece, block, cut):
         edge = (1 - back) * front - back * cut.back - y
         neck = np.minimum(edge, -120 - y + 2 * (170 - side))
         arm = 179 - side
-        arch = -8 * np.exp(-((side - 74) / 46) ** 2)
+        arch = (-3 if block.model.gender == "female" else -8) * np.exp(-((side - 74) / 46) ** 2)
         hem = y + cut.drop + arch * (1 - back) + 26 * back
     elif style == "ub_sweetheart_window":
         arch_top = 28 * np.exp(-((side - 78) / 46) ** 2) - 24 * np.exp(-(side / 24) ** 2)

@@ -16,6 +16,7 @@ from tops.cuts import Cut
 from tops.sewing import garment, sew
 from tops.tailor import tailor
 from underwear.block import Block
+from underwear.mannequin import shirt_block
 from underwear.finish import skin
 
 
@@ -33,9 +34,10 @@ def work_shirt(block):
 def bake(body, height, output):
     model = Model(body, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
-    block = Block(model)
+    block = shirt_block(model)
     work_shirt(block)
     underwear_layers.bake(block)
+    block = Block(model)
     jackets.bake(block)
     shorts.bake(block)
     swim.bake(block)

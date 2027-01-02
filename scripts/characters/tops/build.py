@@ -7,13 +7,14 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from layers_mesh import Model
+from quantize import quantize
 from source import OUTPUT
 from tops.cuts import CUTS, FASHION
 from tops.details import decorate
 from tops.sewing import garment, sew
 from tops.tailor import tailor
 from tops.waists import variants
-from underwear.block import Block
+from underwear.mannequin import shirt_block
 from underwear.build import pack
 from underwear.finish import skin
 from underwear.waist import Pattern
@@ -26,7 +27,7 @@ def bake(body, height, output, library="tops"):
     """Bake the cloth and its matching exposed skin from one set of cut edges."""
     model = Model(body, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
-    block = Block(model)
+    block = shirt_block(model)
     pattern = Pattern(block)
     cuts = LIBRARIES[library]
     for index, cut in cuts.items():
@@ -37,6 +38,8 @@ def bake(body, height, output, library="tops"):
         skin(piece, model, f"topTrim{index}")
         if cut.drop < 400:
             variants(piece, block, pattern, index)
+    if body == "female":
+        quantize(model.library, preserve_seams=True)
     pack(model.library)
     path = output / f"{library}-{body}.glb"
     model.library.save(path)

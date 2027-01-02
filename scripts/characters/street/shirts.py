@@ -20,7 +20,7 @@ from tops.cuts import Cut, openings
 from tops.edges import open_rim
 from tops.sewing import garment, join_skin, sew, surface
 from tops.tailor import cuff, shape, waist
-from underwear.block import Block
+from underwear.mannequin import shirt_block
 from underwear.build import pack
 from underwear.finish import skin
 from underwear.panels import BAND, SKIN, STITCH
@@ -169,7 +169,7 @@ def frill(block):
 def bake(body, height, output):
     model = Model(body, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
-    block = Block(model)
+    block = shirt_block(model)
     biker(block)
     lace(block)
     race(block)

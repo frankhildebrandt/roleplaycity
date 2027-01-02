@@ -147,6 +147,13 @@ function Torso.bind(targets, look)
         targets.cleavage = clamp(targets.cleavage + cleavage, -1, 1)
         chosen[#chosen + 1] = ("b%.2f,%.2f,%.2f,%.2f"):format(lift, push, gather, cleavage)
     end
+    if look.body == 2 then
+        local large = clamp(targets.bust, 0, 1)
+        targets.bustSmall = clamp(-targets.bust, 0, 1)
+        targets.bustLarge = large
+        targets.bustFull = clamp((targets.bust - 1) * 1.5, 0, 1)
+        targets.bustLift = (0.4 + 0.6 * large) * targets.neckline
+    end
     targets.body, targets.fitKey = look.body, table.concat(chosen, ",")
     -- Hair and bandages need the triangles of skin and cloth. Meshes that keep them are cached separately.
     targets.hairy = BodyHair.any(look) or look.dressed == true

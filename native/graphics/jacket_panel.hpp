@@ -1,11 +1,12 @@
 #pragma once
 
-#include "shape_field.hpp"
+#include "rib_fit.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <memory>
 
 namespace rpc {
 // Sample the garment once at fitting time. A centimetre grid is fine enough for the placket,
@@ -15,6 +16,7 @@ class JacketPanel {
     using Grid = std::array<std::array<float, width>, height>;
     Grid depth{};
     float shoulder;
+    std::unique_ptr<RibFit> wrap;
 
     Offset project(const float* p) const {
         return {p[0] * 100 + width / 2, (shoulder - p[1]) * 100 + 2, -p[2]};
@@ -53,10 +55,35 @@ class JacketPanel {
             triangle(vertex(i), vertex(i + 1), vertex(i + 2), lining);
     }
 
-    // Only spend spare room. Keep fabric clear of the layer beneath it and let the hem hang
-    // freely. At a bare neckline or waist, taper towards the unaltered shoulder and armhole.
-    void settle(const JacketPanel* under, float allowance) {
+    void measureWrap(const std::vector<float>& points, const std::vector<unsigned short>& indices, bool outer) {
+        wrap = std::make_unique<RibFit>(shoulder, points, indices, outer);
+    }
+
+    // A vest can leave part of the shirt uncovered beneath a jacket.
+    void include(const JacketPanel& shirt) {
+        for (int j = 0; j < height; ++j)
+            for (int i = 0; i < width; ++i)
+                depth[j][i] = std::max(depth[j][i], shirt.depth[j][i]);
+    }
+
+    void cover(std::vector<float>& points, std::vector<float>& normals,
+               const std::vector<unsigned short>& indices, float softness) const {
+        if (!wrap) return;
+        RibFit cloth(shoulder, points, indices, true);
+        cloth.cover(*wrap, softness);
+        fitField(points, normals, cloth);
+    }
+
+    // A fitted top can project beyond the original jacket. Follow both the cloth and its exposed skin.
+    // Other linings only consume spare room. Keep the hem free and taper towards the shoulder and armhole.
+    void settle(const JacketPanel* under, float allowance, const JacketPanel* exposed = nullptr) {
         const Grid shape = depth;
+        // On an open front the sewn-in ease can be wider than the garment below.
+        // Taper the extra travel out before the shoulder, side seam and waist.
+        auto contact = [&](int i, int j) {
+            if (!exposed || allowance <= 0) return 0.f;
+            return smooth(14, 8, std::abs(i - width / 2)) * smooth(3, 10, j) * smooth(24, 16, j);
+        };
         for (int j = 0; j < height; ++j) {
             for (int i = 0; i < width; ++i) {
                 float& z = depth[j][i];
@@ -65,6 +92,7 @@ class JacketPanel {
                 const float limit = allowance * smooth(14, 8, side);
                 const float fallback = limit * smooth(12, 8, side);
                 z = z && inner ? limit : fallback;
+                if (shape[j][i] && inner) z = std::lerp(z, .060f, contact(i, j));
             }
         }
         // A button or a folded binding can sit between samples. Share its clearance
@@ -72,12 +100,16 @@ class JacketPanel {
         if (under) {
             for (int j = 1; j < height - 1; ++j) {
                 for (int i = 1; i < width - 1; ++i) {
-                    const float inner = under->depth[j][i];
+                    const float inner = std::max(under->depth[j][i], exposed ? exposed->depth[j][i] : 0.f);
                     if (!shape[j][i] || !inner) continue;
-                    const float safe = std::max(0.f, shape[j][i] - inner - .007f);
+                    const float weight = contact(i, j);
+                    const float clearance = shape[j][i] - inner - std::lerp(.007f, .003f, weight);
+                    const float safe = exposed ? std::max(-.045f, clearance) : std::max(0.f, clearance);
                     for (int y = j - 1; y <= j + 1; ++y)
-                        for (int x = i - 1; x <= i + 1; ++x)
-                            depth[y][x] = std::min(depth[y][x], safe);
+                        for (int x = i - 1; x <= i + 1; ++x) {
+                            const float slope = .008f * weight * (std::abs(x - i) + std::abs(y - j));
+                            depth[y][x] = std::min(depth[y][x], safe + slope);
+                        }
                 }
             }
         }
@@ -88,7 +120,7 @@ class JacketPanel {
             const float edge = smooth(15, 10, std::abs(i - width / 2));
             for (int j = 7; j < height; ++j) {
                 const float z = shape[j][i];
-                hanging -= .0025f;
+                hanging -= std::lerp(.0025f, .005f, contact(i, j));
                 if (!z) continue;
                 float& move = depth[j][i];
                 hanging = std::max(hanging, z - move);
@@ -124,7 +156,7 @@ class JacketPanel {
         const int i = int(x), j = int(h);
         auto span = [&](int row) { return std::lerp(depth[row][i], depth[row][i + 1], x - i); };
         const float across = std::lerp(span(j), span(j + 1), h - j);
-        return {0, 0, across * smooth(0, 7, h) * smooth(40, 27, h) * smooth(-.053f, -.115f, p.z)};
+        return Offset{0, 0, across * smooth(0, 7, h) * smooth(40, 27, h) * smooth(-.053f, -.115f, p.z)};
     }
 };
 } // namespace rpc

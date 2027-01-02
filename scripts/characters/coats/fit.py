@@ -48,7 +48,9 @@ def ease(piece, block, cut):
     front = fade(-0.066, -0.116, z) * fade(0.157, 0.080, abs(x))
     if cut.style in ("bib", "overalls"):
         front *= 1 + 2 * fade(0.135, 0.050, y - block.hip)
-    v["outer"][:, 2] -= 0.007 * front
+    # The asymmetric Blade lapel needs extra clearance over the fuller cup.
+    allowance = 0.008 if cut.style == "rider_blade" and block.model.gender == "female" else 0.007
+    v["outer"][:, 2] -= allowance * front
     v["outer"][:, 2] += 0.58 * back_ease(y, z, block.hip) * fade(0.255, 0.182, abs(x))
     v["outer"] += 0.012 * fade(80, 8, v["neck"])[:, None] * normals(v["outer"], piece.faces)
     v["clothNormal"] = normals(v["outer"], piece.faces)

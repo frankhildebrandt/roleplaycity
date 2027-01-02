@@ -23,8 +23,9 @@ def jabot(w):
     """Two falls of ruffles from a bow."""
     w.frill(w.arms, .055, 12, .020, tip=BAND)
     front, _ = w.panels()
+    width = 42 if w.block.model.gender == "female" else 46
     for side in (-1, 1):
-        front.ruffle([(side * 20, 98), (side * 24, 200), (side * 34, 372)], 46, 46, CLOTH, BAND, 9)
+        front.ruffle([(side * 20, 98), (side * 24, 200), (side * 34, 372)], width, 46, CLOTH, BAND, 9)
     front.tape([(0, 96), (0, 372)], 20, CLOTH, 9)
     front.knot(0, 88, .6)
 

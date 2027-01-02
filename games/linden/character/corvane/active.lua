@@ -14,7 +14,7 @@ return {
         {224, "Almhütte · Henley-Unterhemd", "Sport", "Sport", color = 33, print = 84, price = 4500},
         {225, "Zugkraft · Kompressionsshirt", "Sport", "Sport", color = 22, print = 1, price = 4400},
         {226, "Turnhalle 78 · Muskelshirt", "Sport", "Sport", color = 52, print = 1, price = 2200, opening = 0.086},
-        {227, "Dojo · Wickeltop mit Bindeband", "Sport", "Sport", color = 18, print = 35, price = 3700, opening = 0.106},
+        {227, "Dojo · Wickeltop mit Bindeband", "Sport", "Sport", color = 18, print = 35, price = 3700, opening = 0.109},
         {228, "Freistil · Doppelkreuz-BH", "Sport", "Sport", color = 82, print = 47, price = 2600},
         {229, "Zirkel · Sprossenrücken-BH", "Sport", "Sport", color = 103, print = 1, price = 3300, opening = 0.107},
         {230, "Schnellstart · Zip-Front-BH", "Sport", "Sport", color = 28, print = 127, price = 3800, opening = 0.082},

@@ -208,6 +208,7 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin, base, briefs)
     end
     targets.opening = Tops.openings[cut]
     targets.taut = Tops.taut[cut]
+    targets.sculpted = look.body == 2 and 1 or nil
     local panel = street[cut] and "topStreet" .. street[cut] or "top" .. cut
     local cloth = add(panel, Fabrics.texture, 15, Fabrics.palette[look.topColor or 1], shape, rig)
     cloth.variant = Tailoring.print(look, "top")
@@ -232,6 +233,7 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin, base, briefs)
     if briefs and Underwear.rolls(look, cloth) then key, targets.rolledWaist = key .. ":rolled", true end
     local mesh = meshes[key] or rig:part(name, targets, animated)
     meshes[key] = mesh
+    targets.sculpted = nil
     targets.underShirt, targets.outerSleeve, targets.backEase, targets.rolledWaist = previous, outer, back, nil
     parts.trim = {
         mesh = mesh, texture = lowerSkin(), kind = 1, color = parts[1].color, variant = 0, transparent = false,

@@ -7,6 +7,7 @@ namespace {
 struct Reader {
     std::vector<char> data;
     size_t cursor = 0;
+    size_t morphs;
     explicit Reader(const std::string& name, int body) {
         static_assert(std::endian::native == std::endian::little);
         const auto path = "assets/characters/" + name + (body == 1 ? "-male.bin" : "-female.bin");
@@ -16,7 +17,8 @@ struct Reader {
         data.resize(size);
         file.seekg(0);
         if (!file.read(data.data(), size)) throw std::runtime_error("Cannot read " + path);
-        if (read<std::array<char, 4>>() != std::array{'R', 'P', 'C', '1'})
+        morphs = body == 2 ? 8 : 4;
+        if (read<std::array<char, 4>>() != std::array{'R', 'P', 'C', body == 2 ? '2' : '1'})
             throw std::runtime_error("Unknown tailoring block");
     }
     template <class T> T read() {
@@ -33,10 +35,10 @@ struct Reader {
         return n;
     }
     template <class T> Vec vector() { return {read<T>(), read<T>(), read<T>()}; }
-    template <class T> void binding(Binding& v, bool upper = false) {
+    template <class T> void binding(Binding& v, bool upper = false, bool waist = false) {
         v.point = vector<T>();
-        for (auto& delta : v.morph)
-            delta = vector<T>();
+        for (size_t i = 0; i < (waist ? 4 : morphs); ++i)
+            v.morph[i] = vector<T>();
         if (upper)
             v.ease = vector<T>();
         else
@@ -66,6 +68,7 @@ struct Reader {
 } // namespace
 Block::Block(int body) {
     Reader r("block", body);
+    morphs = r.morphs;
     r.count(bones.size());
     bones = r.read<decltype(bones)>();
     r.count(4);
@@ -84,7 +87,7 @@ Block::Block(int body) {
     for (auto& ring : rings) {
         ring.resize(r.count());
         for (auto& row : ring)
-            r.binding<double>(row, &ring == &rings[0]);
+            r.binding<double>(row, &ring == &rings[0], true);
         std::sort(ring.begin(), ring.end(), [&](auto& a, auto& b) {
             return atan2(a.point.x, a.point.z - pelvis.z) < atan2(b.point.x, b.point.z - pelvis.z);
         });
@@ -96,9 +99,10 @@ void notions(Panels& p, int body, const Cut& cut) {
     Panels trim;
     trim.vertices.resize(r.count());
     for (auto& v : trim.vertices) {
-        r.binding<float>(v);
+        if (body == 2) r.binding<double>(v);
+        else r.binding<float>(v);
         v.outer = v.point;
-        v.smooth = r.vector<float>();
+        v.smooth = body == 2 ? r.vector<double>() : r.vector<float>();
     }
     r.faces(trim, true);
     auto start = p.vertices.size();

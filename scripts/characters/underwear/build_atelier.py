@@ -10,13 +10,16 @@ from layers_mesh import Model
 from source import OUTPUT
 from underwear import atelier
 from underwear.block import Block
+from underwear.mannequin import fit_cups
 from underwear.build import pack
 
 
 def bake(gender, height, output):
     model = Model(gender, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
-    atelier.bake(Block(model))
+    block = Block(model)
+    fit_cups(block)
+    atelier.bake(block)
     path = output / f"underwear-atelier-{gender}.glb"
     pack(model.library)
     model.library.save(path)

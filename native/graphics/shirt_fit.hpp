@@ -43,6 +43,9 @@ struct ShirtFit {
     bool projectionOnly{};
     bool rolled{};
     StrapJob* straps{};
+    const JacketPanel* exposed{};
+    const JacketPanel* foundation{};
+    float conformity{};
 };
 
 namespace shirt {

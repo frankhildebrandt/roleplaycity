@@ -135,7 +135,11 @@ function Cosmetics.bones(look, parts)
     local code = 2^20 * (Figure.lean(look) + 8 * (2 - look.body))
     for _, part in ipairs(parts) do
         local variant = part.variant or 0
-        if part.kind == 1 and variant >= 0 then part.variant = variant % 2^20 + code end
+        if part.kind == 1 then
+            -- A negative sign marks skin below open fabric. Keep the fabric marker in the low bits.
+            local sign = variant < 0 and -1 or 1
+            part.variant = sign * (math.abs(variant) % 2^20 + code)
+        end
     end
 end
 

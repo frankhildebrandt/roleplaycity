@@ -58,11 +58,13 @@ function Tailoring.vest(look, add, parts, targets, skin, tone)
         targets.underPoint, fit = 1, fit .. "coat"
     end
     local dye = Fabrics.palette[look.vestColor]
+    targets.sculpted = look.body == 2 and 1 or nil
     local vest = add("vest" .. index, Fabrics.texture, 15, dye, fit, rig)
     local rib = index == 3 and 16384 or index == 4 and 24576 or 0
     vest.variant = rib + look.vestPrint
     parts.worn.vest = vest
     if skin then parts.trim = add("vestTrim" .. index, skin, 1, tone, fit, rig) end
+    targets.sculpted = nil
     targets.underShirt, targets.backEase, targets.underPoint = before, back, point
 end
 

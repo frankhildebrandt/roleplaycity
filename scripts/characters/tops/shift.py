@@ -13,7 +13,7 @@ from source import OUTPUT
 from tops.sewing import garment, sew
 from tops.shift_details import decorate
 from tops.shift_patterns import TOPS, VESTS, tailor
-from underwear.block import Block
+from underwear.mannequin import shirt_block
 from underwear.build import pack
 from underwear.finish import skin
 
@@ -22,7 +22,7 @@ def bake(body, height, output):
     """Reuse the same bind pose for the visible skin and every layer in this collection."""
     model = Model(body, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
-    block = Block(model)
+    block = shirt_block(model)
     for index, cut in TOPS.items():
         piece = tailor(block, index, cut)
         shell = sew(piece, model, cut)

@@ -50,7 +50,7 @@ Result Cache::get(const Pattern& pattern, const std::string& name) {
             }
             if (int belt = waistband(name)) block->waist(piece, belt);
         } else {
-            piece.cups();
+            piece.cups(pattern.body == 2);
         }
     } else {
         piece.turn(pattern.cut);

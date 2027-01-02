@@ -1,3 +1,5 @@
+local Corvane = require("games.linden.character.corvane")
+local Underwear = require("games.linden.character.underwear")
 local Armwear = require("games.linden.character.armwear")
 local BodyHair = require("games.linden.character.body_hair")
 local Eyewear = require("games.linden.character.accessories.eyewear")
@@ -260,6 +262,20 @@ function Wardrobe.fit(look, ink, pause)
     local inside, insideKey, allowance
     local trousers, trousersKey, skirt
     local skin = skinFile(look)
+    -- Fit the foundation before the outer cloth, keeping the draw order used by transparency and tattoos.
+    local support, supportKey
+    local function foundation()
+        local name = "bra" .. look.bra
+        local form = setmetatable({sculpted = 1, taut = 0, opening = Underwear.openings[look.bra] or 0,
+            underShirt = 0, backEase = 1, outerSleeve = sleeve or 0, croppedJacket = cropped}, {__index = targets})
+        local tag
+        form.appliques, tag = Zoning.appliques(look, name)
+        supportKey = Torso.key(body, name, look.build .. look.fitness .. "01", form)
+        if sleeve then supportKey = supportKey .. ":" .. sleeve .. (cropped and "crop" or "") end
+        if tag then supportKey = supportKey .. ":" .. tag end
+        support = meshes[supportKey] or Underwear.library(look.body, "bra", look.bra):part(name, form, animated)
+        meshes[supportKey] = support
+    end
     local function add(name, file, kind, color, shape, library)
         local key = Torso.key(body, name, shape, targets)
         if sleeve and kind ~= 1 and (name:match("^upper%d") or name:match("^top")
@@ -275,15 +291,41 @@ function Wardrobe.fit(look, ink, pause)
             targets.jacketTrousers = trousers
             key = key .. ":" .. (insideKey or "base") .. ":" .. (trousersKey or "bare")
         end
+        local top = parts.worn.top
+        local slot = name:match("^top") and "top" or name:match("^vest%d") and "vest"
+        if slot and look.body == 2 and (look.bra or 1) > 1 and look.bra ~= 17 and (look.swimTop or 1) == 1 then
+            if not support then foundation() end
+            targets.foundation, targets.conformity = support, Materials.conformity(look, slot)
+            key = key .. ":over:" .. supportKey .. ":" .. targets.conformity
+        end
+        if slot == "vest" and top and parts.trim and Corvane.sculpted(look.body, "top", look.top) then
+            targets.jacketSkin, targets.jacketInside = parts.trim.mesh, top.mesh
+            key = key .. ":over:" .. top.key
+        elseif top and parts.trim and Corvane.sculpted(look.body, "top", look.top)
+            and targets.jacketAllowance then
+            local inner = parts.worn.vest or top
+            local lining = parts.worn.vest and top or parts.worn.bra or parts.trim
+            targets.jacketSkin, targets.jacketInside = lining.mesh, inner.mesh
+            key = key .. ":over:" .. inner.key .. ":" .. (lining.key or "skin")
+        elseif look.body == 2 and (targets.jacketAllowance or name:match("^coat%d")) then
+            local form = setmetatable({sculpted = 1, opening = Torso.cups}, {__index = targets})
+            local ref = Torso.key(body, "torsoBare", look.build .. look.fitness .. ":lining", form)
+            local chest = meshes[ref] or Underwear.library(look.body):part("torsoBare", form, animated)
+            meshes[ref] = chest
+            targets.jacketSkin, targets.jacketInside = chest, inside or chest
+            if not inside then targets.jacketAllowance = 0.045 end
+        end
         local tag
         if kind == 15 then targets.appliques, tag = Zoning.appliques(look, name) end
         if tag then key = key .. ":" .. tag end
         -- Borders and ornaments follow the skirt they are sewn to.
         targets.skirt = skirt
+        if support and name == "bra" .. look.bra then key = supportKey end
         local mesh = meshes[key] or targets.strapBed and pause and lay(library, name, key, targets, animated, parts, pause)
             or (library or rig):part(name, targets, animated)
         skirt = skirt or mesh:hangs() and mesh or nil
-        targets.appliques = nil
+        targets.foundation, targets.conformity = nil, nil
+        targets.appliques, targets.jacketSkin = nil, nil
         if targets.outerSleeve and not inside then
             inside, insideKey = mesh, key
             local light = name:match("^bra") or name:match("^swimTop")

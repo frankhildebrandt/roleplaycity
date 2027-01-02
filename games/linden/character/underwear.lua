@@ -244,15 +244,15 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         else
             local family = braPacks[look.bra]
             if top then targets.opening = Underwear.openings[look.bra] end
-            if not bare then wear("bra", fit, family, "bra") end
+            if not bare then
+                if look.body == 2 then targets.sculpted = 1 end
+                wear("bra", fit, family, "bra")
+                if under and look.body == 2 and parts.trim and parts.worn.top then
+                    parts.trim.accent = 0xff0000
+                end
+            end
             if top then
                 if fitted and look.body == 2 then
-                    local bust, lift = targets.bust or 0, targets.neckline or 0
-                    local large = math.max(0, math.min(1, bust))
-                    targets.bustSmall = math.max(0, math.min(1, -bust))
-                    targets.bustLarge = large
-                    targets.bustFull = math.max(0, math.min(1, (bust - 1) * 1.5))
-                    targets.bustLift = (0.4 + 0.6 * large) * math.max(0, math.min(1, lift))
                     targets.sculpted = 1
                     local chest = exposed("torsoBare", fit, mask, family)
                     if minimal then
@@ -260,12 +260,12 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
                             Torso.key(body, "torsoBare", fit, targets), targets, animated)
                         chest.variant = -128
                     end
-                    targets.bustSmall, targets.bustLarge, targets.bustFull, targets.bustLift = nil, nil, nil, nil
                 else
                     exposed(fitted and "torsoBare" or "torso" .. look.bra, fit, mask, family)
                 end
                 exposed("arms", shape, mask)
             end
+            targets.sculpted = nil
         end
         if top and not bottom and not onePiece then parts.waist = exposed(Underwear.waist(look), fit, mask) end
         if onePiece and not bottom then

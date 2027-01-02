@@ -14,7 +14,7 @@ from tops.tucks import recess, tail
 from trade.shirts import cuffs
 from trade.trim import snap
 from trade.uniforms import stand
-from underwear.block import Block
+from underwear.mannequin import shirt_block
 from underwear.finish import skin
 from underwear.panels import BAND, CLOTH, STITCH
 
@@ -123,7 +123,7 @@ def surf(front, back):
 
 def bake(model):
     """Return each turned edge to its own skin seam, including both long sleeves."""
-    block = Block(model)
+    block = shirt_block(model)
     patterns = (
         (65, Cut("auction", 461, -5, -12, 78, 0, 1.77, 16, 8, 11), canvas, auction),
         (66, Cut("lapel", 428, 96, -8, 80, 0, 0.72, 11, 5, 6), panels, radio),

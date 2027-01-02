@@ -6,13 +6,13 @@ local Finish = require("games.linden.closet.finish")
 local cloths = {
     {"Wie genäht"},
     {"Fein · Batist", stage = 3},
-    {"Jersey"},
+    {"Jersey", cling = true},
     {"Polyester"},
     {"Grob · Leinen", stage = 2},
     {"Denim", solid = true},
     {"Samt", solid = true},
     {"Satin"},
-    {"Seide", stage = 2},
+    {"Seide", cling = true, stage = 2},
     {"Feinstrick"},
     {"Strick", solid = true},
     {"Grobstrick", solid = true},
@@ -26,7 +26,7 @@ local cloths = {
     {"Spitze · Rauten", stage = 6, open = true},
     {"Leder", solid = true},
     {"Lack", solid = true},
-    {"Latex", solid = true},
+    {"Latex", cling = true, solid = true},
     {"Kettengeflecht", stage = 6, open = true},
 }
 
@@ -136,6 +136,14 @@ local function woven(look, slot)
 end
 
 local function chosen(look, slot) return cloths[woven(look, slot)] end
+
+-- A soft knit follows cup edges more closely than a stiff weave.
+function Materials.conformity(look, slot)
+    local cloth = chosen(look, slot)
+    if cloth.cling or cloth.open then return 1 end
+    if cloth.solid then return 0 end
+    return 0.5
+end
 
 -- Photographed or drawn cloth has one fixed weave. A chosen cloth or a thinner one needs the plain shader.
 function Materials.altered(look, slot)

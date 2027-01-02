@@ -178,6 +178,8 @@ class Rig {
             weights.get_or("fullness", 0.0f), weights.get_or("belly", 0.0f), weights.get_or("hipWidth", 0.0f),
             weights.get_or("glutes", 0.0f), weights.get_or("thighSize", 0.0f), weights.get_or("armSize", 0.0f),
             weights.get_or("thighGap", 0.0f), weights.get_or("calfSize", 0.0f)};
+        const sol::optional<rpc::SkinMesh*> foundation = weights["foundation"];
+        const sol::optional<rpc::SkinMesh*> exposed = weights["jacketSkin"];
         const sol::optional<rpc::SkinMesh*> inside = weights["jacketInside"];
         const sol::optional<rpc::SkinMesh*> trousers = weights["jacketTrousers"];
         const sol::optional<rpc::SkinMesh*> skirt = weights["skirt"];
@@ -203,7 +205,10 @@ class Rig {
                                 bed && *bed ? *bed : nullptr, arms(),
                                 cinch && *cinch ? (*cinch)->cinch() : nullptr, name.starts_with("harness"),
                                 weights.get_or("snugWaist", false), head && *head ? *head : nullptr, projectionOnly,
-                                weights.get_or("rolledWaist", false), laying ? laying : laid.value_or(nullptr)};
+                                weights.get_or("rolledWaist", false), laying ? laying : laid.value_or(nullptr),
+                                exposed && *exposed ? (*exposed)->front() : nullptr,
+                                foundation && *foundation ? (*foundation)->front() : nullptr,
+                                weights.get_or("conformity", 0.f)};
         const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
         rpc::BodyLod* lod = nullptr;
 #ifdef RPC_GPU

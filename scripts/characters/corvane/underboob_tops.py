@@ -26,12 +26,12 @@ TOPS = {
 }
 
 
-def shorten(piece, style):
+def shorten(piece, style, fitted):
     """Keep enough fabric under each arm to connect the front to the back."""
     v = piece.values
     x, y, back = abs(v["x"]), v["y"], v["back"]
     if style == "crochet":
-        window = np.hypot(x / 121, (y + 196) / 84) - 1
+        window = np.hypot(x / (146 if fitted else 121), (y + 196) / 84) - 1
         v["window"] = np.maximum(84 * window, -217 - y) + 200 * back
         piece.cut(v["window"], SKIN)
         piece.binding(v["window"], 7, BAND)
@@ -44,17 +44,18 @@ def shorten(piece, style):
         depth = 128 + 55 * fade(86, 175, x) + 5 * np.cos(x * 0.047)
     else:
         depth = 133 + 52 * fade(105, 175, x)
+    if fitted:
+        depth = np.maximum(depth - 20 * fade(18, 60, x), 118 + 10 * fade(106, 151, x))
     depth += back * (185 - depth)
     v["hem"] = np.minimum(v["hem"], np.maximum(y + depth, x - 227))
     piece.cut(v["hem"], SKIN)
 
 
-def cup_room(piece, model, depth=0.020):
+def cup_room(piece, model):
     """Leave room above moulded cups while keeping the neckline and collar in place."""
     v = piece.values
     radius = np.hypot((abs(v["x"]) - 78) / 85, (v["y"] + 110) / 90)
-    if model.gender == "male":
-        depth = 0.008
+    depth = 0.006 if model.gender == "female" else 0.008
     room = depth * fade(1.05, 0.32, radius) * (1 - v["back"])
     offset = v["outer"] - piece.points
     lift = np.maximum(0, room - np.linalg.norm(offset, axis=1))
@@ -73,8 +74,11 @@ def ease(piece, model, cut):
 def shirt(room, index):
     """Use the same cut edge for the exposed skin and all five original waistbands."""
     block, model, cut = room.block, room.model, TOPS[index]
+    fitted = model.gender == "female"
+    if fitted and cut.style == "breeze":
+        cut = cut._replace(drop=185)
     piece = draft(block, cut, free_hem=True)
-    shorten(piece, cut.style)
+    shorten(piece, cut.style, fitted)
     bands(piece, cut)
     shell = ease(piece, model, cut)
     if cut.style == "shirt":

@@ -4,7 +4,7 @@
 namespace rpc::cloth {
 // All fields are continuous samples. Interpolate the complete rig and each guide at the same crossing.
 static Vertex between(Vertex a, Vertex b, double t) {
-    static_assert(sizeof(Vertex) == (3 + 12 + 16 + 3 + 12 + 10) * sizeof(double));
+    static_assert(sizeof(Vertex) == (3 + 24 + 16 + 3 + 12 + 10) * sizeof(double));
     using Samples = std::array<double, sizeof(Vertex) / sizeof(double)>;
     auto x = std::bit_cast<Samples>(a), y = std::bit_cast<Samples>(b);
     for (size_t i = 0; i < x.size(); ++i)

@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from hansekontor.pattern import make
 from layers_mesh import Model
 from source import OUTPUT
-from underwear.block import Block
+from underwear.mannequin import shirt_block
 from underwear.build import pack
 
 
@@ -24,7 +24,7 @@ def bake(group, body, height, output):
     first = 123 + 10 * GROUPS.index(group)
     assert set(shirts) == set(range(first, first + 10))
     model = Model(body, height)
-    block = Block(model)
+    block = shirt_block(model)
     library = model.library
     library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
     for index, shirt in shirts.items():

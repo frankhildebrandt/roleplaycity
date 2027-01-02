@@ -93,6 +93,17 @@ def target(path, count):
     return offsets
 
 
+def shape_bust(points, scale=1, rows=slice(None)):
+    """Apply the same rest shape to the skin and the MakeHuman clothing helpers."""
+    for name, weight in (
+        ("breast-dist-decr", 0.32),
+        ("breast-point-decr", 0.35),
+        ("breast-volume-vert-down", 0.15),
+        ("nipple-point-decr", 0.45),
+    ):
+        points[rows] += weight * target("breast/" + name, len(points))[rows] * scale
+
+
 # Keep the joint order stable so the GPU palette is identical across all outfits.
 BONES = ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head"] + [
     f"{bone}_{side}" for side in ["l", "r"]

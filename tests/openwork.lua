@@ -65,8 +65,10 @@ return function(wardrobe)
     local _, layers = wardrobe.fit(open)
     local restored
     for _, piece in ipairs(layers) do
-        if piece.variant == -128 and piece.mesh.name == "torso17" then restored = piece end
+        if piece.variant == -128 and piece.mesh.name == "torsoBare" then restored = piece end
     end
+    assert(restored)
+
     -- Below an open skirt the whole waist replaces the one rolled in for a closed waistband.
     open.skirt, open.skirtCloth, open.skirtSheer, open.briefs, open.braCloth = 34, 13, 7, 28, 1
     local _, skirted = wardrobe.fit(open)
@@ -86,15 +88,15 @@ return function(wardrobe)
         local _, closed = wardrobe.fit(open)
         local belly = top == 1 and closed.waist or closed.trim
         assert(not closed.worn.skirt.transparent and closed.worn.briefs.mesh.name == "briefs28")
-        assert(belly.accent == 0x830000 and belly.variant >= 0)
+        assert(belly.accent == (top == 1 and 0x830000 or 0xfe0000) and belly.variant >= 0)
     end
     open.top = 20
     local _, tucked = wardrobe.fit(open)
     assert(not tucked.worn.briefs)
 
     -- The bare waist of every short top steps behind briefs, with and without a skirt and through closed or open cloth.
-    for body, seam in ipairs({0x8f0000, 0x830000}) do
-        for _, top in ipairs({2, 8, 224, 225, 227, 228}) do
+    for body, seam in ipairs({0x8f0000, 0xfe0000}) do
+        for _, top in ipairs({2, 7, 8, 224, 225, 227, 228}) do
             for cloth = 1, 15, 14 do
                 for _, skirt in ipairs({1, 34}) do
                     open.body, open.top, open.topCloth, open.skirt = body, top, cloth, skirt
@@ -119,6 +121,43 @@ return function(wardrobe)
 
     local function neckline(key) return key:match("^[^:]*:[^:]*:[^:]*:[^:]*:([^:]*)") end
     assert(restored and neckline(restored.key) == "1" and neckline(layers.worn.bra.key) == "1")
+
+    -- Fastening overwrites the inner cloth accent. Only the skin should need a depth offset.
+    local layered = Look.neutral()
+    layered.body, layered.bra, layered.top, layered.bust = 2, 181, 255, 8
+    layered.outfit, layered.trousers, layered.briefs = 8, 8, 28
+    for _, coat in ipairs({1, 80, 32}) do
+        layered.coat = coat
+        local _, outfit = wardrobe.fit(layered)
+        assert(outfit.worn.bra.mesh.name == "bra181" and not outfit.worn.bra.accent)
+        assert(outfit.trim.accent == 0xfe0000 or outfit.trim.accent == 0xff0000)
+        if coat > 1 then assert(outfit.worn.coat.key:find(outfit.worn.bra.key, 1, true)) end
+    end
+
+    -- Switching cuts or stiffness changes only the outer mesh.
+    layered.coat, layered.bra, layered.trousers = 1, 10, 2
+    local foundation
+    for _, cut in ipairs({227, 8, 2, 108, 255, 20, 1}) do
+        layered.top, layered.topCloth = cut, 3
+        local _, knit = wardrobe.fit(layered)
+        foundation = foundation or knit.worn.bra.mesh
+        assert(knit.worn.bra.mesh == foundation, cut)
+        if cut > 1 then
+            layered.topCloth = 6
+            local _, denim = wardrobe.fit(layered)
+            assert(denim.worn.bra.mesh == foundation)
+            assert(knit.worn.top.mesh.foundation == foundation and denim.worn.top.mesh.foundation == foundation)
+            assert(knit.worn.top.mesh.conformity == 1 and denim.worn.top.mesh.conformity == 0)
+        end
+    end
+
+    -- A cropped shirt with a visible waistband must retain both depth offsets.
+    layered.trousers, layered.bottom, layered.top = 8, 8, 7
+    local _, crop = wardrobe.fit(layered)
+    assert(crop.trim.accent == 0xfe0000 and crop.worn.bra and crop.worn.briefs)
+    layered.bra = 17
+    local _, waistOnly = wardrobe.fit(layered)
+    assert(waistOnly.trim.accent == 0x830000)
 
     -- Changing draw order must not transfer the fastener or the glove pose to another mesh.
     look.dressSheer, look.coat, look.armwear, look.armEnd = 1, 6, 34, 3

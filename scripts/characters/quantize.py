@@ -62,17 +62,20 @@ def inside(repacker, item):
     return uv.min() >= 0 and uv.max() <= 1
 
 
-def quantize(library):
+def quantize(library, *, preserve_seams=False, morphs=("bust",)):
     repacker = Repacker(library)
     accessors = library.document["accessors"]
     jobs = {}
     for mesh in library.document["meshes"]:
         for part in mesh["primitives"]:
             attributes = part["attributes"]
-            jobs[attributes["WEIGHTS_0"]] = (shares, 5123)
-            if inside(repacker, accessors[attributes["TEXCOORD_0"]]):
+            if not preserve_seams:
+                jobs[attributes["WEIGHTS_0"]] = (shares, 5123)
+            if not preserve_seams and inside(repacker, accessors[attributes["TEXCOORD_0"]]):
                 jobs[attributes["TEXCOORD_0"]] = (corners, 5123)
-            for target in part.get("targets", ()):
+            for i, target in enumerate(part.get("targets", ())):
+                if preserve_seams and not mesh["extras"]["targetNames"][i].startswith(morphs):
+                    continue
                 jobs.update({index: (shorts, 5122) for index in target.values()
                              if accessors[index]["componentType"] == 5126})
     for index, item in enumerate(accessors):

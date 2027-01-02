@@ -55,8 +55,8 @@ class TorsoField {
         const float cover = opening > 0 ? fade(opening - 0.05f + deepen, opening + 0.02f + deepen, h) : 1;
         Offset move = ribs(p.x, h, p.z);
         if (sculpted >= 1.0f) {
-            if (cover < 1) move = move + sculptedDetail(p.x, h, p.z) * (1 - cover);
-            return move;
+            // Support and asymmetry travel through every layer. Only the visible fold ends at the neckline.
+            return move + sculptedDetail(p.x, h, p.z, 1 - cover);
         }
         if (cover > 0) move = move + plain(p.x, h, p.z) * cover;
         if (cover < 1) move = move + (taut > 0 ? spanned(p.x, h, p.z) : natural(p.x, h, p.z)) * (1 - cover);
@@ -195,7 +195,7 @@ class TorsoField {
     }
 
     // Per-side volume, cohesive lift, spacing and cleavage centred on the sculpted torsoBare bust lobe.
-    Offset sculptedDetail(float x, float h, float z) const {
+    Offset sculptedDetail(float x, float h, float z, float exposed) const {
         const float front = fade(-0.030f, -0.150f, z);
         if (front == 0) return {};
         const float a = std::abs(x), sideSign = x < 0 ? -1.0f : 1.0f;
@@ -229,7 +229,7 @@ class TorsoField {
                    0.004f * std::max(0.0f, g) * form;
         if (cleavage != 0 && a < apex) {
             const float inner = front * std::pow(1.0f - v2, 1.6f) * std::pow(1.0f - a / apex, 1.8f);
-            dz += 0.010f * cleavage * inner;
+            dz += 0.010f * cleavage * inner * exposed;
         }
         return {sideSign * shift, dy, dz};
     }

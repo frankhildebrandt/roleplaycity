@@ -36,7 +36,7 @@ inline double square(double x) {
 }
 struct Binding {
     Vec point;
-    std::array<Vec, 4> morph{};
+    std::array<Vec, 8> morph{};
     std::array<double, 16> weights{};
     Vec ease;
 };
@@ -83,9 +83,10 @@ struct Panels {
     void design(const Cut& cut);
     void fit(const Cut& cut);
     void turn(const Cut& cut);
-    void cups();
+    void cups(bool sculpted);
 };
 struct Block {
+    size_t morphs;
     std::array<unsigned char, 16> bones;
     Vec pelvis, shoulder, elbow, wrist;
     Panels base;

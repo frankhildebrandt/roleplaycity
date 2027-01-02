@@ -43,6 +43,7 @@ local function check(look, path)
         local trim = name == "streetLaceEyelets"
         assert((trim and look.top == 224 or name == "top" .. panel or look.top == 278 and name == "topCups278") and fit == shape and library == rigs[path])
         assert(targets.taut == Tops.taut[look.top])
+        assert(targets.sculpted == (look.body == 2 and 1 or nil))
         assert(file == Fabrics.texture and kind == 15 and color == (trim and 0xf3bd59 or Fabrics.palette[look.topColor]))
         parts[#parts + 1] = {mesh = library:part(name, targets, animated)}
         return parts[#parts]
