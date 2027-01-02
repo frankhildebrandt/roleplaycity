@@ -74,7 +74,7 @@ local function show(place)
         place("moewenhof_plattenspieler",p.u+s*0.64,p.v+0.07,0,1.02)
         place("speicher_traverse",p.u+s*3.6,29.4,0,3.9)
     end
-    place("speicher_laptop",p.u-1.23,p.v+0.08,15,1.02)
+    place("klint_laptop",p.u-1.23,p.v+0.08,15,1.02)
     place("ton_rack",p.u+3.4,35.75,180)
     place("speicher_case",p.u-3.6,35.75,0)
 end

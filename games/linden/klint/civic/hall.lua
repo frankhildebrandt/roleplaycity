@@ -148,13 +148,13 @@ local function council(b)
             local z = -4+i*2.12
             b:prop("polizei_besprechungstisch",x,z)
             b:prop("polizei_stuhl",x+side*1.1,z,-side*90)
-            b:prop("kcpd_report",x,z,side*90,0.764)
+            b:prop("klint_form",x,z,side*90,0.764)
         end
         for _,z in ipairs({-8,-2,7,12}) do F.lamp(b,x,z) end
         b:prop("krankenhaus_gruenpflanze",5+side*5,-13.6)
     end
     b:wall(5,0.56,0,1.1,1.12,0.63,F.oak)
-    b:prop("kcpd_report",5,0,0,1.122)
+    b:prop("klint_form",5,0,0,1.122)
     R.audience(b,5,6.4,5,6)
 end
 

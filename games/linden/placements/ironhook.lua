@@ -1,5 +1,5 @@
 local Furniture = require("games.linden.placements.polizei.moebel")
-local prints = require("games.linden.klint.prints")
+local Prints = require("games.linden.klint.prints")
 
 local function office(site)
     Furniture.desk(site,108.5,2.95,180,true)
@@ -55,7 +55,7 @@ end
 
 return function(objects)
     objects:place("ironhook_twin",{x=103,z=13140,yaw=-117})
-    local site=prints(objects):group({x=0,z=13056})
+    local site=Prints.police(objects):group({x=0,z=13056})
     require("games.linden.placements.ironhook_hall")(site)
     office(site)
     changing(site)

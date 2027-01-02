@@ -1,5 +1,5 @@
 local Furniture = require("games.linden.placements.polizei.moebel")
-local prints = require("games.linden.klint.prints")
+local Prints = require("games.linden.klint.prints")
 local C = require("games.linden.klint.salons.cellar")
 
 local function suite(group,s)
@@ -98,7 +98,7 @@ local function gallery(group)
 end
 
 local function group(layer,site,offset,y)
-    local level = setmetatable({height=function() return y end},{__index=prints(layer)})
+    local level = setmetatable({height=function() return y end},{__index=Prints.office(layer)})
     return level:group({x=site.origin.x,z=site.origin.z-offset})
 end
 
