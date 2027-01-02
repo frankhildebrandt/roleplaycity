@@ -52,18 +52,20 @@ float wallMoisture(float shade) {
 
 // Moss covers roofs and loose stone in clumps. On the concrete walls of a house it only lives in pores that stay damp.
 // Shelter keeps fresh rain off the old streaks without erasing them. Across town a wall is one even colour, where the
-// clouds of its tile would look like blotches as large as a storey.
+// clouds of its tile would look like blotches as large as a storey. Brick keeps more of them, in warm and sooty patches.
 void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color, inout Finish finish) {
     Face face = faceOf(finish.normal, bent);
     bool salt = tag == 0x3c;
     int layer = salt ? BRICK : tag - 0x30;
     Grain surface = material(layer, face, vec2(0.0));
-    surface.tone = mix(surface.tone, vec3(1.0), 0.85 * smoothstep(80.0, 240.0, dist));
+    float far = smoothstep(40.0, 160.0, dist);
+    surface.tone = mix(surface.tone, vec3(1.0), (layer == BRICK ? 0.50 : 0.85) * smoothstep(80.0, 240.0, dist));
     vec4 stain = noiseOn(face, 0.053);
     bool wall = face.up.y >= 0.94 && hasWallUV();
     float shade = clamp(0.48 - dot(finish.normal, vec3(0.16, 0.0, wall ? 0.37 : -0.37)), 0.0, 1.0);
     apply(surface, face, color, finish);
     color *= 1.0 + 0.24 * (stain.r - 0.5);
+    if (layer == BRICK) color *= 1.0 + far * (stain.g - 0.5) * vec3(0.34, 0.50, 0.56);
     float near = 1.0 - smoothstep(16.0, 79.0, dist);
     if (near <= 0.0) return;
     vec4 fleck = noiseOn(face, 0.69);

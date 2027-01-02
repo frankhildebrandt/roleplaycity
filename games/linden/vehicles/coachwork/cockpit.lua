@@ -5,7 +5,7 @@ local dark, soft, metal, screen = 0x12181b, 0x242c30, 0xb8c1be, 0x24414c
 local Cockpit = {}
 
 -- The dashboard from the windscreen over its edge and a band of wood down to the knees: Z, height and the colour up to
--- the next place.
+-- the next place. A model may give both lines beside this band a colour of their own.
 local function section(body)
     local s, spec = body.shape, body.spec
     local wood, leather, line = s.trim.wood, s.trim.leather, s.trim.line or metal

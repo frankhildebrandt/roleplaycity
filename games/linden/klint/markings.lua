@@ -2,8 +2,9 @@ local Roads = require("games.linden.klint.lanes.roads")
 local Paint = require("games.linden.scenery.traces.paint")
 local M = require("games.linden.scenery.materials")
 local Profile = require("games.linden.klint.lanes.profile")
+local Line = require("games.linden.klint.lanes.line")
 local Markings = {}
-local white,amber = M.chalk+0xbfb9a6,M.chalk+0xbf913b
+local white = Line.white.plain
 local min,max = math.min,math.max
 local half,first = Profile.road,Profile.lamp
 local full = {{first,48}}
@@ -45,6 +46,14 @@ function Markings.crossing(k,s,t,controlled)
     if controlled and s~=t then Paint.sheet(k,Profile.stop*s,0.041,3.69*t,0.36,6.82,white) end
 end
 
+-- The strip may end earlier on the side of the centreline, where it meets its twin.
+local function line(k,s,t,a,b,v,paint,inner)
+    if s<0 then a,b=b,a end
+    local low,high = -(inner or Line.rim),Line.rim
+    if t<0 then low,high=-high,-low end
+    Line.draw(k,a*s,b*s,0.04,v*t,paint,"avenue",low,high)
+end
+
 -- Two lanes run in each direction between the centre line and the edge line at the kerb.
 function Markings.draw(k,s,t,cuts,arcade,spans,controlled)
     if spans[1] and spans[1][1]==first and spans[1][2]>=Profile.stop+0.4 then
@@ -53,14 +62,14 @@ function Markings.draw(k,s,t,cuts,arcade,spans,controlled)
     for _,span in ipairs(spans) do
         local lo,hi = max(Profile.stop+0.9,span[1]),span[2]
         if not arcade and hi-lo>0.5 then
-            Paint.sheet(k,(lo+hi)*s/2,0.04,0.156*t,hi-lo,0.105,amber)
+            line(k,s,t,lo,hi,0.156,Line.yellow,0.156)
         end
         for _,cut in ipairs(cuts or full) do
             local a,b = max(lo,cut[1]),min(hi,cut[2])
-            if b-a>0.5 then Paint.sheet(k,(a+b)*s/2,0.04,(half-0.41)*t,b-a,0.094,white) end
+            if b-a>0.5 then line(k,s,t,a,b,half-0.41,Line.white) end
             if k.detail<2 and not arcade then
                 for u=17,41,8 do
-                    if u-1.95>=a and u+1.95<=b then Paint.sheet(k,u*s,0.04,3.65*t,3.9,0.09,white) end
+                    if u-1.95>=a and u+1.95<=b then line(k,s,t,u-1.95,u+1.95,3.65,Line.white) end
                 end
             end
         end

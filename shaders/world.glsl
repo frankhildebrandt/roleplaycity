@@ -261,9 +261,8 @@ void main() {
         // Keep the bond continuous across the different slopes of adjoining terrain triangles.
         coat(tagged(0x17) ? CONCRETE : BRICK, n.y > 0.72, base, finish);
         paving = 1.0;
-    } else if (tagged(0x1f)) {
-        float intact = smoothstep(0.30, 0.52, noiseOn(level, 0.83).r);
-        base = mix(vec3(0.34), base, 1.0 - close * (1.0 - intact));
+    } else if (tagged(0x1f) && !isLine()) {
+        markings(base, finish);
         paving = 1.0;
     } else if (tagged(WOOL) || tagged(VELVET)) {
         Woven cloth = woven(tag(), base, n, v);
@@ -275,7 +274,7 @@ void main() {
     vec3 facet = tagged(CARD) ? finish.normal : normalize(normal);
     vec2 around = surroundings(facet);
     float rainExposure = 1.0 - around.y;
-    bool road = tagged(0x10) || tagged(0x14);
+    bool road = tagged(0x10) || tagged(0x14) || isLine();
     if (road) {
         float wet = weather.w * (1.0 - cold()) * rainExposure;
         if (!submerged() && n.y > 0.72) reliefWater = wet;
@@ -352,6 +351,9 @@ void main() {
         vec3 rail = framed ? linear(joinery) : metalSash;
         vec3 wood = rgb * rail / base, glowing = lit ? roomLight() * night * (1.0 - amount) : vec3(0.0);
         vec2 askew = vec2(0.0);
+        vec3 front = 0.55 * sunLight * visible * incidence;
+        float shine = 0.20;
+        bool street = false;
         if (furnished) {
             Pane pane = paneHere(panePixel);
             if (framed) {
@@ -362,11 +364,13 @@ void main() {
             vec3 light = roomDaylight(n, open, visible), bulb = roomBulb(room, lit, night);
             vec3 inside = roomFromAfar(room, pane, 0.30 * light, 5.0 * glowing);
             if (amount > 0.0) inside = mix(inside, interior(room, pane, 0.42 * light, bulb), amount);
-            rgb = dressed(room, pane, inside, 0.8 * light + 0.52 * amount * bulb + glowing);
+            rgb = dressed(room, pane, inside, front + 0.8 * light + 0.52 * amount * bulb + glowing);
             glowing = vec3(0.0);
-            askew = 0.05 * (1.0 - 0.9 * smoothstep(60.0, 240.0, dist)) * (fract(room.seed * vec2(31.7, 53.9)) - 0.5);
-        }
-        rgb = paneColor(rgb, n, askew, v, open, visible) + glowing;
+            askew = askewOf(room, pane, dist);
+            shine = shineOf(room, pane);
+            street = room.assigned;
+        } else rgb = distantBlinds(rgb, front + 0.8 * roomDaylight(n, open, visible), dist);
+        rgb = paneColor(rgb, n, askew, shine, street, v, open, visible) + glowing;
         rgb = mix(wood, rgb, glass);
         soft = mix(soft * rail / base, soft, glass);
         diffuse = mix(rail, diffuse * (1.0 - amount), glass);

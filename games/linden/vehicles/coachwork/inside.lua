@@ -20,10 +20,11 @@ local function bulkhead(s)
 end
 
 -- The shelf behind the bench or the cover of a load bay reaches back to the foot of the rear
--- window and closes the slit below it. Under an engine it lies deeper.
+-- window and closes the slit below it. Under an engine it lies deeper, or as high as its "shelf" above large wheels.
 local function shelf(body)
     local s, hull, rows = body.shape, body.hull, {}
-    local y, z, count = s.engine and s.engine.floor or s.belt - 0.03, bulkhead(s) - 0.025, body:steps(8, 3)
+    local y = s.engine and (s.engine.shelf or s.engine.floor) or s.belt - 0.03
+    local z, count = bulkhead(s) - 0.025, body:steps(8, 3)
     local from = s.cabin.cowl + s.cabin.post
     local start = 2 + (z-from) / (hull.heel-from)
     for i = 0, count do
@@ -82,14 +83,18 @@ local function pillar(body)
     end
 end
 
--- The floor panel stays inside the sills, also below a narrow waist.
+-- The floor panel stays inside the sills, also below a narrow waist. It reaches no deeper than the "belly" of a low car.
 function Inside.floor(body)
     local s, g, floor = body.shape, body.g, Inside.ground(body.spec)
     local wide = math.min(s.width - 0.085, body.hull:wall(0, s.low)[1] - 0.03)
     local sill = 2*(body.spec.axle - s.arch.radius) - 0.03
     local tail = s.stern and s.stern.diffuser.from or -s.front - 0.14
-    g:box(0, floor + 0.021, (s.front + 0.14 + tail)/2, 0.94, 0.11, tail - s.front - 0.14, dark)
-    g:box(0, floor, 0, 2*wide, 0.05, sill, dark)
+    local function plate(top, thick, z, width, length)
+        local high = math.min(thick, top - (s.belly or -1))
+        g:box(0, top - high/2, z, width, high, length, dark)
+    end
+    plate(floor + 0.076, 0.11, (s.front + 0.14 + tail)/2, 0.94, tail - s.front - 0.14)
+    plate(floor + 0.025, 0.05, 0, 2*wide, sill)
 end
 
 function Inside.build(body)
