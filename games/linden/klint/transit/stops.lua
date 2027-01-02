@@ -74,9 +74,9 @@ local function shelter(k,y,p)
     end
     k:bevel(1.996,1.45,-0.876,1.25,1.84,0.13,iron,0.023)
     k:box(0,2.826,0.19,3.63,0.044,0.26,0x18fff0cd)
-    for x=-2,2,4 do k:rod(x,2.29,-0.96,x,2.83,0.66,0.044,steel) end
+    for x=-2.7,2.7,5.4 do k:rod(x,2.29,-0.96,x,2.83,0.66,0.044,steel) end
     Seating.bench(k:at(-0.56,y,-0.397,180),true)
-    k:box(0,y+0.018,1.24,5.71,0.02,0.207,M.chalk+0xbd8f3d)
+    k:box(0,y+0.017,1.24,5.71,0.03,0.207,M.chalk+0xbd8f3d)
     if k.detail > 0 then return end
     for i=-4,4 do k:box(i*0.65,3.034,0,0.042,0.041,2.19,steel) end
     scuffs(k,y,p)

@@ -23,7 +23,7 @@ local function edge(k)
     k:box(3.88,0.046,0,0.24,0.14,38,curb)
     Paint.sheet(k,3.52,0.116,0,0.37,38,yellow)
     Paint.sheet(k,3.18,0.116,0,0.072,38,line)
-    Paint.sheet(k,2.41,0.116,4,1.49,0.12,yellow)
+    Paint.sheet(k,2.395,0.116,4,1.46,0.12,yellow)
     Paint.sheet(k,4.27,0.039,6,0.13,13.4,yellow)
     Paint.sheet(k,5.71,0.039,6,2.96,0.14,yellow)
     if k.detail > 1 then return end
