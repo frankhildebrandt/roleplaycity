@@ -109,6 +109,14 @@ target_link_libraries(geometry-stamp-test PRIVATE rpc-runtime raylib)
 add_test(NAME geometry-stamp COMMAND geometry-stamp-test)
 set_tests_properties(geometry-stamp PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 
+find_package(Threads REQUIRED)
+# Walk the island without a window and list the faces that flicker or cut each other, see docs/ueberlappungen.md.
+add_executable(overlap-scan tests/overlaps/main.cpp tests/overlaps/scan.cpp native/graphics/geometry.cpp
+    native/graphics/head_field.cpp native/graphics/plants.cpp native/graphics/layers.cpp)
+target_link_libraries(overlap-scan PRIVATE rpc-runtime raylib Threads::Threads)
+add_test(NAME overlap-scan COMMAND overlap-scan check)
+set_tests_properties(overlap-scan PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+
 add_executable(glazing-test tests/glazing.cpp)
 target_compile_features(glazing-test PRIVATE cxx_std_20)
 target_include_directories(glazing-test PRIVATE native)
@@ -168,7 +176,6 @@ target_compile_features(rpc-cloth PUBLIC cxx_std_20)
 if(NOT MSVC)
     target_compile_options(rpc-cloth PRIVATE -ffp-contract=off)
 endif()
-find_package(Threads REQUIRED)
 target_link_libraries(rpc-cloth PRIVATE raylib rpc-runtime Threads::Threads)
 
 add_executable(body-lod-test tests/body_lod.cpp native/graphics/body_lod.cpp native/graphics/outfit_lod.cpp
