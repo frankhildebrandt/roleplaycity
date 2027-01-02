@@ -76,7 +76,7 @@ function Front.draw(k,p)
     k:box(0,3.415,0.027,14.06,0.95,0.54,color)
     if p.id=="ninth" then
         k:box(8.43,3.415,0.027,2.8,0.95,0.54,color)
-        k:box(8.43,3,0.311,2.8,0.039,0.047,p.brand.ink)
+        k:box(8.425,3,0.311,2.79,0.039,0.047,p.brand.ink)
     end
     k:box(0,2.79,0,2.42,0.274,0.26,iron)
     k:box(0,0.018,0.67,2.42,0.032,1.64,iron)
