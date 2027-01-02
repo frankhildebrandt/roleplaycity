@@ -4,6 +4,7 @@ local Interest = require("engine.interest")
 
 local game = {visibility = 84, capacity = 128, layout = {size = 32, extent = 250}}
 local sim = {game = game, interest = Interest.new(32), count = 3, world = {}, players = {}}
+sim.present = sim.players
 function sim.world:openDoorsNear(p, radius, visit)
     if p.x < 0 and not self.closed then visit(10) end
 end

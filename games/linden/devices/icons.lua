@@ -231,6 +231,15 @@ function shapes.note(c)
     for y = -7, 5, 4 do rect(-6, y, y < 5 and 12 or 7, 1.8, 0.8, 0x50000000) end
 end
 
+-- A house with an open door.
+function shapes.house(c)
+    line(-13, -1, 0, -12, 3.4, c)
+    line(0, -12, 13, -1, 3.4, c)
+    rect(-9, -2, 5, 14, 1, c)
+    rect(4, -2, 5, 14, 1, c)
+    rect(-9, -4, 18, 4.5, 1, c)
+end
+
 function shapes.folder(c)
     rect(-13, -10, 12, 8, 2, c)
     rect(-13, -7, 26, 18, 2.5, c)

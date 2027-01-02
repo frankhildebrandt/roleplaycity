@@ -70,7 +70,7 @@ function Client:connect()
     end
     if self.loading then self.loading:show("Mit dem Server verbinden") end
     if self.sound then self.sound:reset() end
-    if self.hud.reset then self.hud:reset() end
+    if self.hud and self.hud.reset then self.hud:reset() end
     self.voice:close()
     if self.gestures then self.gestures:close() end
     self.session = Session.new(self.game, self.config)
@@ -124,7 +124,7 @@ end
 function Client:follow(inbox)
     if self.inbox == inbox then return end
     self.inbox = inbox
-    if self.hud.reset then self.hud:reset() end
+    if self.hud and self.hud.reset then self.hud:reset() end
     if self.gestures then self.gestures:close() end
 end
 

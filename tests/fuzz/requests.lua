@@ -36,6 +36,8 @@ local services = {
     jobs people {word}|jobs find {word}|jobs log {small} {number}|jobs set {word} {small} {small}|jobs rank {small} {word}
     jobs doors {small}|jobs cars {small}|jobs pool|jobs take {small}|jobs back|jobs bay {small}|cars fetch  {word}|cars park  {word}
     cars lend {number} {word}|cars recall {number} {word}|deal offer {number} {cents} {word}|deal cancel|deal decline
+    homes lend {number}|homes recall {number}|homes quit|homes admit {small}
+    homes decline {small}|econ view cupboard|econ {rev} home {cents} rent {word}|econ {rev} home {cents} extend
     errand look|errand take kcpd|errand take {word}|errand deliver|errand back]],
     [[direct view|direct run weather storm {small} {small}|direct run clock {small} {small} {small}|direct run notice near 50 {small} {word}	{word}
     direct run notice all 0 {small} {word}	{word}|direct run role 30 {look} {word}|direct stop role|direct stop weather|direct stop clock

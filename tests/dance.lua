@@ -13,6 +13,7 @@ local world = {grid = {edge = 25000}, blocked = function() return false end, inc
 -- Send a view to a second player. The native audience uses deltas, plain LuaJIT sends full rows.
 local viewer = Game.spawn(2, "Jo")
 local view = {tick = 0, game = Game, world = world, count = 2, players = {[2] = viewer}, interest = {}}
+view.present = view.players
 local previous, history
 function view.interest:near(player, radius, send)
     send(view.players[1])

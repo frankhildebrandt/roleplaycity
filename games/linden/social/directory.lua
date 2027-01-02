@@ -36,11 +36,13 @@ local function free(self)
     return number
 end
 
--- A new figure after a reset gets a new number. Its predecessor's number and contacts are deleted.
+-- A new figure after a reset gets a new number. Its predecessor's number and contacts are deleted. The database would
+-- delete all of its firearms along with the number, so those in a bag or a cupboard are released first.
 local function retire(self, figure)
     local old = self.figures[figure]
     if not old then return end
     self.figures[figure], self.numbers[old.number] = nil, nil
+    self:write("UPDATE firearms SET owner = NULL WHERE owner = $1 AND bag <> ''", old.number)
     self:write("DELETE FROM phones WHERE number = $1", old.number)
     return old.number
 end

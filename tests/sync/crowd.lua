@@ -9,6 +9,7 @@ local speeds = {1.55, 3.25, 5.8, 7.6}
 function Crowd.new(group)
     local sim = {game = Game, players = {}, count = Game.capacity, tick = 0, input = Simulation.input,
                  interest = Interest.new(Game.layout.size), world = {}, group = group}
+    sim.present = sim.players
     for id = 1, sim.count do
         local p = Game.spawn(id, ("Visitor%09d"):format(id))
         p.snapshots = Snapshots.new()

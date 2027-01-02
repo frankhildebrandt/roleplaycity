@@ -4,6 +4,7 @@ local game = {capacity = 128, visibility = 84, layout = {size = 32, extent = 250
 function game.state.encode(value) return value end
 function game.state.decode(value) return value end
 local sim = {game = game, count = 2, interest = Interest.new(32), world = {}, players = {}, tick = 0}
+sim.present = sim.players
 function sim.world:openDoorsNear() end
 local function spawn(id)
     local p = {id = id, name = "Guest" .. id, x = 0, z = 0, yaw = 0, speed = 0, state = "init"}

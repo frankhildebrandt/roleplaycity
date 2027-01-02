@@ -3,6 +3,9 @@ local Needs = require("games.linden.economy.needs")
 local Protocol = require("engine.protocol")
 local Scene = require("tests.gamemaster.scene")
 local Signal = require("tests.signal")
+local Spot = require("games.linden.tenancy.spot")
+local Stock = require("games.linden.klint.homes.stock")
+local Storeys = require("games.linden.klint.homes.storeys")
 -- A hidden game master sees and hears a place without leaving a trace there.
 local s = Scene.new()
 local sim, world = s.sim, s.sim.world
@@ -81,6 +84,24 @@ end
 stand(2, automatic, 1.4)
 for _ = 1, 90 do sim:input(other, {x = -automatic.sin, z = -automatic.cos}) sim:step() end
 assert(world.open[automatic.id] or side(other, automatic) < 0, "The same door opens for everybody else")
+
+-- So does the entrance of a rented flat, which opens to nobody without a key.
+Stock.all()
+local unit = Stock.units["slate-mason-2/3b"]
+world.leases:sign("Ida:0", unit, math.floor(clock.unix()))
+world.leases:lock(world.leases:of("Ida:0"), true)
+for _, door in ipairs(Storeys.get(world.objects, unit.building, unit.level).doors) do
+    if door.unit == unit and door.closer then
+        local outside = door.swing > 0 and -1 or 1
+        stand(1, door, 1 * outside)
+        for _ = 1, 90 do
+            sim:input(me, {x = -door.sin * outside, z = -door.cos * outside})
+            sim:step()
+        end
+        assert(Spot.inside(me) == unit and not world.open[door.id], "The flat stays shut")
+    end
+end
+me.state.floor = 0
 
 -- Walls hold, and somebody else may stand or walk in the same spot.
 stand(1, manual, 1.4)

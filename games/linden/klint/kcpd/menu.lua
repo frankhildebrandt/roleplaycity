@@ -8,8 +8,11 @@ local hints = {}
 
 function hints.computer() return "F    ·    Dienstcomputer" end
 
-function hints.lock(world,door)
-    return world.open[door.lockId] and "F    ·    Aufschließen" or "F    ·    Abschließen"
+-- The lock of a flat is part of its contract and not of the picture.
+function hints.lock(world,door,inbox)
+    local locked = world.open[door.lockId]
+    if door.unit then locked = inbox.homes.city[door.unit.id]=="locked" end
+    return locked and "F    ·    Aufschließen" or "F    ·    Abschließen"
 end
 
 function hints.speaker(world,desk)
@@ -19,7 +22,7 @@ end
 
 function Menu.prompt(view,fonts)
     local deed,thing = Handle.at(view)
-    local text = hints[deed] and hints[deed](view.world,thing) or Lift.inside(view.me) and "E    ·    Etage wählen"
+    local text = hints[deed] and hints[deed](view.world,thing,view.inbox) or Lift.inside(view.me) and "E    ·    Etage wählen"
     if not text then return end
     local w,h = window.size()
     local width = math.max(250,fonts.bold:width(text,16,0)+36)
