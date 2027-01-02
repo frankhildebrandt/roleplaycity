@@ -1,11 +1,15 @@
 local Plan = require("games.linden.klint.homes.plan")
+local Profile = require("games.linden.klint.lanes.profile")
+local Walk = require("games.linden.klint.sidewalk")
 local Aprons = {}
 
 -- The sunken flats of a block stand behind a paved strip: a wide one along the back, two narrow ones at the gables.
+-- The narrow ones continue the pavement on its level and reach its edge 12 cm in front of the walls.
 function Aprons.block(b)
     if not b.storeys[b.top].below then return {} end
-    local list = {{x=0,z=-b.d/2-2.1,w=b.w+7.9,d=4.2,top=0.015}}
-    for side=-1,1,2 do list[#list+1] = {x=side*(b.w/2+1.975),z=0,w=3.95,d=b.d,top=0.015} end
+    local top,lap = Walk.slope(Profile.wall)-b.y,0.12
+    local list = {{x=0,z=-b.d/2-2.1,w=b.w+7.9,d=4.2,top=top}}
+    for side=-1,1,2 do list[#list+1] = {x=side*(b.w/2+1.975),z=lap/2,w=3.95,d=b.d+lap,top=top} end
     return list
 end
 
