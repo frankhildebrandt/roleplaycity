@@ -1,5 +1,6 @@
 -- What people do with a home: ring the changes on doors, lift, railings, leases and furniture.
 local Game = require("games.linden")
+local Access = require("games.linden.klint.homes.access")
 local Kinds = require("games.linden.klint.homes.kinds")
 local Layouts = require("games.linden.klint.homes.layouts")
 local Leases = require("games.linden.klint.homes.leases")
@@ -49,17 +50,21 @@ local function closer(unit)
     assert(not world.open[door.id] and view:blocked(door.x,door.z,radius),unit.id.." stays open")
 end
 
--- Without a lease everybody may enter. With one only the tenant, key holders and visitors may.
+-- Without a contract everybody may enter. A locked flat only lets the tenant, key holders and visitors in, but everybody out.
 local function lease(unit)
     local door = doorOf(unit)
     local p = before(door)
     world.leases = Leases.new()
-    local contract = Leases.grant(world.leases,unit,"tenant")
+    local contract = world.leases:sign("tenant:0",unit,0)
     assert(not Doors.toggle(world,p,{p},door,radius),"A stranger opened "..unit.id)
-    contract.visitors[p.profile or p.name] = true
+    contract.guests[p] = true
     assert(Doors.toggle(world,p,{p},door,radius),"A visitor stands outside "..unit.id)
-    Leases.revoke(world.leases,unit)
-    assert(Leases.allowed(world.leases,p,unit))
+    world.open[door.id],contract.guests[p] = nil,nil
+    p.x,p.z = 2*door.x-p.x,2*door.z-p.z
+    assert(Access.allowed(world,p,door),"Nobody gets out of "..unit.id)
+    p.x,p.z = 2*door.x-p.x,2*door.z-p.z
+    world.leases:finish(contract)
+    assert(Access.allowed(world,p,door))
     world.leases,world.open[door.id] = nil,nil
     pass(4,{})
 end

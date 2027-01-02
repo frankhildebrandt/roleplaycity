@@ -84,6 +84,7 @@ Auf der ersten Seite liegen die vier wichtigsten Apps, auf dem Tablet sechs. Das
 | Berth | Zeigt deine [eigenen und geliehenen Autos](autos.md#eigenes-auto) mit Kennzeichen und Standort sowie alle [Parkplätze](autos.md#parken-bei-berth) der Insel, auch auf der Karte. Geparkte Autos gegen Gebühr [überführen](autos.md#überführung). Nach dem [Abschleppen](autos.md#abschlepphof) Grund und Gebühr sehen. Schlüssel an Kontakte in der Nähe geben und zurückholen. Einen eigenen Wagen [verkaufen oder verschenken](autos.md#an-andere-spieler-verkaufen). |
 | Packet Row | [E-Mails](#e-mail-mit-packet-row) schreiben und lesen, auch an Figuren, die gerade nicht da sind. |
 | AirShare | [Nummer und Profilname](#handyprofil-und-airshare) mit einer Person in der Nähe tauschen. |
+| Wohnen | Freie [Wohnungen in Klint](klint-wohnen.md#wohnung-mieten) finden, vor Ort mieten und verlängern. Schlüssel geben und zurückholen, Besuch an der Tür einlassen. Zeigt auch, wo deine Sachen nach dem Ende eines Vertrags liegen. |
 | Nash Lens | Kamera. Steckt das Telefon ein und öffnet den Fotomodus wie **F6**. |
 | Novak Time | Wecker nach der Inselzeit, Timer und Stoppuhr. Alle drei laufen weiter, wenn das Telefon in der Tasche steckt. |
 | Mistcast | Himmel über zehn Orten jetzt und bei dir in fünf Minuten. Grundlage sind dieselben Wolkenzellen wie [draußen](wetter.md). Ein Schauer, der erst noch entsteht, fehlt in der Aussicht. |

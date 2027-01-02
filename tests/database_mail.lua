@@ -114,7 +114,7 @@ return function(connect)
     -- A new figure has nothing of the old mailbox, and nobody can take over the address.
     s.cut("Mira")
     local service = s.server.sim.service
-    service:join({id = 9, name = "Mira", resetUsed = true, state = {}, managed = false})
+    service:join({id = 9, name = "Mira", resetUsed = true, state = {}, x = 0, z = 0, managed = false})
     s.stop()
     assert(count("mails WHERE owner = " .. owner) == 0 and count("mail_blocks") == 0 and count("mails WHERE address = 'moewe'") == 5)
     s = run(connect)

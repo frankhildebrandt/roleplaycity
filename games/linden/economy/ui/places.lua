@@ -48,6 +48,10 @@ local function collect(ui)
     add({kind = "place", key = "pocket", name = Luggage.pocket.name})
     for slot = 1, #Luggage.places do add(worn(e, slot)) end
     if ui.here == "motel" and e.locker then add({kind = "place", key = "locker", name = Luggage.locker.name}) end
+    if ui.cupboard then
+        local open = e.ground and e.ground.id == "cupboard" and e.ground.key
+        add({kind = "ground", key = open or "cupboard", name = Luggage.cupboard.name})
+    end
     add({kind = "floor", name = "Boden"})
     for i = 1, math.min(nearby, #ui.near) do
         local spot = ui.near[i].spot
@@ -80,7 +84,7 @@ local function draw(ui, l, r, focus, source)
         icon(r.id, r.x+r.h*.55, r.cy, r.h*.82)
         x = r.x+r.h*1.1
     end
-    local filled = r.id or r.kind == "place"
+    local filled = r.id or r.key
     local name = r.count and r.count > 1 and r.count .. " × " .. r.name or r.name
     if r.place and r.w > 150 then
         label(fonts.body, r.place, right, r.cy, size-2, soft, (right-x)*.42, "right")

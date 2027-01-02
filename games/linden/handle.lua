@@ -1,7 +1,7 @@
 -- What F does right here. The key and every hint on the screen ask this one place. The first match wins: stop the work or
--- the first aid that is going on, get out of the car, hand a parcel to its recipient, operate something of the own job, let go of a stretcher, help somebody
--- hurt, pick up the bag in front, get into a car, and in the end pick up or put down a thing. Without a free hand the car
--- comes before the bag.
+-- the first aid that is going on, get out of the car, hand a parcel to its recipient, operate something of the own job, let
+-- go of a stretcher, help somebody hurt, pick up the bag in front, lock the own flat, get into a car, and in the end pick up
+-- or put down a thing. Without a free hand the flat and the car come before the bag.
 local Hands = require("games.linden.jobs.hands")
 local Numbers = require("games.linden.aid.litter.numbers")
 local Reach = require("games.linden.aid.reach")
@@ -21,12 +21,14 @@ function Handle.at(view)
     local goal = inbox and inbox.errands and inbox.errands:at(world, me)
     if goal then return "deliver", goal end
     local deed, thing = Hands.at(world, me, inbox)
-    if deed then return deed, thing end
+    local flat = deed == "lock" and thing.unit
+    if deed and not flat then return deed, thing end
     if Numbers.pushing(state) then return "take" end
     local patient = view.players and Reach.find(world, me, view.players)
     if patient then return "aid", patient end
     local item, room = front(world, me, inbox)
     if room then return "lift", item, room end
+    if flat then return deed, thing end
     if world.vehicles and world.vehicles:nearest(me) then return "ride" end
     if item then return "lift", item, room end
     return "take"

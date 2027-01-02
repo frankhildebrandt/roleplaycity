@@ -56,7 +56,8 @@ local function destinations(ui, r)
         end
     end
     if ui.here == "motel" then container(e.locker, Luggage.locker.name) end
-    container(e.ground, e.ground and Goods[e.ground.id].name .. " am Boden")
+    local good = e.ground and Goods[e.ground.id]
+    container(e.ground, good and good.name .. " am Boden" or Luggage.cupboard.name)
     return list
 end
 

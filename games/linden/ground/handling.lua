@@ -4,7 +4,7 @@ local Codec = require("games.linden.economy.codec")
 local Moves = require("games.linden.economy.moves")
 local Stream = require("games.linden.ground.stream")
 local place = require("games.linden.ground.spot")
--- Opening, filling, laying down and picking up bags that lie in the world.
+-- Opening, filling, laying down and picking up bags that lie in the world. The cupboard of a flat opens like one of them.
 local Handling = {}
 
 -- Nobody puts anything down in the water or from the air.
@@ -28,9 +28,10 @@ end
 
 -- The open bag of a player. It closes by itself once it is out of reach.
 function Handling.opened(exchange, player)
-    local entry = player.opened and exchange.ground:reach(exchange.sim.world, player, player.opened)
-    if not entry then player.opened = nil end
-    return entry
+    local world, key = exchange.sim.world, player.opened
+    local entry = key and (exchange.ground:reach(world, player, key) or exchange.tenancy.cupboards:reach(world, player, key))
+    player.opened = entry and entry.bag.key
+    return entry or nil
 end
 
 function Handling.describe(exchange, player)
@@ -54,6 +55,14 @@ end
 -- Book a draft together with a bag on the ground. Only then the numbers of the weapons follow.
 local function book(exchange, player, draft, entries, key, spot, bag)
     local failure = exchange.ground:book(player, draft, key, spot, bag)
+    if not failure then exchange.police.firearms:hand(player, entries, bag) end
+    return failure
+end
+
+-- The same for what changed inside of an open bag or cupboard.
+local function exchanged(exchange, player, draft, entries, entry, bag)
+    if entry.spot then return book(exchange, player, draft, entries, bag.key, entry.spot, bag) end
+    local failure = exchange.tenancy:store(player, draft, entry, bag)
     if not failure then exchange.police.firearms:hand(player, entries, bag) end
     return failure
 end
@@ -82,7 +91,7 @@ function Handling.settle(exchange, player, draft, entry, revision, commit, arms)
         return
     end
     if revision ~= tostring(entry.revision) then return "changed" end
-    local failure = book(exchange, player, draft, arms, bag.key, entry.spot, bag)
+    local failure = exchanged(exchange, player, draft, arms, entry, bag)
     if not failure then tell(exchange, player, bag.key) end
     return failure
 end

@@ -1,9 +1,11 @@
 local Bags = require("games.linden.economy.bags")
 local Goods = require("games.linden.economy.goods")
+local Luggage = require("games.linden.economy.luggage")
 local Space = require("games.linden.economy.space")
 local symbols = require("games.linden.symbols")
 -- Containers as text: two symbols for the slot, two for the article, then one for the units. A bag writes its name and
--- its own content in brackets instead. Slots and articles have room for 4096 entries each.
+-- its own content in brackets instead. Slots and articles have room for 4096 entries each. The cupboard of a flat is no
+-- article and takes the free number zero, which only counts for the outermost container.
 local Codec = {}
 local floor = math.floor
 
@@ -28,7 +30,8 @@ function Codec.content(bag)
 end
 
 function Codec.encode(thing)
-    local index = pair(Goods[thing.id].index)
+    local good = Goods[thing.id]
+    local index = pair(good and good.index or 0)
     if not thing.slots then return index .. symbols[thing.count] end
     return index .. "(" .. thing.key .. "," .. Codec.content(thing) .. ")"
 end
@@ -47,9 +50,10 @@ local function content(code, at, bag)
     end
 end
 
-function thing(code, at)
+function thing(code, at, outermost)
     local index, start = code:match("^([%w_%-][%w_%-])()", at)
-    local good = index and Goods[number(index:byte(1, 2))]
+    index = index and number(index:byte(1, 2))
+    local good = Goods[index] or outermost and index == 0 and Luggage.cupboard
     if not good then return end
     if not good.rank then
         local count = symbols.index[code:byte(start)]
@@ -69,7 +73,7 @@ function Codec.fill(id, code)
 end
 
 function Codec.decode(code)
-    local found, last = thing(code, 1)
+    local found, last = thing(code, 1, true)
     if found and last == #code + 1 and not (found.slots and Bags.fault(found)) then return found end
 end
 
