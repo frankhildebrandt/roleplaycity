@@ -1,7 +1,7 @@
 -- Usage: check3d taschenwelt [bilder|zeit]. Bags on the ground, people with bags, and what both cost per frame.
 local Appearance = require("games.linden.gear.appearance")
 local Scenes = require("tests.render_scenes")
-local kinds = {"pack", "suitcase", "briefcase", "sports", "shopping", "holster", "food"}
+local kinds = {"pack", "suitcase", "briefcase", "sports", "shopping", "holster", "food", "parcel"}
 local quay = {x = 2, z = 12, yaw = 4.83, pitch = 0.10, hour = 12, sky = "sun"}
 local sin, cos = math.sin, math.cos
 

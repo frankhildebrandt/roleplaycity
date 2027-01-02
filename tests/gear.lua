@@ -13,7 +13,7 @@ local Slots = require("games.linden.gear.slots")
 local State = require("games.linden.state")
 local Straps = require("games.linden.gear.straps")
 local Weapons = require("games.linden.combat.weapons")
-local kinds = {"pack", "suitcase", "briefcase", "sports", "shopping", "holster", "food"}
+local kinds = {"pack", "suitcase", "briefcase", "sports", "shopping", "holster", "food", "parcel"}
 
 local function exists(path)
     local file = io.open(path, "rb")

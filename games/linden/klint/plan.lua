@@ -65,7 +65,7 @@ local beach = require("games.linden.klint.beach.site")
 add(Plan.leisure, beach)
 add(Plan.leisure, require("games.linden.klint.tides.site"))
 
-stop(Plan.districts, "klintfield", "Ironhook Field", "Öffentlicher Vorplatz am Terminal", 84, 13045, math.pi)
+stop(Plan.districts, "klintfield", "Ironhook Field", "Vorplatz am Terminal · Pakete austragen", 84, 13045, math.pi)
 
 stop(Plan.districts, "klintcentral", "Klint Central", "ZOB am Ravenmere Park", 264, 12049)
 stop(Plan.districts, "klintdepot", "Eastbank Depot", "Busbetriebshof in Spindle Yard", 1032, 12088, math.pi)

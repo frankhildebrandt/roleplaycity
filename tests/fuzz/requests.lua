@@ -35,7 +35,8 @@ local services = {
     jobs list|jobs job {small}|jobs create {rev} {word}|jobs rename {small} {rev} {small} {word}|jobs drop {small} {rev}
     jobs people {word}|jobs find {word}|jobs log {small} {number}|jobs set {word} {small} {small}|jobs rank {small} {word}
     jobs doors {small}|jobs cars {small}|jobs pool|jobs take {small}|jobs back|jobs bay {small}|cars fetch  {word}|cars park  {word}
-    cars lend {number} {word}|cars recall {number} {word}|deal offer {number} {cents} {word}|deal cancel|deal decline]],
+    cars lend {number} {word}|cars recall {number} {word}|deal offer {number} {cents} {word}|deal cancel|deal decline
+    errand look|errand take kcpd|errand take {word}|errand deliver|errand back]],
 }
 
 -- One list for each area, so that a long one does not crowd out the others.

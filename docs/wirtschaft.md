@@ -9,7 +9,8 @@
 1. Gehe vom Start am Lindenkai durch die grüne Café-Tür an die Kasse. Drücke **E**. Es öffnet sich **Vor Ort**. Ziehe ein Croissant in den Einkaufskorb, wähle **Zur Kasse**, prüfe die Summe und bezahle mit Spielgeld.
 2. Unter **Taschen** siehst du die gekauften Waren und deinen ersten Proviant, ein Käsebrot und ein Mineralwasser. Öffne per Rechtsklick das Menü zum Essen oder Trinken. Ist der entsprechende Bedarf bereits gedeckt, behältst du den Artikel.
 3. Schließe das Inventar. Über **M → Gebäude** erreichst du die weiteren Verkaufsstellen. Gehe jeweils vom Ankunftspunkt ins Gebäude. Außerhalb der Reichweite zeigt **Vor Ort** die Standorte und ihr Angebot.
-4. Bei **Korn & Koje** bekommst du Rucksack und Einkaufstüte. An der Rezeption des **Motels Strandläufer** kannst du einen Fachschlüssel kaufen. Öffne dort unter **Schlüssel** dein Fach oder wechsle direkt zu **Taschen**. Ziehe Artikel oder ganze Taschen zwischen dir und dem Fach hin und her.
+4. Ohne Job verdienst du auf Klint Geld, indem du [Pakete austrägst](auslieferung.md). Das Brett steht vor dem Terminal von Ironhook Field.
+5. Bei **Korn & Koje** bekommst du Rucksack und Einkaufstüte. An der Rezeption des **Motels Strandläufer** kannst du einen Fachschlüssel kaufen. Öffne dort unter **Schlüssel** dein Fach oder wechsle direkt zu **Taschen**. Ziehe Artikel oder ganze Taschen zwischen dir und dem Fach hin und her.
 
 ## Einkaufen
 
@@ -51,6 +52,7 @@ Links im Reiter **Taschen** steht alles, was etwas aufnehmen kann: die Hosentasc
 | Einkaufstüte | 6 × 4 | 24 | 10 kg | 40 g | 3 × 4 | Hand | Alles, Lebensmitteltüte und Holster | 0,30 € |
 | Lebensmitteltüte | 4 × 3 | 12 | 4 kg | 30 g | 2 × 3 | Hand | Essen und Getränke | 0,15 € |
 | Waffenholster | 2 × 2 | 4 | 2 kg | 250 g | 2 × 2 | Hüfte oder Hand | Pistole und Arbeitsmesser | 45 € |
+| [Paket](auslieferung.md) | | | | 4 kg | 6 × 4 | Hand | Zugeklebt | Kein Verkauf |
 | Schließfach | 16 × 8 | 128 | 96 kg | | | Motel Strandläufer | Alles, alle Taschen | 15 € |
 
 - **Verschachteln:** Eine Tasche passt nur in eine größere. Rucksack, Koffer und Sporttasche gelten als gleich groß und nehmen einander nicht auf. Alle drei passen ins Schließfach. Das Gewicht des Inhalts zählt nach außen mit. Höchstens vier Taschen stecken so ineinander, zum Beispiel ein Holster in einer Einkaufstüte in einer Aktentasche im Rucksack.

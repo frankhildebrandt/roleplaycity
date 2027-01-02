@@ -10,14 +10,17 @@ local Reach = require("games.linden.ground.reach")
 local Ground = {patience = 60}
 Ground.__index = Ground
 
-function Ground.new(sessions)
-    return setmetatable({sessions = sessions, cells = {}, versions = {}, unreadable = {}}, Ground)
+-- "sift" drops what has become void from the entries of a square and returns whether anything was. It runs whenever a square
+-- is read, so the record on the disk may stay as it is until the next booking there.
+function Ground.new(sessions, sift)
+    return setmetatable({sessions = sessions, sift = sift, cells = {}, versions = {}, unreadable = {}}, Ground)
 end
 
 local function load(self, name)
     local data, err
     if self.sessions then data, err = self.sessions.store:read(name) end
     local entries = not err and (data and Cells.decode(data) or not data and {})
+    if entries and self.sift then self.sift(entries) end
     if entries then return entries end
     if not self.unreadable[name] then io.stderr:write("Could not load the bags of a square\n") end
     self.unreadable[name] = clock.now() + Ground.patience
@@ -32,6 +35,13 @@ end
 -- Counts how often a bag has appeared, moved or vanished in a square.
 function Ground:version(name)
     return self.versions[name] or 0
+end
+
+-- Sift all squares that are in memory again.
+function Ground:tidy()
+    for name, cell in pairs(self.cells) do
+        if self.sift and self.sift(cell) then self.versions[name] = self:version(name) + 1 end
+    end
 end
 
 -- Visit the readable squares that touch a circle, with the distance of each.

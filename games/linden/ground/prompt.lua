@@ -24,7 +24,8 @@ return function(view, fonts)
     if not item or deed == "ride" then return end
     local text = keys(view, deed, room)
     if text == "" then return end
-    text = Goods[item.spot.id].name .. text
+    local goal = inbox.errands and inbox.errands.known[item.key]
+    text = Goods[item.spot.id].name .. (goal and " für " .. goal.name or "") .. text
     local w, h = window.size()
     local width = math.min(w - 24, fonts.bold:width(text, 15, 0) + 36)
     overlay.rect((w - width)/2, h - 112, width, 38, 10, 0xee142127)
