@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Masonry = require("games.linden.klint.houses.masonry")
+local Units = require("games.linden.klint.houses.units")
 local tenement = require("games.linden.klint.houses.residential.tenement")
 local estate = require("games.linden.klint.houses.residential.estate")
 local Residential = {}
@@ -77,13 +78,12 @@ local function laundry(k, x, y, z, seed)
     end
 end
 
--- Choose a sash without boards or an air conditioner, using the key from levels.lua.
+-- Choose a sash without boards or an air conditioner.
 local function clearFloor(b, f, floor)
     local column = f.x < 0 and 1 or math.floor(2*f.half/f.gap+0.5)
     for i = 0, f.floors-1 do
         local row = (floor+i)%f.floors
-        local key = b.seed+(row+1)*83+column*3+math.floor(f.z-0.12)
-        if key%7 ~= 0 and key%9 ~= 0 then return row end
+        if not Units.at(b,row+1,column,f.z-0.12) then return row end
     end
 end
 

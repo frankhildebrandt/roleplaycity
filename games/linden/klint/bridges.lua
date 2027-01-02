@@ -4,6 +4,7 @@ local Markings = require("games.linden.klint.markings")
 local Paint = require("games.linden.scenery.traces.paint")
 local M = require("games.linden.scenery.materials")
 local Truss = require("games.linden.klint.truss")
+local Aged = require("games.linden.klint.expressway.retaining.paint")
 local half = require("games.linden.klint.lanes.profile").road
 local Bridges = {}
 local iron, rust, curb = M.iron+0x303736, M.iron+0x643e32, M.concrete+0x655f57
@@ -74,7 +75,10 @@ local function height(x, kind)
     return 35-1.04*(math.abs(x)-48)
 end
 
+-- Painters never finish a bridge. Each panel keeps the shade of the year it was last reached.
 local function span(k, b, x, z, color)
+    local shade = math.floor(Aged.chance(b.x+math.floor(x/8),b.z+z,50)*4)
+    color = color+shade*0x080907
     if b.kind == "truss" then return Truss.panel(k,x,z,color) end
     local a, c = height(x,b.kind), height(x+4,b.kind)
     k:rod(x,a,z, x+4,c,z, b.kind == "cable" and 0.24 or 0.51,color,6)

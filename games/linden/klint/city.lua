@@ -14,6 +14,7 @@ local Plan = require("games.linden.klint.plan")
 local Park = require("games.linden.klint.park")
 local Walk = require("games.linden.klint.sidewalk")
 local Addresses = require("games.linden.klint.houses.addresses")
+local Flanks = require("games.linden.klint.houses.flanks")
 local Houses = require("games.linden.klint.houses")
 local Blades = require("games.linden.klint.houses.blades")
 local Furniture = require("games.linden.klint.furniture")
@@ -184,6 +185,7 @@ local function district(cell)
         build(cell, start, w, seed, shop)
     end
     for _,b in ipairs(cell.houses) do finish(cell,b) end
+    Flanks.assign(cell)
     if not cell.rebuilt then
         Furniture.populate(cell)
     elseif cell.grit then

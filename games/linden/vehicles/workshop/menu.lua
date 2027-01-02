@@ -28,11 +28,11 @@ local function palette(self, l, fonts, key, value)
     button(l, fonts, split(rows[9],1,2), choice(key,0), "Werksfarbe", value == 0)
     Sheet.turn(self, l, fonts, split(rows[9],2,2))
     local label = key == "trim" and "Felgen und Folie" or Names.field(key)
-    Panel.label(fonts.bold, label .. "  ·  " .. Names.choice(key,value), l.x, rows[10].cy, size, paper, l.size)
+    Panel.label(fonts.bold, label .. "  ·  " .. Names.choice(key, value, self.source.spec), l.x, rows[10].cy, size, paper, l.size)
 end
 
 local function catalogue(self, l, fonts, key, value)
-    local list = Names.list(key)
+    local list = Names.list(key, self.source.spec)
     local columns = #list > 10 and 2 or 1
     for i, label in ipairs(list) do
         local r = split(l.rows[math.ceil(i/columns)], (i-1)%columns+1, columns)
@@ -60,7 +60,7 @@ end
 local function parts(self, l, fonts, fields, fit)
     local size, row = l.small and 13 or 16, 1
     for _, key in ipairs(fields) do
-        local value, list, r = fit[key], Names.list(key), l.rows[row]
+        local value, list, r = fit[key], Names.list(key, self.source.spec), l.rows[row]
         local price = Parts[key][value+1].price
         local text = Names.effect(key, value)
         if price then text = (text == "" and "" or text .. "  ·  ") .. Money.format(price) end
@@ -115,7 +115,7 @@ local function review(self, l, fonts, fit)
         local r = split(l.rows[1], math.ceil(i/lines), columns)
         local y = top + ((i-1)%lines + 0.5)*height
         Panel.label(fonts.body, Names.field(key), r.x, y, size, soft, r.w*0.4)
-        Panel.label(fonts.bold, Names.choice(key,fit[key]), r.x+r.w-6, y, size, paper, r.w*0.55, "right")
+        Panel.label(fonts.bold, Names.choice(key, fit[key], self.source.spec), r.x+r.w-6, y, size, paper, r.w*0.55, "right")
     end
     Panel.label(fonts.bold, "Richtpreis der Teile", l.x, l.rows[10].cy, size, soft, l.size * 0.6)
     Panel.label(fonts.bold, Money.format(self:price()), l.x + l.size, l.rows[10].cy, size + 2, mint, l.size * 0.38, "right")
