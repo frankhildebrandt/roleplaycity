@@ -1,3 +1,4 @@
+local Boxes = require("games.linden.tenancy.boxes")
 local Gamepad = require("games.linden.gamepad")
 local Input = require("tests.gamemaster.input")
 local Menu = require("games.linden.gamemaster.menu")
@@ -286,12 +287,24 @@ ui:letter("Q")
 assert(ui.menu.tab == running)
 Gamepad.used = used
 
--- Hiding starts and ends in the first tab. A hint without the menu reminds of it.
+-- Hiding starts and ends in the first tab. A hint without the menu reminds of it, and no other one offers a key that does
+-- nothing now.
+local home = {x = view.me.x, z = view.me.z}
+local function offered()
+    view.me.x, view.me.z = Boxes.point(Boxes[1].units[1], 0, 1)
+    ui:step()
+    local shown = ui:shows("Freie Garage")
+    view.me.x, view.me.z = home.x, home.z
+    return shown
+end
+ui:key(key.f5)
+assert(offered())
+open()
 ui:key(key.space)
 assert(f.sim.players[1].hidden and ui:shows("Ausgelöst.") and ui:shows("Unsichtbar"))
 ui:key(key.f5)
 ui:step()
-assert(ui:shows("Niemand sieht oder hört dich"))
+assert(ui:shows("Niemand sieht oder hört dich") and not offered())
 ui.hud:launch("phone", view)
 assert(not ui.hud.device and view.inbox.police:current() == "Unsichtbar geht das nicht.")
 open()

@@ -3,6 +3,7 @@ local Bags = require("games.linden.economy.bags")
 local Codec = require("games.linden.economy.codec")
 local Moves = require("games.linden.economy.moves")
 local Stream = require("games.linden.ground.stream")
+local Cupboard = require("games.linden.tenancy.cupboard")
 local place = require("games.linden.ground.spot")
 -- Opening, filling, laying down and picking up bags that lie in the world. The cupboard of a flat opens like one of them.
 local Handling = {}
@@ -67,11 +68,13 @@ local function exchanged(exchange, player, draft, entries, entry, bag)
     return failure
 end
 
--- Let a draft reach into the open bag. Returns that bag and the registered weapons in both.
+-- Let a draft reach into the open bag. Returns that bag and the registered weapons in both. The City Hall only hands
+-- things out, so its stores are sealed.
 function Handling.attach(exchange, player, draft)
     local entry = Handling.opened(exchange, player)
     if not entry then return end
     draft.ground = Bags.copy(entry.bag)
+    draft.ground.sealed = not entry.spot and Cupboard.collects(player)
     return entry, registered(exchange, player, draft, draft.ground)
 end
 

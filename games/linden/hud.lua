@@ -172,7 +172,8 @@ local function connecting(fonts, view)
     center(fonts.body, view.retry and "Enter zum erneuten Verbinden" or view.address, h/2 + 9, 18)
 end
 
--- What the keys do at this place. While somebody dances, the bar of the dance mode takes this room.
+-- What the keys do at this place. While somebody dances, the bar of the dance mode takes this room. Somebody hidden can
+-- still travel, but touches nothing.
 local function prompts(self, view, edge, shortcut)
     local admin = view.inbox and view.inbox.admin
     if view.me and view.me.state and view.me.state.car then
@@ -193,13 +194,14 @@ local function prompts(self, view, edge, shortcut)
         require("games.linden.tattoos.prompt")(view, self.fonts)
         require("games.linden.klint.motors.highside.hoist_prompt")(view, self.fonts)
     end
+    if view.inbox and Direction.hidden(view.inbox) then return end
     local rental = require("games.linden.klint.rental.prompt")(view, self.fonts)
         or require("games.linden.ownership.prompt")(view, self.fonts)
         or require("games.linden.errands.prompt").draw(view, self.fonts)
     local assistance = not rental and require("games.linden.aid.prompt").draw(view, self.fonts)
     local bag = not (rental or assistance) and require("games.linden.ground.prompt")(view, self.fonts)
     local vehicle = not (assistance or bag) and require("games.linden.vehicles.prompt")(view, self.fonts)
-    local home = not (rental or assistance or bag or vehicle) and require("games.linden.tenancy.prompt")(view, self.fonts)
+    local home = not (rental or assistance or bag) and require("games.linden.tenancy.prompt")(view, self.fonts)
     if view.canShop and not (self.peekBox or shortcut or rental or assistance or vehicle or bag or home) then
         if not require("games.linden.economy.prompt")(view, self.fonts) then
             require("games.linden.doors.prompt")(view, self.fonts)

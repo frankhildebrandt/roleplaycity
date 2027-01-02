@@ -2,6 +2,8 @@ local Game = require("games.linden")
 local Scene = require("engine.client.scene")
 local style = setmetatable({}, {__index = require("games.linden.client")})
 local world = require("engine.world").new(Game.layout)
+-- Nobody rents a garage here, so all of them stand open.
+require("games.linden.tenancy.boxes").each(function(unit) world.open[unit.door] = true end)
 world.vehicles = require("games.linden.vehicles").new(world)
 local output = arg[3] or "build/gardens"
 assert(os.ensureDirectory(output))

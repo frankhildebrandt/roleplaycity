@@ -130,7 +130,7 @@ function Scene:update(player, actors, time, warmup, defer)
         self.objects:update(point, not warmup)
     end
     if self.toppled then self.toppled:update(self.world, self.tiles, player, time) end
-    if self.machines then self.machines:update(self.world, point, time, self.lod or 1) end
+    if self.machines then self.machines:update(self.world, point, time, self.lod or 1, self.tiles) end
     if not defer then self:stream(point, warmup) end
     if self.still then
         self.still.ready = self.still.ready or #self.tiles.queue == 0 and not (self.horizon and self.horizon.required)

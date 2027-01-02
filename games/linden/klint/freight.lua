@@ -18,10 +18,24 @@ local function stack(site, cell, x, z, height)
     site.stacks[#site.stacks+1] = {x=x, z=z, count=height}
 end
 
+-- Visit the containers of the two stacking lots, the northern one is row zero. Nothing moves them between two updates,
+-- because people rent some of them by their place.
+function Freight.stacks(row, visit)
+    for _, x in ipairs({-14,-6,9}) do
+        for j = -4, 4 do
+            local height = (j*7+x*3+row*2)%5
+            if height > 0 then visit(x,j*3.86,height,j) end
+        end
+    end
+end
+
+-- The middle of a lot lies towards the lane that both of them share.
+function Freight.middle(row) return 11904+48*row+(row%2 == 0 and 4.5 or -4.5) end
+
 -- Keep the central truck lane and all four street approaches clear.
 function Freight.populate(cell)
     local row = (cell.z-11904)/48
-    local site = {x=cell.x,y=0,z=cell.z+(row%2 == 0 and 4.5 or -4.5),yaw=0,stacks={}}
+    local site = {x=cell.x,y=0,z=Freight.middle(row),yaw=0,stacks={}}
     cell.freight = site
     if row < 2 then
         if cell.x == -336 then
@@ -29,12 +43,7 @@ function Freight.populate(cell)
             site.crane = row == 0 and 32 or 27
             for i = 0, 2 do stack(site,cell,0,(12+i*2.68)*(1-2*row),1+i%2) end
         else
-            for _, x in ipairs({-14,-6,9}) do
-                for j = -4, 4 do
-                    local height = (j*7+x*3+row*2)%5
-                    if height > 0 then stack(site,cell,x,j*3.86,height) end
-                end
-            end
+            Freight.stacks(row,function(x,z,height) stack(site,cell,x,z,height) end)
         end
     else
         site.plant = cell.x == -336 and Salvage or Refinery

@@ -1,6 +1,7 @@
 -- Every place that keeps private cars: the dealers hand over what they sold, the car parks of Berth also take
--- cars in. Towed cars wait at Hookline Recovery.
+-- cars in. Towed cars wait at Hookline Recovery. A rented garage keeps the cars behind its door and has no counter.
 local Actions = require("games.linden.economy.actions")
+local Boxes = require("games.linden.tenancy.boxes")
 local Dealers = require("games.linden.ownership.dealers")
 local Lots = require("games.linden.berth.lots")
 local Impound = require("games.linden.ownership.impound")
@@ -14,6 +15,10 @@ for _, list in ipairs(lists) do
         Garages[place.id] = place
     end
 end
+
+Boxes.each(function(unit)
+    Garages[unit.id] = {id = unit.id, name = unit.name, place = "Lindenholm", x = unit.x, z = unit.z, bays = {unit.bay}}
+end)
 
 -- The dealer or the car park at whose counter or machine somebody stands.
 function Garages.at(player)

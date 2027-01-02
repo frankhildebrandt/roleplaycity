@@ -70,7 +70,9 @@ local function returns(unit, d, side)
         end
         seen[i] = {x = p.x, z = p.z}
     end
-    world.leases:finish(world.leases:of("Somebody:0"))
+    local lease = world.leases:of("Somebody:0", unit.id)
+    world.leases:finish(lease)
+    world.leases:forget(lease)
 end
 
 local count = 0

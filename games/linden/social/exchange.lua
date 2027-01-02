@@ -34,8 +34,9 @@ local Gamemaster = require("games.linden.gamemaster.service")
 local Errands = require("games.linden.errands.service")
 local Parcels = require("games.linden.errands.parcels")
 local Sale = require("games.linden.ownership.sale")
-local Till = require("games.linden.business.till")
+local Shelter = require("games.linden.ownership.shelter")
 local Tenancy = require("games.linden.tenancy.service")
+local Till = require("games.linden.business.till")
 local City = require("games.linden.treasury.city")
 local Treasury = require("games.linden.treasury.service")
 local Creations = require("games.linden.creations.service")
@@ -529,7 +530,7 @@ function Exchange:update()
         self.jobs:update()
         self.cast:update()
         self.gamemaster:update()
-        if self.sim.world.deeds then Ownership.update(self) Sale.update(self) end
+        if self.sim.world.deeds then Ownership.update(self) Sale.update(self) Shelter.update(self) end
         if self.tenancy then self.tenancy:update() end
         if self.errands then self.errands:update() end
         if self.treasury then self.treasury:update() end

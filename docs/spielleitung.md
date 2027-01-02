@@ -36,6 +36,7 @@ Der Gast besitzt nichts:
 - Er kann kein Geld und keine Gegenstände annehmen, weitergeben, kaufen oder aufheben. Betriebe können ihm keine Rechnung schreiben.
 - Er bekommt keine Schlüssel für Autos oder Wohnungen, keinen Job, kein Gehalt, keine Tattoos und keine anderen Teamrechte. Hunger und Durst ruhen.
 - Er bekommt keine Pakete von Bulkhead Freight und keine Angebote für Autos. Für [Pakete](auslieferung.md), die deine eigene Figur gerade austrägt, läuft die Frist weiter. Ihre offenen [Rechnungen und Löhne](betriebe.md#rechnungen) siehst du erst wieder nach der Rolle.
+- Er hat keine deiner Schlüssel. Beginnt die Rolle hinter deinem geschlossenen [Garagentor](lager.md#garage), kann er es wie jeder Besuch nur von innen öffnen.
 - Er kann nicht sterben und bekommt kein [Permadeath-Flag](charaktertod.md).
 - Seine Kontakte, Nachrichten und Mails siehst du nur während der Rolle. Sie gehören zu ihr und sind beim nächsten Mal wieder da, auch wenn jemand anderes aus der Spielleitung sie spielt.
 
@@ -45,7 +46,7 @@ Vor dem Start muss deine Figur frei stehen. Der Server lehnt ab, wenn sie verlet
 
 Mit **Unsichtbar werden** im Reiter **Läuft** gehst du Meldungen und Regelverstößen nach, ohne das Spiel zu stören. Niemand sieht, hört oder berührt deine Figur, auch nicht andere aus der Spielleitung. Du siehst und hörst alles um dich herum wie sonst. Ein Hinweis am oberen Rand erinnert dich daran.
 
-- Du gehst durch Türen, Fahrzeuge und Leute hindurch. Geschlossene und verschlossene Türen bleiben zu, automatische Türen und der Scanner am Flughafen reagieren nicht. Wände halten dich auf.
+- Du gehst durch Türen, Fahrzeuge und Leute hindurch. Geschlossene und verschlossene Türen bleiben zu, automatische Türen und der Scanner am Flughafen reagieren nicht. Das Tor einer [Garage](lager.md#garage) schließt auch dann, wenn du darin stehst. Wände halten dich auf.
 - Karte, Bus, Aufzug und Fähre funktionieren. Alles andere ruht: Du kannst nichts öffnen, aufheben, anziehen oder benutzen. Telefon, Tablet und Computer bleiben zu. Wer dich anruft, hört das Besetztzeichen. Auch das Adminmenü ruht, bis auf die Seiten [Wirtschaft](geldkreislauf.md) und [Gegenstände](gegenstaende.md). Ein Stück ausgeben kannst du dort erst wieder, wenn du sichtbar bist.
 - Die Werkzeuge der Spielleitung funktionieren weiter.
 

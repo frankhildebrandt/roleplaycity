@@ -122,6 +122,7 @@ Am petrolfarbenen Automaten des Platzes zeigt **E** alle deine Autos. **Holen** 
 | Klint | 22 Terminal Avenue und Belmont Drive | 12 und 8 |
 
 - **App:** **Berth** zeigt unter **Wagen**, wo deine Autos stehen, und unter **Parkplätze** alle Plätze der Insel nach Entfernung. Ein Tipp auf den Platz öffnet die Karte.
+- **Eigene Garage:** Auf Lindenholm kannst du [eine Garage mieten](lager.md#garage) und den Wagen hinter dem Tor abstellen.
 - **Neustart:** Autos, die auf der Straße standen, warten danach in der zuletzt benutzten Garage.
 - **Verlassene Wagen:** Sind alle Buchten auf Straßenhöhe belegt, kommen eigene Autos in die Garage dieses Platzes, wenn niemand mit Schlüssel in der Nähe ist. Das gilt auch für die Übergabeplätze der Händler.
 

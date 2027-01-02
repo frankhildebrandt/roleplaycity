@@ -9,7 +9,7 @@ local sim, world = s.sim, s.sim.world
 Stock.all()
 local unit = Stock.units["slate-mason-2/3b"]
 world.leases:sign("Test:0", unit, math.floor(clock.unix()))
-world.leases:lock(world.leases:of("Test:0"), true)
+world.leases:lock(world.leases:of("Test:0", unit.id), true)
 for _, door in ipairs(Storeys.get(world.objects, unit.building, unit.level).doors) do
     if door.unit == unit and door.closer then
         local inside = door.swing > 0 and 1 or -1
@@ -32,7 +32,7 @@ s:direct("stop role", "ended")
 assert(not s:player(1).guest and there(), "The own figure does not come back in front of the door")
 
 -- Somebody else may rent the flat during the role. Then the own figure comes back in front of the door.
-local lease = world.leases:of("Test:0")
+local lease = world.leases:of("Test:0", unit.id)
 world.leases:finish(lease)
 world.leases:forget(lease)
 s:direct(role, "started")

@@ -18,7 +18,8 @@ local pages = {"bags", "wallet", "keys", "locality"}
 
 function Inventory.new(editor, bag)
     local self = setmetatable({
-        editor = editor, request = bag and "view " .. bag or "view", wanted = bag, cart = {}, near = {}, container = "pocket",
+        editor = editor, request = bag and "view " .. bag or "view", wanted = bag, cart = {}, near = {}, shelves = {},
+        container = "pocket",
     }, Inventory)
     self:select(1)
     return self

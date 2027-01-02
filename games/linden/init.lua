@@ -188,6 +188,9 @@ local function use(world, player, players)
         local granted = Clearance.grant(world, player, players)
         if granted ~= nil then return granted end
     end
+    local tenancy = world.exchange and world.exchange.tenancy
+    local moved = tenancy and tenancy:shutter(player, (Game.litter(world, player)))
+    if moved ~= nil then return moved end
     local verb, target = Game.interaction(world, player, players)
     if not verb or state.cuffs and not Restraint.reaches(state, verb, world.vehicles:guarded(player)) then return false end
     if verb == "ferry" then return travel(world, player, players, Atlas.targets[target]) end

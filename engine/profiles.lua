@@ -113,10 +113,20 @@ function Profiles:keep(name, label, data)
     return not torn(copy, data) or publish(path, data)
 end
 
--- Put a record away under a label. After that the name is free again. Without a record nothing happens.
+local function exists(path)
+    local file, _, code = io.open(path, "rb")
+    if file then file:close() end
+    return file ~= nil or code ~= 2
+end
+
+-- Put a record away under a label. After that the name is free again. Without a record nothing happens. What already has
+-- this label stays, and the next record gets a number.
 function Profiles:archive(name, label)
     local path = self:path(name)
-    return path ~= nil and self:recover() and os.rename(path, path .. "." .. label) == true
+    if not path or not self:recover() then return false end
+    local target, number = path .. "." .. label, 1
+    while exists(target) and number < 100 do number, target = number + 1, ("%s.%s-%d"):format(path, label, number + 1) end
+    return not exists(target) and os.rename(path, target) == true
 end
 
 function Profiles:write(name, data)

@@ -18,7 +18,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "drivetrain",
                 "grime", "brittle", "parked_cycles", "cycle_stands",
                 "wipers",
-                "blinkers", "car_keys", "errands", "creations", "ownership", "car_sale", "tenancy", "tenancy_flats", "berth", "transfer", "impound",
+                "blinkers", "car_keys", "errands", "creations", "ownership", "car_sale", "tenancy", "tenancy_flats", "storage", "berth", "transfer", "impound",
                 "roles",
                 "kaje",
                 "revier_details",

@@ -1,4 +1,5 @@
 -- Where somebody is in terms of flats. Both ends ask the same plans, so no storey has to be built for it.
+local Boxes = require("games.linden.tenancy.boxes")
 local Kinds = require("games.linden.klint.homes.kinds")
 local Plan = require("games.linden.klint.homes.plan")
 local Stock = require("games.linden.klint.homes.stock")
@@ -18,9 +19,10 @@ function Spot.inside(player)
     if space and space.unit then return space.unit, Kinds[space.kind].outdoor == true end
 end
 
--- The contract of the flat somebody is in.
+-- The contract of the flat or the garage somebody is in.
 function Spot.lease(world, player)
-    local unit = Spot.inside(player)
+    local box, within = Boxes.near(player)
+    local unit = within and box or Spot.inside(player)
     return unit and world.leases.units[unit.id]
 end
 

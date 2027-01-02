@@ -89,7 +89,7 @@ assert(world.open[automatic.id] or side(other, automatic) < 0, "The same door op
 Stock.all()
 local unit = Stock.units["slate-mason-2/3b"]
 world.leases:sign("Ida:0", unit, math.floor(clock.unix()))
-world.leases:lock(world.leases:of("Ida:0"), true)
+world.leases:lock(world.leases:of("Ida:0", unit.id), true)
 for _, door in ipairs(Storeys.get(world.objects, unit.building, unit.level).doors) do
     if door.unit == unit and door.closer then
         local outside = door.swing > 0 and -1 or 1

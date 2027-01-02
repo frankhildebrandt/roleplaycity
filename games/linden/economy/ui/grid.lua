@@ -37,7 +37,8 @@ local function fields(ui, l, x, width, height)
     local dx = math.min((width+gap)/kind.columns, dy*1.25)
     dy = math.min(dy, dx*1.3)
     local group = {
-        bag = bag, kind = kind, columns = kind.columns, rows = kind.rows, gap = gap, dx = dx, dy = dy, cells = {},
+        bag = bag, name = bag.id == "cupboard" and ui.shelf and ui.shelf.name or kind.name,
+        kind = kind, columns = kind.columns, rows = kind.rows, gap = gap, dx = dx, dy = dy, cells = {},
         x = x + (width-kind.columns*dx+gap)/2, y = top, captionX = x, captionY = l.main.y+head*.42, width = width,
     }
     local map = Space.map(bag)
