@@ -108,6 +108,7 @@ Der Lindenkai 4 trägt das Blatt vorerst nur auf der Nabe.
 | Riffwerft | Kapp | Heller Seestern mit orangem Kern | #e0601f | #f4efe2 | Grotesk |
 | Boddengut | 72, 72 R | Frachter mit zwei Ladeblöcken | #2b83a6 | #f3b24a | Grotesk |
 | Dünensprung | 86 | Sicheldüne mit Sonne | #07828a | #f1a536 | Grotesk |
+| [Tordalk](#tordalk-sportwagen-aus-dem-westhafen) | Säbler, Sterntaucher, Skua | Gestutzter Schnabel mit heller Querlinie | #14181c | #f4f2ec | Grotesk, kursiv |
 
 Der Koffer des Boddengut 72 zeigt weiter den Frachter vor der Sonne und den Namen der Spedition. Fahrräder, Roller
 und Motorräder tragen kein Zeichen eines Autoherstellers.
@@ -127,9 +128,9 @@ Der Test vergleicht alle Umrisse auf 24 mal 24 Feldern. Zwei Zeichen dürfen hö
 Vergleiche ein neues Zeichen außerdem mit den Logos echter Autohersteller. Rauten, Doppelwinkel, Flügel, Ringe,
 Sterne mit Zacken und Schilde mit Tier sind dort vergeben.
 
-### Tordalk, Entwurf einer Sportwagenmarke
+### Tordalk, Sportwagen aus dem Westhafen
 
-Tordalk baut Sportwagen. Marke und Zeichen sind vorbereitet, im Spiel gibt es noch keinen Wagen.
+Tordalk baut Sportwagen. Halcyon Motors in Klint verkauft Säbler, Sterntaucher und Skua. Die Lumme ist erst geplant.
 
 Der Tordalk brütet an der Steilküste und jagt tief unter Wasser mit kräftigen Flügelschlägen. Zwei Bootsbauer vom
 Westhafen haben die Firma nach ihm benannt. Sie hatten Rennboote gebaut, bis der Hafen die Rennen verbot, und setzten
@@ -324,6 +325,22 @@ das Hausschild mit Mondsichel und Segel aus dem Westhafen.
 | Side B | 20 East Cut Avenue, Hinterhof | Schallplatte mit Tonarm | #292039 | #e79772 | Grotesk |
 | Blue Hour | 5 Crown Street, Hotelbar | Sonne über zwei Wellen | #162d4d | #efc678 | Antiqua |
 
+Das Tonstudio [**Foghorn Sound**](../games/linden/klint/homes/studio/foghorn) in Crown Point
+trägt seinen Namen einmal, auf dem kupfergrünen Vordach. Das Nebelhorn mit drei Schallbögen sitzt ohne
+Namen auf der Ziegelwand über den zugemauerten Fenstern der Aufnahmeräume. Dunkles Holz, Kupferlampen und
+Stoffbahnen in Ochsenblut, Ocker und Moos führen die Hausfarben bis in die Regie. Die drei leeren Läden im
+Erdgeschoss tragen nur „For lease“.
+
+Das Tonstudio [**Dredgeline**](../games/linden/klint/homes/studio/dredgeline) in Ashbank sitzt neben und über
+Malik Foods. Der Name steht einmal auf der Stahlkante des Eingangs. Die Baggerschaufel hängt ohne Namen an
+den blinden Feldern des Videostudios. Ein Wandbild in Koralle, Seegrün, Sand und Tinte zieht sich an der
+Kreuzung zwischen den Betonstützen entlang. Dieselben Farbbänder kehren im Empfang und im Aufnahmeraum wieder.
+
+| Betrieb | Adresse | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- | --- |
+| Foghorn Sound | 10 Ravenmere Drive | Nebelhorn mit drei Schallbögen | #6a9a86 | #f6e6c4 | Antiqua |
+| Dredgeline | 26 East Cut Avenue | Baggerschaufel am Seil | #22313a | #e06a4e | Grotesk |
+
 Der Ausrüster **Thornvane** in 17 Chain Street verkauft Werkzeug, Sportgerät und
 [Waffen](waffen.md). Sein Signet ist ein Windpfeil auf einem Ständer. Er sitzt links auf der Blende
 und an der Messervitrine. Schläger und Brechstangen tragen zwei schmale Ringe in Ocker und Creme.
@@ -411,6 +428,10 @@ Die [16 Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marken.
 In den Wartehallen und am ZOB wechseln sich Hochformate von Signal, Morrow’s,
 Langford, Vega und den acht Modemarken ab. Mercer Marine, Cutler & Pike, Thornvane und Tansy Drugs nutzen Querformate auf beleuchteten
 [Dachträgern und Wandflächen](../games/linden/klint/transit/boards.lua).
+
+Fünf Seitenwände von Fabriken und Lagerhäusern tragen verblasste [gemalte Reklame](../games/linden/klint/houses/industrial/murals.lua)
+für Mercer Marine, Holt Structural Steel, Kent Foundry, Benton Press und Union Grocery. Die Farbe mischt sich mit dem
+Ziegel darunter.
 
 Auf sechs Bauzäunen sitzen acht [Plakate](../games/linden/placements/klint_ads.lua)
 zwischen den Pfosten. Unter dem Crosscut Expressway wirbt Signal Records neben

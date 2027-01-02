@@ -2,13 +2,14 @@ local Curb = {}
 local min = math.min
 local Grime = require("games.linden.klint.grime")
 local M = require("games.linden.scenery.materials")
+local Line = require("games.linden.klint.lanes.line")
 local face, bevel = M.concrete+0x9a9587, M.concrete+0xd7d0bc
 local walk, joint = M.flags+0x79776f, M.concrete+0x474640
 local gutter = M.asphalt+0x282b2c
 local granite = M.palette(M.concrete,{0xb7b2a1,0xc0baac,0xb1aa9b,0xbab5a8})
 
 -- The strip is wound from the gutter to the back of the pavement, facing the road and sky.
-local function strip(k,a,b,l,h,r,t,color)
+local function strip(k,a,b,l,h,r,t,color,second)
     local ax,az = a.x-k.ox,a.z-k.oz
     local bx,bz = b.x-k.ox,b.z-k.oz
     local u,v = ax+a.nx*l,az+a.nz*l
@@ -19,7 +20,7 @@ local function strip(k,a,b,l,h,r,t,color)
     local top,endHeight = 0.041+t*a.h,0.041+t*b.h
     if r==1.5 and a.crossing then top,endHeight=0.172,0.172 end
     k:tri(u,left,v, m,top,n, p,endHeight,q,color)
-    k:tri(u,left,v, p,endHeight,q, x,right,z,color)
+    k:tri(u,left,v, p,endHeight,q, x,right,z,second or color)
 end
 
 local function along(a,b,t)
@@ -77,7 +78,7 @@ function Curb.draw(k,p)
     strip(k,a,b,0,0,0,0.116,face)
     Curb.top(k,a,b)
     if p.stripe or not p.corner and not a.crossing and not b.crossing and a.h==1 and b.h==1 then
-        strip(k,a,b,-0.264,0.017,-0.176,0.017,M.chalk+0xb7b4a4)
+        strip(k,a,b,-0.4,0.017,-0.16,0.017,Line.tints(k,Line.white,"street",-0.18,0.06))
     end
     if k.detail<2 then strip(k,a,b,-0.157,0.015,0,0.015,gutter) end
     if k.detail==0 then Grime.lane(k,p) end

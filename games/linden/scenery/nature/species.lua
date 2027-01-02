@@ -3,18 +3,21 @@ local sin, cos, abs = math.sin, math.cos, math.abs
 
 -- Variants occupy disjoint ranges within each of the two collision classes.
 -- The crown is widest at the belly, a share of the way from its base to the top.
+-- The limbs of a vase all rise from the fork and spread towards the top. Leaves tell how dense the crown is.
 local function family(kind, count, forms)
-    Species.forms[kind] = {}
-    for i, form in ipairs(forms) do
-        form.kind, form.first, form.count = kind, (i - 1) * count, count
+    local all = Species.forms[kind] or {}
+    Species.forms[kind] = all
+    for _, form in ipairs(forms) do
+        form.kind, form.first, form.count = kind, all[0] and #all + 1 or 0, count
+        form.vase, form.leaves = form.vase or 0, form.leaves or 1
         Species[form.name] = form
-        for j = form.first, form.first + count - 1 do Species.forms[kind][j] = form end
+        for j = form.first, form.first + count - 1 do all[j] = form end
     end
 end
 
 family("broadleaf", 6, {
     {name = "lime",  height = 8.5, range = 4.5, width = 0.046, flex = 1.00,
-     radius = 0.238, base = 0.36, lift = 0.20, limbs = 6, belly = 0.48},
+     radius = 0.220, base = 0.36, lift = 0.20, limbs = 6, belly = 0.48},
     {name = "oak",   height = 8.6, range = 5.8, width = 0.060, flex = 0.80,
      radius = 0.265, base = 0.31, lift = 0.16, limbs = 7, belly = 0.48},
     {name = "birch", height = 8.2, range = 5.6, width = 0.034, flex = 1.18,
@@ -22,7 +25,19 @@ family("broadleaf", 6, {
     {name = "beech", height = 9.8, range = 6.4, width = 0.047, flex = 0.94,
      radius = 0.245, base = 0.34, lift = 0.17, limbs = 7, belly = 0.48},
     {name = "alder", height = 7.8, range = 4.6, width = 0.043, flex = 1.08,
-     radius = 0.201, base = 0.35, lift = 0.19, limbs = 6, belly = 0.45},
+     radius = 0.201, base = 0.37, lift = 0.19, limbs = 6, belly = 0.45},
+})
+
+-- The street trees of Klint have the stems of the trees above, so nothing around them has to move.
+family("broadleaf", 3, {
+    {name = "zelkova", height = 8.5, range = 4.5, width = 0.046, flex = 0.96,
+     radius = 0.262, base = 0.37, lift = 0.17, limbs = 7, belly = 0.60, vase = 0.8},
+    {name = "plane",   height = 8.6, range = 5.8, width = 0.060, flex = 0.84,
+     radius = 0.262, base = 0.36, lift = 0.20, limbs = 6, belly = 0.55, vase = 0.35},
+    {name = "locust",  height = 8.2, range = 5.6, width = 0.034, flex = 1.16,
+     radius = 0.245, base = 0.40, lift = 0.15, limbs = 6, belly = 0.58, vase = 0.6, leaves = 0.75},
+    {name = "ginkgo",  height = 7.8, range = 4.6, width = 0.043, flex = 0.90,
+     radius = 0.168, base = 0.34, lift = 0.16, limbs = 7, belly = 0.42, leaves = 0.85},
 })
 
 family("fir", 8, {

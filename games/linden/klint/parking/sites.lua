@@ -8,6 +8,7 @@ local Sites = {
     {address="28 Blackwater Boulevard",x=917,z=12100,w=32,d=34,road=28,yaw=math.pi,pairs=7},
     {address="22 Terminal Avenue",x=-10,z=13040,w=28,d=20,road=19,yaw=math.pi,pairs=6,lane=true},
     {x=856,z=12762.1,w=24,d=19,road=16,yaw=math.atan2(-0.369,-0.93),pairs=4,lane=true},
+    {address="24 Blackwater Boulevard",x=629,z=12099.5,w=32,d=33,road=27.5,yaw=math.pi,pairs=9,wide=3.7,gate={side=-1,back=12.2,front=14.7}},
 }
 local addresses,tiles = {},{}
 local function key(x,z)
@@ -16,7 +17,7 @@ end
 for _,p in ipairs(Sites) do
     p.y,p.yaw = 0.045,p.yaw or 0
     p.c,p.s = math.cos(p.yaw),math.sin(p.yaw)
-    if p.address then addresses[p.address]=true end
+    if p.address then addresses[p.address]=true else Sites.belmont=p end
     tiles[key(p.x,p.z)] = p
 end
 

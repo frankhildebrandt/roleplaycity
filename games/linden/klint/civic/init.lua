@@ -5,6 +5,7 @@ local finish = require("games.linden.klint.civic.finish")
 local Shell = require("games.linden.klint.civic.shell")
 local Skyline = require("games.linden.klint.civic.skyline")
 local Stairs = require("games.linden.klint.civic.stairs")
+local Townhall = require("games.linden.klint.townhall")
 local report = require("games.linden.klint.lamp")
 local Civic = {height=Stairs.height,advance=Stairs.advance}
 local horizon = {x=0,z=0}
@@ -15,13 +16,16 @@ local function key(x,z)
 end
 
 for _,s in ipairs(Sites) do
-    local furnish = require("games.linden.klint.civic."..s.rooms)
+    local furnish = s.rooms and require("games.linden.klint.civic."..s.rooms)
     s.floors = {}
     for n=0,s.top do
         local b = Floor.new(s,n)
-        Shell.build(b)
-        finish(b)
-        furnish(b)
+        if s.townhall then Townhall.build(b)
+        else
+            Shell.build(b)
+            finish(b)
+            furnish(b)
+        end
         s.floors[n+1] = b
     end
     tiles[key(s.x,s.z)] = s
@@ -33,7 +37,7 @@ function Civic.replace(b)
 end
 
 function Civic.ground(x,z)
-    return Stairs.height(0,x,z)
+    return Townhall.ground(x,z) or Stairs.height(0,x,z)
 end
 
 function Civic.install(objects)
@@ -47,8 +51,11 @@ function Civic.draw(g,cell,detail)
     if not s then return end
     local origin,first = detail==3 and horizon or cell,g:vertexCount()
     local k = Frame.new(g,origin,s,detail)
-    Shell.draw(k,s)
-    Skyline[s.rooms](k,s)
+    if s.townhall then Townhall.draw(k,s)
+    else
+        Shell.draw(k,s)
+        Skyline[s.rooms](k,s)
+    end
     for _,b in ipairs(detail<2 and s.floors or {}) do
         local floor = k:at(0,b.y-s.y,0)
         for _,part in ipairs(b.parts) do

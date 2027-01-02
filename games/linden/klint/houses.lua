@@ -9,25 +9,28 @@ local windows = require("games.linden.klint.houses.windows")
 local tower = require("games.linden.klint.houses.towers")
 local roof = require("games.linden.klint.houses.roofs")
 local street = require("games.linden.klint.houses.street")
+local Gilt = require("games.linden.klint.houses.gilt.design")
+local Ground = require("games.linden.klint.houses.gilt.ground")
 local Houses = {shops = Shops.list, label = Shops.label}
 
 local stone, brick, granite = M.exterior(M.concrete), M.exterior(M.brick), M.concrete
 local finishes = {
     finance = {granite+0x9b9586, granite+0x51575a, granite+0xb6ab95, granite+0x42494d, granite+0x717777},
-    luxury = {granite+0xc1b499, brick+0x745246, granite+0xada592, granite+0x796f63},
-    tenement = {brick+0x743c2e, brick+0x8e5840, brick+0x543b32, brick+0x785442, brick+0x7d463a, M.salt+0x805a46, M.exterior(M.plaster)+0x826b58},
-    estate = {stone+0x7c7465, stone+0x787c77, M.exterior(M.plaster)+0x9f907c, M.salt+0x59433c, stone+0x565e59, brick+0x89553a, M.exterior(M.plaster)+0xb8a787, brick+0x864432},
-    loft = {brick+0x884735, brick+0x573f39, brick+0x925c45, brick+0x815b42, M.salt+0x7b5541, stone+0x6a6860, M.salt+0x553832},
-    mill = {M.salt+0x673c32, stone+0x695f51, M.salt+0x773b2d, M.iron+0x645d50, M.iron+0x444e51, brick+0x69402f},
-    quay = {M.salt+0x733e34, brick+0x775142, stone+0x786f62, M.salt+0x9b6343},
 }
 local Masonry = require("games.linden.klint.houses.masonry")
+local Walls = require("games.linden.klint.houses.front.walls")
 local slate = M.iron+0x303638
 
 -- Only the horizon replaces the street front by a row of windows. The side keeps its small barred ones.
-local function ground(face, b, side)
+-- Front and sides bring their own paint and band, the front its recessed entrances too.
+local function ground(face, b, side, street)
+    if face.kit.detail < 3 and Gilt.clad(b) and (side or face.offset < 0 or Gilt.whole(b)) then
+        return Ground.wall(face, b, side)
+    end
     local upper = face.color
     face.bottom, face.color = -0.5, Masonry.scheme(b).base
+    if side and not b.club then Walls.side(face, b, street)
+    elseif street then Walls.street(face, b) end
     if face.kit.detail > 2 then
         local w = face.half*2
         local count = side and math.floor(b.d/3.2) or math.max(3, math.floor(w/5))
@@ -36,6 +39,13 @@ local function ground(face, b, side)
     end
     face:fill(4.12)
     face.color = upper
+end
+
+-- Beside a shop front stands the limestone of Gilt Terrace, the painted iron of a loft or else the wall of the house.
+local function surround(b, color)
+    local scheme = Masonry.scheme(b)
+    if Gilt.clad(b) then return scheme.base end
+    return scheme.works and scheme.works.front.pier or color
 end
 
 -- Keep the same setbacks and parapets in the horizon mesh as on the street.
@@ -48,9 +58,9 @@ local function tier(k, b, scale, low, high, color)
         front.bottom, side.bottom = low, low
         if low == 0 then
             if b.club and s == 1 and k.detail < 3 then front.bottom = 4.12
-            elseif b.store and s == 1 and k.detail < 3 then Retail.opening(front)
-            else ground(front, b) end
-            ground(side, b, true)
+            elseif b.store and s == 1 and k.detail < 3 then Retail.opening(front, surround(b, color))
+            else ground(front, b, false, s == 1 and not b.club) end
+            ground(side, b, true, s == b.flank)
         end
         windows(front, b, low == 0 and 4.12 or low, high-cap)
         windows(side, b, low == 0 and 4.12 or low, high-cap, true)
@@ -59,9 +69,8 @@ local function tier(k, b, scale, low, high, color)
 end
 
 function Houses.color(b)
-    local palette = finishes[b.style]
-    local finish = b.frontage and b.frontage.seed or b.seed+math.floor(b.seed/31)
-    return palette[finish%#palette+1]
+    local scheme = Masonry.scheme(b)
+    return scheme.wall or Masonry.finish(b, scheme.walls or finishes[b.style])
 end
 
 -- A course closes the ground floor. In a club it only runs around the walls, so a hall can reach through it.
@@ -86,7 +95,8 @@ function Houses.draw(g, b, detail)
     end
     if detail < 3 then
         course(k, b)
-        if not b.club then street(k, b) end
+        if Gilt.whole(b) then Ground.draw(k, b)
+        elseif not b.club then street(k, b) end
         if b.frontage then Addresses.draw(k,b) end
         g:wallUV(first, b.x, b.y, b.z, b.w, b.d)
     end

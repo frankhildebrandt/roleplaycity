@@ -1,5 +1,6 @@
 local Roads = require("games.linden.klint.lanes.roads")
-local yellow = require("games.linden.scenery.materials").chalk+0xbd8943
+local Line = require("games.linden.klint.lanes.line")
+local inner,outer = 0.13,Line.rim
 local Divider = {}
 
 -- Cut both lines on the angle bisector so neighbouring sections share the same vertices.
@@ -45,18 +46,20 @@ function Divider.draw(k,p)
     if k.detail==3 then return end
     local half,y = p.divider/2,0.059
     for side=-1,1,2 do
-        local u,v = side*0.13-0.0465,side*0.13+0.0465
+        local low,high = side==1 and -inner or -outer,side==1 and outer or inner
+        local one,two = Line.tints(k,Line.yellow,"street",low,high)
+        local u,v = side*0.13+low,side*0.13+high
         local a,b = -half+p.left*u,-half+p.left*v
         local c,d = half+p.right*u,half+p.right*v
         local l,r = u,v
         if p.flare then
             -- Meet the yellow lines on the transverse joint at the foot of the spur.
-            l,r = side*0.49-0.0625,side*0.49+0.0625
+            l,r = side*0.49+low,side*0.49+high
             a,b = -half-k.c*l,-half-k.c*r
             l,r = -k.s*l,-k.s*r
         end
-        k:tri(a,y,l,b,y,r,d,y,v,yellow)
-        k:tri(a,y,l,d,y,v,c,y,u,yellow)
+        k:tri(a,y,l,b,y,r,d,y,v,one)
+        k:tri(a,y,l,d,y,v,c,y,u,two)
     end
 end
 

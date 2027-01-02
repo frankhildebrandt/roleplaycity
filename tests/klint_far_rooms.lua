@@ -1,5 +1,6 @@
 local FarRooms = require("games.linden.klint.far_rooms")
-local houses = {hospital=require("games.linden.klint.hospital").glass(),KCPD=require("games.linden.klint.kcpd").glass()}
+local houses = {hospital=require("games.linden.klint.hospital").glass(),KCPD=require("games.linden.klint.kcpd").glass(),
+    townhall=require("games.linden.klint.townhall").glass()}
 local count,triangles,renderer = 0,0,{}
 local original = Geometry
 Geometry = {new=function()
@@ -26,12 +27,12 @@ for name,house in pairs(houses) do
     end
 end
 
--- The KCPD stands 177 m behind the hospital and shows its four groups in every case.
+-- The KCPD and the Old Town Hall stand more than 116 m behind the hospital and show their four groups in every case.
 local house = houses.hospital
 assert(drawn(house,500,0)==0,"Distant rooms glow by day")
-assert(drawn(house,90,1)==4,"Distant rooms cover the real ones up close")
-assert(drawn(house,107,1)==6,"The rooms of a house change over at once")
-assert(drawn(house,120,1)==8,"Distant rooms stay dark")
+assert(drawn(house,90,1)==8,"Distant rooms cover the real ones up close")
+assert(drawn(house,107,1)==10,"The rooms of a house change over at once")
+assert(drawn(house,120,1)==12,"Distant rooms stay dark")
 assert(triangles<1000,"Distant rooms cost too many triangles")
 Geometry = original
 print(("Klint · %d triangles light distant rooms"):format(triangles))

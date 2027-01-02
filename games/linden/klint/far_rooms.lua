@@ -3,6 +3,7 @@
 local Frame = require("games.linden.scenery.city.frame")
 local Hospital = require("games.linden.klint.hospital")
 local KCPD = require("games.linden.klint.kcpd")
+local Townhall = require("games.linden.klint.townhall")
 local lantern = 0x18000000
 -- Colours below the ceiling and above the sill. A room without them stays dark.
 local bright,plain,dim = {0x4a4a46,0x32322f},{0x3e3e3b,0x282826},{0x242422,0x191917}
@@ -10,7 +11,7 @@ local lights = {bright,plain,bright,dim,plain,bright,false,plain,dim,plain,brigh
 -- The rooms of a house change over in four groups, while the lamps behind them fade.
 local distances = {98,104,110,116}
 local proud,widest = 0.06,6
-local houses = {Hospital.glass(),KCPD.glass()}
+local houses = {Hospital.glass(),KCPD.glass(),Townhall.glass()}
 local Rooms = {}
 Rooms.__index = Rooms
 

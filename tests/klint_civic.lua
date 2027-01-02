@@ -73,8 +73,9 @@ return function(world)
         p.move = nil
         walk(0,3.5)
         Game.updateDoors(world,players,3,Game.radius)
-        for i=1,s.top do flight(-5,2,1) end
-        for i=1,s.top do flight(-5,2,-1) end
+        local a = s.stairs[1]
+        for i=1,s.top do flight(a.x,a.z,1) end
+        for i=1,s.top do flight(a.x,a.z,-1) end
         walk(0,3.5)
     end
 

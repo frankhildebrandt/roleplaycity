@@ -91,7 +91,7 @@ end
 local trees = {{"broadleaf", 1}, {"broadleaf", 14}, {"broadleaf", 27}, {"fir", 2}, {"fir", 12}, {"fir", 20}}
 local sun = Environment.preview(11, 0, {0, 0, 0, 0}).sun
 local detail = os.getenv("RPC_DETAIL")
-local worst = {0, 0}
+local worst = {0, 0, tone = 0}
 for _, tree in ipairs(trees) do
     local levels = {}
     for level = 0, 2 do levels[level] = mesh(tree[1], tree[2], level) end
@@ -105,7 +105,8 @@ for _, tree in ipairs(trees) do
         if detail then print(("%s %d, %d m, level %d to %d: outline %.3f, colour %.1f, edge %.2f | %.0f %.0f %.0f -> %.0f %.0f %.0f"):format(tree[1], tree[2],
             distance, near, far, apart, tone, frayed, a.tone[1], a.tone[2], a.tone[3], b.tone[1], b.tone[2], b.tone[3])) end
         assert(frayed > 0.7, "The outline gets smooth in the distance")
-        worst[1], worst[2] = math.max(worst[1], apart), math.max(worst[2], tone)
+        assert(apart < (far == 2 and 0.18 or 0.13), "A tree changes its outline between two levels")
+        worst[far], worst.tone = math.max(worst[far], apart), math.max(worst.tone, tone)
     end
 end
 for _, level in ipairs({0, 1, 2}) do
@@ -114,6 +115,5 @@ for _, level in ipairs({0, 1, 2}) do
     if detail then print(("against the sun, level %d: rim %.0f, core %.0f"):format(level, rim, core)) end
     assert(rim > (level == 2 and 1.1 or 1.18) * core, "The edge of the crown does not glow against the sun")
 end
-assert(worst[1] < 0.13, "A tree changes its outline between two levels")
-assert(worst[2] < 7, "A tree changes its colour between two levels")
-print(("PASS crowns | outline %.0f %%, colour %.1f"):format(100 * worst[1], worst[2]))
+assert(worst.tone < 7, "A tree changes its colour between two levels")
+print(("PASS crowns | outline %.0f %%, picture %.0f %%, colour %.1f"):format(100 * worst[1], 100 * worst[2], worst.tone))

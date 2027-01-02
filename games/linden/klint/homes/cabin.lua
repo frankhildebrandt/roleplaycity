@@ -9,11 +9,11 @@ local display,key,amber,glow = 0x10171b,0xd9dcd6,0x01ffb44d,0x01fff0ce
 local panel,casing,digits = 0.035,0.13,0xffcb71
 
 -- The car keeps clear of the thickest wall its shaft has on any storey. So it looks the same wherever it stops.
-local function edges(b)
+local function edges(b,index)
     local left,right = 0,0
     for n=0,b.top do
         local plan = b.plans[n]
-        local s = plan.lift and plan.lift.space
+        local s = plan.lift and (plan.lifts or {plan.lift})[index].space
         if s then
             left = math.max(left,Walls.depth(plan,s,true,s.x1))
             right = math.max(right,Walls.depth(plan,s,true,s.x2))
@@ -23,12 +23,11 @@ local function edges(b)
 end
 
 -- U runs along the door from its middle. V leaves the line of the door and is positive on the landing.
-local function measure(b,plan)
-    local car = plan.lift
+local function measure(b,plan,car,index)
     local s,d = car.space,car.door
     local out = d.z>car.z and 1 or -1
     local far = out>0 and s.z1 or s.z2
-    local left,right = edges(b)
+    local left,right = edges(b,index)
     local at = {x=d.x,z=d.z,out=out,high=d.height or Doors.height,half=d.width/2,left=s.x1-d.x+left,right=s.x2-d.x-right,
         back=Walls.depth(plan,s,false,far)+panel-math.abs(far-d.z),
         front=-Walls.depth(plan,s,false,d.z)-0.02,landing=out>0 and d.far or -d.near}
@@ -118,11 +117,10 @@ local function shell(box,at)
 end
 
 -- Fit the car into its shaft and the portal around its door. Only the ceiling stops anything, so the floor stays clear.
-function Cabin.build(level)
+local function install(level,car,index)
     local plan,b = level.plan,level.building
-    if not plan.lift then return end
-    local at = measure(b,plan)
-    level.cabin = at
+    local at = measure(b,plan,car,index)
+    level.cabins[index] = at
     local function box(u,y,v,w,h,d,color)
         level:part(at.x+u,level.y+y,at.z+at.out*v,w,h,d,color)
     end
@@ -133,18 +131,26 @@ function Cabin.build(level)
     front(box,at)
     buttons(box,at,b,level.number)
     shell(box,at)
-    level:solid(plan.lift.x,level.y+Cabin.ceiling,plan.lift.z,at.right-at.left,0.06,at.front-at.back)
+    level:solid(car.x,level.y+Cabin.ceiling,car.z,at.right-at.left,0.06,at.front-at.back)
+end
+
+-- Most houses have one car. Where several stand side by side, each has a shaft and a door of its own.
+local function cars(plan) return plan.lifts or {plan.lift} end
+
+function Cabin.build(level)
+    level.cabins = {}
+    for i,car in ipairs(cars(level.plan)) do install(level,car,i) end
 end
 
 function Cabin.light(level)
-    local car = level.plan.lift
-    if car then level.lamps[#level.lamps+1] = {x=car.x,y=level.y+Cabin.ceiling-0.25,z=car.z,space=car.space,range=3} end
+    for _,car in ipairs(cars(level.plan)) do
+        level.lamps[#level.lamps+1] = {x=car.x,y=level.y+Cabin.ceiling-0.25,z=car.z,space=car.space,range=3}
+    end
 end
 
 -- The storey stands above the door and above the buttons in the car.
-function Cabin.label(font,level)
-    local at,b = level.cabin,level.building
-    if not at then return end
+local function label(font,level,at)
+    local b = level.building
     local text,y = Lift.storey(b,level.number),b.y+level.y
     local function sign(u,h,v,size,yaw)
         local x,z = b:point(at.x+u,at.z+at.out*v)
@@ -152,6 +158,10 @@ function Cabin.label(font,level)
     end
     sign(0,at.high+0.155,at.landing+0.06,0.13,at.out>0 and 0 or math.pi)
     sign(at.right-0.032,1.6,at.keys,0.09,-math.pi/2)
+end
+
+function Cabin.label(font,level)
+    for _,at in ipairs(level.cabins) do label(font,level,at) end
 end
 
 return Cabin

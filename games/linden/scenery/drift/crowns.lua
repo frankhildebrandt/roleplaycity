@@ -6,7 +6,7 @@ local street = {h = 7.5, variant = Species.lime.first}
 
 -- Visit every tree of a tile that sheds leaves with its place, height and form.
 return function(cell, visit)
-    local function show(x, z, tree) visit(x, z, tree.h, forms[tree.variant]) end
+    local function show(x, z, tree) visit(x, z, tree.tall or tree.h, forms[tree.variant]) end
     for _, plant in ipairs(cell.nature or {}) do
         if plant.kind == "broadleaf" then show(plant.x, plant.z, plant) end
     end

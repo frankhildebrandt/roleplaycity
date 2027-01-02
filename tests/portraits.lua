@@ -16,7 +16,7 @@ assert(renderer:effects(shader("post.fs")))
 renderer:antialias(0)
 renderer:film({hdr = true})
 local list = Portraits.all()
-assert(#list == 54, "Every variant needs a picture")
+assert(#list == 66, "Every variant needs a picture")
 
 local function plant(kind, variant, yaw, card)
     local g, form = Geometry.new(), Species.forms[kind][variant]

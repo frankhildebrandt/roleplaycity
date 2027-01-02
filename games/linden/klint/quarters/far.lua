@@ -1,7 +1,7 @@
 local Far = {}
 Far.__index = Far
 -- Smallest area in square metres that still covers a few pixels from the next streets.
-local face,slab,bar = 0.06,0.3,0.25
+local face,slab,bar = 0.17,0.32,0.25
 
 -- A mesh that lets only large surfaces through: awnings, boards, banners and posts stay, ornaments and plants drop out
 -- and cloth hangs still.

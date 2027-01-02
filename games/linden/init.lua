@@ -1,3 +1,4 @@
+local Address = require("games.linden.klint.homes.studio.address")
 local Projects = require("games.linden.klint.projects")
 local Clearance = require("games.linden.klint.airport.clearance")
 local Breach = require("games.linden.doors.breach")
@@ -297,6 +298,10 @@ function Game.location(world, player)
         return "6 Crown Walk · "..(floor==3 and "Dachterrasse" or floor==0 and "EG" or floor..". OG")
     end
     if player.z>=11982 and player.z<=12052 and player.x>=611 and player.x<=677 then return precinct[floor] or "KCPD" end
+    local hall = require("games.linden.klint.townhall.site").location(player.x,player.z,floor)
+    if hall then return hall end
+    local studio = player.z > 11000 and Address(player, floor)
+    if studio then return studio end
     if (floor == 3 or floor == 4) and player.z > 10000 then
         if Belt.height(player.x,player.z) then
             return floor == 4 and "Ironhook Spur" or Belt.name

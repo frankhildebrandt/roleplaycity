@@ -3,9 +3,9 @@ package.path = "./?.lua;./?/init.lua;" .. package.path
 local Power = require("games.linden.vehicles.power")
 local models = require("games.linden.vehicles.catalog")
 local Tuning = require("games.linden.vehicles.tuning")
-local masses = {1190, 1120, 1860, 1710, 2290, 2240, 1850, 6480, 8920, 1260, 1480, 90, 97, 178, 272, 1420, 5150}
+local masses = {1190, 1120, 1860, 1710, 2290, 2240, 1850, 6480, 8920, 1260, 1480, 90, 97, 178, 272, 1420, 5150, 1610, 1365, 1290}
 local kinds = {"petrol", "petrol", "electric", "diesel", "electric", "diesel", "petrol",
-               "diesel", "diesel", "petrol", "petrol", "pedal", "electric", "petrol", "petrol", "petrol", "diesel"}
+               "diesel", "diesel", "petrol", "petrol", "pedal", "electric", "petrol", "petrol", "petrol", "diesel", "petrol", "petrol", "petrol"}
 
 -- Cars drive in vehicles/dynamics. Here they run along a line with a fixed grip to compare all engines alike.
 local function new(kind, speed, gear)
@@ -49,8 +49,8 @@ for id, model in ipairs(models) do
         near(car.rpm, math.max(p.idle, rpm))
     end
     assert(car.speed > 0.9 * math.min(25, car.spec.limit), model.name)
-    -- The supersport car runs this fast in its first gear.
-    if p.idle > 0 then assert(car.gear >= (id == 16 and 1 or 2)) else assert(car.gear == 1 and not car.shift) end
+    -- The supersport cars run this fast in its first gear.
+    if p.idle > 0 then assert(car.gear >= ((id == 16 or id > 17) and 1 or 2)) else assert(car.gear == 1 and not car.shift) end
     assert((car.energy == 1) == (id == 12))
     assert(step(car, 1, 4, true) == 0 and car.gear == 0 and not car.shift)
     assert(step(car, -1, 4) == -1.3 and car.gear == -1)

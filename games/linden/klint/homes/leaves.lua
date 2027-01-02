@@ -13,6 +13,7 @@ local function pick(list,seed) return list[seed%#list+1] end
 
 -- Neighbours may paint their doors alike, but never the whole landing.
 function Leaves.tint(b,spec)
+    if spec.paint then return spec.paint end
     local unit,style = spec.unit,spec.style
     local class = unit and unit.category or b.category
     if style=="room" then return M.lacquer+rooms[class]
@@ -28,7 +29,7 @@ end
 -- in the light joinery of the rooms, a shade darker than the leaves because the walls are nearly as light.
 function Leaves.frame(b,spec)
     local style = spec.style
-    if style=="service" then return Leaves.tint(b,spec) end
+    if spec.paint or style=="service" then return Leaves.tint(b,spec) end
     if style=="flat" then return Leaves.tint(b,spec)%0x1000000 end
     return rooms[spec.unit and spec.unit.category or b.category]-0x26282a
 end

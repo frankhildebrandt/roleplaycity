@@ -1,6 +1,8 @@
 local M = require("games.linden.scenery.materials")
+local dressed = M.wear
 -- Rendered garden walls, arches and name stones of The Breakers share one coping and one plinth.
-local Masonry = {coping=M.concrete+0xd2c7b1,plinth=M.concrete+0xa99f8d,brass=M.lacquer+0x9a7a45,lamp=0x18ffd9a0}
+-- Dressed stone keeps a crisp line, like the slab edges of the houses.
+local Masonry = {coping=dressed+0xd2c7b1,plinth=dressed+0xa99f8d,brass=M.lacquer+0x9a7a45,lamp=0x18ffd9a0}
 local iron = M.lacquer+0x24282a
 
 function Masonry.wall(k,w,h,d,color)

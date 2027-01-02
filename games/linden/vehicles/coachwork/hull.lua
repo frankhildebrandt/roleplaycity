@@ -1,4 +1,6 @@
 local curve = require("games.linden.vehicles.coachwork.curve")
+local ridges = require("games.linden.vehicles.coachwork.ridges")
+local Waist = require("games.linden.vehicles.coachwork.waist")
 local sin, cos, sqrt, pi = math.sin, math.cos, math.sqrt, math.pi
 -- The outer surfaces of a car body, calculated from the curves of one model. Everything describes the right half:
 -- +X points to the right, -Z to the front. Each surface takes two coordinates and a depth below the sheet metal.
@@ -9,6 +11,7 @@ local sin, cos, sqrt, pi = math.sin, math.cos, math.sqrt, math.pi
 -- house   around the cabin from 0 at the windscreen over 2 to 3 at the side to 5 at the rear window, and 0 to 1 upwards
 -- brow    the same way around the cabin, and 0 to 1 over the rounded edge of the roof
 -- roof    X and Z
+-- wing    along the plan, and the metres from the upper edge of the wall: down the wall or, above 0, over the crown
 local Hull = {}
 Hull.__index = Hull
 
@@ -20,6 +23,10 @@ function Hull.new(spec)
     for _, name in ipairs(curves) do hull[name] = curve(shape[name]) end
     hull.domes = {}
     for _, lid in ipairs({shape.bonnet, shape.boot}) do hull.domes[lid] = lid.dome and curve(lid.dome) end
+    local list = shape.ridges or shape.bonnet.fold and {shape.bonnet.fold}
+    hull.relief = list and ridges(list)
+    hull.hollow = shape.waist and Waist.new(shape.waist)
+    if shape.scoop and shape.scoop.upper then hull.lower, hull.upper = curve(shape.scoop.lower), curve(shape.scoop.upper) end
     hull.flat = shape.width - shape.corner          -- where the corners begin on the nose and the tail
     hull.fore, hull.aft = shape.front + shape.corner, shape.rear - shape.corner
     hull.bend = shape.corner * pi/2
@@ -82,30 +89,38 @@ function Hull:swell(z, y)
     return left > 0 and (z > 0 and s.haunch or s.flare) * left * left * (3 - 2*left) or 0
 end
 
--- The crease in the side catches the light. Above it the metal turns in towards the windows.
+-- The crease in the side catches the light. Above it the metal turns in towards the windows, below it lies the hollow
+-- of a "waist".
 function Hull:side(z, y)
     local s, fold = self.shape.shoulder, self.crease(z)
     local above = math.max(0, y - fold)
-    return self.flank(math.min(y, fold)) + s.lean*above + s.bend*above*above
+    return self.flank(math.min(y, fold)) + s.lean*above + s.bend*above*above + (self.hollow and self.hollow(z, fold-y) or 0)
 end
 
--- The lower and the upper edge of the channel in the side, and the share of its length. It widens towards its mouth.
+-- Where the channel in the side ends at this height. With a "lean" its mouth follows the wheel arch behind it.
+function Hull:lip(y)
+    local s = self.shape.scoop
+    return s.mouth + (s.lean or 0) * (y - self.shape.sill)
+end
+
+-- The lower and the upper edge of the channel. It widens evenly towards its mouth, or follows two curves of its own.
 function Hull:banks(z)
+    if self.upper then return self.lower(z), self.upper(z) end
     local s = self.shape.scoop
     local t = math.max(0, math.min(1, (z-s.from) / (s.mouth-s.from)))
-    return lerp(s.start[1], s.low, t), lerp(s.start[2], s.high, t), t
+    return lerp(s.start[1], s.low, t), lerp(s.start[2], s.high, t)
 end
 
 -- This channel leads the air to the mouth behind the door. It deepens up to there and ends at once. Its bed rises
--- slowly and ends below a sharp upper edge.
+-- slowly and ends below a sharp upper edge. A "rise" above 1 keeps it shallow in the door and digs in behind it.
 function Hull:channel(z, y)
     local s = self.shape.scoop
-    if not s or z <= s.from or z > s.mouth then return 0 end
-    local low, high, t = self:banks(z)
+    if not s or z <= s.from or z > self:lip(y) + 1e-9 then return 0 end
+    local low, high = self:banks(z)
     local v = (y-low) / (high-low)
     if v <= 0 or v >= 1 then return 0 end
-    local edge = math.min(1, v/s.bed, (1-v)/s.lip)
-    return s.depth * t * edge*(2 - edge)
+    local edge, t = math.min(1, v/s.bed, (1-v)/s.lip), (z-s.from) / (self:lip(y)-s.from)
+    return s.depth * t^(s.rise or 1) * edge*(2 - edge)
 end
 
 function Hull:wall(u, y)
@@ -137,14 +152,15 @@ function Hull:rim(u)
 end
 
 -- Leave the lower edge in its own direction and arrive level from outside, without swelling over a narrow ledge. A
--- "deck" gives the height to arrive from instead.
-local function roll(from, to, ux, uy, uz, nx, nz, t, deck)
+-- "slope" gives the height to arrive from instead, and "low" keeps the curve from rising above its end.
+local function roll(from, to, ux, uy, uz, nx, nz, t, slope, low)
     local across, rise = (to[1]-from[1])^2 + (to[3]-from[3])^2, to[2]-from[2]
     local reach = 0.55 * sqrt(across + rise*rise)
     local level = math.min(reach, 0.7*sqrt(across))
+    if low then reach = math.min(reach, 0.9 * math.max(0.01, rise) / math.max(0.1, uy)) end
     local b = {from[1] + ux*reach, from[2] + uy*reach, from[3] + uz*reach}
     local c = {to[1] + nx*level, to[2], to[3] + nz*level}
-    if deck then c[2] = deck:deck(c[1], c[3])[2] end
+    if slope then c[2] = slope(c[1], c[3]) end
     local p, q = between(from, b, t), between(b, c, t)
     return between(between(p, q, t), between(q, between(c, to, t), t), t)
 end
@@ -153,26 +169,36 @@ function Hull:crown(u, t)
     local low, high, nx, nz = self:rim(u)
     local below = self:wall(u, low[2] - 0.004)
     local x, y, z = unit(low[1]-below[1], low[2]-below[2], low[3]-below[3])
-    return roll(low, high, x, y, z, nx, nz, t, self.shape.dense and self)
+    return roll(low, high, x, y, z, nx, nz, t, self.shape.dense and function(a, b) return self:deck(a, b)[2] end)
+end
+
+-- The upper part of the wall and its rounded edge as one surface, for lamps that lie on both.
+function Hull:wing(u, h)
+    local _, z = self:plan(u)
+    if h <= 0 then return self:wall(u, self.top(z) + h) end
+    return self:crown(u, math.min(1, h / self.ledge(z)))
 end
 
 -- The bonnet and the boot are crowned across the car. A "dome" says how much of the crown each place along the car gets.
+-- The "ridges" of a model rise above that.
 function Hull:deck(x, z)
     local front, rear = self.shape.bonnet, self.shape.boot
     local lid = z < front.rear and front or rear and (rear.dome or z > rear.front) and rear or nil
-    if not lid then return {x, self.hood(z), z} end
+    local y = self.hood(z) + (self.relief and self.relief(x, z) or 0)
+    if not lid then return {x, y, z} end
     local dome = self.domes[lid]
-    return {x, self.hood(z) + lid.crown * math.max(0, 1 - (x/lid.half)^2) * (dome and dome(z) or 1), z}
+    return {x, y + lid.crown * math.max(0, 1 - (x/lid.half)^2) * (dome and dome(z) or 1), z}
 end
 
 -- The foot of the rear pillar and the rear window in front of a boot. The pillar leaves the edge of the wall in a bend.
+-- "draw" above 1 pulls this bend in, so a slim cabin runs out between wide wings.
 local function notch(self, v)
-    local foot = self.shape.boot.window
+    local foot, draw = self.shape.boot.window, self.shape.boot.draw or 1
     local x, z = (5-v)*foot[1], foot[2]
     if v < 4 then
         local _, side = self:rim(self.heel)
         local a = (v-3) * pi/2
-        x, z = lerp(foot[1], side[1], cos(a)), lerp(self.heel, z, sin(a))
+        x, z = lerp(foot[1], side[1], cos(a)^draw), lerp(self.heel, z, sin(a))
     end
     return self:deck(x, z)
 end
@@ -215,12 +241,14 @@ function Hull:head(v)
     return {x, self.eaves(z), z}, nx, nz
 end
 
--- The side and the tail of the cabin bulge a little, the windscreen stays flat for its wipers.
+-- The side and the tail of the cabin bulge a little, the windscreen stays flat for its wipers. An "arc" lifts the
+-- middle of the rear window, so the roof runs out into the tail in one bow.
 function Hull:house(v, t)
     local low, high, nx, nz = self:foot(v), self:head(v)
     local p, bulge = between(low, high, t), 4 * self.shape.cabin.bulge * t * (1-t)
     local share = nz < 0 and nx*nx or 1 - nz*nz/2
-    return {p[1] + bulge*share*nx, p[2], p[3] + bulge*share*nz}
+    local rise = 4 * (self.shape.cabin.arc or 0) * math.max(0, nz) * t * (1-t)
+    return {p[1] + bulge*share*nx, p[2] + rise, p[3] + bulge*share*nz}
 end
 
 -- The upper edge of the doors. With a "rail" it keeps this distance below the edge of the roof.
@@ -266,7 +294,7 @@ function Hull:roof(x, z)
     return {x, s.height - self.camber(z) - s.crown*(x/self.shape.cabin.width)^2, z}
 end
 
--- The edge at which the level part of the roof begins.
+-- The edge at which the level part of the roof begins. A "flush" roof arrives there with its own slope.
 function Hull:lid(v)
     local edge, nx, nz = self:head(v)
     local rim = self.shape.roof.rim
@@ -277,7 +305,8 @@ function Hull:brow(v, t)
     local low, nx, nz = self:head(v)
     local below = self:house(v, 0.99)
     local x, y, z = unit(low[1]-below[1], low[2]-below[2], low[3]-below[3])
-    return roll(low, self:lid(v), x, y, z, nx, nz, t)
+    local flush = self.shape.roof.flush
+    return roll(low, self:lid(v), x, y, z, nx, nz, t, flush and function(a, b) return self:roof(a, b)[2] end, flush)
 end
 
 return Hull

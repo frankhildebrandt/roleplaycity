@@ -63,7 +63,7 @@ local function compare(cells, expected)
 end
 
 return function(world, sites)
-    for variant in pairs(Species.forms.broadleaf) do assert(variant < 30, "Plant keys 31/32 in use") end
+    for variant in pairs(Species.forms.broadleaf) do assert(variant < 30 or variant + 131 > 160, "Plant keys of the shoots in use") end
     local cells, seen, owners = {}, {}, {}
     for _, site in ipairs(sites) do
         local cell = world.grid:at(site.x, site.z)

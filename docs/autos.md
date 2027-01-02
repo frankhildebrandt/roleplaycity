@@ -53,6 +53,7 @@ Die Karte bringt dich mit **M** an die folgenden Orte. Die [Startplätze](../gam
 | XN 815 und GF 286 | Hopper's | Zwei Lkw vor den Toren von Bulkhead Freight, östlich vom Hotel |
 | VX 870 | East Cut Medical Center | [Rettungswagen](erste-hilfe.md#rettungswagen), nur für die Klinik im Dienst |
 | EP 341 | Klinik Lindenholm | Rettungswagen links neben dem Gebäude |
+| PF 712, YY 183, HP 554 | Halcyon Motors | Tordalk Säbler, Sterntaucher und Skua |
 
 Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). Drei parken an der Vorfahrt von Ironhook Field, fünf an den Inselsteigen von Klint Central und sieben im Eastbank Depot. Steige mit **F** ein, zum Fahren an der vorderen Tür rechts. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
 
@@ -69,7 +70,7 @@ Fünf Händler verkaufen Autos und Zweiräder. Geh an den Tresen und drücke **E
 | Autohaus Lindenholm | Osttor und 20 Blackwater Boulevard | Sechs Alltagswagen von 2.400 € bis 7.900 € |
 | Chain Street Motors | 11 Chain Street | Gebrauchte für 60 Prozent des Neupreises, mit Viertel Tank und kleinen Schäden |
 | Highside Cycles | 5 Ravenmere Drive | Fahrrad, E-Scooter, Roller und Motorrad von 150 € bis 3.400 € |
-| Halcyon Motors | 17 Ravenmere Drive | Roadster, Cabrio und Supersportwagen von 7.400 € bis 24.900 € |
+| Halcyon Motors | 17 Ravenmere Drive | Roadster, Cabrio, Supersportwagen und die drei [Tordalks](reklame.md#tordalk-sportwagen-aus-dem-westhafen) von 7.400 € bis 64.900 € |
 
 Der Wagen steht danach draußen bereit. Der Hinweis unten nennt Kennzeichen und Entfernung, bis jemand einsteigt. Sind alle drei Übergabeplätze belegt, kostet der Versuch nichts.
 
@@ -97,6 +98,7 @@ Am petrolfarbenen Automaten des Platzes zeigt **E** alle deine Autos. **Holen** 
 | Klint | 4 Beacon Drive und 2 East Cut Avenue | je 16 |
 | Klint | 30 East Cut Avenue und 28 Blackwater Boulevard | je 14 |
 | Klint | 22 Terminal Avenue und Belmont Drive | 12 und 8 |
+| Klint | 24 Blackwater Boulevard an der Old Town Hall | 17 |
 | Klint | Saltlight am Net Loft Road | 20 |
 
 - **App:** **Berth** zeigt unter **Wagen**, wo deine Autos stehen, und unter **Parkplätze** alle Plätze der Insel nach Entfernung. Ein Tipp auf den Platz öffnet die Karte.

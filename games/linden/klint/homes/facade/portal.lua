@@ -46,12 +46,33 @@ local function bell(k,b,d,x,y,z,trim)
     end
 end
 
+-- A small gabled roof shelters the door of a timber house.
+local function gablet(k,x,y,z,out,w,color,roof)
+    local face = out*z
+    local front,half,low,high = face+out*1.02,w/2+0.5,y+2.5,y+2.98
+    for s=-1,1,2 do
+        local function slope(h,up)
+            if (s>0)==(out>0)==up then
+                k:tri(x,high+h,face,x,high+h,front,x+s*half,low+h,front,roof)
+                k:tri(x,high+h,face,x+s*half,low+h,front,x+s*half,low+h,face,roof)
+            else
+                k:tri(x,high+h,face,x+s*half,low+h,front,x,high+h,front,roof)
+                k:tri(x,high+h,face,x+s*half,low+h,face,x+s*half,low+h,front,roof)
+            end
+        end
+        slope(0.06,true)
+        slope(0,false)
+    end
+    k:tri(x-out*(half-0.1),low,front-out*0.05,x+out*(half-0.1),low,front-out*0.05,x,high,front-out*0.05,color)
+end
+
 -- Frame, canopy and lamp around a street door that people really use, on either side of the house.
-function Portal.draw(k,b,d,z,color)
+function Portal.draw(k,b,d,z,color,roof)
     local y,w,out = b.heights[0],d.width,facing(d)
     for side=-1,1,2 do k:box(d.x+side*(w/2+0.15),y+1.16,out*(z+0.06),0.3,2.32,0.26,color) end
     k:box(d.x,y+2.3,out*(z+0.08),w+0.72,0.34,0.32,color)
-    k:box(d.x,y+2.55,out*(z+0.52),w+1.1,0.11,1.16,iron)
+    if roof then gablet(k,d.x,y,z,out,w,color,roof)
+    else k:box(d.x,y+2.55,out*(z+0.52),w+1.1,0.11,1.16,iron) end
     k:box(d.x,y+2.46,out*(z+0.5),0.46,0.05,0.15,warm)
     if k.detail>0 then return end
     if out>0 then

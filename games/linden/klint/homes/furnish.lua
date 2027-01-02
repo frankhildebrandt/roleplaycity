@@ -76,7 +76,7 @@ function Furnish.level(level,objects)
         local unit = space.unit
         local class = unit and unit.category or level.building.category
         local fixed,loose = Pieces.fixed[space.kind],Pieces.loose[space.kind]
-        if (fixed or loose) and not Kinds[space.kind].closed then
+        if (fixed or loose or space.scene) and not Kinds[space.kind].closed then
             local seed = (unit and unit.seed or level.building.seed)*7+index*13+level.number*3
             local ctx = {level=level,objects=objects,room=Room.new(level,space),class=class,base=seed,seed=seed}
             ctx.room:leaves(level)

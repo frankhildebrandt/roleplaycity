@@ -3,6 +3,10 @@ local Hall = require("games.linden.klint.community.hall")
 local Fittings = require("games.linden.klint.community.church_fittings")
 local oak,brass,linen = M.planks+0x663827,0xc59c52,0xf5ebd7
 local Church = {skin=M.exterior(M.brick)+0x854639,trim=oak,floor=M.planks+0xb98d64}
+local Order = require("games.linden.klint.civic.order")
+local Weather = require("games.linden.klint.civic.weather")
+local brick,lime = M.exterior(M.brick)+0x854639,M.exterior(M.concrete)+0xcfc4ae
+local soot,salt,pane = M.exterior(M.concrete)+0x665e52,M.exterior(M.brick)+0xb39a88,M.glass+0x2c3a52
 local ruby = M.wear+0x802936
 
 local function cross(k,y,z,h,paint)
@@ -38,26 +42,51 @@ local function glass(k,x,z)
     local colors = {0x3e6089dd,0x3edf922f,0x3eb73846,0x3e3da99d}
     for i=-2,2 do
         local u = x+i*0.58
-        k:box(u,3.67,z,0.055,5.8,0.12,oak)
-        for j=0,5 do
-            local y = 1.37+j*0.94
-            k:box(u,y,z,0.53,0.87,0.052,colors[(i+j*3)%4+1])
-            k:box(u,y+0.45,z,0.6,0.055,0.11,oak)
+        if k.detail>1 then k:box(u,3.72,z,0.53,5.57,0.052,colors[(i+2)%4+1])
+        else
+            k:box(u,3.67,z,0.055,5.8,0.12,oak)
+            for j=0,5 do
+                local y = 1.37+j*0.94
+                k:box(u,y,z,0.53,0.87,0.052,colors[(i+j*3)%4+1])
+                k:box(u,y+0.45,z,0.6,0.055,0.11,oak)
+            end
         end
     end
 end
 
--- What the street shows of the church from every distance.
+-- A stepped buttress. Its sloped offsets shed the rain, which stains the stone below them.
+local function buttress(k,x)
+    k:box(x,3.1,0.33,0.72,6.2,0.5,lime)
+    k:box(x,6.4,0.26,0.56,0.5,0.36,lime)
+    k:tri(x-0.36,6.2,0.58,x+0.36,6.2,0.58,x+0.28,6.45,0.44,lime)
+    k:tri(x-0.36,6.2,0.58,x+0.28,6.45,0.44,x-0.28,6.45,0.44,lime)
+    k:tri(x-0.28,6.65,0.44,x+0.28,6.65,0.44,x,7.1,0.17,lime)
+    k:box(x,4.44,0.62,0.15,3.31,0.09,0x01ffc978)
+    if k.detail<2 then Weather.wash(k,x,6.18,0.586,0.6,1.1+x%0.7,soot,lime) end
+end
+
+-- What the street shows of the church from every distance: a gabled portal, lancets and limestone buttresses.
 function Church.relief(k)
-    cross(k,5.29,0.4,3.15,brass)
+    cross(k,5.05,0.4,2.7,brass)
+    Order.rake(k,-3.05,5.95,0,7.5,0.12,0.62,0.34,lime)
+    Order.rake(k,0,7.5,3.05,5.95,0.12,0.62,0.34,lime)
     for s=-1,1,2 do
         glass(k,s*4.4,0.086)
-        for i=0,2 do
-            local x = s*(7.3+i*1.65)
-            k:box(x,3.9,0.24,0.44,7.09,0.69,0xb88b6d)
-            k:box(x,4.44,0.62,0.15,3.31,0.09,0x01ffc978)
+        Order.rake(k,s*4.4-1.75,6.75,s*4.4,7.45,0.12,0.5,0.24,lime)
+        Order.rake(k,s*4.4,7.45,s*4.4+1.75,6.75,0.12,0.5,0.24,lime)
+        for _,x in ipairs({6.62,9.15,11.5}) do buttress(k,s*x) end
+        for _,x in ipairs({7.9,10.35}) do
+            Hall.blind(k,s*x,1.35,4.9,0.17,0.72,1.35,lime,true)
+            Hall.blind(k,s*x,1.55,4.9,0.19,0.5,0.98,pane,true)
+            if k.detail<2 then
+                k:box(s*x,3.4,0.2,0.07,3.9,0.08,oak)
+                for i=0,2 do k:box(s*x,2.3+i*1.15,0.2,1,0.06,0.08,oak) end
+                Weather.runs(k,s*x,1.34,0.168,1.5,3,0.6,math.floor(x*3)+s,salt,brick)
+            end
         end
     end
+    Hall.courses(k,12,0.32,0.32,1,0.64,lime)
+    Hall.courses(k,12,6.95,6.95,1,0.22,lime)
 end
 
 function Church.draw(k,b)
