@@ -4,11 +4,12 @@ local Amounts = require("games.linden.treasury.ui.amounts")
 local List = require("games.linden.treasury.ui.list")
 local Overview = require("games.linden.treasury.ui.overview")
 local Panel = require("games.linden.ui.panel")
+local Phones = require("games.linden.payphone.ledger")
 local Style = require("games.linden.treasury.ui.style")
 local reasons = require("games.linden.treasury.inbox").reasons
 -- Ask again every "pulse" seconds, and give a change "patience" seconds for its answer.
 local Page = {pulse = 5, patience = 4, title = "Wirtschaft"}
-local sections = {Overview, Overview.sources, Amounts, Amounts.till, Amounts.log}
+local sections = {Overview, Overview.sources, Amounts, Amounts.till, Amounts.log, Phones}
 local done = {set = "Geändert. Der neue Wert gilt sofort.", undo = "Zurückgenommen.", grant = "Gebucht."}
 
 local function state(ui)

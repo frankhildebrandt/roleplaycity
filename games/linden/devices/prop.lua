@@ -22,9 +22,19 @@ local function model(mode)
     return g
 end
 
+-- The receiver of a public telephone: two caps on a handle.
+local function receiver()
+    local g = Geometry.new()
+    g:box(0, 0, -0.004, 0.032, 0.2, 0.022, 0x171817)
+    for _, side in ipairs({-1, 1}) do g:box(0, side*0.082, 0.014, 0.056, 0.056, 0.026, 0x171817) end
+    g:upload()
+    return g
+end
+
 return function(renderer, pose, grip)
     if not grip:occupied(1) then return end
     local mode = grip.tablet > grip.amount / 2 and 2 or grip.ear > grip.amount / 2 and 3 or 1
-    cache[mode] = cache[mode] or model(mode)
+    if mode == 3 and grip.receiver then mode = "receiver" end
+    cache[mode] = cache[mode] or (mode == "receiver" and receiver or model)(mode)
     renderer:attach(cache[mode], pose, "hand_r", unpack(grip.mount))
 end

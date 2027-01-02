@@ -59,6 +59,13 @@ return function(client, game)
         client.actors:update(session.players, 1)
         client:render(clock.now(), name and "build/wirtschaft/" .. name .. ".png")
     end
+    for i, call in ipairs({{"Slate Row", "Mila West", "Mila", "284113", "1", "Emil Brandt", 74},
+        {"Westhafen", "Cem West", "Cem", "551902", "284113", "Mila West", -1},
+        {"Ironhook Field", "Cem West", "Cem", "551902", "730418", "Nora Falk", 312}}) do
+        local entry = {}
+        for j, column in ipairs({"place", "name", "account", "number", "dialled", "reached", "seconds"}) do entry[column] = call[j] end
+        f.sim.service.payphones.log:add(entry)
+    end
     f:admin(me, "money set basic 10000 12000")
     f:admin(me, "money set parcel 3600 5000")
     f:admin(me, "money undo 2")
@@ -69,7 +76,7 @@ return function(client, game)
         hud.admin = Menu.new(hud, client.style.view(client))
         local function section(number, name, prepare)
             hud.admin.economy = {section = number, scroll = 0, amount = "", asked = {}}
-            for _, page in ipairs({"view", "log", "book"}) do f:admin(me, "money " .. page) end
+            for _, page in ipairs({"view", "log", "book", "phones"}) do f:admin(me, "money " .. page) end
             if prepare then prepare(hud.admin.economy) end
             draw(name .. "-" .. size[1])
             assert(hud.admin.economy.section == number and inbox.money.pages.view)
@@ -85,6 +92,7 @@ return function(client, game)
         section(3, "betraege", function(page) page.index, page.amount = 2, "150" end)
         section(4, "stadtkasse", function(page) page.amount = "-250" end)
         section(5, "protokoll", function(page) page.index = 1 end)
+        section(6, "telefonzellen")
         local book = f.sim.profiles.store:books()
         book.all.unknown, book.days[#book.days].flows.unknown = {123400, 0}, {123400, 0}
         section(1, "alarm")

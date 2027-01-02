@@ -23,6 +23,8 @@ function Call.draw(ui, view, time)
             or view.automatic and "Sprachaktivierung" or "V zum Sprechen halten"
         ui:text(view.issue or note, x, h*0.49+77, 17, Night.note, ui.w-22, "center", "bold")
         if call.public then ui:text("Dein Gegenüber hat den Lautsprecher an", x, h*0.49+100, 15, 0xf2c48c, ui.w-22, "center") end
+        -- Whoever answers a hotline sees where the booth stands.
+        if call.spot then ui:button("spot", call.spot.name .. "   ·   Karte", x-110, h*0.49+116, 220, 32, Night.round) end
         Icons.round(ui, "mute", "audio", x-94, h-99, 31, view.muted and 0x99524a or Night.round)
         ui:text(view.muted and "Ton an" or "Ton aus", x-94, h-49, 16, 0xffffff, 90, "center")
         Icons.round(ui, "speaker", "speaker", x, h-99, 31, call.speaker and 0x298659 or Night.round)

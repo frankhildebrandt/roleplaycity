@@ -48,7 +48,7 @@ Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzei
 
 ### Datenbank
 
-Nummern, Namen aus den Handyprofilen, Kontaktbücher, Anruflisten, Nachrichten, Mails, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Mietverträge](klint-wohnen.md#wohnung-mieten) für Wohnungen, [Garagen und Container](lager.md) in `rentals` und deren Schlüssel in `rental_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang, [Permadeath-Flags und Todesfälle](charaktertod.md) in `fates`, die [eigenen Gegenstände der Projektleitung](gegenstaende.md) in `created_goods` und deren Protokoll in `created_goods_log`. Die [Beträge der Wirtschaft](geldkreislauf.md#technik) stehen in `economy_rates`, ihr Protokoll in `economy_log`. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
+Nummern, Namen aus den Handyprofilen, Kontaktbücher, Anruflisten, Nachrichten, Mails, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Mietverträge](klint-wohnen.md#wohnung-mieten) für Wohnungen, [Garagen und Container](lager.md) in `rentals` und deren Schlüssel in `rental_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang, [Permadeath-Flags und Todesfälle](charaktertod.md) in `fates`, die [eigenen Gegenstände der Projektleitung](gegenstaende.md) in `created_goods` und deren Protokoll in `created_goods_log`. Die [Beträge der Wirtschaft](geldkreislauf.md#technik) stehen in `economy_rates`, ihr Protokoll in `economy_log`. Das Protokoll der [Telefonzellen](telefonzellen.md#für-die-projektleitung) steht in `payphone_calls`. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
 
 ```sh
 sudo apt install postgresql
@@ -120,6 +120,14 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DEL
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE job_log SET name = 'Gelöscht', account = 'Gelöscht' WHERE account = 'PSEUDONYM'"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE job_log SET subject = 'Gelöscht', figure = '' WHERE figure ~ '^PSEUDONYM:'"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE fates SET author = 'Gelöscht', account = 'Gelöscht' WHERE account = 'PSEUDONYM'"
+```
+
+Auch das Protokoll der Telefonzellen soll Missbrauch nachweisen und bleibt bei einem Neuanfang stehen. Bei einer Löschung des Kontos Namen und Nummern darin ersetzen. `NAME` ist der Name der Figur, `NUMMER` ihre Rufnummer:
+
+```sh
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE payphone_calls SET name = 'Gelöscht', account = 'Gelöscht', number = '' WHERE account = 'PSEUDONYM'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE payphone_calls SET dialled = '' WHERE dialled = 'NUMMER'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE payphone_calls SET reached = 'Gelöscht' WHERE reached = 'NAME'"
 ```
 
 Das Protokoll der Werkstatt soll Missbrauch nachweisen und bleibt deshalb auch bei einem Neuanfang stehen. Bei einer Löschung des Kontos den Namen darin ersetzen:

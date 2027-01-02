@@ -35,6 +35,7 @@ local Road = require("games.linden.ownership.road")
 local Fate = require("games.linden.fate.service")
 local Errands = require("games.linden.errands.service")
 local Parcels = require("games.linden.errands.parcels")
+local Payphones = require("games.linden.payphone.service")
 local Sale = require("games.linden.ownership.sale")
 local Shelter = require("games.linden.ownership.shelter")
 local Tenancy = require("games.linden.tenancy.service")
@@ -82,6 +83,7 @@ function Exchange.new(sim, send, database)
         self.companies = Companies.new(self.accounts, sim)
         self.fates = Fate.new(self, database)
         self.treasury = Treasury.new(self, database)
+        self.payphones = Payphones.new(self, database)
         self.tenancy = Tenancy.new(self)
     end
     if database then sim.world.roster:adopt() end
@@ -306,7 +308,7 @@ end
 
 function own.hang(self, player, key) self.calls:hang(player, key) end
 function own.pick(self, player, key)
-    if not player.state.cuffs and incoming(self, player) then self.calls:accept(player, key) end
+    if not player.state.cuffs and incoming(self, player) then (self.payphones or self.calls):accept(player, key) end
 end
 function own.agree(self, player, number) self:agree(player, number) end
 
@@ -420,6 +422,7 @@ function verbs.ring(self, player, number)
     self.send(operator.id, "case ring " .. line.name)
 end
 
+function verbs.booth(self, player, data) return self.payphones and self.payphones:receive(player, data) end
 function verbs.garage(self, player, data) self.garage:receive(player, data) end
 function verbs.cars(self, player, data) return Ownership.receive(self, player, data) end
 function verbs.errand(self, player, data) return self.errands and self.errands:receive(player, data) end
@@ -446,7 +449,7 @@ local function refuse(self, player, verb, detail, reason)
     if verb == "file" then return self.send(player.id, "file refused\n" .. reason) end
     if verb == "mail" then return self.send(player.id, ("mail refused %s %s"):format(detail:match("^%l*"), reason)) end
     if verb == "garage" or verb == "jobs" or verb == "police" or verb == "cars" or verb == "deal" or verb == "homes"
-        or verb == "errand" then
+        or verb == "errand" or verb == "booth" then
         return self.send(player.id, verb .. " refused " .. reason)
     end
     local number = verb == "text" and detail:match("^%d+")
@@ -560,6 +563,7 @@ function Exchange:update()
     if self.ground then self:look(self.turn) end
     if self.accounts then self.accounts:update(self.sim.tick) end
     if self.companies and self.sim.tick % 30 == 0 then Till.update(self) end
+    if self.payphones then self.payphones:update() end
     self.police:update()
     self.messages:update()
     self.mail:update()

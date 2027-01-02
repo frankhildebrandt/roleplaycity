@@ -28,6 +28,7 @@ local Raid = require("games.linden.robbery.inbox")
 local Errands = require("games.linden.errands.inbox")
 local Economy = require("games.linden.treasury.inbox")
 local Creations = require("games.linden.creations.inbox")
+local Payphone = require("games.linden.payphone.inbox")
 local Created = require("games.linden.creations.fields")
 local Inbox = {}
 Inbox.__index = Inbox
@@ -102,7 +103,7 @@ end
 -- Another number belongs to another figure, so its contacts replace those of the previous one.
 function actions.number(self, detail)
     local number = detail:match("^%d+$")
-    if number and number ~= self.number then self.contacts, self.order = {}, {} end
+    if number and number ~= self.number then self.contacts, self.order, self.boothless = {}, {}, nil end
     self.number = number or self.number
 end
 
@@ -150,7 +151,7 @@ end
 actions.board = Feed.receive
 actions.case = Cases.receive
 for _, part in ipairs({Phonebook, Log, Messages, Mail, Files, Garage, Jobs, Nearby, Police, Cars, Homes, Business, Stage,
-                        Errands, Economy, Creations}) do
+                        Errands, Economy, Creations, Payphone}) do
     for name, action in pairs(part.actions) do actions[name] = action end
 end
 

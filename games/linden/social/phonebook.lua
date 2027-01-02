@@ -1,5 +1,6 @@
 -- Numbers this phone knows: the saved contact book and strangers who called, wrote or were dialled this session.
 local Text = require("games.linden.social.text")
+local Phones = require("games.linden.payphone.terms")
 local Phonebook = {recent = 96}
 
 local function forgettable(entry)
@@ -46,8 +47,14 @@ function Phonebook.hotline(number)
     return #number < 6
 end
 
+-- What stands in for the number of somebody in a booth.
+function Phonebook.booth(number)
+    return number == Phones.number
+end
+
 -- Whom a call belongs to. A hotline has a name, but no page and no conversation.
 function Phonebook.find(inbox, number)
+    if Phonebook.booth(number) then return {number = number, name = Phones.name} end
     if not Phonebook.hotline(number) then return inbox.contacts[number] end
     for _, line in ipairs(inbox.lines or {}) do
         if line.number == tonumber(number) then return {number = number, name = line.name} end
@@ -85,8 +92,10 @@ end
 
 local actions = {}
 
+-- Whoever turned off calls from booths has them blocked like a number, but they are no contact.
 function actions.contact(inbox, detail)
     local number, id, blocked, name = detail:match("^(%d+) (%d+) ([01]) (.+)$")
+    if number and Phonebook.booth(number) then inbox.boothless = blocked == "1" return end
     if not name or #name > 64 or not Text.valid(name) then return end
     local known = entry(inbox, number)
     known.name, known.slot, known.blocked, known.stranger = name, online(id), blocked == "1" or nil, nil

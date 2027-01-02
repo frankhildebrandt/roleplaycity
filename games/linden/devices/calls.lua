@@ -28,14 +28,21 @@ end
 local function entry(ui, inbox)
     return function(call, x, y, w)
         local contact = Phonebook.find(inbox, call.number) or {number = call.number, name = call.number}
-        Widgets.row(ui, Phonebook.hotline(call.number) and "rescue" or "contact " .. call.number, x, y, w - 46, 58)
+        local booth = Phonebook.booth(call.number)
+        Widgets.row(ui, not booth and (Phonebook.hotline(call.number) and "rescue" or "contact " .. call.number), x, y, w - 46, 58)
         People.face(ui, contact, x + 24, y + 28, 19)
         ui:text(contact.name, x + 53, y + 19, 18, call.missed and ui.theme.danger or ui.theme.ink, w - 108, nil, "bold")
         local kind = call.missed and "Verpasst" or call.out and "Ausgehend" or "Eingehend"
         local length = call.seconds and ("  ·  %d:%02d"):format(math.floor(call.seconds / 60), call.seconds % 60) or ""
         ui:text(kind .. "  ·  " .. Widgets.age(call.at) .. length, x + 53, y + 40, 15, ui.theme.soft, w - 108)
-        Icons.round(ui, "@call " .. call.number, "call", x + w - 21, y + 28, 17, ui.theme.primary)
+        if not booth then Icons.round(ui, "@call " .. call.number, "call", x + w - 21, y + 28, 17, ui.theme.primary) end
     end
+end
+
+-- Nobody can call back or block a single booth, so this turns off all of them.
+local function booths(ui, inbox)
+    local x, w = Widgets.column(ui)
+    Widgets.quiet(ui, "@booths", "Anrufe aus Telefonzellen   ·   " .. (inbox.boothless and "Aus" or "An"), x, ui.h - 82, w, 38)
 end
 
 local function keypad(ui, view, state, top)
@@ -66,8 +73,9 @@ function Calls.draw(ui, view, hud)
     local state, inbox = sheet(hud), view.inbox
     local top = Widgets.tabs(ui, {"Anrufe", "Tasten"}, state.tab, 97)
     if state.tab == 2 then return keypad(ui, view, state, top) end
+    booths(ui, inbox)
     if #inbox.calls == 0 then return Widgets.empty(ui, "Noch keine Anrufe", "Wähle unter Tasten eine Nummer.", top + 60) end
-    Widgets.list(ui, hud, inbox.calls, top, ui.h - 40, 58, entry(ui, inbox))
+    Widgets.list(ui, hud, inbox.calls, top, ui.h - 88, 58, entry(ui, inbox))
 end
 
 local function start(view, hud, message)
@@ -90,6 +98,7 @@ function Calls.press(action, view, hud)
     local verb, value = action:match("^(%a+) ?(%d*)$")
     if verb == "tab" then state.tab, hud.scroll = tonumber(value), 0
     elseif verb == "key" and #state.number.value < 6 then state.number.value = state.number.value .. value
+    elseif verb == "booths" then hud:send("booth allow " .. (view.inbox.boothless and 1 or 0))
     elseif verb == "erase" then state.number.value = state.number.value:sub(1, -2)
     elseif verb == "call" then redial(view, hud, value)
     elseif verb == "dial" then dial(view, hud, state.number.value)

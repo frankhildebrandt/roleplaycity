@@ -5,6 +5,7 @@ local Tickets = require("games.linden.records.tickets")
 local Desk = require("games.linden.records.desk")
 local Lines = require("games.linden.jobs.lines")
 local History = require("games.linden.social.history")
+local Phones = require("games.linden.payphone.terms")
 local Police = {}
 
 local function online(self, number)
@@ -56,7 +57,9 @@ function Police.void(self, player, id)
     Desk.refresh(self, 1, "ticket")
 end
 
+-- A call from a booth has no place and no name here either.
 local function called(self, number)
+    if number == Phones.number then return Phones.name end
     local line = Lines.find(self.sim.world.jobs, tonumber(number))
     return line and line.name or self.directory:called(number)
 end

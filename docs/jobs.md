@@ -58,7 +58,7 @@ Pro Modell können 58 zusätzliche Wagen gleichzeitig unterwegs sein. Fuhrpark, 
 
 ## Hotline
 
-Jeder Job mit einem passenden Rang steht mit seinem Namen in der App [Notruf](geraete.md#die-übrigen-apps). Nachrichten sehen alle Angemeldeten. Ein Anruf klingelt bei der freien Person, deren letzter Anruf am längsten her ist. Wer anruft, sieht nur den Namen der Hotline, auch danach in der Anrufliste. Die angerufene Person sieht die Nummer der anrufenden. Ruft sie selbst zurück, erscheint ihre eigene Nummer. Mit dem Dienst endet auch die Anmeldung. Wer sich abmeldet oder die Berechtigung verliert, kann einen klingelnden Hotline-Anruf nicht mehr annehmen. Ein laufendes Gespräch über die Hotline endet dabei ebenfalls. Private Telefonate bleiben verbunden.
+Jeder Job mit einem passenden Rang steht mit seinem Namen in der App [Notruf](geraete.md#die-übrigen-apps). Nachrichten sehen alle Angemeldeten. Ein Anruf klingelt bei der freien Person, deren letzter Anruf am längsten her ist. Wer anruft, sieht nur den Namen der Hotline, auch danach in der Anrufliste. Die angerufene Person sieht die Nummer der anrufenden. Ruft sie selbst zurück, erscheint ihre eigene Nummer. Kommt der Anruf aus einer [Telefonzelle](telefonzellen.md), sieht nur sie den Standort, aber weder Nummer noch Namen. Mit dem Dienst endet auch die Anmeldung. Wer sich abmeldet oder die Berechtigung verliert, kann einen klingelnden Hotline-Anruf nicht mehr annehmen. Ein laufendes Gespräch über die Hotline endet dabei ebenfalls. Private Telefonate bleiben verbunden.
 
 ## Gehalt
 

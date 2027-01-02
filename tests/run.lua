@@ -4,7 +4,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "venues", "environment", "winter", "fronts", "moods", "night", "station", "autohaus", "kneipe", "kneipe_tresen", "kneipe_pils",
                 "krankenhaus", "motel",
                 "polizei", "restaurant", "shop",
-                "protocol", "outgoing", "numbers", "rigid", "controls", "identity", "face", "editor", "motion", "stairs_walk", "steering", "animation_turns", "gait_shoes", "idle", "playback", "audio", "sound", "footsteps", "network", "link", "database", "contacts", "launch", "airshare", "messages", "mail", "boards", "records", "loudspeaker", "phone", "capacity",
+                "protocol", "outgoing", "numbers", "rigid", "controls", "identity", "face", "editor", "motion", "stairs_walk", "steering", "animation_turns", "gait_shoes", "idle", "playback", "audio", "sound", "footsteps", "network", "link", "database", "contacts", "launch", "airshare", "messages", "mail", "boards", "records", "loudspeaker", "phone", "payphone", "capacity",
                 "look", "lookout", "activation", "corners", "nature", "lawn", "forest_floor", "drift", "marks", "wake", "trample", "wading", "heat", "fountains", "runoff", "materials", "facades", "visibility", "glazing", "accessories", "jewellery",
                 "cosmetics",
                 "cape",
@@ -45,7 +45,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "klint_homes.stock", "klint_homes.living", "klint_homes.together", "klint_homes.fitted", "klint_homes.walk_slate", "klint_homes.walk_ashbank",
                 "klint_homes.walk_mills", "klint_homes.walk_uptown", "klint_homes.estate", "klint_homes.pictures", "klint_homes.hangings",
                 "klint_homes.understair", "klint_homes.dressing", "klint_homes.studios"}
-if dedicated then suites = {"protocol", "outgoing", "links", "database", "network", "capacity", "profiles", "faults", "fuzz_server", "fuzz_spots", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "fate", "consume", "handover", "trade", "slip", "robbery", "litter", "night_hatch", "police", "tenancy", "errands", "creations", "diving", "packages", "photos", "closet", "closet_shops"} end
+if dedicated then suites = {"protocol", "outgoing", "links", "database", "network", "capacity", "profiles", "faults", "fuzz_server", "fuzz_spots", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "fate", "consume", "handover", "trade", "slip", "robbery", "litter", "night_hatch", "police", "tenancy", "errands", "payphone", "creations", "diving", "packages", "photos", "closet", "closet_shops"} end
 local screens = {["economy.ui"] = true, ["admin.ui"] = true, ["trade.client"] = true, ["slip.client"] = true, ["robbery.client"] = true}
 if not dedicated and screens[arg[2]] then suites = {arg[2]} end
 if arg[2] == "admin" or arg[2] == "admissions" or arg[2] == "synchrony"
