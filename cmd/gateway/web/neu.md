@@ -31,5 +31,4 @@
 
 **Außerdem**
 • Die Kamera springt auf Treppen, vor Wänden und beim Fliegen nicht mehr.
-• Nach einem Absturz kannst du einen Fehlerbericht ansehen und abschicken.
 • Viele kleine Korrekturen und ein stabilerer Server.
