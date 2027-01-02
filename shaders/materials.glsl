@@ -137,6 +137,16 @@ GroundSample groundMaterial(int layer, Face base, vec3 n) {
     return GroundSample(g.tone, g.height, Finish(tilt(n, base, g.slope), g.gloss, g.open));
 }
 
+// Plane trees shed their bark in flakes, which leaves cream, olive and brown patches on a smooth stem. Only their paint is
+// a cold grey, see games/linden/scenery/nature/wood.lua.
+vec3 flaked(vec3 paint, Face face, inout Grain grain) {
+    if (paint.r - paint.b > 0.035) return paint;
+    vec4 flakes = noiseOn(face, 0.62);
+    vec3 patches = mix(vec3(1.18, 1.22, 1.02), vec3(0.92, 0.95, 0.73), smoothstep(0.46, 0.50, flakes.r));
+    grain.tone = mix(grain.tone, vec3(1.0), 0.6);
+    return paint * mix(patches, vec3(0.76, 0.73, 0.60), smoothstep(0.56, 0.60, flakes.g));
+}
+
 // Geometry painted with the tag of a material. Broad stains hide the repeats of the tile.
 void coat(int layer, bool bent, inout vec3 color, inout Finish finish) {
     if (mineral(layer)) {
@@ -146,7 +156,9 @@ void coat(int layer, bool bent, inout vec3 color, inout Finish finish) {
         return;
     }
     Face face = faceOf(finish.normal, bent);
-    apply(singleTile(layer, face, vec2(0.0)), face, color, finish);
+    Grain grain = singleTile(layer, face, vec2(0.0));
+    if (layer == BARK) color = flaked(color, face, grain);
+    apply(grain, face, color, finish);
     color *= 1.0 + 0.24 * (noiseOn(face, 0.053).r - 0.5);
 }
 
@@ -168,6 +180,24 @@ void canopy(int layer, float distanceToEye, vec3 view, inout vec3 color, inout F
     apply(leaves, face, color, finish);
     finish.normal = normalize(finish.normal + 0.8 * clumps * (group.rga - 0.5));
     color *= 0.91 + 0.25 * group.g;
+}
+
+// A tree carries loose sprays of leaves. Every triangle is one of them and its first corner points to the wood. It frays
+// into a round clump with holes that let the sky through, and the light fades towards the wood.
+void crown(int layer, float distanceToEye, inout vec3 color, inout Finish finish) {
+    Face face = faceOf(normalize(cross(stepX, stepY)), true);
+    Grain leaves = singleTile(layer, face, vec2(0.0));
+    vec4 clumps = noiseOn(face, layer == LEAVES ? 0.34 : 0.62) - 0.5;
+    float mean = textureLod(materialMap, vec3(0.5, 0.5, layer), 16.0).a;
+    float inside = 1.0 - uv.x - uv.y;
+    float middle = smoothstep(0.0, 0.7, 27.0 * inside * uv.x * uv.y);
+    float away = smoothstep(24.0, 89.0, distanceToEye);
+    float leafy = mix(0.9, 0.4, away) * (leaves.height - mean);
+    if (0.9 * middle + 3.2 * clumps.r + 2.2 * clumps.a + leafy < 0.46 - 0.16 * away) discard;
+    apply(leaves, face, color, finish);
+    finish.normal = normalize(finish.normal + 2.0 * clumps.rga);
+    finish.open *= 1.0 - 0.5 * inside;
+    color *= (1.06 + 0.9 * clumps.r + 0.9 * clumps.a) * (1.10 - 0.40 * inside);
 }
 
 // Plain paint on wood, metal and trim is never quite even.
