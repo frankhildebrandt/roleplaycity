@@ -46,8 +46,8 @@ return function(k,site)
     if k.detail > 1 then return end
     k:box(0,3.61,0.05,17.84,0.14,0.16,steel)
     for s = -1,1,2 do
-        k:box(s*3.86,1.84,0.05,0.12,3.64,0.16,steel)
-        k:box(s*3.86,2.29,0.06,0.35,0.49,0.24,iron)
+        k:box(s*8.74,1.78,0.05,0.12,3.52,0.16,steel)
+        k:box(s*8.74,2.29,0.06,0.35,0.49,0.24,iron)
     end
     local d = extent+12
     k:cord(0.034,iron,{-2.8,5.2,0, -2.72,4.14,d*0.29, -2.63,3.88,d*0.52,

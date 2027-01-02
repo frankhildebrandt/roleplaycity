@@ -9,7 +9,7 @@ local w,h = Counter.width,Counter.height
 function Counter.draw(k)
     k:box(0,0.06,0,w-0.12,0.12,0.6,P.black)
     k:box(0,0.56,0,w,0.88,0.66,P.slate)
-    k:box(0,0.145,0.335,w,0.05,0.02,P.orange)
+    k:box(0,0.145,0.335,w+0.01,0.05,0.02,P.orange)
     k:bevel(0.5,h-0.03,0.02,w-0.96,0.07,0.84,P.oak,0.014)
     k:bevel(-1.28,h-0.25,0.02,0.92,0.03,0.78,P.iron,0.006)
     for s=-1,1,2 do k:box(-1.28,h-0.02,0.02+s*0.38,0.92,0.44,0.012,M.pane+0xeaf1f0) end

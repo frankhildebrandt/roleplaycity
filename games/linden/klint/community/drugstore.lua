@@ -14,14 +14,14 @@ function Drugstore.fit(b)
     b:light(-6.9,2.35,0.75,3.2,0xffe2b0,0.7)
     for _,p in ipairs({bar,back,till}) do b:wall(p.x,p.h/2,p.z,p.w,p.h,p.d,p==till and plum or cream) end
     for _,x in ipairs(gondolas) do b:wall(x,0.73,-4,0.12,1.46,3.4,cream) b:solid(x,0.73,-4,0.84,1.46,3.4) end
-    b:solid(7.16,1.1,-3.7,0.5,2.2,3.8)
+    b:solid(7.16,1.1,-3.5,0.5,2.2,3.4)
     b:solid(5,1.3,-10.32,4.7,2.6,0.4)
     for s=-1,1,2 do b:solid(s*4.4,0.2,-0.62,3.6,0.4,0.7) end
     for i=0,3 do b:prop("kneipe_barhocker",-3.95,-3.55-i*1.22,-90) end
     b:prop("klint_kasse",4,-8.34,0,1.075)
     b:prop("mode_salon_kartenleser",4.48,-8.12,-8,1.075)
-    b:prop("baudi_markt_siebtraeger",-7.08,-7.3,90,0.98)
-    b:prop("friseur_wartebank",7,-6.72,-90)
+    b:prop("baudi_markt_siebtraeger",-7.01,-7.3,90,0.985)
+    b:prop("friseur_wartebank",6.93,-6.55,-90)
     b:solid(-2.75,0.8,-10.12,0.5,1.6,0.7)
     b:prop("krankenhaus_gruenpflanze",-6.9,-10)
 end
@@ -74,7 +74,7 @@ local function fountain(k)
     local w = bar.d
     k:box(0,0.83,0,w+0.1,0.06,bar.w+0.16,marble)
     k:box(0,0.79,0.385,w+0.1,0.03,0.02,steel)
-    k:box(0,0.07,0.315,w,0.14,0.02,plum)
+    k:box(0,0.07,0.32,w,0.14,0.02,plum)
     for i=-16,16 do k:box(i*0.158,0.46,0.318,0.05,0.56,0.016,i%4==0 and tansy or plum) end
     k:rod(-w/2,0.2,0.48,w/2,0.2,0.48,0.022,steel,8)
     for i=-2,2 do k:rod(i*1.2,0.2,0.3,i*1.2,0.2,0.48,0.015,steel) end
@@ -90,7 +90,7 @@ local function fountain(k)
     end
 end
 
--- A mirror doubles the glasses on the back bar.
+-- A mirror doubles the glasses on the back bar. The lowest shelf ends before the coffee machine.
 local function backbar(k)
     local w = back.d
     k:box(0,0.96,0,w+0.06,0.05,back.w+0.06,marble)
@@ -98,8 +98,9 @@ local function backbar(k)
     k:box(0,1.86,-0.25,w,1.74,0.05,plum)
     k:box(0,1.9,-0.215,w-0.2,1.46,0.02,M.glass+0xa9bfc2)
     for i,y in ipairs({1.42,1.86,2.3}) do
-        k:box(0,y,-0.1,w-0.3,0.025,0.22,steel)
-        for j=-11,11 do
+        local last = i==1 and 6 or 11
+        k:box((last-11)*0.1025,y,-0.1,w-0.3+(last-11)*0.205,0.025,0.22,steel)
+        for j=-11,last do
             if i==2 and j%2==0 then Goods.bottle(k,j*0.205,y+0.013,-0.1,j)
             elseif i~=2 then k:post(j*0.205,y+0.013,-0.1,0.032,0.13,0xdfeaea,0.045,8) end
         end
@@ -119,7 +120,7 @@ local function dispensary(k)
     local wall = k:at(5,0,-10.3)
     Goods.rack(wall,4.7,{0.3,0.72,1.14,1.56,1.98},2.3,plum,"medicine")
     wall:box(0,2.72,0.05,4.7,0.72,0.3,plum)
-    wall:box(0,2.38,0.2,4.7,0.03,0.03,0x01ffe6b0)
+    wall:box(0,2.38,0.2,4.68,0.03,0.03,0x01ffe6b0)
     capsule(wall,0,2.72,0.24,0.8,0x01000000+tansy,0x01fff0dc)
 end
 
@@ -146,7 +147,7 @@ function Drugstore.draw(k)
         k:box(x,1.49,-4,0.3,0.05,3.44,tansy)
         for s=-1,1,2 do k:box(x,0.74,-4+s*1.72,0.84,1.48,0.04,plum) end
     end
-    Goods.rack(k:at(7.2,0,-3.7,-90),3.8,{0.14,0.52,0.9,1.28,1.66},2.1,plum,5)
+    Goods.rack(k:at(7.2,0,-3.5,-90),3.4,{0.14,0.52,0.9,1.28,1.66},2.1,plum,5)
     scale(k:at(-2.75,0,-10.12))
     for i=0,2 do Shop.pendant(k,bar.x,-3.7-i*1.7,2.5,tansy) end
 end

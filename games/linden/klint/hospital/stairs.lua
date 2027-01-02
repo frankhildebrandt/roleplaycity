@@ -63,7 +63,7 @@ function stairs.build(b)
         b:box(x,3.04,start,4.2,0.73,0.23,teal)
         b:sign("STAIRS   /   "..b.floor,x,3.04,start-0.13,0.26,180)
         if b.floor<Site.top then
-            b:box(x,pitch/2-0.12,(turn+back)/2,2*width,0.24,back-turn,stone)
+            b:box(x,pitch/2-0.12,(turn+back)/2,2*width-0.02,0.24,back-turn,stone)
             for s=-1,1,2 do flight(b,x,s) end
             b:sign(b.floor.."   /   "..(b.floor+1),x,3.71,back-0.1,0.55,180)
             b:light(x,4.38,back-0.48,5.3,0xffefd8,0.92)

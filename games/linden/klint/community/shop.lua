@@ -8,7 +8,7 @@ function Shop.front(b,name,ink,serif)
     local width = half-1.3
     b:box(0,3.54,0,2*half,0.92,0.47,trim)
     b:box(0,3.94,0.62,2*half,0.12,1.67,trim)
-    b:box(0,3.87,1.43,2*half,0.054,0.054,ink)
+    b:box(0,3.87,1.43,2*half-0.02,0.054,0.054,ink)
     b:box(0,3.14,0.24,2*half,0.058,0.075,ink)
     b:box(0,2.83,0,2.6,0.52,0.11,trim)
     b:sign(name,0,3.54,0.25,0.46,0,ink,serif)

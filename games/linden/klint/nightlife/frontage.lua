@@ -8,8 +8,8 @@ local ruby = 0x18e11d25
 local function blade(k,v)
     local ink = 0x18000000+v.ink
     k:bevel(0,0,0,0.15,1.3,1.12,M.iron+v.color,0.038)
-    k:box(0,0.6,0,0.17,0.04,1.12,ink)
-    k:box(0,-0.6,0,0.17,0.04,1.12,ink)
+    k:box(0,0.6,0,0.17,0.04,1.1,ink)
+    k:box(0,-0.6,0,0.17,0.04,1.1,ink)
     for s = -1,1,2 do
         k:box(0,s*0.41,-0.75,0.09,0.065,0.54,steel)
         local f = k:at(s*0.105,0,0,90*s)

@@ -10,7 +10,7 @@ local columns = {{-4.5,-8.3},{-4.5,-14.9},{4.5,-15.3},{4.5,-5.62}}
 -- A shelf for bottles runs along the wall at elbow height. Centre along Z, length and side.
 local ledges = {{-15.55,2.5,-1},{-16.3,2.3,1}}
 local ledge = {y=1.07,d=0.24}
-local tubes = {{6.94,-5.9,1},{6.94,-15.5,1},{-6.94,-8.1,-1},{-6.94,-16,-1}}
+local tubes = {{6.94,-5.9,1},{6.94,-15.5,1},{-6.94,-7.7,-1},{-6.94,-16,-1}}
 
 function Walls.furnish(site)
     for i,l in ipairs(ledges) do
@@ -53,7 +53,7 @@ end
 
 local function shelf(k,z,length,s)
     k:box(s*6.875,ledge.y-0.018,z,ledge.d,0.036,length,M.planks+0x4a3b38)
-    k:box(s*(6.995-ledge.d),ledge.y-0.018,z,0.012,0.05,length,steel)
+    k:box(s*(6.995-ledge.d),ledge.y-0.018,z,0.012,0.05,length+0.01,steel)
     if k.detail>0 then return end
     for t=-1,1 do
         local u = z+t*(length/2-0.16)
@@ -92,7 +92,7 @@ local function bills(k)
         Posters[p[1]](wall:at(p[2],p[3],0.002*(1+math.abs(p[4]))))
     end
     for i,p in ipairs({{-1.24,1.5},{-1.27,1.83},{1.25,1.72},{1.28,1.2}}) do
-        Patina[i%2==0 and "wellensticker" or "sternaufkleber"](wall:at(p[1],p[2],0.001))
+        Patina[i%2==0 and "wellensticker" or "sternaufkleber"](wall:at(p[1],p[2],0.0075))
     end
 end
 

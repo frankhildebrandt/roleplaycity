@@ -33,13 +33,13 @@ end
 
 return function(k,s)
     local frame = M.iron+s.paint
-    k:box(0,3.43,0,14.24,1.15,0.52,frame)
+    k:box(0,3.43,0,14.24,1.15,0.53,frame)
     k:box(0,2.66,0,2.4,0.41,0.18,frame)
     if k.detail>1 then
         k:box(0,1.43,0,14,2.86,0.12,M.lit+0x3c4748)
         return
     end
-    k:box(0,2.86,0.25,14.24,0.05,0.18,s.ink)
+    k:box(0,2.86,0.25,14.26,0.05,0.18,s.ink)
     k:box(0,2.81,0.78,3.35,0.1,1.66,frame)
     k:box(0,2.75,1.41,2.63,0.028,0.11,0x01ffdda1)
     emblem(k:at(-5.96,3.43,0.31),s)
@@ -47,7 +47,7 @@ return function(k,s)
         local x = side*4.1
         k:box(side*7.08,1.43,0,0.24,2.86,0.26,frame)
         k:box(x,0.205,0,5.8,0.41,0.31,frame)
-        k:box(x,0.42,0.08,5.8,0.064,0.32,s.ink)
+        k:box(x,0.42,0.08,5.82,0.064,0.32,s.ink)
         k:box(x,2.38,0,5.8,0.082,0.19,frame)
         local count = s.id=="ironmark" and 6 or 3
         for i=0,count do

@@ -24,7 +24,7 @@ function Goods.guitar(k,x,y,wood)
     k:box(x,y+0.36,0.11,0.055,0.66,0.025,M.planks+0x3c2a20)
     k:box(x,y+0.76,0.1,0.075,0.15,0.02,dark)
     for i=-1,1 do k:rod(x+i*0.014,y-0.21,0.126,x+i*0.01,y+0.72,0.126,0.0018,silver,3) end
-    k:box(x,y+0.7,0.05,0.12,0.03,0.1,gold)
+    k:box(x,y+0.705,0.05,0.12,0.03,0.1,gold)
 end
 
 local function watch(k,x,z,metal)
@@ -67,7 +67,7 @@ function Goods.store(k,length)
     for s=-1,1,2 do k:box(s*(length/2-0.02),1.1,0.16,0.04,2.2,0.32,M.iron+0x33383b) end
     for row=0,2 do
         local y,x = 0.35+row*0.68,0.1-length/2
-        k:box(0,y-0.015,0.16,length,0.03,0.32,M.planks+0x6b4a35)
+        k:box(0,y-0.015,0.16,length-0.08,0.03,0.32,M.planks+0x6b4a35)
         for i=0,20 do
             local w,h = 0.2+(i*5+row*3)%4*0.07,0.16+(i*3+row)%5*0.07
             if x+w>length/2-0.08 then break end

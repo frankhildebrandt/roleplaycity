@@ -14,8 +14,8 @@ local function beam(k,x,z,w,d)
     k:box(x,3.66,z,w,0.18,d,plaster)
     if k.detail>0 then return end
     for s=-1,1,2 do
-        if w>d then k:box(x,3.574,z+s*(d/2-0.012),w,0.018,0.03,gold)
-        else k:box(x+s*(w/2-0.012),3.574,z,0.03,0.018,d,gold) end
+        if w>d then k:box(x,3.574,z+s*(d/2-0.012),w-0.01,0.018,0.03,gold)
+        else k:box(x+s*(w/2-0.012),3.574,z,0.03,0.018,d-0.01,gold) end
     end
 end
 

@@ -63,7 +63,7 @@ end
 
 -- One wall bay: a plum frame around rails or shallow trays, with its own light strip.
 function Goods.wall(k,kind,offset)
-    k:box(0,1.22,0.03,2.5,2.44,0.06,M.plaster+0xe6cfc4)
+    k:box(0,1.21,0.03,2.38,2.42,0.06,M.plaster+0xe6cfc4)
     for s=-1,1,2 do k:box(s*1.22,1.22,0.28,0.06,2.44,0.52,plum) end
     k:box(0,2.42,0.28,2.5,0.06,0.52,plum)
     k:box(0,0.07,0.28,2.38,0.14,0.5,plum)

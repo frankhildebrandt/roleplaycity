@@ -37,7 +37,7 @@ function Jewel.fit(b)
     b:prop("polizei_drehstuhl",-4.19,-9.12)
     b:prop("polizei_schreibtischlampe",-4.87,-8.16,35,0.761)
     b:box(-4.12,0.776,-8,0.87,0.03,0.59,velvet)
-    b:box(-4.18,0.76,-7.51,0.18,0.06,0.34,M.planks+0x986039)
+    b:box(-4.18,0.801,-7.51,0.18,0.06,0.34,M.planks+0x986039)
 end
 
 local function rings(k,x,z)

@@ -74,7 +74,7 @@ end
 local function station(k,i)
     k:bevel(0,0,0.03,0.66,0.84,0.06,walnut,0.012)
     k:box(0,0.02,0.062,0.52,0.68,0.01,0xcdbb98)
-    k:box(0,-0.25,0.075,0.52,0.14,0.03,bronze)
+    k:box(0,-0.25,0.075,0.5,0.13,0.03,bronze)
     local lean = ({0,18,34,24,30,12,48,20,58,8,76,0,-12,86})[i]
     Paint.face(k,0.05,0.02,0.072,0.05,0.5,walnut,lean)
     local a = math.rad(lean)
@@ -120,7 +120,7 @@ end
 function Fittings.hymnals(k)
     for s=-1,1,2 do k:box(s*0.98,0.55,0,0.05,1.1,0.34,oak) end
     for i=0,2 do k:box(0,0.06+i*0.5,0,1.96,0.04,0.34,oak) end
-    k:box(0,0.55,-0.16,1.96,1.1,0.02,walnut)
+    k:box(0,0.55,-0.155,1.91,1.1,0.02,walnut)
     for row=0,1 do
         for i=0,33 do
             if (i*7+row*5)%17>2 then

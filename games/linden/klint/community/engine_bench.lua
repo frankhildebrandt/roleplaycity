@@ -7,7 +7,7 @@ local iron,steel,oak,red = M.iron+0x2c3134,M.iron+0xa9b0b3,M.planks+0x7b5539,0x9
 
 -- A steel bench stands free, so two people can work on one engine. Local X runs along it.
 return function(k,length,depth,height)
-    for s=-1,1,2 do for t=-1,1,2 do k:box(s*(length/2-0.06),height/2,t*(depth/2-0.06),0.08,height,0.08,iron) end end
+    for s=-1,1,2 do for t=-1,1,2 do k:box(s*(length/2-0.06),height/2-0.04,t*(depth/2-0.06),0.08,height-0.08,0.08,iron) end end
     k:box(0,0.22,0,length-0.1,0.04,depth-0.1,iron)
     k:box(0,height-0.04,0,length,0.08,depth,oak)
     if k.detail>0 then return end

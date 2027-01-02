@@ -45,7 +45,7 @@ end
 -- A wall that stands on the floor gets a skirting board.
 local function partition(k,floor,x,z,width,depth,height,y)
     k:box(x,y+height/2,z,width,height,depth,wall)
-    if y==floor then k:box(x,y+0.11,z,width+0.03,0.2,depth+0.03,base) end
+    if y==floor then k:box(x,y+0.105,z,width+0.03,0.2,depth+0.03,base) end
 end
 
 function Ruby.draw(k,p)

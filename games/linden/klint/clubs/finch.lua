@@ -57,8 +57,8 @@ end
 function Finch.furnish(site)
     Foyer.furnish(site)
     for _,pair in ipairs(lounges) do lounge(site,unpack(pair)) end
-    site:place("klint_bild_nacht",{x=6.9585,z=-8.18,lift=1.27,yaw=-90})
-    site:place("klint_bild_regen",{x=6.9585,z=-9.82,lift=1.27,yaw=-90})
+    site:place("klint_bild_nacht",{x=6.9585,z=-8.18,lift=1.416,yaw=-90})
+    site:place("klint_bild_regen",{x=6.9585,z=-9.82,lift=1.416,yaw=-90})
     site:row("moewenhof_plattenspieler",{x=deck,z=-9.56,lift=1.02,yaw=90,count=2,dz=1.12})
     site:row("kneipe_barhocker",{x=bar-1.38,z=-13.85,lift=0.01,yaw=180,count=3,dx=1.38})
     for _,shelf in ipairs(stock) do
@@ -145,7 +145,7 @@ end
 local function cabinet(k)
     counter(k,barWidth)
     k:bevel(0,0.49,-2.83,barWidth,0.96,0.62,green,0.046,0.015,true)
-    k:box(0,1.83,-3.08,barWidth,1.74,0.12,M.glass+0x775d45)
+    k:box(0,1.83,-3.075,barWidth-0.02,1.74,0.12,M.glass+0x775d45)
     for i=0,3 do
         k:post((i-1.5)*1.38,1.02,-2.62,0.023,1.62,gold)
         local y = 0.99+i*0.56

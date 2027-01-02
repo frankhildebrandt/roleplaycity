@@ -55,7 +55,7 @@ function Aftercut.furnish(site)
     site:place("klint_laptop",{x=4.88,z=-8.77,lift=1.02,yaw=105})
     site:place("ton_rack",{x=6.45,z=-12.8,lift=0.01,yaw=-90})
     site:place("speicher_diffusor",{x=7,z=-10,lift=1.82,yaw=-90})
-    site:row("speicher_absorber",{x=-7,z=-9.28,count=4,dz=-1.5,lift=1.22,yaw=90})
+    site:row("speicher_absorber",{x=-7,z=-9.28,count=4,dz=-1.5,lift=1.13,yaw=90})
     for _,seat in ipairs(benches) do
         site:place("kneipe_polsterbank",{x=seat[1],z=seat[2],lift=0.01,yaw=seat[3]})
     end

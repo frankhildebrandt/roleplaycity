@@ -61,7 +61,7 @@ return function(b)
     local top = b.floor==Site.top
     local y = 3.93
     bays(function(a,c,d,e)
-        b:box((a+d)/2,0.002,(c+e)/2,d-a,0.004,e-c,vinyl)
+        b:box((a+d)/2,0.0025,(c+e)/2,d-a,0.003,e-c,vinyl)
         if not top then Ceiling.grid(b,a,c,d,e,y) end
     end)
     if top then Ceiling.grid(b,0,0,48,45,y) end

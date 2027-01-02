@@ -18,7 +18,7 @@ local function suite(group,s)
     group:place("krankenhaus_spender",{x=4.36,z=-11.99,lift=1.33})
     group:place("motel_handtuchhalter",{x=2.8,z=-10.89,yaw=90,lift=1.38})
     group:place("autohaus_treteimer",{x=3.08,z=-11.62})
-    group:place("friseur_wcschild",{x=4.04,z=-8.39,lift=2.06,scale=0.72})
+    group:place("friseur_wcschild",{x=4.04,z=-8.39,lift=2.2,scale=0.72})
 end
 
 local function welcome(group)

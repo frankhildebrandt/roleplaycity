@@ -35,7 +35,7 @@ local function mirror(k)
     for s=-1,1,2 do
         k:box(s*0.47,2.14,0.032,0.035,1.66,0.03,black)
         k:box(0,2.14+s*0.82,0.032,0.97,0.035,0.03,black)
-        for t=-1,1,2 do k:box(s*0.36,2.14+t*0.71,0.031,0.17,0.012,0.006,gold,0) end
+        for t=-1,1,2 do k:box(s*0.36,2.14+t*0.71,0.031,0.16,0.012,0.006,gold,0) end
     end
     for i=-2,2 do k:rod(0,3,0.03,i*0.13,3.2-math.abs(i)*0.045,0.03,0.012,gold,6) end
     k:box(0,1.22,0.07,0.9,0.03,0.14,black)

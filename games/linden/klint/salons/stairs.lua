@@ -18,11 +18,11 @@ function Stairs.build(b,finish)
     for s=-1,1,2 do
         local u = x+s*w/2
         b:wall(u,(C.base+1.04)/2,-(a+d)/2,0.11,1.04-C.base,d-a,iron)
-        b:box(u,1.055,-(a+d)/2,0.145,0.055,d-a,brass)
+        b:box(u,1.055,-(a+d)/2,0.145,0.055,d-a+0.01,brass)
     end
     b:wall(x,0.53,-d,w,1.06,0.11,iron)
-    b:box(x,1.07,-d,w,0.055,0.145,brass)
-    b:box(x,C.base/2,-(a+4)/2,w,-C.base,a-4,stone)
+    b:box(x,1.07,-d,w+0.01,0.055,0.145,brass)
+    b:box(x,(C.base+C.top-0.18)/2,-(a+4)/2,w,C.top-0.18-C.base,a-4,stone)
     b:light(x,0.55,-6.5,4,0xffd5a5,0.9)
 end
 

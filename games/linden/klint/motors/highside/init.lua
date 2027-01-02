@@ -45,7 +45,7 @@ local function workshop(b,rear)
     set(b,-9.7,-26.3,204,function(k) Parts.stand(k) Machine.engine(k,0.482,0xd9561f) end)
     b:solid(-9.7,0.6,-26.3,0.66,1.2,0.84,24)
     b:prop("asphalt_werkzeugwagen",-8.5,-19.9,26)
-    b:prop("asphalt_nusskasten",-8.45,-19.95,18,0.955)
+    b:prop("asphalt_nusskasten",-8.28,-19.86,26,0.955)
 
     local width = Bench.width(7)
     set(b,-9.9,rear,0,Bench.draw,7)

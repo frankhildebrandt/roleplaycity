@@ -12,7 +12,7 @@ local function reveal(b,x,z,w,h,color,style)
     b:door(x,z+0.255,w,h,style)
     b:wall(x,(height+h)/2,z,w,height-h,0.32,color)
     for side=-1,1,2 do
-        b:box(x+side*(w/2+0.073),h/2,z+0.18,0.146,h,0.29,iron)
+        b:box(x+side*(w/2+0.068),h/2,z+0.18,0.146,h,0.29,iron)
     end
     b:box(x,h+0.126,z+0.22,w+0.43,0.25,0.51,iron)
     b:box(x,h+0.062,z+0.48,w-0.16,0.038,0.012,0x01ffdf92,1)
@@ -26,15 +26,15 @@ local function windows(b,x,z,w,sill,top,color)
     local n = math.ceil(w/2.5)
     for i=0,n do b:box(x+(i/n-0.5)*w,(sill+top)/2,z,0.094,top-sill,0.21,iron,2) end
     b:box(x,top-0.62,z,w,0.076,0.17,iron,2)
-    b:box(x,sill,z,w,0.092,0.43,steel,2)
+    b:box(x,sill,z,w-0.02,0.092,0.43,steel,2)
 end
 
 local function office(b,p)
     local z = p.office
     for s=-1,1,2 do
         b:wall(s*3.16,1.52,z+0.1,4.48,3.04,0.2,panel)
-        b:box(s*3.16,0.45,z+0.214,4.48,0.9,0.035,p.paint)
-        b:box(s*3.16,1,z+0.219,4.48,0.073,0.045,p.ink)
+        b:box(s*3.16,0.45,z+0.214,4.49,0.9,0.035,p.paint)
+        b:box(s*3.16,1,z+0.219,4.5,0.073,0.045,p.ink)
         b:light(s*3.08,2.36,z-2.44,4.3,0xffefd7,0.86)
     end
     b:door(0,z+0.295,1.84,2.4,"entry")
@@ -52,7 +52,7 @@ end
 local function roof(b,p)
     local z = p.front-10.5
     b:wall(0,6.59,z,49.12,0.38,22.26,M.roof+0x464e50)
-    b:box(0,6.385,z,48,0.03,21,M.iron+0x3c4447)
+    b:box(0,6.38,z,47.98,0.03,21,M.iron+0x3c4447)
     for _,x in ipairs({-17,-8,0,8,17}) do
         b:box(x,6.16,z,0.25,0.48,21,iron,2)
         for _,v in ipairs({z-4.5,z+5.88}) do

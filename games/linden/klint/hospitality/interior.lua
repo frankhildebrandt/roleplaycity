@@ -12,7 +12,7 @@ local walls = {
 local function details(k,p)
     if p.id=="ninth" then
         for i=0,13 do
-            for j=0,5 do k:box(i-6.5,0.012,-0.5-i%2-j*2,0.996,0.004,0.996,0x353639) end
+            for j=0,5 do k:box(i-6.5,0.008,-0.5-i%2-j*2,0.996,0.004,0.996,0x353639) end
         end
     elseif p.id=="blue" or p.id=="lowell" then
         for side=-1,1,2 do
@@ -25,16 +25,17 @@ local function details(k,p)
     if designs[p.id] then designs[p.id].draw(k) end
 end
 
+-- The pale base of the chequered floor lies 4 mm lower, so its dark tiles end at the height of every other floor.
 function Interior.draw(k,p)
     local wall = walls[p.id]
     local floor = p.id=="ninth" and 0xe7d8c0 or M.planks+(p.id=="cutler" and 0xa57951 or 0x644331)
-    k:box(0,-0.05,-6,14,0.12,12,floor)
+    k:box(0,p.id=="ninth" and -0.054 or -0.05,-6,14,0.12,12,floor)
     k:box(0,3.83,-6,14,0.16,12,0x999486)
     Rooms.draw(k,0,wall,floor)
     for side=-1,1,2 do
-        k:box(side*7.02,1.87,-6.005,0.054,3.76,11.99,wall)
-        k:box(side*6.965,0.538,-6,0.056,1.076,12,M.planks+p.brand.color)
-        k:box(side*6.948,1.1,-6,0.09,0.047,12,p.brand.ink)
+        k:box(side*7.02,1.87,-6.01,0.054,3.76,11.98,wall)
+        k:box(side*6.974,0.55,-6.0075,0.074,1.1,11.985,M.planks+p.brand.color)
+        k:box(side*6.948,1.1,-6.005,0.09,0.047,11.99,p.brand.ink)
         k:box(side*3.98,0.55,-11.975,5.94,1.1,0.05,M.planks+p.brand.color)
         k:box(side*3.98,1.1,-11.966,5.94,0.047,0.068,p.brand.ink)
     end
