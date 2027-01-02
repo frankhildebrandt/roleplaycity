@@ -11,25 +11,29 @@ function Profiles.new(directory)
     return setmetatable({directory = directory}, Profiles)
 end
 
--- A square of the world shares the store and the journal with the characters. No pseudonym can look like its name.
-local function square(name)
-    if type(name) ~= "string" then return end
-    return name:match("^@(%-?%d%d?%d?%d?):(%-?%d%d?%d?%d?)$")
-end
-
--- The same goes for an account of an organisation, which has a number or a word.
-local function account(name)
-    return type(name) == "string" and #name <= 16 and (name:match("^%$(%d+)$") or name:match("^%$(%l+)$")) or nil
-end
-
 -- Hex preserves distinct pseudonyms even on case-insensitive file systems.
+local function hex(name)
+    return (name:gsub(".", function(c) return ("%02x"):format(c:byte()) end))
+end
+
+-- The file of a record beside the characters: a square of the world, the cupboard of a tenant or the account of an
+-- organisation, which has a number or a word. They share the store and the journal, and no pseudonym can look like their
+-- names. They count neither as a visitor nor as a seat.
+local function beside(name)
+    if type(name) ~= "string" then return end
+    local i, j = name:match("^@(%-?%d%d?%d?%d?):(%-?%d%d?%d?%d?)$")
+    if i then return ("ground-%s-%s"):format(i:gsub("-", "m"), (j:gsub("-", "m"))) end
+    local tenant = name:match("^&(.+)$")
+    if tenant and Protocol.validName(tenant) then return "cupboard-" .. hex(tenant) end
+    local account = #name <= 16 and (name:match("^%$(%d+)$") or name:match("^%$(%l+)$"))
+    if account then return "account-" .. account end
+end
+
 function Profiles:path(name)
-    local i, j = square(name)
-    if i then return ("%s/ground-%s-%s.txt"):format(self.directory, i:gsub("-", "m"), (j:gsub("-", "m"))) end
-    if account(name) then return ("%s/account-%s.txt"):format(self.directory, account(name)) end
+    local file = beside(name)
+    if file then return ("%s/%s.txt"):format(self.directory, file) end
     if type(name) ~= "string" or not Protocol.validName(name) then return end
-    local key = name:gsub(".", function(c) return ("%02x"):format(c:byte()) end)
-    return self.directory .. "/profile-" .. key .. ".txt"
+    return self.directory .. "/profile-" .. hex(name) .. ".txt"
 end
 
 -- Only a missing file is a first visit. Never replace an unreadable record with a new one.
@@ -49,11 +53,6 @@ end
 
 local function valid(data)
     return type(data) == "string" and #data > 0 and #data <= limit
-end
-
--- Records beside the characters, which count neither as a visitor nor as a seat.
-local function beside(name)
-    return square(name) or account(name)
 end
 
 -- A LAN round without a profile directory keeps one bounded roster for the life of the process.

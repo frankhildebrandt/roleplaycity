@@ -1,7 +1,8 @@
-local Leases = require("games.linden.klint.homes.leases")
+local Levels = require("games.linden.levels")
 local Motion = require("games.linden.doors.motion")
 local Stock = require("games.linden.klint.homes.stock")
 local Storeys = require("games.linden.klint.homes.storeys")
+local Spot = require("games.linden.tenancy.spot")
 local Access = {}
 local first = require("games.linden.klint.homes.level").Doors.first
 
@@ -12,8 +13,36 @@ function Access.track(world,door)
     world.active[door.id] = door
 end
 
+-- The entrance of a flat in front of or behind somebody, as the closest door around them.
+function Access.entrance(world,player)
+    local s = player.state
+    if player.z<10000 or player.flight or s.car or s.sitting or s.carry or s.lift or s.ragdoll then return end
+    local door = Levels.view(world,s.floor):nearDoor(player,2.5)
+    return door and door.unit and door.closer and door or nil
+end
+
+-- The flat somebody can look at and sign for: the one around them or the one behind the door in front of them.
+function Access.flat(world,player)
+    local unit = Spot.inside(player)
+    if unit then return unit end
+    local door = Access.entrance(world,player)
+    return door and door.unit
+end
+
+-- A locked flat opens with a key or for a visitor somebody let in. The way out of every room stays open to everybody, and
+-- so does the one back from a balcony. A garden has its own way to the street.
 function Access.allowed(world,player,door)
-    return not door.unit or Leases.allowed(world.leases,player,door.unit)
+    local lease = door.unit and world.leases and world.leases.units[door.unit.id]
+    if not lease or not lease.locked or world.open[door.id] then return true end
+    local unit,outdoor = Spot.inside(player)
+    if unit==door.unit and not (outdoor and door.floor==0) then return true end
+    return world.leases.opens(lease,player)
+end
+
+-- Whoever finds the entrance locked rings the bell. Nobody gets in by that.
+function Access.knock(world,player,door)
+    if door.closer and world.exchange then world.exchange.tenancy:ring(player,door) end
+    return false
 end
 
 local function forget(world,door)

@@ -204,6 +204,7 @@ local function request(exchange, player, here, data)
     if action:sub(1,5) == "rent " then
         return require("games.linden.klint.rental.service").request(exchange.sim, player, action, draft, commit)
     end
+    if action:sub(1, 5) == "home " then return exchange.tenancy:pay(player, action, draft, commit) end
     if action:sub(1, 4) == "car " then
         return require("games.linden.ownership.service").buy(exchange, player, action, draft, commit)
     end
