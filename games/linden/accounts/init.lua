@@ -40,6 +40,7 @@ function Accounts:book(key, change, player, draft)
     copy.revision = account.revision + 1
     local data = Record.encode(copy)
     if not data then return "full" end
+    assert(Record.decode(data), "An account would be unreadable")
     local saved
     if player then
         saved = book({[player] = draft}, function()
@@ -52,11 +53,11 @@ function Accounts:book(key, change, player, draft)
     self.list[key], self.earned[key] = copy, nil
 end
 
--- Count work that an account owes a figure, in cent seconds. That happens every second, so it is saved only now and then.
-function Accounts:earn(key, figure, sum)
+-- Count work that an account owes somebody, see Record.earn. That happens every second, so it is saved only now and then.
+function Accounts:earn(key, owner, name, sum)
     local account = self:open(key)
     if not account then return end
-    account.wages[figure] = math.min(Record.wages, (account.wages[figure] or 0) + sum)
+    Record.earn(account, owner, name, sum)
     self.earned[key] = true
 end
 
@@ -67,6 +68,7 @@ function Accounts:flush()
         local data = Record.encode(self.list[key])
         if data and store(self, key, data) then self.earned[key] = nil else ok = false end
     end
+    if not ok then io.stderr:write("Could not save the wages of an account\n") end
     return ok
 end
 

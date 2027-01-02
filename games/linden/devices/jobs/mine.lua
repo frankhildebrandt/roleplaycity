@@ -94,7 +94,7 @@ function Mine.draw(ui, area, c)
     Parts.scroll(ui, left, c, function(y)
         y = hotline(ui, c, left.x, duty(ui, c, left.x, y + 4, left.w), left.w)
         y = rights(ui, c, left.x, y, left.w) + 8
-        Parts.confirm(ui, c, "quit", "Austreten", left.x, y, left.w, 38)
+        Parts.confirm(ui, c, "quit " .. job.id, "Austreten", left.x, y, left.w, 38)
         return y + 46
     end)
     pool(ui, c, {x = a.x + a.w - side, y = a.y + 2, w = side, h = a.h - 2})
@@ -104,7 +104,7 @@ function Mine.press(verb, value, c)
     if verb == "duty" then c.hud.dispatch("duty:" .. c.job.id)
     elseif verb == "hotline" then c.hud:send("desk " .. (c.view.inbox.hotline and 0 or 1))
     elseif verb == "own" then c.chosen, c.hud.scroll = tonumber(value), 0
-    elseif verb == "quit" then c.hud:send("jobs quit " .. c.job.id)
+    elseif verb == "quit" then c.hud:send("jobs quit " .. value)
     elseif verb == "take" then c.hud:send(("jobs take %d %s"):format(c.job.id, value))
     elseif verb == "back" then c.hud:send("jobs back") end
 end

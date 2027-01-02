@@ -1,6 +1,8 @@
 -- Wages for the time on duty: exact to the cent over breaks, several jobs and restarts, and never paid twice after a crash.
 local Fixture = require("tests.economy.fixture")
 local Economy = require("games.linden.economy.record")
+local Characters = require("games.linden.character.service")
+local Holdings = require("tests.holdings")
 local Accounts = require("games.linden.accounts")
 local Money = require("games.linden.economy.money")
 local Payroll = require("games.linden.jobs.payroll")
@@ -34,7 +36,8 @@ local function work(player, rank)
 end
 
 local function owed(fixture, player)
-    return fixture.sim.service.accounts:open(Payroll.city).wages[Roster.figure(player)] or 0
+    local wage = fixture.sim.service.accounts:open(Payroll.city).wages[player.name]
+    return wage and wage.sum or 0
 end
 
 local mechanic, driver = jobs(f)
@@ -108,13 +111,33 @@ profiles.write, profiles.writePair = write, pair
 f:advance(1)
 assert(p.economy.bank == before + Money.salary + math.floor(sum / Money.interval) and owed(f, p) == sum % Money.interval)
 
--- A full bank account also defers the wage.
+-- A full bank account also defers the wage, at least the part that does not fit.
 work(p, mechanic)
 f:advance(36)
 work(p)
 p.economy.bank, p.economy.online = Money.limit - Money.salary, Money.interval
 f:advance(1)
-assert(p.economy.bank == Money.limit - Money.salary and owed(f, p) >= 36 * 2500)
+assert(p.economy.bank == Money.limit and owed(f, p) >= 36 * 2500)
+p.economy.bank, p.economy.online = Money.limit - Money.salary - 7, Money.interval
+sum = owed(f, p)
+f:advance(1)
+assert(p.economy.bank == Money.limit and owed(f, p) == sum - 7 * Money.interval, "What fits is paid, the rest waits")
+p.economy.online = Money.interval
+f:advance(1)
+assert(p.economy.online == Money.interval + 1 and p.economy.bank == Money.limit)
+
+-- A new figure takes over the bank account, and the open wage with it.
+p.economy.bank, p.economy.online, p.resetGranted = before, 0, true
+sum = owed(f, p)
+assert(Characters.request(f.sim, p, "reset 30 " .. Holdings.basic(p.state.look) .. " Cem Ost") == "reset")
+p = f.sim.players[p.id]
+assert(p.resetUsed and owed(f, p) == sum)
+p.economy.online = Money.interval - 1
+f:advance(1)
+assert(p.economy.bank == before + Money.salary + math.floor(sum / Money.interval))
+work(p, mechanic)
+f:advance(36)
+work(p)
 
 -- Cut the server off at each step of writing the pay. After the restart both sides are old or both are new.
 local function copy(from, to)
@@ -167,7 +190,7 @@ assert(table.concat(results, " ") == "old new new new new!", table.concat(result
 -- An account on its own: a refused change leaves no trace, and every booking has its line in the cash book.
 local accounts = Accounts.new(f.sim.profiles)
 local function post(cents, purpose)
-    return function(account) return Record.post(account, cents, {figure = "Nora:0", name = "Nora West"}, purpose, 7) end
+    return function(account) return Record.post(account, cents, {figure = "Nora:0", name = "Nora West"}, purpose) end
 end
 local function pay(cents)
     local draft = Economy.copy(q.economy)
@@ -175,7 +198,8 @@ local function pay(cents)
     return accounts:book("$test", post(cents, "Einzahlung"), q, draft)
 end
 local cash = q.economy.cash
-assert(accounts:book("$test", post(-1, "Auszahlung")) == "funds" and accounts:book("$test", post(1, "a\tb")) == "invalid")
+assert(accounts:book("$test", post(-1, "Auszahlung")) == "funds" and accounts:book("$test", post(1, "a\tb")) == "invalid"
+    and accounts:book("$test", post(33.5, "Abgabe")) == "invalid")
 assert(accounts:open("$test").revision == 0 and #accounts:open("$test").entries == 0)
 assert(not pay(1234) and q.economy.cash == cash - 1234)
 profiles.writePair = function() return false end
@@ -185,17 +209,17 @@ assert(not accounts:book("$test", post(-234, "Büromaterial")))
 local again = Accounts.new(f.sim.profiles):open("$test")
 assert(again.balance == 1000 and again.revision == 2 and #again.entries == 2)
 assert(again.entries[2].purpose == "Büromaterial" and again.entries[2].cents == -234 and again.entries[2].balance == 1000)
-for i = 1, Record.entries + 5 do assert(not Record.post(again, 1, {figure = "Nora:0", name = "Nora"}, "Nr. " .. i, i)) end
-assert(#again.entries == Record.entries and again.entries[1].purpose == "Nr. 6")
+for i = 1, Record.entries + 5 do assert(not Record.post(again, 1, {figure = "Nora:0", name = "Nora"}, "Nr. " .. i)) end
+assert(#again.entries == Record.entries and again.entries[1].purpose == "Nr. 6" and again.entries[1].id == 8)
 
 -- A damaged account stays as it is and costs nobody the basic pay.
-assert(profiles:write(Payroll.city, "account1 1 5\nwage\tCem:0\t-3\n"))
+assert(profiles:write(Payroll.city, "account1 1 5\nwage\tCem\t-3\tCem\n"))
 f = Fixture.new(profiles)
 p = f:join(1, "Cem")
 bank, p.economy.online = p.economy.bank, Money.interval - 1
 work(p, jobs(f))
 f:advance(2)
 f.sim.service:flush()
-assert(p.economy.bank == bank + Money.salary and profiles:read(Payroll.city) == "account1 1 5\nwage\tCem:0\t-3\n")
+assert(p.economy.bank == bank + Money.salary and profiles:read(Payroll.city) == "account1 1 5\nwage\tCem\t-3\tCem\n")
 for _, name in ipairs({"$", "$1a", "$Stadt", "$../x", "$12345678901234567"}) do assert(not profiles:path(name), name) end
 print("PASS payroll | time on duty, several jobs, logout, restart, failing disk, crash at every step and accounts")

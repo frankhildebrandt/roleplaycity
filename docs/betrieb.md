@@ -80,7 +80,7 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DEL
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM phones WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 ```
 
-In `account-city.txt` stehen Zeilen mit `wage` und der Kennung der Figur. Auch sie entfernen, sonst bekommt ein neuer Spielstand den restlichen Lohn.
+In `account-city.txt` stehen Zeilen mit `wage` und dem Pseudonym des Kontos. Auch sie entfernen, sonst bekommt ein neuer Spielstand den restlichen Lohn.
 
 Die Zustimmung zu den Regeln und die Jobhistorie bleiben bei einem Neuanfang bestehen. Bei einer Kontolöschung auch die Zustimmung entfernen und die Namen im Jobprotokoll für beide Figuren ersetzen.
 

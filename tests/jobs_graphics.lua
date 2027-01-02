@@ -119,9 +119,9 @@ press("@person " .. me.number, "jobs-person-mehrere")
 me.admin = nil
 jobs:update()
 settle()
-assert(has("@quit") and has("@own 3"), "The page of a job somebody looked at comes back")
-click("@quit")
-press("@quit")
+assert(has("@quit " .. club.id) and has("@own 3"), "The page of a job somebody looked at comes back")
+click("@quit " .. club.id)
+press("@quit " .. club.id)
 assert(#me.others == 1 and me.state.duty == 11 and me.rank == chief and not has("@own " .. club.id))
 
 -- Everything also fits the smallest window, and the end of the job closes the app.

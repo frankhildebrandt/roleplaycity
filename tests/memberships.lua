@@ -7,6 +7,7 @@ local Locks = require("games.linden.jobs.locks")
 local Own = require("games.linden.jobs.own")
 local Rooms = require("games.linden.duty.rooms")
 local Shift = require("games.linden.jobs.shift")
+local Studios = require("games.linden.tattoos.studios")
 local reasons = require("games.linden.jobs.inbox").reasons
 local f = Fixture.new()
 local sim, world = f.sim, f.sim.world
@@ -162,9 +163,12 @@ set(admin, worker, nil, mechanic)
 worker.state.floor = 0
 worker.x, worker.z = admin.x, admin.z
 assert(act(worker, "duty:5") and worker.rank == driver)
+assert(home.alert.title:find("Klint Cabs", 1, true), "The notice names the job of the shift")
+assert(Studios.ready(worker) and Studios.ready({state = Game.state.decode(Game.state.encode(worker.state))}))
 assert(Shift.desk(worker) == 5 and Game.radio.channel(worker) == 5 and not Shift.may(worker, "apps"))
 assert(home.job.id == 5 and home.job.duty and #home.others == 2)
 assert(act(worker, "duty") and not worker.state.duty and worker.rank == wolf)
+assert(home.alert.title == "Dienst beendet" and home.job.id == club.id)
 
 -- In the locker room the station comes first, everywhere else the job without one.
 enter(worker, 3)
@@ -187,6 +191,21 @@ enter(worker, 1)
 assert(locks:may(worker, police) and act(worker, "duty") and worker.state.duty == 2)
 set(admin, worker, officer, nil)
 assert(not worker.state.duty and not locks:may(worker, police) and locks:may(worker, other) and locks:may(worker, own))
+
+-- The previous server leaves the shift of an extra job behind. It ends at the next login if the clothes say otherwise.
+local nurse = catalog.ranks[7]
+set(admin, plain, nil, officer)
+set(admin, plain, nil, nurse)
+plain.state.duty, plain.state.vest, plain.rank, plain.others = 2, 2, nil, nil
+roster.shifts["Cleo:0"] = {job = 2, desk = 2}
+roster:check(plain)
+assert(plain.state.duty == 2 and plain.state.vest == 2 and plain.rank == officer and roster.shifts["Cleo:0"].job == 1)
+plain.state.duty, plain.state.vest, plain.rank = nil, nil, nil
+roster.shifts["Cleo:0"] = {job = 2, desk = 2}
+roster:check(plain)
+assert(not plain.state.duty and not roster.shifts["Cleo:0"])
+set(admin, plain, officer, nil)
+set(admin, plain, nurse, nil)
 
 -- A leader of two jobs manages both, and whoever rests in one does not.
 set(admin, chief, nil, catalog.ranks[15])

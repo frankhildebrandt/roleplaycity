@@ -182,17 +182,18 @@ function Exchange:deliver(player, peer, payload)
     self.send(peer.id, "post " .. player.number .. " them " .. payload)
 end
 
--- Only acknowledge explicit locker use. A held key must not generate a stream of notices.
+-- Only acknowledge explicit locker use. A held key must not generate a stream of notices. The notice names the job
+-- of the shift, so the client learns about that first.
 function Exchange:result(player, action, accepted)
     if action ~= "vest" and not action:find("^duty") then return end
     if not accepted and self.sim.tick < (player.nextNotice or 0) then return end
     player.nextNotice = self.sim.tick + 60
+    if accepted then self.jobs:tell(player) end
     if accepted and require("games.linden.duty.kcpd").kit(player) then
         self.send(player.id, "kcpd " .. player.state.duty .. " " .. (player.state.vest or 0))
     else
         self.send(player.id, "duty " .. (accepted and (player.state.duty or 0) or "denied"))
     end
-    if accepted then self.jobs:tell(player) end
 end
 
 -- A ring can outlast the shift. Recheck the receiving end both at pick-up and while the call is open.
@@ -427,10 +428,11 @@ function Exchange:look(turn)
     end
 end
 
--- The last look at the private cars on the road and the work done so far before the server ends.
+-- Save the work done so far and take a last look at the private cars on the road before the server ends.
 function Exchange:flush()
+    local saved = not self.accounts or self.accounts:flush()
     if self.sim.world.deeds then Road.watch(self.sim.world) end
-    if self.accounts then self.accounts:flush() end
+    return saved
 end
 
 function Exchange:update()

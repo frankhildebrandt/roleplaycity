@@ -3,6 +3,7 @@
 -- which only knows the first one. In the game nothing tells them apart.
 local Listing = require("games.linden.jobs.listing")
 local Posts = require("games.linden.jobs.posts")
+local KCPD = require("games.linden.duty.kcpd")
 local Ranks = require("games.linden.duty.ranks")
 local Roster = {}
 Roster.__index = Roster
@@ -127,9 +128,17 @@ function Roster:dismiss(figure, job, person, by)
     self.jobs:note(by, job, {figure = figure, subject = person, before = rank.title})
 end
 
+-- Whether a stored shift belongs to the clothes in the profile. The previous server leaves those of extra jobs behind.
+local function current(self, figure, shift, state)
+    local job = self.jobs.list[shift.job]
+    local rank = job and self:rank(figure, job)
+    return rank and Ranks.department(Ranks.uniform(rank:dress())) == Ranks.department(Ranks.uniform(state.duty))
+end
+
 -- The rank somebody goes on working with. Who is already here stays in that job. A login in uniform only knows the station.
 local function working(self, figure, player, ranks)
     local shift, state = self.shifts[figure], player.state
+    if shift and not player.rank and not current(self, figure, shift, state) then shift = nil end
     local number = shift and shift.desk or Ranks.department(Ranks.uniform(state.duty))
     local job = shift and shift.job or state.duty and player.rank and player.rank.job.id
     for _, rank in ipairs(number and ranks or {}) do
@@ -146,7 +155,7 @@ function Roster:check(player)
     player.rank, player.others = rank or ranks[1], {}
     for _, other in ipairs(ranks) do if other ~= player.rank then table.insert(player.others, other) end end
     state.duty = rank and rank:dress() or nil
-    if not Ranks.uniform(state.duty) then state.vest = nil end
+    if not KCPD.uniformed(state.duty) then state.vest = nil end
     self:shift(figure, rank)
 end
 

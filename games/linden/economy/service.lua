@@ -259,17 +259,18 @@ function Service.receive(exchange, player, data)
     exchange.send(player.id, prefix .. report(exchange, player, status, here))
 end
 
--- Everybody gets the basic pay, and on top of it the wage for the time on duty. Keep the full credit due if the balance is capped or the
--- profile cannot be written.
+-- Everybody gets the basic pay, and on top of it the wage for the time on duty. Keep both due if the basic pay does not fit
+-- on the account any more or the profile cannot be written. A wage that fits only in part keeps the rest due.
 local function salary(exchange, player)
-    local e, wage = player.economy, Payroll.due(exchange.accounts, player)
-    local pay = Money.salary + wage
-    if e.bank + pay > Money.limit then
+    local e = player.economy
+    local room = Money.limit - e.bank - Money.salary
+    local wage = math.min(room, Payroll.due(exchange.accounts, player))
+    if room < 0 then
         if e.online == Money.interval then exchange.send(player.id, "econ note limit") end
         return
     end
     local draft = Record.copy(e)
-    draft.online, draft.bank = e.online - Money.interval, e.bank + pay
+    draft.online, draft.bank = e.online - Money.interval, e.bank + Money.salary + wage
     if wage > 0 and Payroll.settle(exchange.accounts, player, draft, wage) or wage == 0 and commit(exchange.sim, player, draft) then
         exchange.send(player.id, ("econ salary %d %d"):format(Money.salary, wage))
         keys(exchange, player)
