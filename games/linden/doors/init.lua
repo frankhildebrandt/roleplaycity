@@ -90,9 +90,15 @@ local function driven(world, door, range)
     return false
 end
 
--- Lock or unlock the closest door. Only the job that owns it may do so. A broken one needs repair first, and a new lock
--- replaces the seal of the police.
+-- Lock or unlock the closest door. At a flat that takes its key, anywhere else the job that owns the door. A broken one
+-- needs repair first, and a new lock replaces the seal of the police.
 function Doors.lock(world, player, players, radius)
+    local flat = world.exchange and Homes.entrance(world, player)
+    if flat then
+        local turned = world.exchange.tenancy:lock(player, flat)
+        if turned then Acts.door(player, flat) end
+        return turned
+    end
     local door = require("games.linden.klint.kcpd.access").door(world,player)
     if not door or not world.locks:may(player, door) then return false end
     if world.open[door.lockId] then
@@ -134,7 +140,7 @@ function Doors.toggle(world, player, players, door, radius)
     if world.open[door.lockId] and not Night.leaves(world, door, player) then return false end
     if door.access and not Clearance.allowed(world,player,door) then return false end
     if door.teamOnly and not Clearance.escort(player,door) then return false end
-    if not Homes.allowed(world,player,door) then return false end
+    if not Homes.allowed(world,player,door) then return Homes.knock(world,player,door) end
     local ready, others, plan = makeRoom(world, player, players, door, radius)
     if not ready or not world:toggle(door, others, radius) then return false end
     Homes.track(world,door)

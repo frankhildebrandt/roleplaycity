@@ -31,6 +31,7 @@ for index, place in ipairs(Luggage.places) do Luggage.places[place] = index end
 -- Containers that belong to the figure or the building and can never be moved themselves.
 Luggage.pocket = {name = "Hosentaschen", columns = 8, rows = 4, load = 8000, rank = 0}
 Luggage.locker = {name = "Schließfach", columns = 16, rows = 8, load = 96000, rank = 5, price = 1500}
+Luggage.cupboard = {id = "cupboard", name = "Schrank", columns = 16, rows = 8, load = 96000, rank = 5}
 Luggage.worn = {name = "Am Körper", columns = #Luggage.places, rows = 1, load = math.huge, rank = 6}
 
 return Luggage

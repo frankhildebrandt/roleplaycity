@@ -17,8 +17,8 @@ local Settings = require("games.linden.devices.settings")
 local Apps = {
     dock = {phone = 4, tablet = 6},
     phone = {"calls", "messages", "contacts", "map", "bank", "cars", "camera", "clock", "weather", "news", "ads", "rescue", "notes",
-             "calculator", "audio", "look"},
-    tablet = {"map", "messages", "contacts", "editor", "files", "tuning", "jobs", "audio", "help",
+             "calculator", "homes", "audio", "look"},
+    tablet = {"map", "messages", "contacts", "editor", "files", "tuning", "jobs", "homes", "audio", "help",
               "bank", "cars", "camera", "clock", "weather", "news", "ads", "rescue", "notes", "calculator", "look"},
     screens = {
         calls = require("games.linden.devices.calls"),
@@ -29,6 +29,7 @@ local Apps = {
         map = {title = "Karte", color = 0xb5622e, device = "tablet"},
         bank = Bank,
         cars = require("games.linden.devices.cars"),
+        homes = require("games.linden.devices.homes"),
         camera = require("games.linden.devices.camera"),
         clock = require("games.linden.devices.clock"),
         weather = require("games.linden.devices.weather"),

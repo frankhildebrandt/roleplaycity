@@ -186,6 +186,7 @@ local function prompts(self, view, edge, shortcut)
     end
     local rental = require("games.linden.klint.rental.prompt")(view, self.fonts)
         or require("games.linden.ownership.prompt")(view, self.fonts)
+        or require("games.linden.tenancy.prompt")(view, self.fonts)
     local assistance = not rental and require("games.linden.aid.prompt").draw(view, self.fonts)
     local bag = not (rental or assistance) and require("games.linden.ground.prompt")(view, self.fonts)
     local vehicle = not (assistance or bag) and require("games.linden.vehicles.prompt")(view, self.fonts)

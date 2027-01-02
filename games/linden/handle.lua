@@ -1,5 +1,5 @@
 -- What F does right here. The key and every hint on the screen ask this one place. The first match wins: stop the work or
--- the first aid that is going on, get out of the car, operate something of the own job, let go of a stretcher, help somebody
+-- the first aid that is going on, get out of the car, operate something of the own job or lock the own flat, let go of a stretcher, help somebody
 -- hurt, pick up the bag in front, get into a car, and in the end pick up or put down a thing. Without a free hand the car
 -- comes before the bag.
 local Hands = require("games.linden.jobs.hands")
