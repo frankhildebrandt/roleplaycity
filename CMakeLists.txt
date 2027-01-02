@@ -48,10 +48,10 @@ enable_testing()
 set(suite_timeout 60)
 set(long_suite_timeout 600)
 # These suites talk over real sockets or audio devices against the clock. Nothing else runs beside them.
-set(realtime_server_suites network economy combat aid litter sync.resume admin diving photos)
+set(realtime_server_suites network economy combat aid litter sync.resume admin diving photos restarts)
 set(realtime_suites network dancing_network link economy combat aid litter diving phone radio intercom audio sound klint_ferry klint_homes.together)
 # With RPC_TEST_DATABASE the suite database also talks to a real PostgreSQL.
-foreach(suite protocol outgoing database network capacity profiles faults fuzz_server fuzz_spots economy records combat aid consume litter night_hatch police rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
+foreach(suite protocol outgoing database network capacity profiles faults fuzz_server fuzz_spots economy records combat aid consume litter night_hatch police rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops restarts)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES LABELS core TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -258,7 +258,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff k
               protocol outgoing numbers controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network link database contacts boards records loudspeaker phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles faults fuzz_client economy
               cape
-              baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings crash_report hair hair_picker beards body_hair
+              baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings restart_notice crash_report hair hair_picker beards body_hair
               hair_motion wetness prop_catalog gestures gesture_switches gesture_hitch dances dance_weight dancing dancing_network pole_dance
               avenue_crowns sea swell gardens alleys influence combat aid consume litter night_hatch police summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
@@ -347,7 +347,7 @@ set_tests_properties(
     # World and arrivals
     world seating streaming island island_map objects venues klint_airport klint_homes.stock doors environment
     # Controls, voice and interface
-    controls steering playback audio activation spatial muffling radio intercom contacts boards records loudspeaker phone settings editor admin.ui
+    controls steering playback audio activation spatial muffling radio intercom contacts boards records loudspeaker phone settings editor admin.ui restart_notice
     # Characters, saved outfits and permissions
     characters identity collection hair jewellery separates outfit_layers permissions duty
     # Vehicles

@@ -298,7 +298,8 @@ jobs:
       && needs.checked.result == 'success'
       && (needs.build.result == 'success' || needs.build.result == 'skipped' && needs.checked.outputs.run != '')
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    # Players get five minutes of notice before the switch.
+    timeout-minutes: 25
     permissions:
       actions: read
       contents: read

@@ -27,6 +27,8 @@ end
 
 return function(hud, view, time)
     local w, h = window.size()
+    local top = view.lowered or 0
+    h = h - top
     local rows, fonts = Diagnostics.read(view), hud.fonts
     hud.activity = hud.activity or Activity.new()
     for _, row in ipairs(hud.activity:rows(view, clock.now())) do rows[#rows+1] = row end
@@ -36,8 +38,8 @@ return function(hud, view, time)
     local admin = view.inbox.admin
     local mode = admin.mode == "noclip" and "Noclip" or admin.mode == "fly" and "Flug" or "Lindenholm"
     if admin.immortal then mode = mode .. " · Schutz" end
-    local y = 2*pad + step/2
-    overlay.rect(pad, pad, width, (#rows+1)*step + 3*pad, 10, 0xe011232a)
+    local y = top + 2*pad + step/2
+    overlay.rect(pad, top + pad, width, (#rows+1)*step + 3*pad, 10, 0xe011232a)
     Panel.label(fonts.bold, mode, 2*pad, y, size, paper, width/2 - pad)
     Panel.label(fonts.bold, metrics(hud, time), width, y, size, mint, width/2 - pad, "right")
     y = y + step/2 + pad/2

@@ -378,6 +378,7 @@ function Client:render(time, capture)
         self.hud:notice(inbox, editing and self.editor, player)
         if self.photos and not self.hud.device and not editing and not paused then self.photos:notice() end
     end
+    if player and self.style.restart and not self.session.closed then self.style.restart.draw(self, clock.now()) end
     if self.session.packages then self.session.packages:capture() end
     finish(capture, afterSubmit)
     if self.photos then self.photos:finish(self) end

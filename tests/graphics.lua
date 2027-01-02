@@ -21,6 +21,7 @@ if arg[2] == "sets" then return require("tests.sets_graphics") end
 if arg[2] == "auftauchen" then return require("tests.arrival_cost") end
 if arg[2] == "ankunftsbilder" then return require("tests.arrival_pictures") end
 if arg[2] == "activity" then return require("tests.activity_graphics") end
+if arg[2] == "neustart" then return require("tests.restart_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
 if arg[2] == "ohnmacht" then return require("tests.police.fallen_graphics") end
 if arg[2] == "polizeimenue" then return require("tests.police.menu_graphics") end

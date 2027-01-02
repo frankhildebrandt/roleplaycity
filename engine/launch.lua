@@ -46,7 +46,10 @@ return function(game, config, mode)
         config.profiles = profileStore(game, config)
         config.characters = true
     end
-    if dedicated then config.database = require("engine.database").configured() end
+    if dedicated then
+        config.database = require("engine.database").configured()
+        config.restarts = require("engine.restarts").configured()
+    end
     local server = Server.new(game, config)
     print(("RoleplayCity | %s | %s:%d | 60 Hz"):format(game.title, config.host, server.host:port()))
     io.flush()

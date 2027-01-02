@@ -14,6 +14,8 @@ return function(client)
         me = me, inbox = session.inbox, packages = session.packages, world = client.world, players = session.players,
         online = session.count, traffic = session.traffic,
         stamp = client.world.environment and client.world.environment.stamp,
+        -- How far the notice of a restart moves what else stands in the upper left corner.
+        lowered = session.restartAt and 28,
         profileError = editor and editor.failure,
         canShop = editor and editor.economy and editor.profile and editor.profile.created and not editor.active,
         location = (client.hud.device or admin and admin.debug) and game.location(client.world, me),
