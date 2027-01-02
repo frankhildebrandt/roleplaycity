@@ -7,9 +7,9 @@ local iron = M.iron+0x303a3e
 local palette = {0x617988,0xb33e29,0xd7d1b4,0x26373e,0x538679,0xc17a36,0x393e53,0x864238}
 
 local function reception(b,x,z)
-    b:prop("autohaus_verkaufstheke",x,z)
-    b:prop("autohaus_terminal",x-0.91,z,0,1.088)
-    b:prop("autohaus_schluessel",x+1.36,z+0.08,14,0.814)
+    b:prop("klint_ladentheke",x,z)
+    b:prop("klint_kasse",x-0.91,z,0,1.032)
+    b:prop("autohaus_schluessel",x+1.07,z+0.08,14,1.032)
     b:prop("autohaus_sessel",x-0.91,z-1.21)
 end
 
