@@ -9,6 +9,7 @@ local function kilos(grams)
 end
 
 function Items.describe(good)
+    if good.sealed then return "Zugeklebt" end
     if good.rank then return ("%d Felder · trägt %s kg"):format(good.columns * good.rows, kilos(good.load)) end
     if good.seconds then
         local speed = ("%.2f"):format(good.speed):gsub("%.", ",")
@@ -20,6 +21,13 @@ function Items.describe(good)
     if good.food then text[#text+1] = "Hunger -" .. good.food .. " %" end
     if good.drink then text[#text+1] = "Durst -" .. good.drink .. " %" end
     return table.concat(text, " · ")
+end
+
+-- What the details say about a thing. A parcel names its recipient.
+function Items.detail(ui, r)
+    local errands = ui.inbox and ui.inbox.errands
+    local goal = r.key and errands and errands.known[r.key]
+    return goal and "Für " .. goal.name or Items.describe(Goods[r.id])
 end
 
 function Items.capacity(bag)

@@ -1,4 +1,5 @@
 local Game = require("games.linden")
+local Goods = require("games.linden.economy.goods")
 local Places = require("games.linden.economy.places")
 local Studios = require("games.linden.tattoos.studios")
 local lockers = require("games.linden.duty.rooms")
@@ -12,7 +13,7 @@ local kept = {stand = true, pry = true}
 
 local function bag(world, player, inbox, busy, target)
     local item = not kept[busy] and front(world, player, inbox)
-    if not item then return end
+    if not item or Goods[item.spot.id].sealed then return end
     local nearer = target and target.x and (target.x-player.x)^2 + (target.z-player.z)^2 < item.distance^2
     return not nearer and item.key
 end

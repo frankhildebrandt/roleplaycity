@@ -18,7 +18,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "drivetrain",
                 "grime", "brittle", "parked_cycles", "cycle_stands",
                 "wipers",
-                "blinkers", "car_keys", "ownership", "car_sale", "berth", "transfer", "impound",
+                "blinkers", "car_keys", "errands", "ownership", "car_sale", "berth", "transfer", "impound",
                 "roles",
                 "kaje",
                 "revier_details",
@@ -45,7 +45,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "klint_homes.stock", "klint_homes.living", "klint_homes.together", "klint_homes.fitted", "klint_homes.walk_slate", "klint_homes.walk_ashbank",
                 "klint_homes.walk_mills", "klint_homes.walk_uptown", "klint_homes.estate", "klint_homes.pictures", "klint_homes.hangings",
                 "klint_homes.understair", "klint_homes.dressing"}
-if dedicated then suites = {"protocol", "outgoing", "database", "network", "capacity", "profiles", "faults", "fuzz_server", "fuzz_spots", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "consume", "litter", "night_hatch", "police", "diving", "packages", "photos", "closet", "closet_shops"} end
+if dedicated then suites = {"protocol", "outgoing", "database", "network", "capacity", "profiles", "faults", "fuzz_server", "fuzz_spots", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "consume", "litter", "night_hatch", "police", "errands", "diving", "packages", "photos", "closet", "closet_shops"} end
 if not dedicated and (arg[2] == "economy.ui" or arg[2] == "admin.ui") then suites = {arg[2]} end
 if arg[2] == "admin" or arg[2] == "admissions" or arg[2] == "synchrony"
     or arg[2] == "sync.fanout" or arg[2] == "sync.resume" then

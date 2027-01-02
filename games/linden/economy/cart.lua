@@ -69,7 +69,7 @@ local function add(e, stock, cart)
 end
 
 function Cart.grant(e, id)
-    if not Goods[id] and id ~= "locker" then return "invalid" end
+    if id ~= "locker" and (not Goods[id] or Goods[id].sealed) then return "invalid" end
     if id == "locker" and e.locker then return "owned" end
     return add(e, {id}, {[id] = 1}) and "added" or "full"
 end
