@@ -192,17 +192,18 @@ function Exchange:agree(player, number)
     self.send(sender.id, "agreed " .. player.number)
 end
 
--- Somebody who is not in the contact book appears with the number only.
+-- Somebody who is not in the contact book appears with the number only. The phone may have dropped an old stranger from
+-- its list, so it hears the number again every time.
 function Exchange:hint(player, number)
-    if not knows(player, number) then self.send(player.id, ("stranger %s 0"):format(number)) end
+    if player.phone.contacts[number] then return end
+    local peer = player.strangers[number] and self.online[number]
+    self.send(player.id, ("stranger %s %d"):format(number, peer and peer.id or 0))
 end
 
 -- Whoever talks to a stranger also learns when they come and go.
 function Exchange:introduce(player, number)
-    if knows(player, number) then return end
-    local peer = self.online[number]
-    player.strangers[number] = true
-    self.send(player.id, ("stranger %s %d"):format(number, peer and peer.id or 0))
+    if not player.phone.contacts[number] then player.strangers[number] = true end
+    self:hint(player, number)
 end
 
 -- Only acknowledge explicit locker use. A held key must not generate a stream of notices.

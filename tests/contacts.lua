@@ -147,3 +147,16 @@ a.state.wave = 2
 local data = Game.state.encode(a.state)
 assert(#data <= require("engine.protocol").stateLimit and Game.state.decode(data).device == 2)
 assert(not Game.state.decode(data .. ":3") and not Game.state.decode(data:sub(1, -2) .. "!"))
+
+-- A phone forgets strangers without a conversation once its list is full. They can still write afterwards.
+a, one = join(1, "Jo")
+local d = join(6, "Di")
+send(d, "call " .. a.number)
+send(d, "hang " .. one.call.key)
+send(a, "wipe " .. d.number)
+sim:leave(6)
+for i = 1, Phonebook.recent do Phonebook.open(one, tostring(300000 + i)) end
+assert(not one.contacts[d.number])
+d = join(6, "Di")
+send(d, "text " .. a.number .. " Ich bin es wieder")
+assert(one.contacts[d.number].history[1].text == "Ich bin es wieder" and one.contacts[d.number].slot == 6)
