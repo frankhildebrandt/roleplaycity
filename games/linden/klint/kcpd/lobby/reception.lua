@@ -53,7 +53,7 @@ local function waiting(b)
     for _, x in ipairs({5.95, 8.12, 10.29}) do b:prop("polizei_wartebank", x, 2.46, 0) end
     b:prop("krankenhaus_wasserspender", -17.32, 9.84, 90)
     b:prop("kcpd_notices", -12.02, 10.89, 180, 1.26)
-    b:prop("kcpd_map", -6.89, 13.1, 90, 1.26)
+    b:prop("kcpd_map", -6.89, 13.25, 90, 1.26)
     F.plant(b, 12.26, 2.84)
     F.lamp(b, -12.09, 9.84)
     F.lamp(b, -4.13, 5.25)
