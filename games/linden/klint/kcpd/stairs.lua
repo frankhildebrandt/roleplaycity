@@ -32,7 +32,7 @@ function Stairs.build(b)
     b:box(0,h/2,first,0.19,h,0.16,steel)
     b:box(0,2.84,first-0.05,2*width+0.18,0.54,0.21,steel)
     if n~=4 then b:sign("STAIRS     /     "..plate,0,2.84,first-0.17,0.203,180) end
-    b:box(0,2.57,first-0.05,2*width+0.18,0.035,0.22,brass)
+    b:box(0,2.57,first-0.05,2*width+0.2,0.035,0.22,brass)
     b:light(0,2.97,first-1,5.3,0xffe6c6,0.83)
     if n==3 then
         b:wall(0,h+0.02,mid,2*width+0.34,0.2,depth+0.34,steel)

@@ -35,15 +35,22 @@ end
 local walls = {}
 for _,yaw in ipairs({0,180,90,-90}) do
     local across = yaw==0 or yaw==180
-    walls[#walls+1] = {yaw=yaw,length=across and Site.w or Site.d-0.54,reach=across and Site.d/2 or Site.w/2,
+    local length = across and Site.w or Site.d-0.54
+    walls[#walls+1] = {yaw=yaw,length=length,reach=across and Site.d/2 or Site.w/2,
+        room=across and length/2-0.27 or length/2,
         floors={bays(0,yaw),bays(1,yaw)}}
 end
 
--- Brick outside and plaster inside. Boards line the rooms up to the window sills.
-local function masonry(k,s,x,low,high,w,inside)
-    local y,h = (low+high)/2,high-low
-    k:box(x,y,-0.135,w,h,0.27,s.face)
-    k:box(x,y,-0.28,w,h,0.02,inside or s.finish.wall)
+-- A sheet on the room side. It ends at the inner corners, where the next wall begins.
+local function lining(k,room,left,right,low,high,z,color)
+    left,right = math.max(left,-room),math.min(right,room)
+    k:box((left+right)/2,(low+high)/2,z,right-left,high-low,0.02,color)
+end
+
+-- Brick outside and plaster inside.
+local function masonry(k,s,room,left,right,low,high,inside)
+    k:box((left+right)/2,(low+high)/2,-0.135,right-left,high-low,0.27,s.face)
+    lining(k,room,left,right,low,high,-0.28,inside or s.finish.wall)
 end
 
 local function window(k,s,b)
@@ -57,31 +64,32 @@ local function window(k,s,b)
     if b.private then k:box(x,f.sill+h*0.27,-0.16,w-0.16,h*0.52,0.012,frost) end
     if f.arch then Arch.hood(k:at(x,f.head,0),w/2,s)
     else
-        k:box(x,f.head+0.16,-0.05,w+0.44,0.32,0.18,s.stone)
+        k:box(x,f.head+0.155,-0.05,w+0.44,0.33,0.18,s.stone)
         if k.detail==0 then k:box(x,f.head+0.2,0.06,0.26,0.46,0.07,s.stone) end
     end
     if k.detail>0 then return end
     for _,v in ipairs({f.sill+0.04,f.head-0.04}) do k:box(x,v,-0.11,w-0.16,0.08,0.13,sash) end
     k:box(x,f.sill+0.02,-0.37,w+0.16,0.04,0.2,sash)
-    for side=-1,1,2 do k:box(x+side*(w/2+0.02),y,-0.235,0.1,h+0.14,0.15,sash) end
+    for side=-1,1,2 do k:box(x+side*(w/2+0.02),y,-0.24,0.1,h+0.14,0.16,sash) end
     k:box(x,f.head+0.02,-0.235,w,0.1,0.15,sash)
 end
 
+-- Boards line the rooms up to the window sills.
 local function storey(k,s,run,list)
     local first = list[1].form
-    local half = run.length/2
+    local half,room = run.length/2,run.room
     local left = -half
     for i=1,#list+1 do
         local b = list[i]
         local right = b and b.at-b.form.w/2 or half
-        masonry(k,s,(left+right)/2,0,pitch,right-left)
-        k:box((left+right)/2,first.sill/2,-0.295,right-left,first.sill,0.02,s.finish.panel)
+        masonry(k,s,room,left,right,0,pitch)
+        lining(k,room,left,right,0,first.sill,-0.3,s.finish.panel)
         if b then
             local f = b.form
-            if f.sill>0 then masonry(k,s,b.at,0,f.sill,f.w,s.finish.panel) end
-            masonry(k,s,b.at,f.head,pitch,f.w)
-            if not f.door then window(k,s,b) end
             left = b.at+f.w/2
+            if f.sill>0 then masonry(k,s,room,right,left,0,f.sill,s.finish.panel) end
+            masonry(k,s,room,right,left,f.head,pitch)
+            if not f.door then window(k,s,b) end
         end
     end
 end

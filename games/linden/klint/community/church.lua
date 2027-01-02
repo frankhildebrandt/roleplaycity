@@ -21,7 +21,7 @@ function Church.fit(b)
         b:box(s*1.14,0.029,-10.71,0.052,0.011,20.8,brass)
         for i=1,7 do Hall.pew(b,s*5.05,-6.7-i*1.65,6.7,ruby) end
         b:box(s*3.25,3.55,-24.68,1.12,5.35,0.15,ruby)
-        b:box(s*3.25,1.02,-24.58,1.12,0.095,0.095,brass)
+        b:box(s*3.25,1.02,-24.58,1.14,0.095,0.095,brass)
         b:prop("krankenhaus_gruenpflanze",s*4.62,-23.9)
     end
     Fittings.wainscot(b)

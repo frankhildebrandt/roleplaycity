@@ -158,7 +158,7 @@ function Skyline.shelter(k,s)
         end
         sun:rod(0,0,-0.23,0,0,0.08,0.48,0xffbb29,24)
     end
-    f:box(0,8.69,0.24,s.w,0.36,0.68,s.trim)
+    f:box(0,8.69,0.24,s.w+0.02,0.36,0.68,s.trim)
     for i=-3,3 do
         local x = i*2.26
         windowBox(f:at(x,5.432,0.48),i)

@@ -79,8 +79,8 @@ function Masonry.relief(face, top, bays, scheme, side, blind)
             local endBay = i==0 or i==count
             if endBay or stands(i,count,scheme) then
                 local x = endBay and (i==0 and -1 or 1)*corner or (i-count/2)*gap
-                course(k,x,4.12+rise/2,z+s*0.06,endBay and 0.49 or width,rise,shallow and 0.14 or 0.37,pier,true)
-                course(k,x,top-0.51,z+s*(shallow and 0.06 or 0.14),math.max(0.62,width),0.46,shallow and 0.18 or 0.42,scheme.trim)
+                course(k,x,4.12+rise/2,z+s*0.06,endBay and 0.49 or width,rise,shallow and 0.14 or 0.36,pier,true)
+                course(k,x,top-0.51,z+s*(shallow and 0.06 or 0.14),math.max(0.62,width+0.02),0.46,shallow and 0.18 or 0.42,scheme.trim)
             end
         end
     end

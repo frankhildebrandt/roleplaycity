@@ -8,7 +8,7 @@ function Quay.board(k)
     end
     k:box(0, 1.9, 0, 3.9, 0.81, 0.23, navy)
     k:box(0, 2.31, 0, 3.98, 0.12, 0.28, k.cream)
-    k:box(0, 1.505, 0, 3.9, 0.08, 0.24, brass)
+    k:box(0, 1.505, 0, 3.92, 0.08, 0.25, brass)
     if k.detail > 1 then return end
     k:box(0, 0.65, 0, 3.22, 0.13, 0.14, k.timber)
     k:lifeRing(0, 0.65, 0.14)

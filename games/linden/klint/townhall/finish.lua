@@ -18,7 +18,7 @@ local function joints(b,r)
 end
 
 local function fields(b,open,visit)
-    if open then return Stairs.bays(b.site,visit) end
+    if open then return Stairs.bays(b.site,visit,0.06) end
     visit(-Site.w/2+0.3,Site.w/2-0.3,-Site.d/2+0.3,Site.d/2-0.3)
 end
 

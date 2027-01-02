@@ -9,7 +9,7 @@ local Sides = require("games.linden.klint.community.sides")
 local M = require("games.linden.scenery.materials")
 local Shell = {}
 local plaster,stone,brass = M.plaster+0xefe3cc,M.concrete+0xbba88d,0xc3a36a
--- The 2.08 m frame leaves 21 cm at either end of the narrowest 2.5 m wing.
+-- The 2.06 m frame leaves 22 cm at either end of the narrowest 2.5 m wing.
 local reveal = 0.21
 
 -- The street wall is split at the two sliding leaves. All other bays are fixed.
@@ -100,8 +100,8 @@ function Shell.draw(k,cell,b,site)
         local sill,hood = cut(wing,edge,2.3),cut(wing,edge,2.72)
         k:box(x,h/2-0.2,-site.depth/2,wing,h+0.4,site.depth,skin)
         k:box(x-s*edge/2,0.28,0.06,wing-edge,0.56,0.18,stone)
-        k:box(x,1.79,0.13,2.08,2.3,0.22,trim)
-        k:box(x,1.85,0.25,1.76,1.94,0.06,M.glass+0x354543)
+        k:box(x,1.79,0.13,2.06,2.3,0.22,trim)
+        k:box(x,1.85,0.25,1.78,1.96,0.06,M.glass+0x354543)
         k:box(x,1.85,0.3,0.075,1.94,0.07,brass)
         k:box(x,2.42,0.3,1.76,0.06,0.07,brass)
         k:box(x-s*sill/2,0.76,0.2,2.3-sill,0.13,0.42,stone)

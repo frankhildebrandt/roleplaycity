@@ -3,19 +3,30 @@ local Planks = {pitch=0.16,gap=0.011,thick=0.045,lift=0.003,overhang=0.07,bearer
 Planks.teak = {M.wear+0xa98a64,M.wear+0xa08159,M.wear+0xb0926c,M.wear+0x9a7c57}
 local thick,lift,shade = Planks.thick,Planks.lift,Planks.shade
 
--- Resample a centre line at even steps and keep the two edges square to it.
+local function normal(x,z)
+    local size = math.sqrt(x*x+z*z)
+    return -z/size,x/size
+end
+
+-- Resample a centre line at even steps. The boards turn evenly between two bends, so they never lie on each other.
 function Planks.stations(points)
     local list,next = {},0
-    local function add(a,b,t)
-        local dx,dz = b.x-a.x,b.z-a.z
-        local size = math.sqrt(dx*dx+dz*dz)
-        list[#list+1] = {x=a.x+dx*t,z=a.z+dz*t,y=a.y+(b.y-a.y)*t,u=-dz/size,v=dx/size}
+    local function across(i)
+        local a,b = points[math.max(1,i-1)],points[math.min(#points,i+1)]
+        return normal(b.x-a.x,b.z-a.z)
     end
     for i=2,#points do
         local a,b = points[i-1],points[i]
+        local u,v = across(i-1)
+        local p,q = across(i)
+        local function add(t)
+            local s,c = u+(p-u)*t,v+(q-v)*t
+            local size = math.sqrt(s*s+c*c)
+            list[#list+1] = {x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,y=a.y+(b.y-a.y)*t,u=s/size,v=c/size}
+        end
         local size = math.sqrt((b.x-a.x)^2+(b.z-a.z)^2)
         while next<=size do
-            add(a,b,next/size)
+            add(next/size)
             next = next+Planks.pitch
         end
         next = next-size

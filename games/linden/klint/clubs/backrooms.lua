@@ -142,7 +142,7 @@ end
 -- A fire door with a push bar closes the passage. Hands and hips keep the bar bright.
 local function exit(k,style)
     local f = k:at(0,0,hall.back+0.015)
-    f:box(0,1.19,0,1.84,2.36,0.05,style.trim)
+    f:box(0,1.19,0,1.84,2.36,0.06,style.trim)
     for s=-1,1,2 do
         f:box(s*0.445,1.18,0.03,0.87,2.28,0.03,M.iron+0x4a4f55)
         f:box(s*0.445,0.2,0.048,0.8,0.3,0.006,zinc)

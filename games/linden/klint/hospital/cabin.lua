@@ -8,7 +8,7 @@ local amber,key,glow = 0x01ffb44d,0xd9dcd6,0x01fff0d8
 
 -- Brushed steel frame, floor display and call plate. Ceiling lamps leave no glare on it. Local +Z faces the hall.
 function Cabin.landing(k)
-    for s=-1,1,2 do k:box(s*0.9,1.25,0.01,0.2,2.5,0.07,brushed) end
+    for s=-1,1,2 do k:box(s*0.9,1.25,0.01,0.21,2.5,0.07,brushed) end
     k:box(0,2.79,0.01,2.06,0.58,0.07,brushed)
     k:box(0,2.79,0.05,0.62,0.34,0.014,0x10171b)
     k:box(0,0.006,-0.14,1.6,0.012,0.34,brushed)

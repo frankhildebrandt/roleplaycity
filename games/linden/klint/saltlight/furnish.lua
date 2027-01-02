@@ -18,7 +18,7 @@ local function bar(place)
 end
 
 local function salon(place)
-    place("klint_kamin_flint",0.5,8.2,90)
+    place("klint_kamin_flint",0.6,8.2,90)
     place("klint_teppich_rund",3.6,8.2)
     for s=-1,1,2 do place("klint_wohn_leinensofa",3.7,8.2+s*2.05,s<0 and 0 or 180) end
     place("klint_wohn_couchtisch",3.7,8.2,90)

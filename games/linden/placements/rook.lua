@@ -5,15 +5,18 @@ local Display = require("games.linden.placements.rook.displays")
 local layouts = {}
 
 -- Keep the door axis open. The register is on the inner half of the two modules.
+-- The conveyor covers the left end of a module, 13 mm above the top. It carries the bags or the register.
 local function checkout(site,till)
     local side = till/3
+    local register,bags = 0.94,0.953
+    if side<0 then register,bags = bags,register end
     site:place("lindwurm_matte",{z=-0.75,lift=0.011})
     site:place("shop_korbstation",{x=-side*1.85,z=-0.83,lift=0.01})
     site:place("shop_warenkorb",{x=-side*1.85,z=-0.83,lift=0.57})
     site:row("shop_kassenmodul",{x=side*2.43,z=-3,lift=0.01,count=2,dx=side*2.22})
-    site:place("klint_kasse",{x=till,z=-3.105,lift=0.94})
-    site:place("mode_salon_kartenleser",{x=till+0.09,z=-2.766,lift=0.94,yaw=-12})
-    site:place("shop_papiertuete",{x=side*2.19,z=-3.1,lift=0.94,yaw=8})
+    site:place("klint_kasse",{x=till+0.05,z=-3.105,lift=register})
+    site:place("mode_salon_kartenleser",{x=till+0.14,z=-2.766,lift=register,yaw=-12})
+    site:place("shop_papiertuete",{x=side>0 and 2.19 or -1.91,z=-3.1,lift=bags,yaw=8})
 end
 
 function layouts.rookslate(site)
@@ -42,8 +45,8 @@ function layouts.rookmist(site)
 end
 
 function layouts.rookpress(site)
-    Display.pizza(site,-4.25,-3)
-    Display.boxes(site,-5.11,-3,0.94)
+    Display.pizza(site,-4,-3)
+    Display.boxes(site,-5.11,-3,0.953)
     site:place("restaurant_spuele",{x=-5.48,z=-11.43,lift=0.01})
     site:row("restaurant_ofen",{x=-4.28,z=-11.43,lift=0.01,count=2,dx=1.2})
     Display.cooler(site,1.92)

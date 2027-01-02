@@ -76,7 +76,8 @@ function Memorial.build(b)
     pedestal(b)
 end
 
--- Each half belongs to its own 48 m tile. The opposite tile can be culled behind the camera.
+-- The paths lie on top of the grass. Each half belongs to its own 48 m tile. The opposite tile can be culled behind
+-- the camera.
 function Memorial.draw(g,cell,detail)
     if detail>2 or cell.z~=12048 then return end
     local lot = Site.garden
@@ -85,9 +86,9 @@ function Memorial.draw(g,cell,detail)
     local x,z = (left+right)/2-cell.x,Site.z+(lot.front+lot.back)/2-cell.z
     local width,depth = right-left,lot.back-lot.front
     g:box(x,0.005,z,width,0.048,depth,grass)
-    g:box(x,0.024,z,width,0.032,2.78,stone)
+    g:box(x,0.0345,z,width,0.011,2.78,stone)
     if left<=Site.x and Site.x<right then
-        g:box(Site.x-cell.x,0.029,z,2.96,0.035,depth,stone)
+        g:box(Site.x-cell.x,0.03775,z,2.96,0.0175,depth,stone)
     end
     local model = require("games.linden.scenery.nature.trees")
     for _,tree in ipairs(trees) do

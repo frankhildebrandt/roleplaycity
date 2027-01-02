@@ -12,8 +12,8 @@ function Fittings.dado(b)
         b:box(s*12.85,1.55,-15.2,0.09,0.07,19.4,gold)
         b:box(s*12.85,0.1,-15.2,0.08,0.2,19.4,jade)
         b:box(s*7.45,0.83,-24.87,10.9,1.38,0.05,glaze)
-        b:box(s*7.45,1.55,-24.85,10.9,0.07,0.09,gold)
-        b:box(s*7.45,0.1,-24.85,10.9,0.2,0.08,jade)
+        b:box(s*7.45,1.55,-24.85,10.92,0.07,0.09,gold)
+        b:box(s*7.45,0.1,-24.85,10.91,0.2,0.08,jade)
     end
 end
 
@@ -75,7 +75,7 @@ end
 -- Open shelves with a tall back. Local +Z faces the bench.
 function Fittings.shoeRack(k,seed)
     for i=0,4 do k:box((i-2)*0.87,0.79,0,0.045,1.58,0.55,cedar) end
-    k:box(0,0.79,-0.26,3.52,1.58,0.03,walnut)
+    k:box(0,0.79,-0.257,3.52,1.58,0.03,walnut)
     k:box(0,1.6,0,3.62,0.05,0.6,cedar)
     for row=0,3 do k:box(0,0.09+row*0.37,0,3.5,0.03,0.52,cedar) end
     if k.detail>0 then return end
@@ -106,7 +106,7 @@ function Fittings.minbar(k)
         k:box(s*0.64,1.5,-2.24,0.12,3,0.32,cedar)
         k:post(s*0.64,1.1,-1.86,0.05,1.9,cedar,nil,10)
         for i=1,4 do
-            k:box(s*0.63,i*0.14,0.09-i*0.47,0.05,i*0.28,0.46,walnut)
+            k:box(s*0.6325,i*0.14,0.09-i*0.47,0.045,i*0.28,0.46,walnut)
             k:loop(s*0.665,i*0.14,0.09-i*0.47,0.006,i*0.1,0.014,gold,true,4)
         end
     end

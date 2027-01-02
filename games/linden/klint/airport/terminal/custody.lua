@@ -48,7 +48,7 @@ return function(site)
         site.part(camera,110.81,z-1.42,-90)
         site.part(function(k)
             k:box(0,2.91,0,0.94,0.48,0.099,slate)
-            k:box(0,2.69,0.053,0.94,0.042,0.02,amber)
+            k:box(0,2.69,0.053,0.95,0.042,0.02,amber)
         end,110.82,z,-90)
         site.sign("0"..(i+1),110.73,2.92,z,-90,0.36)
     end

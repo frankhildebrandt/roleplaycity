@@ -82,7 +82,7 @@ local function roof(k,p)
     if k.detail>1 then return end
     for i = 0,p.bays*2 do k:box((i/2-p.bays/2)*pitch,2.88,0,0.07,0.15,deep,pipe) end
     for i = 1,p.bays-1 do
-        for s = -1,1,2 do k:box((i-p.bays/2)*pitch,top+0.56,s*(deep/2+0.17),0.05,1.14,0.02,beam) end
+        for s = -1,1,2 do k:box((i-p.bays/2)*pitch,top+0.56,s*(deep/2+0.175),0.05,1.14,0.02,beam) end
     end
 end
 

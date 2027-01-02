@@ -34,7 +34,7 @@ end
 local function shower(b)
     local at = b:at(36.2,Site.beach.y-0.1,-17.2,90)
     at:draw(0,0,2,Shower.draw)
-    at:box(-1.45,1.45,-0.65,0.65,-1,0.02,F.coping)
+    at:box(-1.45,1.45,-0.65,0.65,-1,Shower.tray.y-0.28,F.coping)
     for _,p in ipairs(Shower.parts) do at:solid(p[1]-p[3]/2,p[1]+p[3]/2,p[2]-p[4]/2,p[2]+p[4]/2,p[6],p[5]) end
 end
 

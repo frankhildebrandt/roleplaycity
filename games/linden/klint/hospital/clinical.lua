@@ -16,8 +16,8 @@ local function cart(b,x,z,model)
 end
 
 local function basin(b,x,z)
-    b:prop("krankenhaus_waschplatz",x-3.68,z-4.49)
-    b:prop("krankenhaus_spender",x-2.85,z-4.81,0,1.3)
+    b:prop("krankenhaus_waschplatz",x-3.68,z-4.42)
+    b:prop("krankenhaus_spender",x-2.85,z-4.81,0,1.34)
     b:prop("krankenhaus_schrank",x+3.68,z-4.49)
     b:prop("krankenhaus_schrank",x+3.68,z-2.36)
     b:prop("autohaus_treteimer",x-2.82,z-4.5)
@@ -55,7 +55,7 @@ function C.ward(b,x,z,wall)
     wall:part(Safety.gloves,-1.3)
     wall:part(Equipment.screen,0.9,b.color+0x01000000,0,1.95)
     wall:part(Boards.cork,0.9,{w=1.2,h=0.62,seed=b.floor*5+#b.props},0,-0.42)
-    wall:prop("krankenhaus_bild",2.8,1.25)
+    wall:prop("krankenhaus_bild",2.8,1.56)
 end
 
 function C.isolation(b,x,z,wall)

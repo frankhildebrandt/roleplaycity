@@ -9,7 +9,7 @@ end
 
 function marks.salvage(k,ink)
     for s=-1,1,2 do
-        k:box(s*0.42,0.09,0,0.28,0.91,0.046,ink)
+        k:box(s*0.42,0.06,0,0.28,0.78,0.046,ink)
         k:box(s*0.42,0.55,0,0.28,0.2,0.046,0xf7edd0)
     end
     k:box(0,-0.44,0,1.12,0.22,0.046,ink)

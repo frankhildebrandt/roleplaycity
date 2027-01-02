@@ -25,12 +25,13 @@ function Weather.streak(k,x,y,z,w,h,stain,wall)
     k:tri(x,y,z,foot,y-h,z,x+w/2,y,z,mix(k,stain,wall,wall))
 end
 
--- Uneven streaks below a long ledge. The seed decides the places, so some stretches stay clean.
+-- Uneven streaks below a long ledge. The seed decides the places, so some stretches stay clean. Neighbours may overlap and
+-- take turns in two planes.
 function Weather.runs(k,x,y,z,w,count,length,seed,stain,wall)
     for i=1,count do
         local n = (seed*7+i*i*5+i*3)%13
         if n>2 then
-            Weather.streak(k,x+w*((i-0.5+(n%5-2)*0.14)/count-0.5),y,z,0.24+n*0.05,length*(0.35+n*0.06),stain,wall)
+            Weather.streak(k,x+w*((i-0.5+(n%5-2)*0.14)/count-0.5),y,z+i%2*0.003,0.24+n*0.05,length*(0.35+n*0.06),stain,wall)
         end
     end
 end

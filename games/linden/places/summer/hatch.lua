@@ -25,7 +25,7 @@ function Hatch.draw(k, paint, trim)
     for i = -4, 4 do
         face(k,i*0.326,0.571,1.101, 0.043,0.763,trim)
     end
-    k:box(0,1.023,1.245, 3.04,0.066,0.022,trim)
+    k:box(0,1.023,1.245, 3.03,0.066,0.022,trim)
     for s = -1, 1, 2 do
         k:box(0.644*s,1.178,-1.04, 0.131,2.404,0.183,trim)
     end

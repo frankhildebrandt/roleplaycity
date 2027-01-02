@@ -115,7 +115,7 @@ function Shell.room(k,p,loft)
     for s=-1,1,2 do
         k:box(s*7.04,1.87,-length/2,0.08,3.76,length,wall)
         k:box(s*6.977,0.11,-length/2,0.046,0.2,length,M.planks+p.brand.color)
-        k:box(s*6.965,3.56,-length/2,0.075,0.19,length,p.brand.color)
+        k:box(s*6.965,3.56,-length/2,0.075,0.19,length-0.02,p.brand.color)
     end
 end
 

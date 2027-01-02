@@ -15,7 +15,7 @@ function Sauna.build(site)
     for _, z in ipairs({-2,2.25}) do
         local color = z < 0 and C.wood or charcoal
         site:box(-4.31,1.58,z, 6.48,3.16,0.22,color)
-        site:box(2.51,1.58,z, 2.98,3.16,0.22,color)
+        site:box(2.505,1.58,z, 2.97,3.16,0.22,color)
         site:box(0,2.87,z, 2.14,0.58,0.22,color)
     end
     site:box(-1.75,3.18,-2.39, 12.21,0.17,10.49,C.oak)

@@ -107,7 +107,7 @@ local function section(site,z,openings)
 end
 
 local function canopy(k)
-    k:bevel(0,4.17,2.54,23.2,0.51,5.37,concrete,0.081)
+    k:bevel(0,4.17,2.545,23.2,0.51,5.36,concrete,0.081)
     k:bevel(0,4.12,5.23,23.26,0.62,0.14,navy,0.046)
     k:bevel(0,4.44,5.23,23.27,0.075,0.14,ochre,0.046,0.012)
     for s = -1,1,2 do
@@ -145,7 +145,7 @@ return function(site)
     section(site,48,{{2,84,3.2,"apron"}})
     site.part(require("games.linden.klint.airport.terminal.checkpoint"),lane,17,0)
     section(site,17,{{3,lane,2.6,"security"},{22,97,2.2,"staff"},{23,103,2.2,"staff"},{32,107.82,1.8,"escort"}})
-    for _, x in ipairs({48,120}) do masonry(site,x,24,48,true,M.plaster+0xa19a87) end
+    for _, x in ipairs({48,120}) do masonry(site,x,24,48,true,M.plaster+0xa19a87,-0.005) end
     masonry(site,72,37.5,21,true,buff)
     rooms(site,57,{{4,site.interview1,1.41,"oak"},{5,30.5,1.41,"oak"}},-1,17,35)
     rooms(site,100,{{7,22,1.64,"steel"}},1,17,48)

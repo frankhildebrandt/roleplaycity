@@ -56,7 +56,7 @@ local function display(k,u,z,p,n)
     end
 end
 
--- Canted panes lead to the door at the back. All faces look into the recess.
+-- Canted panes lead to the door at the back. All faces look into the recess. The ceiling hangs just below the band.
 local function recess(k,u,z,left,right)
     local depth,head = Storefront.depth,Storefront.head
     local a,b,back = left+splay,right-splay,z-depth
@@ -75,7 +75,7 @@ local function recess(k,u,z,left,right)
     cant(low,high,glass)
     cant(high,head,u.paint)
     level(0.07,floor,true)
-    level(head,ceiling)
+    level(head-0.005,ceiling)
     k:panel((left+right)/2,-0.02,z,right-left,0.18,floor)
     local x,w = (a+b)/2,b-a
     k:panel(x,(head+0.07)/2,back,w,head-0.07,u.paint)

@@ -5,13 +5,14 @@ local Zone = {}
 local deep,corner = 0.2,0.92
 local shadow = M.concrete+0x8d8472
 
--- Masonry between the groups, with the stones of the corners in their own colour.
+-- Masonry between the groups, with the stones of the corners in their own colour. They end at the outer groups.
 local function piers(s,axes,z)
     local left,right = -s.half,s.half
     if z.corner then
-        s:panel(left,left+corner,z.low,z.high,z.corner)
-        s:panel(right-corner,right,z.low,z.high,z.corner)
-        left,right = left+corner,right-corner
+        local wide = math.min(corner,right-axes[#axes].to)
+        s:panel(left,left+wide,z.low,z.high,z.corner)
+        s:panel(right-wide,right,z.low,z.high,z.corner)
+        left,right = left+wide,right-wide
     end
     for _,a in ipairs(axes) do
         s:panel(left,a.from,z.low,z.high,z.color)

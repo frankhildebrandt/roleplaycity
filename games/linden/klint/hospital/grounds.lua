@@ -18,7 +18,7 @@ local west,east = -22-verge/2,52+verge/2
 local function parking(b)
     b:box(-11,-0.06,27.5,22,0.12,55,asphalt)
     b:box(west,-0.06,28,verge,0.12,8,asphalt)
-    b:box(-1.65,0.006,27.5,3.3,0.012,55,stone)
+    b:box(-1.65,0.003,27.5,3.3,0.018,54.98,stone)
     for _,x in ipairs({-18.5,-5.95}) do
         for _,start in ipairs({3,34}) do
             local z = start
@@ -48,7 +48,7 @@ end
 local function ambulance(b)
     b:box(15,-0.06,-9.5,74,0.12,19,asphalt)
     for _,x in ipairs({west,east}) do b:box(x,-0.06,-9,verge,0.12,8,asphalt) end
-    b:box(24,0.007,-1.15,48,0.014,2.3,stone)
+    b:box(24,0.004,-1.15,47.98,0.02,2.3,stone)
     for _,x in ipairs({-12,9,36,47}) do
         b:box(x,0.008,-9,3.6,0.016,0.24,white)
         for s=-1,1,2 do b:box(x-1.1,0.009,-9+s*0.49,1.75,0.018,0.21,white,-s*34) end
@@ -62,7 +62,7 @@ local function ambulance(b)
         b:light(x,4.04,-4.4,8,0xfafff4,1.18)
     end
     b:wall(23,4.47,-6.5,33,0.43,13,teal)
-    b:box(23,4.47,-13.02,33,0.68,0.12,coral)
+    b:box(23,4.47,-13.02,33.02,0.68,0.12,coral)
     b:part(fascia,23,4.81,-13.086,180)
     b:sign("EMERGENCY",23,4.47,-13.1,0.42,180)
     for _,x in ipairs({7.5,23,38.5}) do
@@ -77,7 +77,7 @@ local function plaza(b)
     b:box(50,-0.06,27.5,4,0.12,55,stone)
     b:wall(34,3.59,48.45,17,0.38,6.9,teal)
     b:box(34,3.56,51.94,17,0.96,0.14,teal)
-    b:box(34,3.1,52.03,17,0.05,0.1,coral)
+    b:box(34,3.1,52.03,17.02,0.05,0.1,coral)
     b:sign("EAST CUT MEDICAL CENTER",34.68,3.6,52.03,0.51,0)
     for _,size in ipairs({0.21,0.77}) do b:box(27.5,3.56,52.05,size,0.98-size,0.075,ivory) end
     for s=-1,1,2 do

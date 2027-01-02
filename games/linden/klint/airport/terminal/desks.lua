@@ -37,7 +37,7 @@ local function partition(k)
         local x,w=unpack(v)
         k:box(x,0.6,0,w,1.2,0.16,0x243b50)
         k:box(x,1.99,0,w,1.73,0.1,M.glass+0x49636e)
-        k:box(x,1.17,0,w,0.081,0.22,brass)
+        k:box(x,1.17,0,w+0.01,0.081,0.22,brass)
         k:box(x,0.12,0,w,0.23,0.23,iron)
     end
 end
@@ -48,7 +48,7 @@ local function glazing(k)
     k:box(0,2.77,0,3.28,0.17,0.084,tint)
     k:box(0,2.84,0,3.35,0.102,0.68,iron)
     for s=-1,1,2 do
-        k:box(1.59*s,1.98,0,0.1,1.74,0.69,iron)
+        k:box(1.595*s,1.98,0,0.1,1.74,0.69,iron)
         k:box(1.48*s,1.94,0,0.14,1.66,0.06,tint)
         k:box(0.94*s,1.235,0,1.09,0.19,0.062,tint)
         k:box(0.425*s,1.235,0,0.052,0.19,0.099,iron)

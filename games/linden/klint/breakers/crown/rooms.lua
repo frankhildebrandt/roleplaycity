@@ -105,7 +105,7 @@ local function studio(place)
     place("motel_gaestebuch_en",3.12,0.35,21,0.494)
     place("eigenheim_deckenlicht",3.12,0.21,0,ceiling)
     place("eigenheim_terrassensessel",-1.97,3.38,24)
-    place("eigenheim_terrassensessel",4.87,3.4,-12)
+    place("eigenheim_terrassensessel",4.87,3.5,-12)
 end
 
 return function(groups)

@@ -49,12 +49,12 @@ local function at(k, x, z, degrees)
     return k:at(x - Site.x, Site.level(z) + 0.001, z - Site.road, degrees)
 end
 
--- One splash with a few drops thrown clear of it.
+-- One splash with a few drops thrown clear of it, just above the worn patches.
 local function splash(k, seed)
-    Paint.spot(k, 0, 0.005, 0, 0.05, 0.036, lime, outline)
+    Paint.spot(k, 0, 0.007, 0, 0.05, 0.036, lime, outline)
     for i = 1, 5 do
         local a, r = i * 2.4 + seed, 0.06 + i * 0.016
-        Paint.spot(k, r * math.cos(a), 0.005, r * math.sin(a), 0.017 - i * 0.002, 0.012, lime, outline)
+        Paint.spot(k, r * math.cos(a), 0.007, r * math.sin(a), 0.017 - i * 0.002, 0.012, lime, outline)
     end
 end
 

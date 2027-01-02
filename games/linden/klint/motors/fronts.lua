@@ -24,7 +24,7 @@ end
 function Fronts.recovery(b,p)
     for s=-1,1,2 do
         local x = s*17
-        b:box(x,4.71,p.front+3.1,10.56,0.32,6.52,p.paint)
+        b:box(x,4.71,p.front+3.13,10.56,0.32,6.46,p.paint)
         b:box(x,4.65,p.front+6.37,10.6,0.126,0.055,p.ink)
         for t=-1,1,2 do b:wall(x+t*5,2.3,p.front+5.88,0.27,4.6,0.27,steel) end
         b:box(x,4.52,p.front+4.5,4.31,0.087,0.3,0x18ffdfa3)
@@ -34,7 +34,7 @@ end
 
 function Fronts.new(b,p)
     b:box(0,6.89,p.front+2.7,51.25,0.38,6.6,0xe6e1d6)
-    b:box(0,6.87,p.front+6.04,51.25,0.088,0.09,0x01ffe0ae)
+    b:box(0,6.87,p.front+6.04,51.27,0.088,0.09,0x01ffe0ae)
     for s=-1,1,2 do
         b:wall(s*23.1,3.35,p.front+5,0.38,6.7,0.52,steel)
         b:wall(s*11.7,3.35,p.front+5,0.38,6.7,0.52,steel)
@@ -66,7 +66,7 @@ function Fronts.cycles(b,p)
     for s=-1,1,2 do
         local x = s*7.6
         b:box(x,3.8,p.front+1.7,12.3,0.16,3.3,iron)
-        b:box(x,3.74,p.front+3.33,12.3,0.24,0.09,p.ink)
+        b:box(x,3.74,p.front+3.33,12.32,0.24,0.09,p.ink)
         for t=-1,1,2 do b:wall(x+t*5.9,1.87,p.front+3.1,0.16,3.74,0.16,steel) end
         b:box(x,3.7,p.front+1.9,8.2,0.05,0.16,0x18fff0d0)
         b:light(x,3.5,p.front+1.9,7,p.light,1.05)
@@ -76,7 +76,7 @@ end
 -- A row of slim columns carries the porch and leaves the name and the gates in view.
 function Fronts.classic(b,p)
     b:box(0,6.92,p.front+1.9,48.6,0.34,4.2,p.paint)
-    b:box(0,6.9,p.front+4.02,48.6,0.09,0.07,p.ink)
+    b:box(0,6.9,p.front+4.02,48.62,0.09,0.07,p.ink)
     for _,u in ipairs({7.4,12.9,21.4}) do
         for s=-1,1,2 do
             b:part(Fronts.column,s*u,p.front+3.6,p.ink)

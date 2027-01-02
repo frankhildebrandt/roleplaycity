@@ -76,17 +76,17 @@ function Front.draw(k,p)
     k:box(0,3.415,0.027,14.06,0.95,0.54,color)
     if p.id=="ninth" then
         k:box(8.43,3.415,0.027,2.8,0.95,0.54,color)
-        k:box(8.43,3,0.311,2.8,0.039,0.047,p.brand.ink)
+        k:box(8.425,3,0.311,2.79,0.039,0.047,p.brand.ink)
     end
     k:box(0,2.79,0,2.42,0.274,0.26,iron)
-    k:box(0,0.018,0.67,2.42,0.032,1.64,iron)
+    k:box(0,0.018,0.045,2.42,0.032,0.39,iron)
     for s=-1,1,2 do
         k:box(s*4.05,0.253,0,5.9,0.506,0.24,color)
-        k:box(s*4.05,0.53,0,5.9,0.07,0.35,iron)
-        k:box(s*4.05,2.8,0,5.9,0.3,0.23,color)
+        k:box(s*4.05,0.53,0,5.91,0.07,0.35,iron)
+        k:box(s*4.05,2.8,0,5.91,0.3,0.23,color)
         k:box(s*4.05,1.61,0,5.9,2.12,0.011,M.pane+0xffffff)
         glaze(k,s*4.05,1.61,0,5.9,2.12)
-        for i=0,3 do k:box(s*(1.15+i*1.93),1.6,0,i==0 and 0.1 or 0.073,2.11,0.151,iron) end
+        for i=0,3 do k:box(s*(1.15+i*1.93),1.6,0,i==0 and 0.1 or 0.073,2.1,0.151,iron) end
     end
     k:box(0,3,0.311,13.93,0.039,0.047,p.brand.ink)
     if marks[p.id] then marks[p.id](k:at(-5.84,3.466,0.353),0x18000000+p.brand.ink) end

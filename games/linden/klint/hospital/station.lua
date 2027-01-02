@@ -29,7 +29,7 @@ end
 local function boards(b)
     local south = Site.back+0.1
     b:part(Boards.status,32.31,0,25.6,-90,{w=2.7,h=1.3,color=b.color,seed=b.floor+2})
-    b:prop("krankenhaus_uhr",32.31,25.6,-90,2.5)
+    b:prop("krankenhaus_uhr",32.31,25.6,-90,2.54)
     b:part(Boards.cork,13.5,0,south,0,{w=1.7,seed=b.floor+4})
     b:part(Boards.chart,15.05,0,south,0,{color=b.color,seed=b.floor})
     b:part(Safety.cabinet,17.9,0,19.6,-90)

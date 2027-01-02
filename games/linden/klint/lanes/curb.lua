@@ -29,6 +29,7 @@ local function along(a,b,t)
         nx=a.nx+(b.nx-a.nx)*t,nz=a.nz+(b.nz-a.nz)*t,h=a.h+(b.h-a.h)*t}
 end
 
+-- Joints need a raised kerb. On a fully dropped one they would share a plane with the stone.
 local function stones(k,a,b)
     local length = math.sqrt((b.x-a.x)^2+(b.z-a.z)^2)
     local n = math.max(1,math.floor(length/1.26+0.5))
@@ -37,7 +38,7 @@ local function stones(k,a,b)
         local finish = i==n and b or along(a,b,i/n)
         local tint = math.floor(start.x*1.7+start.z*3.1)
         strip(k,start,finish,0.048,0.15,0.31,0.147,granite[tint%4+1])
-        if length>0.38 then
+        if length>0.38 and start.h>0 then
             local edge = along(a,b,(i-1)/n+0.021/length)
             strip(k,start,edge,-0.005,0.01,-0.005,0.13,joint)
             strip(k,start,edge,0,0.154,i%2==1 and 1.49 or 0.32,i%2==1 and 0.138 or 0.153,joint)

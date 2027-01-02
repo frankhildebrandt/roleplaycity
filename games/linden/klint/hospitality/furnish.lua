@@ -73,7 +73,7 @@ function layouts.blue(site)
 end
 
 function layouts.moon(site)
-    site:place("kneipe_hausschild",{z=0.317,lift=3.28,scale=0.87})
+    site:place("kneipe_hausschild",{z=0.303,lift=3.455,scale=0.85})
     Counters.pub(site,3.86)
     Seats.booth(site,4.17,-2.16)
     Seats.barrel(site,-3.72,-2.23)
@@ -94,7 +94,7 @@ function layouts.moon(site)
     site:place("kneipe_wasserglas_benutzt",{x=3.52,z=-7.72,lift=0.822})
     site:place("kneipe_bon",{x=4.9,z=-8.1,lift=1.066,yaw=24})
     for s=-1,1,2 do
-        site:place("kneipe_wetterdach",{x=s*4.08,z=0.2,lift=2.97})
+        site:place("kneipe_wetterdach",{x=s*4.08,z=0.145,lift=2.79})
         site:place("kneipe_wimpelkette",{x=s*2.5,z=-4.36,lift=3.68})
     end
 end

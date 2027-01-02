@@ -25,7 +25,7 @@ local function counter(b)
     b:prop("klint_kasse",-3.1,-4.5,180,1.065)
     b:prop("mode_salon_kartenleser",-3.8,-3.95,-9,1.065)
     b:prop("polizei_drehstuhl",-3.1,-5.6,0)
-    b:prop("polizei_schreibtischlampe",-5.4,-4.15,30,1.065)
+    b:prop("polizei_schreibtischlampe",-5.4,-4.35,90,1.065)
     b:prop("kcpd_clock",-7.38,-5.9,90,1.9)
     b:solid(-1.28,1.1,-7.2,0.34,2.2,3.7)
 end
@@ -55,12 +55,12 @@ local function islands(b)
     for _,s in ipairs(Zones.solids(zones)) do b:solid(s[1],s[5]/2,s[2],s[3],s[5],s[4]) end
     for i=0,2 do b:box(0,3.86,-2.1-i*3,14.8,0.28,0.18,iron) end
     local x,z,lift = platform[1],platform[2],platform[5]+0.005
-    b:prop("ton_drums",x+0.15,z-0.05,180,lift)
+    b:prop("ton_drums",x+0.3,z-0.05,180,lift)
     b:prop("ton_gitarre",x-0.95,z+0.15,-20,lift)
     b:prop("ton_amp",x-0.86,z-0.34,12,lift)
     x,z = steps[1],steps[2]
     b:prop("motel_koffer",x-0.9,z,7,0.23)
-    b:prop("zweitfaden_naehmaschine",x-0.2,z,-4,0.23)
+    b:prop("zweitfaden_naehmaschine",x-0.27,z,90,0.23)
     b:prop("ton_amp",x+0.85,z,5,0.23)
     b:prop("kcpd_radio",x+0.3,z,-7,steps[5])
     b:prop("moewenhof_plattenspieler",x+0.9,z,4,steps[5])
@@ -82,7 +82,7 @@ function Pawnshop.fit(b)
     b:prop("motel_koffer",6.4,-9.9,12,0.77)
     b:box(0,0.008,-1.1,1.7,0.016,0.9,M.wear+0x2b2624)
     b:prop("moewenhof_plattenspieler",5.5,-5.1,0,0.94)
-    b:prop("friseur_wartebank",7,-2.7,-90)
+    b:prop("friseur_wartebank",6.93,-2.5,-90)
     b:solid(4.3,0.47,-5.1,3.4,0.94,0.9)
     b:solid(7.2,1.2,-5.2,0.5,2.4,2.6)
 end

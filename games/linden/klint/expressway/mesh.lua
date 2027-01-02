@@ -66,10 +66,10 @@ function Mesh.lamp(k,x,y)
     end
 end
 
--- Keep all crossheads above the clearance envelope of the street below.
+-- Keep all crossheads above the clearance envelope of the street below. They reach a centimetre below the girders.
 function Mesh.pier(k,p)
     local x = p.column
-    k:bevel(x,7.58,0,2.4,0.93,Deck.width-0.14,concrete,0.089)
+    k:bevel(x,7.575,0,2.4,0.94,Deck.width-0.14,concrete,0.089)
     for s = -1,1,2 do
         local z = s*Deck.column
         local u,v = p.x+p.c*x+p.s*z,p.z-p.s*x+p.c*z

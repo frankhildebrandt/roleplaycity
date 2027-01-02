@@ -124,7 +124,7 @@ local function stall(k,bay)
     for s = -1,1,2 do
         k:box(5.18*s,2.64,11.25,1.64,5.31,0.5,brick)
         k:box(5.18*s,0.62,11.25,1.65,1.24,0.61,stone)
-        k:box(4.32*s,2.75,11.3,0.27,5.47,0.71,iron)
+        k:box(4.32*s,2.75,11.3,0.27,5.47,0.72,iron)
     end
     local raised = bay == 1 and 0 or 4.86
     k:box(0,(5.5+raised)/2,11.33,8.48,5.5-raised,0.19,zinc)
@@ -173,7 +173,7 @@ return function(site)
         site.light(1014.8,6.43,z,12,0xd7e9f1,1.49,true)
         site.light(997.35,2.47,z,6,0xffdea6,1.08,true)
     end
-    for _,z in ipairs({12096.25,12143.75}) do
+    for _,z in ipairs({12096.245,12143.755}) do
         site.part(endwall,1007,z,0)
         site.solid(1007,z,23,0.6,7.8)
     end

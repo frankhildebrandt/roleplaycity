@@ -21,9 +21,10 @@ local function lamp(b,u,v,side)
     b:light(u+side*1.25,4,v,12,0xffe2b0,1.25,false,true)
 end
 
+-- The asphalt ends inside the stone of the banks.
 function Parking.build(b)
-    b:box(-w,w,-d,d,-0.3,0,F.asphalt)
-    b:box(-3.2,3.2,d,p.road,-0.3,0,F.asphalt)
+    b:box(-w+0.01,w-0.01,-d+0.01,d-0.01,-0.3,0,F.asphalt)
+    b:box(-3.2,3.2,d-0.01,p.road,-0.3,0,F.asphalt)
     b:draw(0,0,1,function(k)
         Markings.lot(k,p)
         Markings.entry(k,d)

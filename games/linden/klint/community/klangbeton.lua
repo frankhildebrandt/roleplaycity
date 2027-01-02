@@ -44,7 +44,7 @@ function Klangbeton.fit(b)
     Boutique.fit(b)
     b:solid(-5.4,1.2,-8.98,3.3,2.4,0.3)
     for s=-1,1,2 do
-        b:solid(s*2.95,0.92,-8.75,0.86,1.84,0.6)
+        b:solid(s*2.68,0.92,-8.75,0.86,1.84,0.6)
         b:box(s*7.36,3.6,-5.2,0.05,0.05,7,0x01000000+(s<0 and violet or cyan))
         b:light(s*6.9,3.4,-4,5,s<0 and violet or cyan,2.2)
         b:light(s*6.9,3.4,-7.4,5,s<0 and violet or cyan,2.2)
@@ -55,7 +55,7 @@ function Klangbeton.draw(k)
     speaker(k,-3.4,3.54,0.24,0.74)
     speaker(k,0,2.3,0.1-18,1.6)
     trainers(k:at(-5.4,0,-9.08))
-    for s=-1,1,2 do stack(k:at(s*2.95,0,-8.75,-s*14)) end
+    for s=-1,1,2 do stack(k:at(s*2.68,0,-8.75,-s*14)) end
 end
 
 return Klangbeton

@@ -36,7 +36,7 @@ local function elevation(k,b,width,z,height,seed,open,solid)
             rooms = {}
             if not (open and open[i]) then k:panel(x,height/2,z,step,height,solid.color) end
         else
-            k:panel(x-0.048,height/2,z,step-0.095,height,Rooms.tint(Rooms.plan(b),seed+i,rooms))
+            k:panel(x-0.0475,height/2,z,step-0.095,height,Rooms.tint(Rooms.plan(b),seed+i,rooms))
             k:panel(x+step/2-0.0475,height/2,z,0.095,height,p.metal)
         end
     end
@@ -137,7 +137,7 @@ local function pavilion(k,b)
         k:box(x+s*(width-0.14)/2,1.5,z+0.93,0.14,3,0.14,p.metal)
         k:box(x+s*(width-0.14)/2,2.96,z,0.14,0.17,2.8,p.metal)
     end
-    for j=-3,3 do k:box(x,3.03,z+j*0.37,width,0.13,0.13,p.wood) end
+    for j=-3,3 do k:box(x,3.03,z+j*0.37,width-0.01,0.13,0.13,p.wood) end
 end
 
 -- The lobby reaches further out than the storeys above. Its side walls keep their bays and add a plain end.
@@ -149,15 +149,16 @@ local function forward(k,b,side,width,z,height)
     return k:at(-s*reach/2,0,0),width-reach
 end
 
--- The masonry of one side from the ground to the slab below the roof storey.
+-- The masonry of one side from the ground to the slab below the roof storey. Its joint lies just above the underside
+-- of the first slab, so the two never share a plane.
 local function masonry(k,b,side,width,z)
     local count = math.max(2,math.floor(width/2.25))
     local step,pitch = width/count,b.h/b.floors
     local r = Rhythm.of(b,side,count,step)
-    local top,flat = (b.floors-1)*pitch-0.3,k.detail==3 or k.detail==2 and side==2
+    local joint,top,flat = pitch-0.295,(b.floors-1)*pitch-0.3,k.detail==3 or k.detail==2 and side==2
     if r.through then return piers(k,b,r.piers,step,count,z,0,top,flat,side) end
-    piers(k,b,r.foot,step,count,z,0,pitch-0.3,flat,side)
-    piers(k,b,r.piers,step,count,z,pitch-0.3,top,flat,side)
+    piers(k,b,r.foot,step,count,z,0,joint,flat,side)
+    piers(k,b,r.piers,step,count,z,joint,top,flat,side)
 end
 
 -- Closed bays of one storey. In the loggias they are lined with timber, and only walls without a real window may close.

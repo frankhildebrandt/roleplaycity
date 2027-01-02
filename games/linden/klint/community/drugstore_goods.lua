@@ -38,7 +38,7 @@ local function facing(k,width,y,seed,medicine)
 end
 
 function Goods.rack(k,width,levels,height,color,seed)
-    k:box(0,height/2,-0.1,width,height,0.04,cream)
+    k:box(0,height/2,-0.1,width-0.06,height,0.04,cream)
     for s=-1,1,2 do k:box(s*(width/2-0.015),height/2,0.02,0.03,height,0.26,color) end
     local medicine = seed=="medicine"
     for n,y in ipairs(levels) do

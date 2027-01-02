@@ -56,7 +56,7 @@ local function dining(k,cloth)
     k:box(0,0.36,0,0.5,0.7,0.4,teak)
     for s=-1,1,2 do
         k:box(s*1.06,0.42,0,0.46,0.08,0.5,cloth)
-        k:box(s*1.27,0.66,0,0.05,0.5,0.5,teak)
+        k:box(s*1.27,0.66,0,0.05,0.5,0.48,teak)
     end
 end
 

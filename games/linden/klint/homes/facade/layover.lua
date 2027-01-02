@@ -54,10 +54,11 @@ local function band(k,b,level,face,low,high,wall)
     Skin.panel(k,face,at,face.span/2,low,high,wall)
 end
 
--- Rounded fins run from the lobby to the roof. Between them bronze aprons close every storey.
+-- Rounded fins run from the lobby to the roof. Between them bronze aprons close every storey. They end inside the outer
+-- fins and keep behind the frames of the windows.
 local function relief(k,b,face,low,top)
     local f = side(k,face)
-    local bays = face.upright and b.sides or b.bays
+    local bays,width = face.upright and b.sides or b.bays,face.span-0.2
     for i=0,bays.count do
         local end_ = i==0 or i==bays.count
         local x = (i-bays.count/2)*bays.gap
@@ -67,10 +68,10 @@ local function relief(k,b,face,low,top)
     end
     for n=1,b.site.floors do
         local y = b.heights[n]
-        f:box(0,y-0.06,0.09,face.span,0.92,0.18,bronze)
-        if k.detail<2 then f:box(0,y+0.42,0.14,face.span,0.05,0.3,stone) end
+        f:box(0,y-0.06,0.095,width,0.92,0.17,bronze)
+        if k.detail<2 then f:box(0,y+0.42,0.14,width,0.05,0.3,stone) end
         if k.detail==0 then
-            for i=-2,2 do f:box(0,y-0.06+i*0.15,0.19,face.span,0.028,0.035,dark) end
+            for i=-2,2 do f:box(0,y-0.06+i*0.15,0.19,width,0.028,0.035,dark) end
         end
     end
 end
@@ -78,7 +79,7 @@ end
 local function plinth(k,face,low)
     local f = side(k,face)
     f:box(0,(3.34+low)/2,0.13,face.span+0.1,low-3.34,0.34,petrol)
-    f:box(0,3.36,0.3,face.span+0.1,0.05,0.05,warm)
+    f:box(0,3.36,0.3,face.span+0.08,0.05,0.05,warm)
     if k.detail<2 and face.at<0 then f:box(0,0.1,0.06,face.span,0.28,0.12,shade) end
 end
 
@@ -94,7 +95,7 @@ local function screens(k,b,face)
     for i=1,bays.count do
         local at,width = (i-(bays.count+1)/2)*bays.gap,bays.gap-0.5
         if not glazed(holes,at-width/2,at+width/2) then
-            f:box(along(at),1.78,0.03,width,2.84,0.06,petrol)
+            f:box(along(at),1.78,0.03,width-0.02,2.82,0.06,petrol)
             for j=0,count do f:box(along(at)+(j/count-0.5)*(width-0.06),1.78,0.08,0.06,2.84,0.1,bronze) end
             for _,y in ipairs({0.38,3.18}) do f:box(along(at),y,0.07,width,0.06,0.12,bronze) end
         end

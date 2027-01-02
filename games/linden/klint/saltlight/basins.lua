@@ -15,7 +15,7 @@ local function floors(b,p)
         local u = p.u1+p.shelf+(i-1)*Pools.tread
         local last = i==Pools.steps and p.u2 or u+Pools.tread
         b:box(u,last,p.v1,p.v2,p.floor-0.2,level(u+0.1),i==Pools.steps and F.tile or F.ledge,2)
-        b:box(u-0.03,u,p.v1,p.v2,level(u-0.1)-0.02,level(u-0.1)+0.004,F.night,1)
+        b:box(u-0.03,u+0.004,p.v1,p.v2,level(u-0.1)-0.02,level(u-0.1)+0.004,F.night,1)
     end
 end
 
@@ -55,7 +55,7 @@ function Basins.build(b)
         floors(b,p)
         walls(b,p)
         surface(b,p)
-        if i>1 then b:box(p.u2,p.u2+0.3,p.v1,p.v2,p.deck-0.02,p.deck+0.012,F.coping,1) end
+        if i>1 then b:box(p.u2,p.u2+0.3,p.v1,p.v2,p.deck,p.deck+0.012,F.coping,1) end
     end
     horizon(b,Site.pools[1])
     for s=-1,1,2 do

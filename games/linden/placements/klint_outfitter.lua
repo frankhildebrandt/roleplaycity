@@ -12,6 +12,6 @@ return function(objects, origin)
     site:place("mode_salon_wind_regal_en", {x = 4.4, z = -11.55, lift = 0.01})
     site:place("mode_salon_wind_tisch_en", {x = 3.9, z = -8.3, lift = 0.01})
     site:row("inselgut_taukiste", {x = 6.45, z = -6.4, yaw = -90, lift = 0.01, count = 2, dx = 1})
-    site:place("klint_bild_werft", {x = 0, z = -11.93, lift = 1.3})
+    site:place("klint_bild_werft", {x = 0, z = -11.89, lift = 1.3})
     site:place("motel_koffer", {x = 5.6, z = -0.89, lift = 0.466, yaw = -9})
 end
