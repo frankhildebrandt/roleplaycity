@@ -1,16 +1,24 @@
 # Jobs
 
-Ein Job hat einen oder mehrere Ränge, und jeder Rang hat eigene Rechte. Eine Figur arbeitet in höchstens einem Job. Verwaltet wird alles im Spiel in der App **Jobs** auf dem Tablet. Zum Start gibt es **Polizei**, **Klinik** und **Werkstatt** mit je [fünf Rängen](dienst.md#ränge).
+Ein Job hat einen oder mehrere Ränge, und jeder Rang hat eigene Rechte. Eine Figur kann zu mehreren Jobs gehören, in jedem mit eigenem Rang. Im Dienst ist sie immer nur in einem. Ein Verein ist ein Job, dessen Ränge weder Dienst noch Lohn haben. Verwaltet wird alles im Spiel in der App **Jobs** auf dem Tablet. Zum Start gibt es **Polizei**, **Klinik** und **Werkstatt** mit je [fünf Rängen](dienst.md#ränge).
 
 ![Ränge eines Jobs in der App Jobs](jobs.png)
 
 | Wer | Was die App zeigt |
 | --- | --- |
-| Figur mit Job | **Mein Job** mit Dienst, Hotline, Fuhrpark und den eigenen Rechten |
+| Figur mit Job | **Mein Job**, bei mehreren **Meine Jobs**, mit Dienst, Hotline, Fuhrpark und den eigenen Rechten in jedem davon, dazu **Austreten** |
 | Rang mit dem Recht **Leute einstellen und befördern** | Zusätzlich die Leute des eigenen Jobs, **Einstellen** und das Protokoll des Jobs. Das gilt nur für Ränge unter dem eigenen. |
-| [Serverleitung](teamrechte.md) | Alle Jobs, Ränge, Türen, Wagen, Personen und das ganze Protokoll |
+| [Serverleitung](teamrechte.md) | Alle Jobs, Ränge, Türen, Wagen, Personen mit allen ihren Jobs und das ganze Protokoll |
 
-Wer jemanden einstellt, sucht nach den ersten drei Buchstaben des Namens oder der ganzen Rufnummer. Die Person muss dafür nicht online sein. Arbeitet sie schon woanders, muss sie dort erst aufhören.
+Wer jemanden einstellt, sucht nach den ersten drei Buchstaben des Namens oder der ganzen Rufnummer. Die Person muss dafür nicht online sein.
+
+## Mehrere Jobs
+
+- **Türen und Fuhrpark** gehen mit jedem Job, dessen Rang das Recht hat, auch außerhalb des Diensts.
+- **Dienst** hast du nur in einem. Uniform, Funk, Dienst-Apps und Hotline folgen ihm. Für einen anderen Job beendest du erst den laufenden Dienst.
+- Austritt, Entlassung und ein neuer Rang betreffen nur diesen einen Job. Alles andere läuft weiter, auch mitten im Dienst.
+- Wer Leute einstellt, sieht nur den eigenen Job. Ob jemand noch woanders dazugehört, verrät das Spiel nicht. Das klärt ihr im Gespräch.
+- Ob sich zwei Jobs vertragen, entscheidet ihr im Rollenspiel. Das Spiel verbietet keine Verbindung.
 
 ## Rechte
 
@@ -29,7 +37,7 @@ Jeder Rang bekommt sie einzeln. Die Dienststelle bestimmt, welche es gibt.
 | Protokoll lesen | Protokoll der Akten oder der Werkstatt |
 | Leute einstellen und befördern | Siehe oben |
 
-Wechselst du in derselben Dienststelle den Rang, läuft dein Dienst weiter, solange der neue Rang ihn erlaubt. Beim Wechsel der Dienststelle oder beim Verlust des Dienstrechts endet er. Das gilt auch, wenn die Änderung während deiner Abwesenheit passiert.
+Wechselst du in derselben Dienststelle den Rang, läuft dein Dienst weiter, solange der neue Rang ihn erlaubt. Mit dem Austritt, der Entlassung oder dem Verlust des Dienstrechts endet er. Das gilt auch, wenn die Änderung während deiner Abwesenheit passiert.
 
 ## Türen
 
@@ -53,7 +61,7 @@ Jeder Job mit einem passenden Rang steht mit seinem Namen in der App [Notruf](ge
 
 ## Gehalt
 
-Der Zuschlag eines Rangs kommt [alle 30 Onlineminuten](wirtschaft.md#geld-und-zahlungen) zum Grundgehalt dazu, auch ohne Dienst. Möglich sind bis zu 10.000 €.
+Jeder Rang hat einen Lohn für eine halbe Stunde im Dienst, bis zu 10.000 €. Gezählt wird jede Sekunde in dem Job, in dem du gerade im Dienst bist. Der Lohn kommt [alle 30 Onlineminuten](wirtschaft.md#geld-und-zahlungen) zusammen mit dem Grundgehalt aufs Konto. Zehn Minuten im Dienst bringen also ein Drittel. Was du schon verdient hast, bleibt beim Abmelden, beim Wechsel in einen anderen Job und nach einer Entlassung erhalten. Ohne Dienst gibt es nur das Grundgehalt.
 
 ## Protokoll
 
@@ -74,4 +82,4 @@ PROBE:0 werkstatt 3
 
 ## Prüfung
 
-`build/roleplaycity test jobs` spielt Rechte, Türen, Fuhrpark, Hotline und Gehalt auf dem Server durch. `build/roleplaycity check3d jobs` bedient die App auch im kleinsten Fenster und legt Bilder unter `build/jobs-*.png` ab. Rechte stehen in [rights.lua](../games/linden/jobs/rights.lua), die drei Jobs zum Start in [defaults.lua](../games/linden/jobs/defaults.lua).
+`build/roleplaycity test jobs` spielt Rechte, Türen, Fuhrpark, Hotline und Gehalt auf dem Server durch. `test memberships` prüft mehrere Jobs einer Figur, `test payroll` den Lohn samt Neustart und Absturz. `build/roleplaycity check3d jobs` bedient die App auch im kleinsten Fenster und legt Bilder unter `build/jobs-*.png` ab. Rechte stehen in [rights.lua](../games/linden/jobs/rights.lua), die drei Jobs zum Start in [defaults.lua](../games/linden/jobs/defaults.lua).

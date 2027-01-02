@@ -12,13 +12,19 @@ function Status.clock(client)
     return climate and climate.stamp and os.date("!%H:%M", math.floor(climate.stamp)) or ""
 end
 
+-- At most three, since the menu has no room for more.
+local function jobs(inbox)
+    if not inbox or not inbox.job then return {} end
+    return {inbox.job, unpack(inbox.others or {}, 1, 2)}
+end
+
 -- Rows of a title and a value.
 function Status.rows(client)
     local session, world = client.session, client.world
-    local me, climate, job = session.players[session.id], world.environment, session.inbox and session.inbox.job
+    local me, climate = session.players[session.id], world.environment
     local rows = {{"Ort", client.game.location(world, me)}}
     if climate and climate.base then rows[#rows + 1] = {"Wetter", (Weather.look(climate, me.x, me.z, 0))} end
-    if job then rows[#rows + 1] = {"Beruf", job.name .. " · " .. job.title} end
+    for _, job in ipairs(jobs(session.inbox)) do rows[#rows + 1] = {"Beruf", job.name .. " · " .. job.title} end
     if session.count then rows[#rows + 1] = {"Spieler online", tostring(session.count)} end
     return rows
 end

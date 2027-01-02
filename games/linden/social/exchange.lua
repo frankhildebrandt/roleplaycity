@@ -18,6 +18,7 @@ local Garage = require("games.linden.garage.service")
 local Jobs = require("games.linden.jobs.service")
 local Duty = require("games.linden.duty")
 local Ground = require("games.linden.ground")
+local Accounts = require("games.linden.accounts")
 local Stream = require("games.linden.ground.stream")
 local Police = require("games.linden.police.service")
 local Ownership = require("games.linden.ownership.service")
@@ -46,7 +47,7 @@ function Exchange.new(sim, send, database)
     self.police = Police.new(self, database)
     self.records.police = self.police
     if sim.game.id == "linden" then
-        sim.world.exchange, self.ground = self, Ground.new(sim.profiles)
+        sim.world.exchange, self.ground, self.accounts = self, Ground.new(sim.profiles), Accounts.new(sim.profiles)
     end
     if database then sim.world.roster:adopt() end
     return self
@@ -183,7 +184,7 @@ end
 
 -- Only acknowledge explicit locker use. A held key must not generate a stream of notices.
 function Exchange:result(player, action, accepted)
-    if action ~= "duty" and action ~= "vest" then return end
+    if action ~= "vest" and not action:find("^duty") then return end
     if not accepted and self.sim.tick < (player.nextNotice or 0) then return end
     player.nextNotice = self.sim.tick + 60
     if accepted and require("games.linden.duty.kcpd").kit(player) then
@@ -191,6 +192,7 @@ function Exchange:result(player, action, accepted)
     else
         self.send(player.id, "duty " .. (accepted and (player.state.duty or 0) or "denied"))
     end
+    if accepted then self.jobs:tell(player) end
 end
 
 -- A ring can outlast the shift. Recheck the receiving end both at pick-up and while the call is open.
@@ -425,9 +427,10 @@ function Exchange:look(turn)
     end
 end
 
--- The last look at the private cars on the road before the server ends.
+-- The last look at the private cars on the road and the work done so far before the server ends.
 function Exchange:flush()
     if self.sim.world.deeds then Road.watch(self.sim.world) end
+    if self.accounts then self.accounts:flush() end
 end
 
 function Exchange:update()
@@ -442,6 +445,7 @@ function Exchange:update()
     if self.sim.tick % 600 == 0 and self.sim.world.deeds then Road.watch(self.sim.world) end
     self.turn = (self.turn + 1) % Exchange.shares
     if self.ground then self:look(self.turn) end
+    if self.accounts then self.accounts:update(self.sim.tick) end
     self.police:update()
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)

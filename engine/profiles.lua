@@ -17,10 +17,16 @@ local function square(name)
     return name:match("^@(%-?%d%d?%d?%d?):(%-?%d%d?%d?%d?)$")
 end
 
+-- The same goes for an account of an organisation, which has a number or a word.
+local function account(name)
+    return type(name) == "string" and #name <= 16 and (name:match("^%$(%d+)$") or name:match("^%$(%l+)$")) or nil
+end
+
 -- Hex preserves distinct pseudonyms even on case-insensitive file systems.
 function Profiles:path(name)
     local i, j = square(name)
     if i then return ("%s/ground-%s-%s.txt"):format(self.directory, i:gsub("-", "m"), (j:gsub("-", "m"))) end
+    if account(name) then return ("%s/account-%s.txt"):format(self.directory, account(name)) end
     if type(name) ~= "string" or not Protocol.validName(name) then return end
     local key = name:gsub(".", function(c) return ("%02x"):format(c:byte()) end)
     return self.directory .. "/profile-" .. key .. ".txt"
@@ -45,12 +51,17 @@ local function valid(data)
     return type(data) == "string" and #data > 0 and #data <= limit
 end
 
+-- Records beside the characters, which count neither as a visitor nor as a seat.
+local function beside(name)
+    return square(name) or account(name)
+end
+
 -- A LAN round without a profile directory keeps one bounded roster for the life of the process.
 -- Never evict a disconnected player to make room, as that would renew their starting balance.
 function Profiles.temporary(capacity)
     local records, count, store = {}, 0, {}
     function store:read(name)
-        if square(name) then return records[name] end
+        if beside(name) then return records[name] end
         if type(name) ~= "string" or not Protocol.validName(name) then return nil, "invalid profile name" end
         if not records[name] and count >= capacity then return nil, "temporary roster full" end
         return records[name]
@@ -58,12 +69,12 @@ function Profiles.temporary(capacity)
     function store:write(name, data)
         local previous, err = self:read(name)
         if err or not valid(data) then return false end
-        if not previous and not square(name) then count = count + 1 end
+        if not previous and not beside(name) then count = count + 1 end
         records[name] = data
         return true
     end
     function store:writePair(a, first, b, second)
-        if a == b or not records[a] or not (records[b] or square(b)) or not valid(first) or not valid(second) then return false end
+        if a == b or not records[a] or not (records[b] or beside(b)) or not valid(first) or not valid(second) then return false end
         records[a], records[b] = first, second
         return true
     end

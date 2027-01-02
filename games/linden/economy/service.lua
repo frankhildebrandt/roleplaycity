@@ -13,6 +13,7 @@ local Handling = require("games.linden.ground.handling")
 local Influence = require("games.linden.influence")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
+local Payroll = require("games.linden.jobs.payroll")
 local Places = require("games.linden.economy.places")
 local Purchase = require("games.linden.closet.purchase")
 local Record = require("games.linden.economy.record")
@@ -258,10 +259,10 @@ function Service.receive(exchange, player, data)
     exchange.send(player.id, prefix .. report(exchange, player, status, here))
 end
 
--- Everybody gets the basic pay, a job adds that of the rank. Keep the full credit due if the balance is capped or the
+-- Everybody gets the basic pay, and on top of it the wage for the time on duty. Keep the full credit due if the balance is capped or the
 -- profile cannot be written.
 local function salary(exchange, player)
-    local e, wage = player.economy, player.rank and player.rank.pay or 0
+    local e, wage = player.economy, Payroll.due(exchange.accounts, player)
     local pay = Money.salary + wage
     if e.bank + pay > Money.limit then
         if e.online == Money.interval then exchange.send(player.id, "econ note limit") end
@@ -269,7 +270,7 @@ local function salary(exchange, player)
     end
     local draft = Record.copy(e)
     draft.online, draft.bank = e.online - Money.interval, e.bank + pay
-    if commit(exchange.sim, player, draft) then
+    if wage > 0 and Payroll.settle(exchange.accounts, player, draft, wage) or wage == 0 and commit(exchange.sim, player, draft) then
         exchange.send(player.id, ("econ salary %d %d"):format(Money.salary, wage))
         keys(exchange, player)
     end
@@ -282,6 +283,7 @@ function Service.step(exchange, player)
     e.ticks = e.ticks + 1
     if e.ticks < 60 then return end
     e.ticks, e.online = 0, math.min(2147483647, e.online + 1)
+    Payroll.second(exchange.accounts, player)
     local transition, cause
     if not (player.admin and player.admin.immortal) then
         if player.faint then player.faint.lying = player.faint.lying + 1 end

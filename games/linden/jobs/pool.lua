@@ -90,20 +90,19 @@ local function near(bay, spot)
     return (bay.x - spot.x)^2 + (bay.z - spot.z)^2 < Pool.reach^2
 end
 
--- Whether a bay of the own job is close enough to take or return a car.
-function Pool:at(player, spot)
+-- Whether a bay of a job is close enough to take or return a car.
+function Pool:at(player, job, spot)
     if (player.state.floor or 0) ~= 0 then return false end
-    for _, bay in ipairs(self:bays(player.rank.job)) do if near(bay, spot or player) then return true end end
+    for _, bay in ipairs(self:bays(job)) do if near(bay, spot or player) then return true end end
     return false
 end
 
 -- Put a car on the first free bay nearby. Returns a reason if that is not possible.
-function Pool:take(player, kind)
-    local rank = player.rank
-    local model = rank and rank:may("cars") and self:model(rank.job, kind)
+function Pool:take(player, rank, kind)
+    local model = rank:may("cars") and self:model(rank.job, kind)
     if not model or not rank:reaches(model.lowest) then return "rights" end
     if player.jobCar then return "active" end
-    if not self:at(player) then return "far" end
+    if not self:at(player, rank.job) then return "far" end
     local fleet = self.world.vehicles
     local id = Fleet.available(fleet, nil, kind)
     if not id then return "sold" end
@@ -130,7 +129,7 @@ function Pool:back(player)
     local car = player.jobCar
     if not car then return "gone" end
     if car.driver or math.abs(car.speed) > 0 then return "park" end
-    if not player.rank or not self:at(player, car) then return "far" end
+    if not self:at(player, {id = car.job}, car) then return "far" end
     remove(self, player)
 end
 

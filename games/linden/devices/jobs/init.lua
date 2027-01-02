@@ -1,6 +1,7 @@
 -- The jobs on the tablet. Members find their duty, the hotline and the car pool, leaders their people, and the server
 -- team sets up every job. A page draws itself with draw(ui, area, c) and may offer press(verb, value, c) and submit(c).
--- The context c holds what Stack needs, `jobs` from the inbox and `job`, the own one.
+-- The context c holds what Stack needs, `jobs` from the inbox and `job`, the own one that the figure looks at.
+local Own = require("games.linden.jobs.own")
 local Stack = require("games.linden.devices.stack")
 local Widgets = require("games.linden.devices.widgets")
 local Screen = {title = "Jobs", kind = "Dienst und Personal", icon = "jobs", color = 0x3b4a3f, ink = 0xe9dcb4, device = "tablet"}
@@ -10,17 +11,17 @@ for _, name in ipairs({"mine", "list", "form", "job", "rank", "people", "person"
     pages[name] = require("games.linden.devices.jobs." .. name)
 end
 
--- The first pages of each role. The number of the own job belongs to the page it opens.
+-- The first pages of each role. A leader manages the own job on screen, whose number belongs to the pages it opens.
 local function tabs(c)
     local list = {}
-    if c.job then list[1] = {name = "mine", title = "Mein Job"} end
+    if c.job then list[1] = {name = "mine", title = #c.view.inbox.others > 0 and "Meine Jobs" or "Mein Job"} end
     if c.jobs.role == "admin" then
         list[#list + 1] = {name = "list", title = "Alle Jobs"}
         list[#list + 1] = {name = "find", title = "Personen"}
         list[#list + 1] = {name = "log", job = 0, title = "Protokoll"}
-    elseif c.jobs.role == "leader" and c.job then
+    elseif c.job and c.job.rights.lead then
         list[2] = {name = "people", job = c.job.id, title = "Leute"}
-        list[3] = {name = "find", title = "Einstellen"}
+        list[3] = {name = "find", job = c.job.id, title = "Einstellen"}
         list[4] = {name = "log", job = c.job.id, title = "Protokoll"}
     end
     return list
@@ -40,7 +41,8 @@ end
 
 local function context(view, hud, time)
     local c = hud:sheet("jobs")
-    c.view, c.hud, c.time, c.jobs, c.job = view, hud, time, view.inbox.jobs, view.inbox.job
+    c.view, c.hud, c.time, c.jobs = view, hud, time, view.inbox.jobs
+    c.job = Own.find(view.inbox, c.chosen) or view.inbox.job
     c.store, c.prefix = c.jobs, "jobs"
     c.tabs = tabs(c)
     c.tab = active(c, c.tabs)

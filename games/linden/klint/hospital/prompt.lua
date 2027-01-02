@@ -1,4 +1,5 @@
 local Levels = require("games.linden.levels")
+local Own = require("games.linden.jobs.own")
 local Panel = require("games.linden.ui.panel")
 local Site = require("games.linden.klint.hospital.site")
 
@@ -8,8 +9,7 @@ return function(view,fonts)
     if not p or not view.world or p.state.floor~=Site.top or not Site.inside(p.x,p.z) then return end
     local door = Levels.view(view.world,p.state.floor):nearDoor(p,1.6)
     if not door or door.access~="clinic" or view.world.open[door.id] then return end
-    local job = view.inbox and view.inbox.job
-    local staff = job and job.base==2 and job.rights.doors
+    local staff = Own.find(view.inbox, function(job) return job.base==2 and job.rights.doors end)
     local text = staff and "E    ·    Öffnen" or "Verschlossen   ·   Nur das Klinikpersonal kann öffnen"
     local w,h = window.size()
     local width = math.min(w-24,fonts.bold:width(text,15,0)+36)

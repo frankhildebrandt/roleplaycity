@@ -3,6 +3,7 @@
 local Access = require("games.linden.klint.kcpd.access")
 local Locks = require("games.linden.jobs.locks")
 local Pool = require("games.linden.jobs.pool")
+local Shift = require("games.linden.jobs.shift")
 local models = require("games.linden.vehicles.catalog")
 local Wire = require("games.linden.records.wire")
 local Estate = {requests = {}, changes = {}}
@@ -138,16 +139,28 @@ function changes.unbay(jobs, who, data)
     return "gone"
 end
 
--- The cars a member may take, the number of the own one and whether a bay is near.
-function requests.pool(jobs, who)
-    local rank, pool, rows = who.rank, jobs.world.pool, {}
-    if not rank or not rank:may("cars") then return "rights" end
-    for _, car in ipairs(pool:models(rank.job)) do if rank:reaches(car.lowest) then rows[#rows + 1] = Wire.row(car.kind) end end
-    local own, bay = who.player.jobCar, pool:bays(rank.job)[1]
-    jobs:answer(who.player, "pool", rows, own and own.id or 0, pool:at(who.player) and 1 or 0, bay and bay.name or "")
+-- The rank of a member in the job with this number.
+local function own(who, id)
+    return Shift.find(who.player, function(rank) return rank.job.id == tonumber(id) end)
 end
 
-function changes.take(jobs, who, kind) return jobs.world.pool:take(who.player, tonumber(kind)) end
+-- The cars a member may take from one job, the number of the one taken there and whether a bay is near.
+function requests.pool(jobs, who, id)
+    local rank, pool, rows = own(who, id), jobs.world.pool, {}
+    if not rank or not rank:may("cars") then return "rights" end
+    for _, car in ipairs(pool:models(rank.job)) do if rank:reaches(car.lowest) then rows[#rows + 1] = Wire.row(car.kind) end end
+    local car, bay = who.player.jobCar, pool:bays(rank.job)[1]
+    jobs:answer(who.player, "pool " .. id, rows, car and car.job == rank.job.id and car.id or 0,
+        pool:at(who.player, rank.job) and 1 or 0, bay and bay.name or "")
+end
+
+function changes.take(jobs, who, data)
+    local id, kind = data:match("^(%d+) (%d+)$")
+    local rank = own(who, id)
+    if not rank then return "rights" end
+    return jobs.world.pool:take(who.player, rank, tonumber(kind))
+end
+
 function changes.back(jobs, who) return jobs.world.pool:back(who.player) end
 
 return Estate

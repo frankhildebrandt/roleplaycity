@@ -88,7 +88,8 @@ press("@go log", "jobs-protokoll")
 
 -- A member finds duty, hotline and the pool.
 me.admin = nil
-jobs:assign("Frank:0", chief, "Frank", {name = "Mira", account = "Mira"})
+local mira = {name = "Mira", account = "Mira"}
+jobs:assign("Frank:0", chief, "Frank", mira)
 jobs:update()
 settle()
 press("@tab 1", "jobs-mein")
@@ -98,6 +99,30 @@ press("@hotline", "jobs-dienst")
 assert(inbox.hotline)
 press("@tab 2", "jobs-leitung")
 assert(has("@person " .. guest.number))
+
+-- A club and the workshop beside it. Another job offers no second shift, and leaving one keeps the rest.
+local club = client.world.jobs:create("Moorwölfe", 0, mira)
+jobs:assign("Frank:0", club.ranks[1], "Frank", mira)
+jobs:assign("Frank:0", client.world.jobs.ranks[13], "Frank", mira)
+press("@tab 1", "jobs-mehrere")
+press("@own 3", "jobs-anderer")
+assert(not has("@duty") and has("@own 4") and has("@own " .. club.id))
+press("@own " .. club.id, "jobs-verein")
+me.admin = {}
+jobs:update()
+settle()
+press("@tab 3")
+type("fra")
+step({key = key.enter})
+settle("jobs-suche-alle")
+press("@person " .. me.number, "jobs-person-mehrere")
+me.admin = nil
+jobs:update()
+settle()
+assert(has("@quit") and has("@own 3"), "The page of a job somebody looked at comes back")
+click("@quit")
+press("@quit")
+assert(#me.others == 1 and me.state.duty == 11 and me.rank == chief and not has("@own " .. club.id))
 
 -- Everything also fits the smallest window, and the end of the job closes the app.
 me.admin = {}
@@ -116,7 +141,8 @@ press("back")
 press("@go form", "jobs-klein-form")
 click("@drop")
 press("@drop")
-assert(not client.world.jobs.list[4] and not me.rank, ("%s %s %s"):format(tostring(client.world.jobs.list[4]), tostring(me.rank), tostring(client.session.last)))
+assert(not client.world.jobs.list[4] and me.rank.job.id == 3 and #me.others == 0 and not me.state.duty)
+jobs:dismiss("Frank:0", me.rank.job, "Frank", mira)
 me.admin = nil
 jobs:update()
 step()

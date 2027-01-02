@@ -33,8 +33,9 @@ local services = {
     file free {word}|file ticket {number} {small} raub1|file read {small}|file save 0	0	einsatz	0					{word}	Text]],
     [[garage car {id}|garage all {small}|garage all {small} {word}|garage fit {id} {word}|garage fuel {id} 100|garage repair {id}
     jobs list|jobs job {small}|jobs create {rev} {word}|jobs rename {small} {rev} {small} {word}|jobs drop {small} {rev}
-    jobs people {word}|jobs find {word}|jobs log {small} {number}|jobs set {word} {small} {small}|jobs rank {small} {word}
-    jobs doors {small}|jobs cars {small}|jobs pool|jobs take {small}|jobs back|jobs bay {small}|cars fetch  {word}|cars park  {word}
+    jobs people {word}|jobs find {small} {word}|jobs person {word}|jobs quit {small}
+    jobs log {small} {number}|jobs set {word} {small} {small}|jobs rank {small} {word}
+    jobs doors {small}|jobs cars {small}|jobs pool {small}|jobs take {small} {small}|jobs back|jobs bay {small}|cars fetch  {word}|cars park  {word}
     cars lend {number} {word}|cars recall {number} {word}]],
 }
 

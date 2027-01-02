@@ -79,10 +79,10 @@ function Posture.encode(state)
     local object = slot(state)
     local lift = height(state)
     local fall = state.ragdoll and min(63, 1 + floor((state.impact or 0) * 4 + 0.5)) or 0
-    local extra = tail(state)
-    if gesture + object + lift + fall == 0 and not state.duty and extra == "" then return "" end
+    local extra, duty = tail(state), KCPD.pack(state)
+    if gesture + object + lift + fall + duty == 0 and extra == "" then return "" end
     return ":" .. symbols[floor(gesture / 4096)] .. pair(gesture % 4096)
-        .. pair(object) .. pair(lift) .. symbols[fall] .. symbols[KCPD.pack(state)]
+        .. pair(object) .. pair(lift) .. symbols[fall] .. symbols[duty]
         .. extra
 end
 

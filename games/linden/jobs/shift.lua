@@ -1,5 +1,22 @@
--- What somebody on duty may do. The server keeps the rank of a figure as `player.rank`, also while it is off duty.
+-- What somebody may do for the jobs. The server keeps the ranks of a figure with the player: `rank` is the one somebody works
+-- with, off duty that of the first job, and `others` belong to all further jobs.
 local Shift = {}
+
+-- The first rank that passes a test. Doors and cars of every job count, whether somebody is on duty or not.
+function Shift.find(player, test)
+    if player.rank and test(player.rank) then return player.rank end
+    for _, rank in ipairs(player.others or {}) do if test(rank) then return rank end end
+end
+
+-- The rank in one job.
+function Shift.rank(player, job)
+    return Shift.find(player, function(rank) return rank.job == job end)
+end
+
+-- Whether a job of this station gives somebody a right, also off duty.
+function Shift.staff(player, base, right)
+    return Shift.find(player, function(rank) return rank.job.base == base and rank:may(right) end) ~= nil
+end
 
 function Shift.may(player, right)
     return player.state.duty ~= nil and player.rank ~= nil and player.rank:may(right)
@@ -14,11 +31,15 @@ function Shift.desk(player)
     return player.state.duty and player.rank and player.rank:desk() or nil
 end
 
--- Whether the job lets somebody take the wheel. Cars of a pool belong to one job, the ambulances to every clinic.
+-- Whether somebody works in this job right now.
+function Shift.works(player, job)
+    return player.state.duty ~= nil and player.rank ~= nil and player.rank.job == job
+end
+
+-- Whether a job lets somebody take the wheel. Cars of a pool belong to one job, the ambulances to every clinic.
 function Shift.drives(car, player)
-    local rank = player.rank
-    if car.base then return rank ~= nil and rank.job.base == car.base and rank:may("cars") end
-    return not car.job or rank ~= nil and rank.job.id == car.job and rank:may("cars")
+    if car.base then return Shift.staff(player, car.base, "cars") end
+    return not car.job or Shift.find(player, function(rank) return rank.job.id == car.job and rank:may("cars") end) ~= nil
 end
 
 return Shift

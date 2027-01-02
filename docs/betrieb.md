@@ -38,6 +38,7 @@ Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzei
 
 - `ground-….txt`: [abgelegte Taschen](wirtschaft.md#server-und-spielstände), eine Datei je 50 × 50 Meter.
 - `profile-….txt.2027.01.2`: der unveränderte Stand einer Figur vor ihrer ersten Anmeldung mit dem neuen Inventar.
+- `account-….txt`: das Konto einer Organisation. `account-city.txt` enthält den verdienten, noch nicht ausgezahlten [Lohn](jobs.md#gehalt).
 - `profile-pair.txn`: eine noch offene Buchung zwischen zwei Dateien. Der Server schreibt sie beim nächsten Zugriff zu Ende.
 
 2027.01.2 und ältere Versionen können die neuen Stände nicht lesen. Ein Rollback des Builds reicht deshalb nicht. Der [Rückweg auf 2027.01.2](wirtschaft.md#server-und-spielstände) steht Schritt für Schritt beim Inventar. Er kostet jede Figur alles seit ihrer ersten Anmeldung mit der neuen Version.
@@ -60,7 +61,7 @@ pgport=55464
 sudo -u rpcity-play -g rpcity-world psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT current_database(), current_user, current_setting('cluster_name'), inet_server_addr() IS NULL"
 ```
 
-Die [Unit](../deploy/systemd/roleplaycity-game.service) beim freigegebenen Wechsel nach `/etc/systemd/system` kopieren und `sudo systemctl daemon-reload` ausführen. Beim nächsten Start legt der Spielserver die Tabellen und die Spalte `job_members.shift_desk` für Dienste in Zivil selbst an. Bei gesetztem `RPC_DATABASE` und fehlender Verbindung bricht der Start ab. Fällt die Datenbank im Betrieb aus, spielt der Server weiter und schreibt die Änderungen nach. Das Journal meldet dann **Database offline**.
+Die [Unit](../deploy/systemd/roleplaycity-game.service) beim freigegebenen Wechsel nach `/etc/systemd/system` kopieren und `sudo systemctl daemon-reload` ausführen. Beim nächsten Start legt der Spielserver die Tabellen und die Spalte `job_members.shift_desk` für Dienste in Zivil selbst an. `job_members` führt je Figur einen Job, alle weiteren stehen in `job_extras`. Nach einem Rollback arbeitet der vorige Server mit dem ersten Job weiter und lässt die anderen unberührt. Nach der nächsten Aktualisierung sind sie wieder da. Den noch nicht ausgezahlten Lohn liest er nicht, auch der bleibt liegen. Liegt nach einem Absturz eine `profile-pair.txn` mit `$city` in der ersten Zeile, muss vor dem Rollback der neue Server einmal starten, denn der vorige kann sie nicht zu Ende schreiben. Bei gesetztem `RPC_DATABASE` und fehlender Verbindung bricht der Start ab. Fällt die Datenbank im Betrieb aus, spielt der Server weiter und schreibt die Änderungen nach. Das Journal meldet dann **Database offline**.
 
 Eine Sicherung im laufenden Betrieb erstellen und ihr Inhaltsverzeichnis prüfen.
 
@@ -73,10 +74,13 @@ Beim Löschen eines Spielstands auch die Jobzuordnung, die eigenen Autos, die ge
 
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM job_members WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM job_extras WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM cars WHERE owner IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM car_keys WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM phones WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 ```
+
+In `account-city.txt` stehen Zeilen mit `wage` und der Kennung der Figur. Auch sie entfernen, sonst bekommt ein neuer Spielstand den restlichen Lohn.
 
 Die Zustimmung zu den Regeln und die Jobhistorie bleiben bei einem Neuanfang bestehen. Bei einer Kontolöschung auch die Zustimmung entfernen und die Namen im Jobprotokoll für beide Figuren ersetzen.
 
