@@ -15,7 +15,7 @@ end
 -- The handler for xpcall: where an error happened, and what it says as long as that cannot be private.
 function Faults.trace(message)
     local text = type(message) == "string" and message:match("^[^\n]*") or ""
-    local place, reason = text:match("^([%w_./-]+:%d+): (.*)$")
+    local place, reason = text:match("^([%w_./\\-]+:%d+): (.*)$")
     reason = reason or text
     local trace = debug.traceback("", 2):gsub('%[string "[^\n]-"%]', "[string]")
     return (place and place .. ": " or "") .. (harmless(reason) and reason or "message withheld") .. trace

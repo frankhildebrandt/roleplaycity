@@ -18,7 +18,7 @@ In keinem der untersuchten CI-Protokolle ist ein Programm abgestürzt. Es gab dr
 
 - Die CI startet drei Suiten gleichzeitig. Die Verteilung auf die Systeme steht im nächsten Abschnitt.
 - 19 Suiten mit echten Verbindungen, Audiogeräten oder eigener Uhr laufen allein (`RUN_SERIAL`).
-- Es gibt nur noch zwei Zeitlimits, 60 und 600 Sekunden. Mit 300 Sekunden brach am 1. Januar `footwear-heels` auf einem langsamen Linux-Runner ab. Seitdem prüft die Suite beide Körper getrennt. Sie beenden hängende Suiten und messen keine Leistung.
+- Es gibt nur noch zwei Zeitlimits, 60 und 600 Sekunden. Mit 300 Sekunden brach am 1. Januar `footwear-heels` auf einem langsamen Linux-Runner ab. Seitdem prüft die Suite beide Körper getrennt und verteilt die Arbeit je Körper auf drei Teile. Sie beenden hängende Suiten und messen keine Leistung.
 - Der Speichercode der Figuren überspringt Felder, die auf ihrem neutralen Wert stehen. Das Format bleibt Byte für Byte gleich. Davon profitieren auch Spiel und Server.
 - `headwear` prüft dieselben Eckpunkte mit festen Argumenten, die LuaJIT übersetzen kann.
 - `radio` spricht vier Pakete lang und prüft bei jedem angekommenen Sprecher, Kanal, Nummer und Dopplung.
