@@ -185,7 +185,7 @@ end
 
 function Client:tuned()
     local me = self.session.players[self.session.id]
-    return self.game.radio and me and self.game.radio.channel(me)
+    return self.game.radio and me and self.game.radio.channel(me, self.session.inbox)
 end
 
 -- A press belongs to the channel it began on. After losing focus or changing departments the key must be released.

@@ -433,7 +433,6 @@ function Editor:sync(session)
     if self.sheet and me and self.sheet.duty ~= require("games.linden.duty.ranks").uniform(me.state.duty) then self:finish() end
     if session.managed then
         self.closet = session.inbox and session.inbox.closet
-        self.wage = session.inbox and session.inbox.job and session.inbox.job.pay or 0
         if self.form and self.form.sync then self.form:sync(session) end
         self.economy = session.inbox and (not session.game or session.game.id == "linden")
         Account.sync(self, session, me)

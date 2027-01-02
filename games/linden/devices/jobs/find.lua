@@ -9,7 +9,13 @@ local Find = {}
 
 local function place(c)
     local text = Text.trim(c.page.text or "") or ""
-    return "find" .. (text ~= "" and " " .. text or "")
+    return "find " .. (c.page.job or 0) .. (text ~= "" and " " .. text or "")
+end
+
+-- Without a job of the page only the server team looks, and learns how many jobs somebody has.
+local function about(c, person)
+    if c.page.job then return person.rank > 0 and "Gehört schon dazu" or "" end
+    return person.jobs == 0 and "Ohne Job" or Rows.count(person.jobs, "Ein Job", "Jobs")
 end
 
 function Find.draw(ui, a, c)
@@ -26,7 +32,7 @@ function Find.draw(ui, a, c)
     local people = Rows.people(answer)
     if #people == 0 then return Parts.empty(ui, list, "Niemand gefunden", "Prüfe die Schreibweise.") end
     Widgets.list(ui, c.hud, people, top, a.y + a.h, 52, function(person, x, y, w)
-        Rows.person(ui, person, "@person " .. person.id, person.rank == 0 and "Ohne Job" or "Hat einen Job", x, y, w)
+        Rows.person(ui, person, "@person " .. person.id, about(c, person), x, y, w)
     end, a.x, a.w)
     Parts.more(ui, a, answer)
 end
@@ -39,7 +45,7 @@ function Find.press(verb, value, c)
     local answer = Stack.fetch(c, place(c))
     for _, person in ipairs(verb == "person" and answer and Rows.people(answer) or {}) do
         if person.id == value then
-            return Stack.go(c, {name = "person", person = person, job = c.page.job or c.jobs.role ~= "admin" and c.job.id or nil})
+            return Stack.go(c, {name = "person", person = person, job = c.page.job})
         end
     end
 end

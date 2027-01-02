@@ -1,3 +1,5 @@
+local Ranks = require("games.linden.duty.ranks")
+
 -- Thresholds, facing and usable floor in metres. The WC occupies the outer rear corner.
 local Studios = {
     {id = "stich", name = "Stich & Sturm", description = "Tattoostudio am Fischerweg · Westhafen",
@@ -50,7 +52,7 @@ end
 
 function Studios.ready(player)
     local s = player.state
-    return not (s.duty or s.sitting or s.car or s.bed or s.climb or s.ragdoll or s.lift
+    return not (Ranks.uniform(s.duty) or s.sitting or s.car or s.bed or s.climb or s.ragdoll or s.lift
         or s.carry or s.activity or player.economy and player.economy.rest > 0)
 end
 

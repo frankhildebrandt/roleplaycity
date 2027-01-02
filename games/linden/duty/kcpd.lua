@@ -1,3 +1,4 @@
+local Ranks = require("games.linden.duty.ranks")
 local KCPD = {
     vests = {"Warnweste", "Kugelschutzweste", "Kugelschutzweste mit Warnbezug"},
 }
@@ -13,9 +14,10 @@ function KCPD.kit(player)
     if KCPD.uniformed(state.duty) and player.z > 10000 then return state.vest or 0 end
 end
 
--- Keep the existing rank in the low four bits of the shared six-bit duty field.
+-- Keep the existing rank in the low four bits of the shared six-bit duty field. Everybody around receives it, so a shift in
+-- plain clothes stays out. Only its owner hears about that, see Jobs:tell.
 function KCPD.pack(state)
-    return (state.duty or 0) + 16 * (state.vest or 0)
+    return (Ranks.uniform(state.duty) or 0) + 16 * (state.vest or 0)
 end
 
 function KCPD.read(state, code)

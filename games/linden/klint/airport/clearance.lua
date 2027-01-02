@@ -31,7 +31,7 @@ end
 function Clearance.allowed(world,player,door)
     if door.access=="station" then
         return Clearance.staff(player)
-            or Clearance.listed(player) and player.rank~=nil and player.rank.job.base==1 and player.rank:may("doors")
+            or Clearance.listed(player) and Shift.staff(player,1,"doors")
     end
     if door.access=="clinic" then return Clinic.allowed(world,player) end
     if door.access=="staff" then return Clearance.staff(player) end

@@ -136,14 +136,14 @@ function Hotline:operator(player, number)
     return best, entry
 end
 
--- Returns true once the message belongs to this player.
+-- Returns true once the message belongs to this player. The colleagues see the name, the caller only the hotline.
 function Hotline:take(player, id)
     local case = find(self, id)
     if not case or case.helper or case.desk ~= Hotline.desk(player) then return end
     case.helper = player.characterName or player.name
     broadcast(self, case, describe(self, case))
     if case.player and self.sim.players[case.player.id] == case.player then
-        self.send(case.player.id, ("case help %s\n%s"):format(player.rank.job.name, case.helper))
+        self.send(case.player.id, "case help " .. line(self, case.desk).name)
     end
     return true
 end
