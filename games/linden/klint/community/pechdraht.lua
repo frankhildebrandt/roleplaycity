@@ -20,10 +20,10 @@ local function seam(k,x,y,z,size)
     k:tube(x+0.46*size,y+0.31*size,z+0.05,x+0.78*size,y-0.5*size,z+0.05,0.045*size,0.006*size,6,tin)
 end
 
--- Pairs of boots stand on open boards behind the till.
+-- Pairs of boots stand on open boards at the back, across from the till.
 local function boots(k)
     for row=0,3 do
-        k:box(0,0.35+row*0.52,0.2,3.1,0.045,0.42,M.planks+0x4a3428)
+        k:box(0,0.35+row*0.52,0.2,3.07,0.045,0.42,M.planks+0x4a3428)
         for i=-3,3 do
             local shade = (i+row)%3==0 and hide or M.lacquer+0x1b1a1f
             for s=-1,1,2 do
@@ -38,14 +38,14 @@ end
 
 function Pechdraht.fit(b)
     Boutique.fit(b)
-    b:solid(5.2,1.15,-8.88,3.2,2.3,0.4)
-    b:prop("asphalt_plakate",-5.4,-9.05,0,1.9)
+    b:solid(-5.4,1.15,-8.88,3.2,2.3,0.4)
+    b:prop("asphalt_plakate",5.2,-9.05,0,1.9)
 end
 
 function Pechdraht.draw(k)
     seam(k,-3.2,3.54,0.27,0.72)
     seam(k,0,2.4,0.13-18,1.5)
-    boots(k:at(5.2,0,-9.08))
+    boots(k:at(-5.4,0,-9.08))
     for i=-1,1 do Shop.pendant(k,0,-5.4+i*2.6,3.1,pitch) end
     for i=0,4 do k:rod(-7.3,3.72,-2-i*1.6,7.3,3.72,-2-i*1.6,0.05,M.iron+0x33383b,8) end
 end

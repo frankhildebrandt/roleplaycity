@@ -1,5 +1,7 @@
 local Shop = require("games.linden.klint.community.shop")
 local Boutique = {}
+-- Where a stack of knitwear fits between the goods of a table, in metres from its middle. The other tables are full.
+local stacks = {mode_salon_havn_={-0.4,0},mode_salon_fundstueck_={0.27,0.17}}
 
 -- One changing room per side shares the rear partition with the office and the washroom.
 local function cabin(b,s)
@@ -38,7 +40,8 @@ function Boutique.fit(b)
         for n=1,2 do b:prop(design.racks[i][n],s*(b.half-0.55),-1.05-n*2.72,-s*90) end
         b:prop(furniture[i].."teppich",s*(b.half-4.1),-5.3,90)
         b:prop(furniture[i].."tisch_en",s*(b.half-4.1),-5.3,90,0.008)
-        b:prop("zweitfaden_stapel",s*(b.half-4.1),-4.9,s*12,0.83)
+        local stack = stacks[furniture[i]]
+        if stack then b:prop("zweitfaden_stapel",s*(b.half-4.1)+stack[2],-5.3-stack[1],90,0.83) end
     end
     b:prop("klint_ladentheke",b.half-2.9,-8.5)
     b:prop("mode_salon_kartenleser",b.half-2.4,-8.26,-9,1.032)
