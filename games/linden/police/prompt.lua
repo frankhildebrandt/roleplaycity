@@ -1,5 +1,6 @@
 -- What the police work says while its menu is closed: a task that goes on, a short answer, or what Z would offer here.
 local Breach = require("games.linden.doors.breach")
+local Direction = require("games.linden.gamemaster.inbox")
 local Locksmith = require("games.linden.police.locksmith")
 local Menu = require("games.linden.police.menu")
 local Money = require("games.linden.economy.money")
@@ -7,8 +8,9 @@ local Own = require("games.linden.jobs.own")
 local Panel = require("games.linden.ui.panel")
 local Surroundings = require("games.linden.police.surroundings")
 
--- What everybody can do here with E.
+-- What everybody can do here with E, except somebody hidden.
 local function deed(view)
+    if Direction.hidden(view.inbox) then return end
     local me = view.me
     if me.state.cuffs and not me.state.sitting and Locksmith.near(me) then
         return "E    ·    Handschellen knacken lassen   /   " .. Money.format(Locksmith.price)

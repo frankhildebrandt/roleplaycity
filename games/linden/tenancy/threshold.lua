@@ -59,10 +59,10 @@ local function move(sim, player, floor, places)
 end
 
 -- The garage that somebody came back into, if its door is down and they have no key.
-local function shut(world, player)
+local function shut(world, player, before)
     local box, inside = Boxes.near(player)
     local lease = inside and world.leases.units[box.id]
-    return lease and lease.locked and not world.leases.opens(lease, player) and box
+    return lease and lease ~= before and lease.locked and not world.leases.opens(lease, player) and box
 end
 
 -- Visit the driveway of a garage.
@@ -75,14 +75,16 @@ local function driveway(box, visit)
     end
 end
 
--- Returns whether the player had to move.
-return function(sim, player)
+-- Returns whether the player had to move. After a guest role or hiding, "before" is the contract they were in under at the
+-- start. As long as it goes on they may stay.
+return function(sim, player, before)
     local world = sim.world
-    local box = shut(world, player)
+    local box = shut(world, player, before)
     if box then return move(sim, player, 0, function(visit) return driveway(box, visit) end) end
     local unit, outdoor = Spot.inside(player)
     local lease = unit and world.leases.units[unit.id]
-    if not lease or outdoor and (player.state.floor or 0) == 0 or world.leases.opens(lease, player) then return false end
+    if not lease or lease == before or world.leases.opens(lease, player) then return false end
+    if outdoor and (player.state.floor or 0) == 0 then return false end
     local door = entrance(world, unit)
     return move(sim, player, door.floor, function(visit) return outside(door, visit) end)
 end

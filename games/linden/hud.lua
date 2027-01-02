@@ -189,12 +189,12 @@ local function prompts(self, view, edge, shortcut)
         require("games.linden.klint.transit.menu").prompt(view, self.fonts)
         require("games.linden.klint.kcpd.menu").prompt(view, self.fonts)
         require("games.linden.klint.ferry").prompt(view, self.fonts)
+        if view.inbox and Direction.hidden(view.inbox) then return end
         require("games.linden.klint.airport.prompt")(view, self.fonts)
         require("games.linden.klint.hospital.prompt")(view, self.fonts)
         require("games.linden.tattoos.prompt")(view, self.fonts)
         require("games.linden.klint.motors.highside.hoist_prompt")(view, self.fonts)
     end
-    if view.inbox and Direction.hidden(view.inbox) then return end
     local rental = require("games.linden.klint.rental.prompt")(view, self.fonts)
         or require("games.linden.ownership.prompt")(view, self.fonts)
         or require("games.linden.errands.prompt").draw(view, self.fonts)

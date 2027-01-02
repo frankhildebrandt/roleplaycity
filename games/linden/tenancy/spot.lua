@@ -19,11 +19,12 @@ function Spot.inside(player)
     if space and space.unit then return space.unit, Kinds[space.kind].outdoor == true end
 end
 
--- The contract of the flat or the garage somebody is in.
+-- The contract under which somebody is in a flat or behind the closed door of a garage. An open garage lets everybody in.
 function Spot.lease(world, player)
     local box, within = Boxes.near(player)
     local unit = within and box or Spot.inside(player)
-    return unit and world.leases.units[unit.id]
+    local lease = unit and world.leases.units[unit.id]
+    return lease and (lease.locked or not within) and lease or nil
 end
 
 function Spot.name(unit)

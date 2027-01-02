@@ -4,6 +4,7 @@ local Fleet = require("games.linden.admin.fleet")
 local Game = require("games.linden")
 local Holdings = require("tests.holdings")
 local Protocol = require("engine.protocol")
+local Recovery = require("games.linden.economy.recovery")
 local Road = require("games.linden.ownership.road")
 local Scene = require("tests.gamemaster.scene")
 local Shelter = require("games.linden.ownership.shelter")
@@ -97,14 +98,45 @@ assert(use(2) and not raised())
 s:direct("stop role", "ended")
 assert(there(1) and not s:player(1).guest and not raised(), "The own figure has to stay behind its door")
 
--- Somebody else may rent the garage during the role. Then the own figure comes back in front of the door.
-s:direct(role, "started")
-at(1, 20, 1)
-world.leases:finish(lease)
-world.leases:forget(lease)
-lease = world.leases:sign("Ida:0", garage, math.floor(clock.unix()))
-Shutters.follow(world, garage)
-assert(not raised())
-s:direct("stop role", "ended")
-local me = s:player(1)
-assert(not within(1) and not world:blocked(me.x, me.z, Game.radius) and Boxes.near(me) == garage)
+-- Nobody comes back behind a door that somebody else has closed meanwhile, not even by fainting while hidden.
+local function sign(name)
+    if lease then
+        world.leases:finish(lease)
+        world.leases:forget(lease)
+    end
+    lease = world.leases:sign(name, garage, math.floor(clock.unix()))
+    Shutters.follow(world, garage)
+end
+local function outside(what)
+    local me = s:player(1)
+    assert(not me.hidden and not me.guest and not within(1) and Boxes.near(me) == garage, what)
+    assert(not world:blocked(me.x, me.z, Game.radius), what)
+end
+local ways = {
+    role = {role, function() s:direct("stop role", "ended") end},
+    hide = {"run hide", function() s:direct("stop hide", "ended") end},
+    faint = {"run hide", function() Recovery.collapse(sim.service, s:player(1)) end},
+}
+for what, way in pairs(ways) do
+    local function absent(start, change)
+        world.leases:lock(lease, start)
+        Shutters.follow(world, garage)
+        at(1, 1.4, -3)
+        s:direct(way[1], "started")
+        at(1, 20, 1)
+        change()
+        way[2]()
+        s:player(1).state.ragdoll = nil
+        s:wait(1)
+    end
+    sign("Ben:0")
+    absent(false, function() sign("Ida:0") end)
+    outside(what .. " under a new contract")
+    absent(false, function()
+        world.leases:lock(lease, true)
+        Shutters.follow(world, garage)
+    end)
+    outside(what .. " behind a door that was open")
+    absent(true, function() end)
+    assert(within(1), what .. " behind a door that was closed before")
+end

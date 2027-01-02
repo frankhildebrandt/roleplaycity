@@ -50,7 +50,7 @@ Mit **Unsichtbar werden** im Reiter **Läuft** gehst du Meldungen und Regelverst
 - Karte, Bus, Aufzug und Fähre funktionieren. Alles andere ruht: Du kannst nichts öffnen, aufheben, anziehen oder benutzen. Telefon, Tablet und Computer bleiben zu. Wer dich anruft, hört das Besetztzeichen. Auch das Adminmenü ruht, bis auf die Seiten [Wirtschaft](geldkreislauf.md) und [Gegenstände](gegenstaende.md). Ein Stück ausgeben kannst du dort erst wieder, wenn du sichtbar bist.
 - Die Werkzeuge der Spielleitung funktionieren weiter.
 
-Am Ende steht deine Figur wieder dort, wo du unsichtbar geworden bist. Das gilt auch, wenn die Verbindung abbricht, der Server abstürzt, du die Discord-Rolle verlierst oder deine Figur vor Hunger umfällt. Vorher musst du deinen Dienst beenden und frei stehen.
+Am Ende steht deine Figur wieder dort, wo du unsichtbar geworden bist. Hat inzwischen jemand anderes die Wohnung oder Garage dort gemietet oder das vorher offene Tor geschlossen, steht sie vor der Tür, außer sie hat einen Schlüssel. Das gilt auch, wenn die Verbindung abbricht, der Server abstürzt, du die Discord-Rolle verlierst oder deine Figur vor Hunger umfällt. Vorher musst du deinen Dienst beenden und frei stehen.
 
 Beginn und Ende stehen im Protokoll. Solange du unsichtbar bist, sehen alle anderen mit der Rolle Spielleitung das unter **Läuft**.
 

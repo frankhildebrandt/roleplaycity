@@ -41,9 +41,15 @@ function Inbox.new()
                          ground = {}, ink = {}, streams = {}}, Inbox)
 end
 
+-- The picture of the world takes the doors of the garages from this inbox. Without a world there is no picture.
+local function attach(inbox, world)
+    inbox.world = world
+    if world then world.homes = inbox.homes end
+end
+
 -- A new connection starts without the barriers and the created articles of the last one.
 function Inbox:enter(world)
-    self.world, world.homes = world, self.homes
+    attach(self, world)
     Created.forget()
     if world.barriers then world.barriers:clear() end
 end
@@ -63,7 +69,7 @@ end
 function Inbox:follow(status)
     if status ~= "guest" and status ~= "figure" and not (status == "returned" and self.shelf) then return self end
     local fresh, own = Inbox.new(), self.shelf
-    fresh.world = self.world
+    attach(fresh, self.world)
     if status == "figure" then return fresh end
     if status == "guest" then
         fresh.shelf = own or self

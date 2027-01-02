@@ -3,6 +3,7 @@ local Boxes = require("games.linden.tenancy.boxes")
 local Containers = require("games.linden.tenancy.containers")
 local Cupboard = require("games.linden.tenancy.cupboard")
 local Game = require("games.linden")
+local Holdings = require("tests.holdings")
 local Scene = require("tests.cast.scene")
 local Shutters = require("games.linden.tenancy.shutters")
 -- What one figure rents and stores, and whatever waits for it at the City Hall, is closed to every other figure of the
@@ -79,3 +80,25 @@ for _, back in ipairs({function() assert(s:figure("play 1") == nil) end, functio
     leases:finish(lease)
     leases:forget(lease)
 end
+
+-- The picture of the client follows the doors through every change of the figure, without a new connection.
+local picture = {}
+s:inbox(1):enter(picture)
+s:grant(1, {team = true, gamemaster = true})
+lease = leases:sign("Ben:0", garage, math.floor(clock.unix()))
+Shutters.follow(world, garage)
+s:put(2, Boxes.point(garage, 0, 1.2))
+local function moves(what)
+    for _ = 1, 2 do
+        sim.tick = sim.tick + 20
+        assert(sim:action(s:player(2), "use") and Shutters.raised(picture, garage) == not lease.locked, what)
+    end
+end
+at(20, 1)
+moves("connection")
+assert(s:figure("play 2") == nil)
+moves("figure")
+s:direct("run role 30 " .. Holdings.basic(s:player(2).state.look) .. " Jonte Ahlers", "started")
+moves("role")
+s:direct("stop role", "ended")
+moves("return")

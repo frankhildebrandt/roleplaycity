@@ -175,3 +175,19 @@ s:direct("run role 30 " .. other.state.look .. " Jonte Ahlers", "started")
 hide()
 s:direct("stop role", "ended")
 back("role")
+assert(not next(sim.unseen) and not heard(s:player(1))[1], "The guest still listens")
+
+-- Hiding ends a ring at a door like walking away, so nobody can open it for somebody who seems to have left.
+local bell, lease = sim.service.tenancy.bell, world.leases:of("Ida:0", unit.id)
+local entrance
+for _, door in ipairs(Storeys.get(world.objects, unit.building, unit.level).doors) do
+    if door.unit == unit and door.closer then entrance = door end
+end
+me = s:player(1)
+stand(1, entrance, entrance.swing > 0 and -1 or 1)
+bell:ring(me, lease, entrance)
+local ticket = assert(me.ring).ticket
+s:direct("run hide", "started")
+assert(bell:admit(s:player(3), ticket) == "gone" and not world.open[entrance.id] and not lease.guests[me])
+bell:update()
+assert(not me.ring and not bell.rings[ticket])

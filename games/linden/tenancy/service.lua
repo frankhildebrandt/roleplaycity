@@ -149,13 +149,7 @@ function Tenancy:expire()
     end
 end
 
--- A guest role starts and ends where the own figure stands. That one was let in before, unless somebody else has rented the
--- flat or garage meanwhile.
-local function welcome(self, player)
-    local own = player.recalled
-    return player.guest or own and own.lease == Spot.lease(self.exchange.sim.world, player)
-end
-
+-- A guest role starts where the own figure stands, which was let in before.
 function Tenancy:join(player)
     local figure, replaced = Roster.figure(player), Lineage.replaced(player)
     if replaced then self.leases:inherit(replaced, figure) end
@@ -164,7 +158,7 @@ function Tenancy:join(player)
     ended(self, player)
     self:tell(player)
     remind(self, player)
-    if not welcome(self, player) then settle(self.exchange.sim, player) end
+    if not player.guest then settle(self.exchange.sim, player, player.recalled and player.recalled.lease) end
 end
 
 -- The dead rent nothing and give back every key. Everything they had falls back to the city.

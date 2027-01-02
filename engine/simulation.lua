@@ -56,7 +56,7 @@ function Simulation:replace(player, fresh, status)
     if self.service then self.service:leave(player) end
     number(self, fresh)
     self.interest:remove(player)
-    self.players[player.id], self.present[player.id] = fresh, fresh
+    self.players[player.id], self.present[player.id], self.unseen[player.id] = fresh, fresh, nil
     self.interest:update(fresh)
     if status and self.introduce then self.introduce(fresh.id, status) end
     if self.service then self.service:join(fresh) end
