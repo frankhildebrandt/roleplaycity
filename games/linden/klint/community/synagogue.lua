@@ -1,6 +1,10 @@
 local M = require("games.linden.scenery.materials")
 local Hall = require("games.linden.klint.community.hall")
 local walnut,gold,blue = M.planks+0x5e3d2c,0xcfac6b,0x243b62
+local Masonry = require("games.linden.klint.oldtown.masonry")
+local Weather = require("games.linden.klint.civic.weather")
+local sand,umber,stone = M.exterior(M.concrete)+0xd2b990,M.exterior(M.concrete)+0x96604a,M.exterior(M.concrete)+0xe2d3b4
+local soot,granite,pane = M.exterior(M.concrete)+0x7a664c,M.exterior(M.concrete)+0x8a8377,M.glass+0x27344f
 local Synagogue = {skin=M.exterior(M.concrete)+0xd2b990,trim=blue,floor=M.planks+0xad805c}
 
 local function library(b,s)
@@ -51,9 +55,11 @@ local function star(k,y,z,r)
     end
 end
 
--- What the street shows of the synagogue from every distance.
+-- What the street shows of the synagogue from every distance: striped stone, tall round windows and a round-arched cornice.
 function Synagogue.relief(k)
     star(k,5.35,0.34,1.53)
+    Hall.courses(k,12,1.15,6.5,0.89,0.34,umber)
+    Hall.courses(k,12,0.4,0.4,1,0.7,granite)
     for s=-1,1,2 do
         local x = s*4.4
         Hall.arch(k,x,5.14,0.17,1.49,1.49,0.11,blue)
@@ -63,9 +69,19 @@ function Synagogue.relief(k)
         end
         for i=0,2 do
             local u = s*(7.24+i*1.84)
-            k:box(u,3.59,0.18,1.42,3.78,0.11,blue)
+            Hall.blind(k,u,1.5,5.48,0.18,0.86,0.86,stone)
+            Hall.blind(k,u,1.7,5.48,0.19,0.66,0.66,pane)
             Hall.arch(k,u,5.48,0.24,0.71,0.71,0.09,gold)
-            for j=-1,1 do k:box(u+j*0.41,3.59,0.27,0.061,3.78,0.063,gold) end
+            k:box(u,1.55,0.27,1.8,0.18,0.3,stone)
+            for j=-1,1 do k:box(u+j*0.41,3.59,0.22,0.061,3.78,0.063,gold) end
+            if k.detail<2 then
+                for j=-1,1 do k:box(u,3.3+j*1.25,0.22,1.3,0.06,0.063,gold) end
+                Weather.streak(k,u-0.4+i*0.35,0.74,0.172,0.9,0.5,soot,granite)
+            end
+        end
+        if k.detail<2 then
+            Weather.wash(k,s*9,6.78,0.172,5.6,0.9,soot,sand)
+            for i=0,8 do Masonry.pier(k,s*(6.6+i*0.62),6.96,0.155,0.3,0.34,0.22,stone) end
         end
     end
 end
