@@ -42,7 +42,7 @@ local function core(b)
     for _,v in ipairs({-8.8,-15.86}) do b:wall(0,top/2+1.55,v,20,top+3.1,0.2,concrete) end
     for _,endcap in ipairs({{10.8,0,12.8},{-10.8,top,5.2}}) do
         local x,y,u = unpack(endcap)
-        b:wall(x,y+0.59,-12.4,0.19,1.18,7.2,concrete)
+        b:wall(x,y+0.59,-12.4,0.19,1.18,7.18,concrete)
         b:box(x,y+1.17,-12.4,0.23,0.13,7.2,amber)
         b:wall(u,y+0.55,13,0.12,1.1,2,steel)
         local side = x>0 and 1 or -1
@@ -65,7 +65,7 @@ local function facade(b,y,n)
             b:wall(s*16.72,y+1.45,v,0.52,2.9,0.53,steel)
             b:box(s*16.72,y+0.6,v,0.565,1.2,0.58,tone)
         end
-        b:box(s*16.91,y+2.77,0,0.25,0.29,32,tone)
+        b:box(s*16.91,y+2.77,0,0.25,0.29,32.02,tone)
     end
     for _,x in ipairs({-15.95,-11.6,-6.2,6.2,11.6,15.95}) do
         b:wall(x,y+1.45,15.76,0.37,2.9,0.44,steel)
@@ -104,7 +104,7 @@ function Garage.build(b)
     for s=-1,1,2 do
         b:solid(s*3.65,1.28,15.86,0.31,2.56,0.36)
         b:wall(s*3.65,0.51,13.4,0.27,1.02,4.96,steel)
-        b:box(s*3.65,1.02,13.4,0.3,0.08,4.96,amber)
+        b:box(s*3.65,1.02,13.4,0.3,0.08,4.98,amber)
     end
     if p.floors==4 then b:solid(0,35.2,0,29,45.6,27) end
 end

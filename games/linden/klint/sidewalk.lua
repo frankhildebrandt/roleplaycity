@@ -200,6 +200,7 @@ local function strip(k,a,b,s,t,u,y,v,h,color)
     k:tri(x,ay,z,p,bh,q,r,by,w,color)
 end
 
+-- The gutter stops where a crossing drops the kerb, because the road lies above it there.
 local function stone(k,a,b,s,t,seed,radius)
     local top = granite[seed%4+1]
     if a.chipped then
@@ -210,9 +211,9 @@ local function stone(k,a,b,s,t,seed,radius)
         strip(k,a,b,s,t,0.042,0.181,0.32,0.15,top)
     end
     strip(k,a,b,s,t,0.32,0.15,1.2,0.15,slabs[seed%4+1])
-    if k.detail<2 then
+    if k.detail<2 and a.drop==0 and b.drop==0 then
         strip(k,a,b,s,t,-0.175,0.035,0,0.035,gutter)
-        if not radius and a.drop==0 and b.drop==0 then
+        if not radius then
             -- Straight joints share the same bevel. No extra profile record is needed for each seam.
             local x,u = a.x*s,(a.x+0.023)*s
             if s~=t then x,u=u,x end

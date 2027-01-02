@@ -54,8 +54,8 @@ local function wall(k, width, color, index)
     k:box(0,0.154,0, width,0.82,0.25,color)
     k:box(0,0.583,0, width,0.074,0.31,coping)
     if k.detail == 2 then return end
-    k:box(-width/2+0.174,0.322,0, 0.32,0.96,0.32,color)
-    k:box(-width/2+0.174,0.822,0, 0.36,0.095,0.36,coping)
+    k:box(-width/2+0.15,0.322,0, 0.32,0.96,0.32,color)
+    k:box(-width/2+0.15,0.822,0, 0.36,0.095,0.36,coping)
     if k.detail == 0 then
         k:box(0,0.01,0, width-0.024,0.24,0.273,C.stone)
         if index%3 == 1 then
@@ -102,7 +102,7 @@ function Borders.run(k, site, height)
         end
         if i == n then
             local size = masonry and 0.32 or 0.124
-            local endX = (width-size)/2
+            local endX = (width-size)/2+(masonry and 0.01 or 0)
             part:box(endX,0.32,0, size,masonry and 0.94 or 1.31,size,color)
             if masonry then part:box(endX,0.815,0, 0.36,0.095,0.36,coping) end
         end

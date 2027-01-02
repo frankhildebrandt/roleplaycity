@@ -44,7 +44,7 @@ local function reception(site)
     local y = floor+1.08
     site:place("tresenmodul", {x=-3, z=-3, lift=floor})
     site:place("klint_kasse", {x=-3, z=-3.115, lift=y})
-    site:place("mode_salon_kartenleser", {x=-3, z=-2.795, yaw=-9, lift=y})
+    site:place("mode_salon_kartenleser", {x=-3, z=-2.765, yaw=-9, lift=y})
     site:place("restaurant_klingel", {x=-2.54, z=-2.87, lift=y})
     bouquet(site,-3.49,-3.06,y)
 end

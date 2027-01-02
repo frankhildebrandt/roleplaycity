@@ -26,9 +26,9 @@ local function post(k,x,z,layout)
     k:box(x,layout.ceiling-0.32,z,0.2,0.06,0.2,layout.iron)
 end
 
--- Local X runs along the screen. Its posts stand a little above the cap.
+-- Local X runs along the screen. Its posts stand a little above the cap and in front of the kick plate.
 local function screen(k,length,height,layout)
-    k:box(0,0.06,0,length,0.12,0.1,layout.iron)
+    k:box(0,0.06,0,length-0.01,0.12,0.09,layout.iron)
     k:box(0,height/2+0.05,0,length-0.04,height-0.14,0.05,layout.panel)
     k:box(0,height-0.03,0,length,0.05,0.15,layout.wood)
     local bays = math.max(1,math.floor(length/0.8+0.5))

@@ -87,7 +87,7 @@ end
 
 function Grime.bin(k,s,t,seed)
     -- Let the fresh trench and patch faces show through the older stain.
-    Paint.spot(k,38*s,0.154,(kerb+1)*t,1.16,0.57,M.flags+0x514b41,edge)
+    Paint.spot(k,38*s,0.154,(kerb+1)*t,1.16,0.55,M.flags+0x514b41,edge)
     waste[math.floor(seed/13)%#waste+1](k:at(38*s,0.158,(kerb+0.47)*t,seed%13-6))
     Wrap.wickelpapier(k:at(37.24*s,0.157,(kerb+0.44)*t,seed))
     Wrap.folienrest(k:at((38.7+seed%6*0.12)*s,0.157,(kerb+0.42)*t,seed+43))

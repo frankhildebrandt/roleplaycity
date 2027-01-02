@@ -153,12 +153,12 @@ local function wear(k,cell)
     local s,t,n = cell.sx,cell.sz,cell.variant
     local x,z = s*(n%15-7),t*21
     if cell.grit then
-        Repairs.nahtverguss(k:at(x,0.033,z,63))
+        Repairs.nahtverguss(k:at(x,0.03,z,63))
         Repairs.kabelschlitz(k:at(x-2,0.032,z,22))
         Spills.schlammfahne(k:at(18.5*s,0.032,-8*t,n%51))
         Spills.reifenbogen(k:at(s*21,0.034,5*t,n%22))
     elseif n%3 == 0 then
-        Repairs.plattentausch(k:at(16.33*s,0.151,z/4))
+        Repairs.plattentausch(k:at(15.64*s,0.151,z/4))
     end
 end
 

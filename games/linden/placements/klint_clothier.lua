@@ -1,11 +1,12 @@
 -- Klint clothes shops share one plan. Measurements run from the centre of the glazed entrance.
 -- Each shop sets the dolls in its windows, a prop beside them and the racks along both walls.
+-- A bust needs the free half of a Havn table.
 local seide, havn, wind, fund = "mode_salon_seide_", "mode_salon_havn_", "mode_salon_wind_", "mode_salon_fundstueck_"
 local designs = {
     klintcutler = {
         dolls = {wind, havn}, props = {"motel_koffer", havn .. "bueste"}, house = {havn, havn},
         west = {seide .. "staender_kleider_en", seide .. "staender_blazer_en"},
-        east = {havn .. "staender_anzug_en", havn .. "staender_mantel_en"}, bust = true,
+        east = {havn .. "staender_anzug_en", havn .. "staender_mantel_en"}, bust = {2.799, -6.06, -12},
     },
     klintstoop = {
         dolls = {fund, fund}, props = {"motel_koffer", "zweitfaden_stapel"}, house = {fund, fund},
@@ -15,7 +16,7 @@ local designs = {
     klintoffgrain = {
         dolls = {havn, wind}, props = {havn .. "bueste", "motel_koffer"}, house = {havn, wind},
         west = {havn .. "staender_mantel_en", seide .. "staender_kleider_en"},
-        east = {wind .. "staender_parka_en", wind .. "staender_fleece_en"}, bust = true,
+        east = {wind .. "staender_parka_en", wind .. "staender_fleece_en"}, bust = {-3.35, -4.12, 78},
     },
 }
 
@@ -71,7 +72,8 @@ return function(objects, site)
     place(design.east[2], 6.33, -6.47, -90)
     place(right .. "teppich", 3.42, -6.06)
     place(right .. "tisch_en", 3.42, -6.06, 0, 0.008)
-    if design.bust then place(havn .. "bueste", 2.799, -6.06, -12, 0.821) end
+    local bust = design.bust
+    if bust then place(havn .. "bueste", bust[1], bust[2], bust[3], 0.821) end
     fitting(place, -1, design.west[2])
     fitting(place, 1, design.east[1])
 

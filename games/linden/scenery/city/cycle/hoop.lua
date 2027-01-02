@@ -26,7 +26,7 @@ end
 local function anchors(k, half, radius, bolted)
     for s = -1, 1, 2 do
         local x = s*half
-        Loft.tube(k, {x,-0.01,0, x,0.011,0}, radius+0.036, "plate", 8, "tip")
+        Loft.tube(k, {x,-0.01,0, x,0.014,0}, radius+0.036, "plate", 8, "tip")
         for t = -1, bolted and 1 or -2, 2 do
             Loft.tube(k, {x,0.009,t*(radius+0.018), x,0.021,t*(radius+0.018)}, 0.009, "bolt", 6, "tip")
         end

@@ -10,7 +10,7 @@ local function marker(g, cell, x, y, z, corner, detail)
     if not contains(cell, x, z) then return end
     x, z = x - cell.x, z - cell.z
     local h = corner and 2.4 or 1.24
-    g:box(x, y + h / 2, z, 0.18, h, 0.18, pine)
+    g:box(x, y + h / 2 - 0.01, z, 0.18, h - 0.02, 0.18, pine)
     g:box(x, y + h - 0.22, z, 0.21, 0.44, 0.21, amber)
     if detail < 2 then g:box(x, y + h - 0.59, z, 0.19, 0.12, 0.19, 0xfff0cc) end
 end

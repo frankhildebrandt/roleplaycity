@@ -40,9 +40,10 @@ local left = {Bulk.sessel,Bulk.waschmaschine,Bulk.stuhlbruch,Bulk.roehrenfernseh
 -- Broken furniture and packaging wait beside the back doors.
 local function clearance(k,item)
     left[item.seed%#left+1](k:at(-0.62,0,0,item.seed%31-15))
-    Cargo.bruchkiste(k:at(0.36,0,0,item.seed%13-6))
+    local crate = k:at(0.36,0,0,item.seed%13-6)
+    Cargo.bruchkiste(crate)
     if k.detail>0 then return end
-    Yard.kartonbund(k:at(0.36,0.05,0,item.seed%19))
+    Yard.kartonbund(crate:at(0,0.05,0))
 end
 
 return {
