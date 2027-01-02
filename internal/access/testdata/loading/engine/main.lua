@@ -1,19 +1,24 @@
--- Run the real client loop without a window. Loading blocks the thread for arg[4] seconds like a cold shader cache.
+-- Run the real client loop without a window. Like the real client it loads the game only after the loop has reserved the
+-- way to the server. Loading blocks the thread for arg[4] seconds like a cold shader cache.
 package.path = arg[1] .. "/?.lua;" .. arg[1] .. "/?/init.lua"
 window = {closing = function() return false end, visible = function() return false end}
 local Client = require("engine.client")
 local Session = require("engine.client.session")
-local Game = require("games.linden")
+
+-- Whoever loads the game waits, so loading it before the first sign of life breaks the connection on every computer.
+local function slow(module)
+    if module == "games.linden" then clock.sleep(1000 * tonumber(arg[4])) end
+end
+table.insert(package.loaders, 1, slow)
 
 local Loaded = {}
 Loaded.__index = Loaded
 
 function Client.new(_, config)
-    clock.sleep(1000 * tonumber(arg[4]))
-    return setmetatable({config = config}, Loaded)
+    return setmetatable({config = config, game = require("games.linden")}, Loaded)
 end
 
-function Loaded:connect() self.session = Session.new(Game, self.config) end
+function Loaded:connect() self.session = Session.new(self.game, self.config) end
 
 function Loaded:poll()
     self.session:poll()
