@@ -44,7 +44,7 @@ local function check(look, hidden)
     local onePiece = Corvane.body(look.bra)
     local lower = onePiece and look.bra or look.briefs
     local bare = top and look.bra == 17
-    local mannequin = bare and look.body == 2
+    local masked = bare and look.body == 2
     local separate = not top and ((look.top or 1) > 1 or (look.vest or 1) > 1)
     local under = separate and look.bra > 1 and look.bra ~= 17
     local tone, texture, mask = 0xe9c5af, {}, {}
@@ -73,8 +73,8 @@ local function check(look, hidden)
         return mask
     end
     local legs = Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bottom, studioMask)
-    assert(masks == (mannequin and 1 or 0))
-    assert(skins == ((bottom or top and not mannequin) and 1 or 0))
+    assert(masks == 0)
+    assert(skins == ((bottom or top) and 1 or 0))
     assert(targets.underShirt == nil and targets.backEase == nil and targets.rolledWaist == nil)
     assert(bottom and legs == parts[#parts] or not bottom and legs == nil)
     local worn = {}
@@ -108,10 +108,9 @@ local function check(look, hidden)
         end
         assert(not part.transparent and not worn[mesh.name] and mesh.path == expected, mesh.name)
         assert(mesh.build == look.build and mesh.fitness == look.fitness)
-        if mannequin and (mesh.name == "torsoBare" or mesh.name == "arms" or mesh.name:match("^waist")) then
-            assert(part.kind == 17 and part.texture == mask and part.color == tone and part.variant == 0)
-        elseif part.kind == 1 then
-            assert(part.texture == texture and part.color == tone and part.variant == 0)
+        if part.kind == 1 then
+            local variant = masked and mesh.name == "torsoBare" and -128 or 0
+            assert(part.texture == texture and part.color == tone and part.variant == variant)
         else
             assert(part.kind == 15)
             local slot = onePiece and "bra" or mesh.name:match("^%l+")
@@ -197,9 +196,12 @@ for bra, code in pairs({[14] = "C002077VVVVVVOOOOOJZ00000000033022222000DB8C7F",
     assert(old.bra == bra and old.briefs == 13 and Look.encode(old) == code)
     assert(old.braColor == 12 and old.braPrint == 9 and old.briefsColor == 8 and old.briefsPrint == 16)
 end
+missingMask(nil, 1, true)
+missingMask(function() return nil end, 2, true)
+Underwear.bareMode = 1
 missingMask(nil, 2)
 missingMask(function() return nil end, 2)
-missingMask(nil, 1, true)
+Underwear.bareMode = 2
 assert(Underwear.waist({trousers = 8, briefs = 2}) == "waist")
 assert(Underwear.waist({trousers = 2, briefs = 2}) == "waistDenim")
 assert(Underwear.waist({outfit = 8}) == "waistShorts")
@@ -251,3 +253,47 @@ for body = 1, 2 do
         end
     end
 end
+
+-- Exercise all bare upper-body modes: 1 = stylised (torsoBare + mask), 2 = default (body 2 minimal bandeau on torsoBare), 3 = natural.
+for mode = 1, 3 do
+    Underwear.bareMode = mode
+    for body = 1, 2 do
+        local look = {
+            body = body, build = 5, fitness = 4, bra = 17, briefs = 5,
+            braColor = 1, briefsColor = 1, braPrint = 1, briefsPrint = 1,
+        }
+        local natural = mode == 3 or mode == 2 and body == 1
+        local stylised = mode == 1
+        local minimal = mode == 2 and body == 2
+        assert(Underwear.natural(look) == natural)
+        assert(not Underwear.natural({body = body, studio = true}))
+        local tone, texture, mask = 0xe9c5af, {}, {}
+        local parts = {{kind = 1, color = tone}, worn = {}}
+        local targets = {build = look.build, fitness = look.fitness}
+        local function add(name, file, kind, color, shape, library)
+            local part = {mesh = library:part(name, targets, {"blink1"}), color = color, kind = kind}
+            parts[#parts + 1] = part
+            return part
+        end
+        Underwear.fit(look, add, parts, targets, {"blink1"}, function() return texture end, true, true, function() return mask end)
+        local torso, arms = parts[2], parts[3]
+        assert(torso.mesh.name == "torsoBare")
+        assert(torso.kind == (stylised and 17 or 1) and arms.kind == torso.kind)
+        assert(torso.texture == (stylised and mask or texture))
+        assert(torso.variant == (minimal and -128 or 0) and arms.variant == 0)
+        -- Studio always stays stylised on torso17 regardless of bareMode.
+        local studioLook = {
+            studio = true, body = body, build = 5, fitness = 4, bra = 17, briefs = 5,
+            braColor = 1, briefsColor = 1, braPrint = 1, briefsPrint = 1,
+        }
+        local studioParts = {{kind = 1, color = tone}, worn = {}}
+        local function addStudio(name, file, kind, color, shape, library)
+            local part = {mesh = library:part(name, targets, {"blink1"}), color = color, kind = kind}
+            studioParts[#studioParts + 1] = part
+            return part
+        end
+        Underwear.fit(studioLook, addStudio, studioParts, targets, {"blink1"}, function() return texture end, true, true, function() return mask end)
+        assert(studioParts[2].mesh.name == "torso17" and studioParts[2].kind == 17 and studioParts[2].texture == mask)
+    end
+end
+Underwear.bareMode = 2

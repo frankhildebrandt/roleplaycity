@@ -11,7 +11,7 @@ namespace {
 constexpr float span = 0.89f, bottom = 0.58f, nearest = -0.10f, reach = 0.35f;
 constexpr float texels = SheerMap::side / span;
 
-enum ShapeKind { Full = 0, HalfChest, Nipple, Tanga, StripHip, Crotch };
+enum ShapeKind { Full = 0, HalfChest, Nipple, Bandeau, Tanga, StripHip, Crotch };
 
 unsigned char byte(float value) { return static_cast<unsigned char>(std::lround(255 * std::clamp(value, 0.0f, 1.0f))); }
 float edge(Vector3 a, Vector3 b, float x, float y) { return (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x); }
@@ -27,6 +27,7 @@ SheerMap::Mask SheerMap::measure(const Silhouette& layer, const char* shape) {
     if (!shape || !*shape) return mask;
     if (std::strcmp(shape, "half") == 0) mask.kind = HalfChest;
     else if (std::strcmp(shape, "nipple") == 0) mask.kind = Nipple;
+    else if (std::strcmp(shape, "bandeau") == 0) mask.kind = Bandeau;
     else if (std::strcmp(shape, "tanga") == 0) mask.kind = Tanga;
     else if (std::strcmp(shape, "strip") == 0) mask.kind = StripHip;
     else if (std::strcmp(shape, "crotch") == 0) mask.kind = Crotch;
@@ -55,6 +56,29 @@ SheerMap::Mask SheerMap::measure(const Silhouette& layer, const char* shape) {
             mask.ax = sumX / hits + 0.004f;
             mask.ay = sumY / hits - 0.014f;
         }
+    } else if (mask.kind == Bandeau) {
+        // Track the exact painted nipple vertices from the unmorphed base mesh so the cover stays locked under any morph.
+        const std::size_t baseCount = std::min(count, layer.base.size() / 3);
+        auto findAnchor = [&](float tx, float ty, float tz, float& outX, float& outY) {
+            float bestD2 = 1e9f;
+            std::size_t bestV = baseCount;
+            for (std::size_t v = 0; v < baseCount; ++v) {
+                const float dx = layer.base[3 * v] - tx;
+                const float dy = layer.base[3 * v + 1] - ty;
+                const float dz = layer.base[3 * v + 2] - tz;
+                const float d2 = dx * dx + dy * dy + dz * dz;
+                if (d2 < bestD2) {
+                    bestD2 = d2;
+                    bestV = v;
+                }
+            }
+            if (bestV < baseCount) {
+                outX = layer.positions[3 * bestV];
+                outY = layer.positions[3 * bestV + 1];
+            }
+        };
+        findAnchor(-0.0985f, 1.2468f, -0.1615f, mask.ax, mask.ay);
+        findAnchor(0.0980f, 1.2475f, -0.1620f, mask.axR, mask.ayR);
     } else {
         float low = 1e9f, high = -1e9f;
         for (std::size_t v = 0; v < count; ++v) {
@@ -81,6 +105,12 @@ bool SheerMap::Mask::inside(float wx, float wy, int view) const {
         return wy <= ay - 0.018f + 0.032f * arch;
     }
     case Nipple: return view == 0 && std::hypot(axAbs - ax, wy - ay) <= 0.023f;
+    case Bandeau: {
+        if (view != 0) return false;
+        const float cx = wx < 0 ? ax : axR;
+        const float cy = wx < 0 ? ay : ayR;
+        return std::hypot(wx - cx, wy - cy) <= 0.0185f;
+    }
     case Tanga: {
         if (view == 0) return true;
         const float t = std::clamp((wy - minY) / height, 0.0f, 1.0f);

@@ -33,15 +33,18 @@ class TorsoField {
   public:
     explicit TorsoField(const TorsoShape& shape)
         : frame(shape.body == 2 ? female : male), opening(shape.opening), chest(range(shape.chest)),
-          bust(unit(shape.bust)), extra(frame.more * std::max(0.0f, range(shape.bust) - 1)),
+          bust(unit(shape.bust)), rawBust(range(shape.bust)),
+          extra(shape.sculpted >= 1.0f ? 0.0f : frame.more * std::max(0.0f, range(shape.bust) - 1)),
           neckline(std::clamp(shape.neckline, 0.0f, 1.0f)), cleavage(unit(shape.cleavage)),
           gather(std::clamp(shape.gather, -1.0f, 2.0f)), sculpted(std::clamp(shape.sculpted, 0.0f, 1.0f)), taut(shape.taut),
           left{unit(shape.bustL), unit(shape.liftL)}, right{unit(shape.bustR), unit(shape.liftR)} {}
 
     bool open() const { return opening > 0 && !still(); }
     bool still() const {
+        if (sculpted >= 1.0f)
+            return chest == 0 && gather == 0 && left == Side{} && right == Side{} && (opening == 0 || cleavage == 0);
         return chest == 0 && bust == 0 && neckline == 0 && gather == 0 && left == Side{} && right == Side{} &&
-               (opening == 0 || ((frame.rest == 0 || sculpted >= 1) && cleavage == 0));
+               (opening == 0 || (frame.rest == 0 && cleavage == 0));
     }
 
     // The displacement of one point, blended from the natural to the plain front at the end of the neckline.
@@ -51,6 +54,10 @@ class TorsoField {
         const float deepen = 0.006f * std::max(0.0f, gather - 1.0f);
         const float cover = opening > 0 ? fade(opening - 0.05f + deepen, opening + 0.02f + deepen, h) : 1;
         Offset move = ribs(p.x, h, p.z);
+        if (sculpted >= 1.0f) {
+            if (cover < 1) move = move + sculptedDetail(p.x, h, p.z) * (1 - cover);
+            return move;
+        }
         if (cover > 0) move = move + plain(p.x, h, p.z) * cover;
         if (cover < 1) move = move + (taut > 0 ? spanned(p.x, h, p.z) : natural(p.x, h, p.z)) * (1 - cover);
         if (extra > 0) move.z -= projection(p.x, h, p.z);
@@ -187,6 +194,46 @@ class TorsoField {
                 rest * hollow - size * whole + fold * (whole - form)};
     }
 
+    // Per-side volume, cohesive lift, spacing and cleavage centred on the sculpted torsoBare bust lobe.
+    Offset sculptedDetail(float x, float h, float z) const {
+        const float front = fade(-0.030f, -0.150f, z);
+        if (front == 0) return {};
+        const float a = std::abs(x), sideSign = x < 0 ? -1.0f : 1.0f;
+        const Side& own = x < 0 ? left : right;
+        const float large = std::clamp(bust, 0.0f, 1.0f);
+        const float full = std::clamp((rawBust - 1.0f) * 1.5f, 0.0f, 1.0f);
+        const float liftMorph = (0.4f + 0.6f * large) * neckline;
+        const float apex = 0.066f;
+        const float level = 0.114f + 0.032f * large + 0.020f * full - 0.011f * liftMorph;
+        const float above = std::min(level, 0.115f + 0.015f * large);
+        const float below = 0.082f + 0.030f * large + 0.018f * full;
+        const float outer = 0.078f;
+        const float v = (h - level) / (h < level ? above : below);
+        const float v2 = v * v;
+        if (v2 >= 1.0f) return {};
+        const float u = (a - apex) / (a < apex ? apex : outer);
+        const float r2 = u * u + v2;
+        if (r2 >= 1.0f && (cleavage == 0 || a >= apex)) return {};
+        const float form = r2 < 1.0f ? front * std::pow(1.0f - r2, 1.5f) : 0.0f;
+        // Smooth bell with wide upper reach lifts the breast and upper chest slope together without creasing.
+        const float lobe = r2 < 1.0f ? front * std::pow(1.0f - r2, 1.25f) : 0.0f;
+        const float g = std::clamp(gather, -1.0f, 1.0f);
+        float shift = (a - apex) * 0.12f * own.size * form - 0.015f * g * lobe;
+        if (shift < 0 && a > 0) {
+            const float room = 0.65f * a;
+            shift = -room * std::tanh(-shift / room);
+        }
+        const float dy = 0.022f * own.height * lobe;
+        const float upperFill = std::max(0.0f, -v);
+        float dz = -0.016f * own.size * form - 0.006f * std::max(0.0f, own.height) * upperFill * form -
+                   0.004f * std::max(0.0f, g) * form;
+        if (cleavage != 0 && a < apex) {
+            const float inner = front * std::pow(1.0f - v2, 1.6f) * std::pow(1.0f - a / apex, 1.8f);
+            dz += 0.010f * cleavage * inner;
+        }
+        return {sideSign * shift, dy, dz};
+    }
+
     // Tight cloth rests on both sides and bridges the breastbone. Its edge gives way, the panel below it hardly does.
     Offset spanned(float x, float h, float z) const {
         const Offset close = natural(x, h, z);
@@ -198,7 +245,7 @@ class TorsoField {
     }
 
     Frame frame;
-    float opening, chest, bust, extra, neckline, cleavage, gather, sculpted, taut;
+    float opening, chest, bust, rawBust, extra, neckline, cleavage, gather, sculpted, taut;
     Side left, right;
 };
 

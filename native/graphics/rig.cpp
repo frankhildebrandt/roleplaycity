@@ -95,8 +95,14 @@ class Rig {
                  const sol::table& animated) const {
         const auto name = layer.get<std::string>("name");
         const auto shape = layer.get<sol::optional<std::string>>("shape");
-        const auto mesh = fit(named(name), name, weights, animated, true);
-        map.add(mesh->silhouette(), layer.get<unsigned>("dye"), layer.get<bool>("cloth"),
+        const auto& source = named(name);
+        const auto mesh = fit(source, name, weights, animated, true);
+        auto silhouette = mesh->silhouette();
+        if (shape && *shape == "bandeau") {
+            const auto* pos = cgltf_find_accessor(&source.primitives[0], cgltf_attribute_type_position, 0);
+            silhouette.base = rpc::unpack(pos, pos->count, cgltf_type_vec3);
+        }
+        map.add(silhouette, layer.get<unsigned>("dye"), layer.get<bool>("cloth"),
                 layer.get_or("front", false), shape ? shape->c_str() : nullptr);
     }
 

@@ -28,6 +28,7 @@ local Bandage = require("games.linden.aid.bandage")
 local pilot = require("games.linden.character.tops").procedural
 local Fitting = require("games.linden.character.fitting")
 local Outfit = require("games.linden.character.outfit")
+local Underwear = require("games.linden.character.underwear")
 local Avatar = {}
 Avatar.__index = Avatar
 local hairRange = 14 -- metres, where the shader has faded the last body hair
@@ -176,7 +177,7 @@ local function ready(jobs)
 end
 
 -- Everything besides the bags that decides about the clothes of a figure.
-local reasons = {"code", "duty", "kit", "gear", "ink", "studio", "dressed"}
+local reasons = {"code", "duty", "kit", "gear", "ink", "studio", "dressed", "bare"}
 
 local function same(want, worn, except)
     for _, key in ipairs(reasons) do
@@ -238,7 +239,7 @@ end
 function Avatar:animate(player, time, actors, world, immediate, deferFit, patient)
     local want, straps = self.want, Straps.needed(player.state.gear)
     want.code, want.duty, want.kit = player.state.look, Ranks.uniform(player.state.duty), player.kcpd or KCPD.kit(player)
-    want.gear, want.ink, want.studio = player.state.tank ~= nil, player.ink, player.studio
+    want.gear, want.ink, want.studio, want.bare = player.state.tank ~= nil, player.ink, player.studio, Underwear.bareMode
     -- A swimmer's state has no room for the bandage, so it stays as it was on the way in.
     if not player.state.depth then want.dressed = player.state.dressed == true end
     local jobs = player.cropCode == want.code and player.cropJobs

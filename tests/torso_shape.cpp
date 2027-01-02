@@ -218,6 +218,25 @@ int main() {
         unchanged({body, 0, 0, 0, 1, -1, 1, -1}, {0, shoulder(body) - 0.13f, -0.15f});
         unchanged({body, 0, 0, 0, 0, 0, 0, 0, 1}, {0.03f, shoulder(body) - 0.11f, -0.15f});
         unchanged({body, 0, 0, 0, 0, 0, 0, 0, 0, 0.22f, 0, 1}, {0.09f, shoulder(body) - 0.11f, -0.15f});
+        unchanged({body, 0, 1.5f, 0.5f, 0, 0, 0, 0, 0, 1.0f, 0, 1}, {0.066f, shoulder(body) - 0.15f, -0.18f});
+        {
+            const rpc::TorsoShape lifted{body, 0, 1.5f, 0, 0, 0, 1, -1, 0, 1.0f, 0, 1};
+            const auto leftMove = rpc::TorsoField(lifted).at({-0.066f, shoulder(body) - 0.16f, -0.18f});
+            const auto rightMove = rpc::TorsoField(lifted).at({0.066f, shoulder(body) - 0.16f, -0.18f});
+            const auto lowerLift = rpc::TorsoField(lifted).at({-0.066f, shoulder(body) - 0.20f, -0.18f});
+            check(leftMove.y > 0.020f && rightMove.y < -0.020f, "sculpted lift missed breast apex");
+            check(lowerLift.y > 0.015f && lowerLift.y <= leftMove.y + 0.002f, "sculpted lift squashed breast");
+            border(lifted);
+            const rpc::TorsoShape closer{body, 0, 1.5f, 0, 0, 0, 0, 0, 0, 1.0f, 1, 1};
+            const auto closeMove = rpc::TorsoField(closer).at({0.066f, shoulder(body) - 0.16f, -0.18f});
+            check(closeMove.x < -0.012f, "sculpted spacing did not pull breast inward");
+            border(closer);
+            const rpc::TorsoShape fuller{body, 0, 1.5f, 0, 1, -1, 0, 0, 0, 1.0f, 0, 1};
+            const auto leftVol = rpc::TorsoField(fuller).at({-0.066f, shoulder(body) - 0.16f, -0.18f});
+            const auto rightVol = rpc::TorsoField(fuller).at({0.066f, shoulder(body) - 0.16f, -0.18f});
+            check(leftVol.z < -0.013f && rightVol.z > 0.013f, "sculpted volume missed breast apex");
+            border(fuller);
+        }
         for (float chest : {-1.0f, 0.0f, 0.5f, 1.0f, 5.0f / 3.0f}) {
             for (float bust : {-1.0f, -0.25f, 0.0f, 1.0f, 5.0f / 3.0f}) {
                 for (float neckline : {0.0f, 0.25f, 0.5f, 0.75f, 1.0f}) {
