@@ -86,7 +86,7 @@ Rollstuhl, Blutproben und entnommene Kugeln gibt es noch nicht. Die Klinik bezah
 - Blutung, Verband und bleibende Verletzung stehen in [wounds.lua](../games/linden/combat/wounds.lua). Sie gelten wie der [Schaden](waffen.md#was-ein-treffer-bewirkt) bis zum Verlassen des Servers.
 - Die Haltung beim Helfen nutzt im [Figurenzustand](../games/linden/posture.lua) zwei bisher freie Werte des Felds für Betten und Lasten. Ein Verband teilt sich dort das Zeichen mit dem [Rausch](rausch.md).
 - Die [Trage](../games/linden/aid/litter/init.lua) ist ein Bett auf Rädern. Liegen und Schieben belegen eigene [Nummern](../games/linden/aid/litter/numbers.lua) der vorhandenen Felder für Betten und Lasten, deshalb gelten alle Regeln dafür weiter. Ein [Datensatz](../games/linden/replication/stretchers.lua) geht nur bei Änderungen an die Clients. Wo die Trage gerade rollt, [berechnet](../games/linden/aid/litter/track.lua) jeder selbst.
-- Karosserie, Krankenraum und Lichter stehen unter [transit/ambulance](../games/linden/vehicles/transit/ambulance/init.lua). Fahrgestell und Fahrerhaus teilt sich der Wagen mit dem [Boddengut 72](fahrzeuge-gewerbe.md).
+- Karosserie, Krankenraum und Lichter stehen unter [transit/ambulance](../games/linden/vehicles/transit/ambulance/init.lua). Wie Fahrerhaus und Koffer entstehen, steht unter [Fahrerhaus und Aufbau](fahrzeuge-gewerbe.md#fahrerhaus-und-aufbau).
 - Alles zusammen setzt [Protokoll 50](../engine/protocol.lua) voraus.
 
 ## Prüfung

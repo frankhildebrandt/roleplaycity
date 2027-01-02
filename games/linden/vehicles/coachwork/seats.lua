@@ -29,6 +29,8 @@ local function cushion(body, from, to, up, leather, cloth, only)
     body:fill(caps[1], leather, true, only)
 end
 
+Seats.cushion = cushion
+
 -- A headrest on two pins above a backrest. One in the middle of the car stands alone.
 local function headrest(body, x, y, z, leather, cloth)
     cushion(body, {x,y+1.31,z+0.23, 0.15,0.045}, {x,y+1.14,z+0.214, 0.17,0.058}, {0.08,-1}, leather, cloth, x == 0)

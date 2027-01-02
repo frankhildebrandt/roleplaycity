@@ -249,6 +249,8 @@ function House.cantrail(body)
     body:skin("house", inner, lining, true)
 end
 
+House.window, House.jointed, House.smaller = window, jointed, smaller
+
 function House.build(body)
     House.windscreen(body)
     doors(body)

@@ -19,12 +19,14 @@ local function field(g, sign, side, corners, color, place)
     sheet:grid(patch(Ends.corners(corners), 4, 1, place), color, sign > 0, true)
 end
 
-local function lens(g, spec, sign, side, corners, color)
+-- "height" says how far the light stands in front of the metal.
+function Glow.lens(g, spec, sign, side, corners, color, height)
     local hull = Body.hull(spec)
     field(g, sign, side, corners, color, function(x, y)
-        return hull:at("wall", hull:across(sign, x), y, sign < 0 and -0.003 or -0.009)
+        return hull:at("wall", hull:across(sign, x), y, -(height or sign < 0 and 0.003 or 0.009))
     end)
 end
+local lens = Glow.lens
 
 -- A round or square lamp shines as a whole, a wide one with its bowls and the line below them.
 function Glow.head(g, spec, side)
