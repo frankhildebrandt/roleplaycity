@@ -3,7 +3,7 @@ local Luggage = require("games.linden.economy.luggage")
 local Items = require("games.linden.economy.ui.items")
 local vehicles = require("games.linden.vehicles.catalog")
 local Catalog = {
-    tabs = {"Sitzung", "Inventar", "Geld", "Fahrzeuge", "Lua"},
+    tabs = {"Sitzung", "Inventar", "Geld", "Fahrzeuge", "Lua", "Wirtschaft"},
     presets = {"100", "1000", "10000"},
     goods = {}, cars = {},
 }
