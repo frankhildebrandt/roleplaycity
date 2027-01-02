@@ -9,12 +9,12 @@ local shadow = M.iron+0x1c2021
 
 -- The fire brigade couples its hoses to these two inlets.
 function Fittings.siamese(k,x,z,seed)
-    local metal = seed%3==0 and brass or red
+    local metal,sides = seed%3==0 and brass or red,k.detail==0 and 6 or 4
     k:panel(x,0.95,z+0.005,0.44,0.3,brass)
-    k:tube(x,0.95,z-0.05,x,0.93,z+0.14,0.1,0.1,8,metal)
+    k:tube(x,0.95,z-0.05,x,0.93,z+0.14,0.1,0.1,sides,metal)
     for s=-1,1,2 do
-        k:tube(x+s*0.04,0.93,z+0.1,x+s*0.17,0.9,z+0.26,0.075,0.075,7,metal)
-        if k.detail==0 then k:tube(x+s*0.16,0.9,z+0.25,x+s*0.19,0.895,z+0.29,0.09,0.09,7,brass) end
+        k:tube(x+s*0.04,0.93,z+0.1,x+s*0.17,0.9,z+0.26,0.075,0.075,sides,metal)
+        if k.detail==0 then k:tube(x+s*0.16,0.9,z+0.25,x+s*0.19,0.895,z+0.29,0.09,0.09,sides,brass) end
     end
 end
 

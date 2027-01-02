@@ -14,7 +14,7 @@ local trades = {
     luxury = {"tall","tall","window","window","hall","window"},
     finance = {"tall","tall","tall","window","louvre","hall"},
 }
--- Along the side street stand the back rooms: more closed bays, no entrance.
+-- Along the side street stand the back rooms: more closed bays, and no door but the service door.
 local backs = {
     tenement = {"window","window","bricked","glassblock","curtain"},
     estate = {"window","window","window","bricked","louvre"},
@@ -136,7 +136,8 @@ function Plan.of(b)
     local plain = b.shop or b.store or decorated[b.address]
     if walls and not plain and roll(9)<4 then plan.paint = walls[roll(#walls)+1] end
     if walls and not plain and roll(9)<4 then
-        plan.dado = {color=(plan.paint or walls[1])-(plan.paint or walls[1])%0x1000000+Paints.dado[roll(#Paints.dado)+1],top=1.02+roll(5)*0.11}
+        local material = walls[1]-walls[1]%0x1000000
+        plan.dado = {color=material+Paints.dado[roll(#Paints.dado)+1],top=1.02+roll(5)*0.11}
     end
     local gap,span,count,loading = Plan.rhythm(b)
     plan.gap,plan.count,plan.pitch,plan.loading = gap,count,count>0 and span/count or 0,loading

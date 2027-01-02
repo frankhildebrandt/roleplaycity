@@ -7,9 +7,11 @@ local iron,bronze,steel = M.iron+0x34393a,M.iron+0x7d6742,M.iron+0x6b6f6d
 local stone,block,joint = M.exterior(M.concrete)+0x877b6b,M.lacquer+0x8fa39b,M.concrete+0x6f7570
 local shadow = M.iron+0x1c2021
 
--- Lintel and sill survive whatever has been built into the opening.
+-- Lintel and sill survive whatever has been built into the opening. From further away the sill goes, as it does below
+-- the windows next to it.
 local function opening(k,x,z,w,trim)
     if k.detail>1 then return end
+    if k.detail==1 then return k:panel(x,2.98,z+0.08,w+0.28,0.2,trim) end
     k:box(x,2.98,z-0.02,w+0.28,0.2,0.2,trim)
     k:box(x,0.83,z,w+0.24,0.15,0.34,trim)
 end

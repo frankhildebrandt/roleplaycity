@@ -11,8 +11,10 @@ local function openings(plan)
     local list = {}
     for _,u in ipairs(plan.units) do
         local model = recesses[u.kind]
-        local left,right = (model and model.recess or function() end)(u)
-        if left then list[#list+1] = {left,right,model.head} end
+        if model then
+            local left,right = model.recess(u)
+            if left then list[#list+1] = {left,right,model.head} end
+        end
     end
     table.sort(list,function(a,b) return a[1]<b[1] end)
     return list
