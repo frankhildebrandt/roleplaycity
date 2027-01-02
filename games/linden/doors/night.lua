@@ -19,7 +19,7 @@ shop("lindwurm", "Lindwurm-Apotheke", corner, {x = house.x + 3, z = house.z + 3}
 
 local drugs = targets.tansy.origin
 shop("tansy", "Tansy Drugs", drugs, {x = drugs.x, z = drugs.z - 4}, {{x = drugs.x, z = drugs.z}},
-    {x = drugs.x - 6.9, z = drugs.z + 0.08, nx = 0, nz = 1, yaw = 0, style = "plum",
+    {x = drugs.x - 6.85, z = drugs.z + 0.08, nx = 0, nz = 1, yaw = 0, style = "plum",
      label = "Nachtklappe links im Schaufenster", hint = "Nachtklappe links im Schaufenster"})
 
 function Night.is(stamp)

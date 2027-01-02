@@ -18,7 +18,7 @@ function Drugstore.fit(b)
     b:solid(5,1.3,-10.32,4.7,2.6,0.4)
     for s=-1,1,2 do b:solid(s*4.4,0.2,-0.62,3.6,0.4,0.7) end
     for i=0,3 do b:prop("kneipe_barhocker",-3.95,-3.55-i*1.22,-90) end
-    b:prop("kasse",4,-8.34,0,1.075)
+    b:prop("klint_kasse",4,-8.34,0,1.075)
     b:prop("mode_salon_kartenleser",4.48,-8.12,-8,1.075)
     b:prop("baudi_markt_siebtraeger",-7.08,-7.3,90,0.98)
     b:prop("friseur_wartebank",7,-6.72,-90)
