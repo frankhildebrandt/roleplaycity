@@ -1,4 +1,5 @@
 local Frame = require("games.linden.scenery.city.frame")
+local Far = require("games.linden.klint.quarters.far")
 local fronts = {}
 for _,name in ipairs({"china","italy","ireland","mexico","east","moscow"}) do
     for address,draw in pairs(require("games.linden.klint.quarters."..name)) do
@@ -19,8 +20,10 @@ local function decorate(g,cell,detail,houses)
     end
 end
 
+-- From the third stage on only what shapes the front from afar remains, the map shows none of it.
 return function(g,cell,detail)
-    if detail>1 then return end
+    if detail>2 then return end
+    if detail==2 then g,detail = Far.new(g),1 end
     decorate(g,cell,detail,cell.houses)
     decorate(g,cell,detail,cell.oldtown)
 end
