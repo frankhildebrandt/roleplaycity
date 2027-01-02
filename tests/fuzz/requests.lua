@@ -36,6 +36,10 @@ local services = {
     jobs people {word}|jobs find {word}|jobs log {small} {number}|jobs set {word} {small} {small}|jobs rank {small} {word}
     jobs doors {small}|jobs cars {small}|jobs pool|jobs take {small}|jobs back|jobs bay {small}|cars fetch  {word}|cars park  {word}
     cars lend {number} {word}|cars recall {number} {word}]],
+    [[direct view|direct run weather storm {small} {small}|direct run clock {small} {small} {small}|direct run notice near 50 {small} {word}	{word}
+    direct run notice all 0 {small} {word}	{word}|direct run role 30 {look} {word}|direct stop role|direct stop weather|direct stop clock
+    direct stop notice {small}|direct scene {word}|direct keep {small} clock {small} {small} {small}|direct cut {small} {small}
+    direct keep {small} role 30 {look} {word}|direct play {small} {small}|direct remove {small}]],
 }
 
 -- One list for each area, so that a long one does not crowd out the others.
@@ -64,6 +68,7 @@ local values = {
     good = function() return pick({"water", "bread", "apple", "bandage", "pistol", "knife", "pack", "haze", "beer", "defi", "crowbar", "locker"}) end,
     word = function() return pick({"ben", "Anker", "ä", "%", "x y", "XX 1", "0", "-", ("z"):rep(70)}) end,
     place = function() return pick(places) end,
+    look = function(crowd) return pick(crowd).state.look end,
     id = function(crowd) return tostring(random(4) > 1 and random(#crowd) or random(200)) end,
     number = function(crowd) return pick(crowd).number or "100000" end,
     rev = function(_, player) return tostring(player.economy.revision) end,

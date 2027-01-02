@@ -14,8 +14,9 @@ Die [systemd-Unit des Gateways](../deploy/systemd/roleplaycity-gate.service) lie
 | Entwicklung | `RPC_DISCORD_DEVELOPMENT_ROLE` | `development` |
 | Serverleitung | `RPC_DISCORD_LEADERSHIP_ROLE` | `leadership` |
 | Whitelist | `RPC_DISCORD_WHITELIST_ROLE` | `whitelist` |
+| Spielleitung | `RPC_DISCORD_GAMEMASTER_ROLE` | `gamemaster` |
 
-Die Whitelist ist keine Teamrolle. Sie erlaubt einer Figur, den [Flughafen zu verlassen](#whitelist-und-einreise).
+Die Whitelist ist keine Teamrolle. Sie erlaubt einer Figur, den [Flughafen zu verlassen](#whitelist-und-einreise). Die Spielleitung schaltet nur die [Werkzeuge für die Spielleitung](spielleitung.md) frei. Sie vergibt keine Whitelist und öffnet das Adminmenü nicht.
 
 Geänderte IDs gelten ab dem nächsten Start des [Gateways](../cmd/gateway/main.go). Jede gesetzte ID muss eine positive Dezimalzahl im Bereich von `uint64` ohne führende Nullen sein. Ungültige oder doppelte IDs verhindern den Start. Auch die IDs von App, Gemeinschaft (`@everyone`) und Reset-Rolle sind für diese Zuordnungen ausgeschlossen. Anzeigenamen und Rollenhierarchie haben keinen Einfluss.
 

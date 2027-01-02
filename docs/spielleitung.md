@@ -1,0 +1,73 @@
+# Werkzeuge für die Spielleitung
+
+Mit dem Menü **Spielleitung** schickst du Durchsagen, stellst Wetter und Uhrzeit, spielst vorübergehend eine zweite Figur und bereitest Szenen vor. Es öffnet sich mit **F5**. Wer auch das [Adminmenü](admin.md) hat, nimmt **Umschalt + F5**. Freigeschaltet wird es mit der eigenen Discord-Rolle [Spielleitung](teamrechte.md#zuordnung-im-gateway). Sie gibt keinen Zugriff auf Geld, Gegenstände oder das Adminmenü, und die Serverleitung bekommt das Menü nicht automatisch.
+
+| Reiter | Wirkung |
+| --- | --- |
+| Läuft | Alles, was gerade gilt, mit Restzeit und Namen. Jede Änderung lässt sich hier sofort zurücknehmen |
+| Durchsage | Nachricht eines Absenders aus der Spielwelt an alle, eine Insel oder einen Umkreis |
+| Himmel | Wetter und Uhrzeit mit Übergang und Dauer |
+| Rolle | Eine zweite Figur mit eigenem Namen, Alter und Aussehen |
+| Szenen | Vorbereitete Schritte, die du einzeln auslöst |
+| Protokoll | Die letzten 60 Einträge mit Zeit und Name |
+
+## Durchsagen
+
+Eine Durchsage kommt als Mitteilung auf das Telefon. Ein Druck darauf zeigt den ganzen Text. Sie gilt zwischen einer Minute und vier Stunden. Wer erst später beitritt oder in das Gebiet kommt, bekommt sie in dieser Zeit ebenfalls, aber jede Person nur einmal. Nach dem Ablauf oder der Rücknahme verschwindet sie von allen Telefonen. Höchstens fünf gelten gleichzeitig.
+
+Die Mitte eines Umkreises ist die Stelle, an der du beim Auslösen stehst. Das gilt auch für vorbereitete Schritte.
+
+## Wetter und Uhrzeit
+
+Wetter und Uhrzeit sind zwei getrennte Änderungen. Der Übergang dauert bis zu zehn Minuten. Danach gilt deine Wahl so lange wie eingestellt und geht ebenso sanft in die normale Folge zurück. Eine neue Wahl ersetzt die vorige.
+
+Die Uhr springt nicht. Sie läuft auf dem kürzeren Weg zur gewählten Stunde, auch rückwärts, und behält danach ihr normales Tempo. Bei kurzen Übergängen läuft sie im Mittel höchstens 15 Spielminuten pro Sekunde. Zwölf Stunden dauern deshalb mindestens 48 Sekunden. Alle sehen denselben Himmel, auch wer später beitritt. Ein eingestelltes Wetter gilt auf allen Inseln, und die ziehenden Schauer lösen sich so lange auf.
+
+## Gastrolle
+
+Eine Gastrolle hat einen eigenen Namen, ein eigenes Aussehen und eine eigene Telefonnummer. Die Nummer gehört zum Namen der Rolle. Dieselbe Rolle ist also auch am nächsten Abend unter derselben Nummer erreichbar. Sie beginnt dort, wo du stehst. Mit **K** änderst du überall Körper, Gesicht, Haare und Kleidung ohne Kauf. Mit **In Szene merken** hebst du Name, Alter und Aussehen für später auf.
+
+Der Server speichert deine eigene Figur, bevor die Rolle beginnt. Sie verlässt die Welt wie beim Abmelden und kommt aus genau diesem Stand zurück. Position, Besitz, Kontakte, Dienst, Leitstelle und Funkstatus bleiben gleich. Endet die Verbindung, stürzt der Server ab oder verlierst du die Discord-Rolle, bist du danach ebenfalls wieder du selbst.
+
+Der Gast besitzt nichts:
+
+- Er kann kein Geld und keine Gegenstände annehmen, weitergeben, kaufen oder aufheben.
+- Er bekommt keine Schlüssel, keinen Job, kein Gehalt, keine Tattoos und keine anderen Teamrechte. Hunger und Durst ruhen.
+- Seine Kontakte und Kurznachrichten siehst du nur während der Rolle. Gespeicherte Kontakte sind beim nächsten Mal wieder da.
+
+Vor dem Start muss deine Figur frei stehen. Der Server lehnt ab, wenn sie verletzt ist, sitzt, fährt, etwas trägt, Handschellen hat oder noch einen Miet-, Dienst- oder Adminwagen nutzt. Ein fremdes Stadtauto, das du gerade benutzt hast, gibst du wie beim Abmelden frei. Ist bei der Rückkehr kein Platz für deine Figur, geh ein paar Schritte weiter und beende die Rolle noch einmal.
+
+## Szenen vorbereiten
+
+Lege unter **Szenen** eine Szene an und wähle sie aus. In den anderen Reitern hängt **In Szene merken** den eingestellten Schritt an, ohne ihn auszulösen. Im Spiel löst du jeden Schritt einzeln aus. Eine Szene hat höchstens zehn Schritte, es gibt Platz für 40 Szenen. Alle mit der Rolle Spielleitung sehen und ändern dieselben Szenen.
+
+## Ende und Protokoll
+
+Jede Änderung endet mit ihrer Dauer oder unter **Läuft**. Nur die Gastrolle hat keine feste Dauer. Sie endet durch dich, mit der Verbindung oder mit dem Entzug der Discord-Rolle. Nach einem Neustart des Servers gelten wieder normales Wetter, normale Uhrzeit und keine Durchsage. Szenen und Protokoll bleiben erhalten.
+
+Jede Nutzung steht mit Zeit, Name der eigenen Figur und Konto in der Tabelle `gamemaster_log` der [Datenbank](betrieb.md#datenbank). Dort bleiben die neuesten 10.000 Einträge. Das gilt auch für alles, was du in einer Gastrolle auslöst. Ohne Datenbank gelten Szenen und Protokoll bis zum Neustart.
+
+## Aufbau
+
+Der Server entscheidet, der Client zeigt an. Jede Anfrage prüft zuerst das Recht [`directScene`](../engine/permissions.lua). Ohne dieses Recht kommt keine Antwort.
+
+| Datei | Aufgabe |
+| --- | --- |
+| [`orders.lua`](../games/linden/gamemaster/orders.lua) | Ein Auftrag als Textzeile. Menü, Server und Szenen nutzen dieselbe Zeile |
+| [`service.lua`](../games/linden/gamemaster/service.lua) | Anfragen, Rechte, Protokoll und Ablauf |
+| [`guest.lua`](../games/linden/gamemaster/guest.lua) | Wechsel in die Gastrolle und zurück |
+| [`announcements.lua`](../games/linden/gamemaster/announcements.lua), [`sky.lua`](../games/linden/gamemaster/sky.lua) | Gültige Durchsagen, Wetter und Uhrzeit |
+| [`scenes.lua`](../games/linden/gamemaster/scenes.lua), [`journal.lua`](../games/linden/gamemaster/journal.lua) | Szenen und Protokoll mit Datenbank |
+| [`menu.lua`](../games/linden/gamemaster/menu.lua), [`inbox.lua`](../games/linden/gamemaster/inbox.lua) | Menü und Zustand auf dem Client |
+
+Ein Gast trägt in `player.guest` die Angaben zur eigenen Figur und in `player.account` das Konto. [`Sessions:save`](../engine/profile_sessions.lua) speichert einen Gast nie. Dadurch scheitert auch jede Buchung, die ein Profil braucht. Neue Funktionen, die Besitz außerhalb des Profils ablegen, müssen `player.guest` selbst ablehnen.
+
+## Lokal prüfen
+
+```sh
+ctest --test-dir build -R '^(server-gamemaster|server-admissions|server-database|gamemaster.ui|environment|permissions)$' --output-on-failure
+./build/roleplaycity-server test gamemaster role
+./build/roleplaycity check3d gamemaster
+```
+
+Mit `RPC_TEST_DATABASE` prüft `server-database` auch den Neustart mit PostgreSQL. Der Grafiktest speichert die Ansichten in `build/gamemaster-*.png` für 1280 × 800 und 560 × 420.

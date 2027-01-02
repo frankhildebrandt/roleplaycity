@@ -120,6 +120,14 @@ function Client:action(action)
     end
 end
 
+-- Another phone means another figure. Whatever is open belongs to the one before.
+function Client:follow(inbox)
+    if self.inbox == inbox then return end
+    self.inbox = inbox
+    if self.hud.reset then self.hud:reset() end
+    if self.gestures then self.gestures:close() end
+end
+
 function Client:poll(dt)
     local session, still = self.session, self.scene and self.scene.still
     session:poll(function(id, gain, packet, line, sequence)
@@ -164,6 +172,7 @@ function Client:poll(dt)
     if session.inbox and session.inbox.ink then
         for id, actor in pairs(self.actors.visible) do actor.ink = session.inbox.ink[id] end
     end
+    self:follow(session.inbox)
     if self.editor then self.editor:sync(session) end
     if self.editor and self.editor.active and self.editor.form then
         if self.settings and self.settings.active then self.settings:cancel() self.settings:apply(self) end

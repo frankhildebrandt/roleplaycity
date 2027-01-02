@@ -96,6 +96,7 @@ assert(roles().leadership and not roles().team and not roles().support)
 require("tests.photo_admissions")(server, member, await)
 require("tests.klint_admissions")(server, member, name, path, write, await)
 require("tests.admin.admissions")(server, member, name, path, write, await)
+require("tests.gamemaster.admissions")(server, member, name, path, write, await, connect)
 require("tests.packages.admissions")(server, member, name, path, write, await, connect)
 os.remove(liveFile)
 

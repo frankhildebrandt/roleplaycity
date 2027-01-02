@@ -5,6 +5,9 @@ local Terms = require("games.linden.editor.terms")
 local Consent = require("games.linden.character.consent")
 local Account = {}
 
+-- Each of these brings the figure the player goes on with.
+local finished = {saved = true, reset = true, guest = true, returned = true}
+
 local reasons = {
     busy = "Bitte kurz warten und erneut speichern.",
     invalid = "Bitte Name und Alter prüfen.",
@@ -63,7 +66,7 @@ function Account.sync(editor, session, me)
         elseif profile.status == "agreed" then
             editor:finish()
             if not profile.created then Account.begin(editor, false) end
-        elseif profile.status == "saved" or profile.status == "reset" then
+        elseif finished[profile.status] then
             editor:finish()
         elseif profile.status == "permission" then
             if not profile.reset and (editor.mode == "reset" or editor.form and editor.form.confirm) then

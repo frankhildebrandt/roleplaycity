@@ -15,7 +15,7 @@ function Service.new(exchange, database)
     local sim, send = exchange.sim, exchange.send
     return setmetatable({
         exchange = exchange, sim = sim, send = send, sky = Sky.new(sim), announcements = Announcements.new(sim, send),
-        scenes = Scenes.new(database), journal = Journal.new(database),
+        scenes = Scenes.new(database), journal = Journal:new(database),
     }, Service)
 end
 
@@ -59,7 +59,7 @@ local function broadcast(self, message)
 end
 
 local function note(self, player, deed)
-    self.journal:add(player, deed)
+    self.journal:note(player, deed)
     broadcast(self, running)
     broadcast(self, log(self))
 end
@@ -202,7 +202,7 @@ end
 function Service:leave(player)
     if not player.guest then return end
     Guest.unbind(self.exchange, player)
-    self.journal:add(player, "Gastrolle beendet: " .. player.characterName)
+    self.journal:note(player, "Gastrolle beendet: " .. player.characterName)
 end
 
 function Service:update()

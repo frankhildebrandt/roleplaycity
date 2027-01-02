@@ -63,7 +63,7 @@ end
 function Simulation:expel(id, name)
     local player = self.players[id]
     if not player then
-        for _, other in pairs(self.players) do if other.name == name then return end end
+        for _, other in pairs(self.players) do if (other.account or other.name) == name then return end end
         return self.profiles and name and self.profiles:release(name)
     end
     player.discarded = true

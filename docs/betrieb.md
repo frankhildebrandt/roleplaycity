@@ -28,6 +28,14 @@ Die lokalen Spieldateien liegen unter `~/Library/Application Support/RoleplayCit
 
 Das [Adminmenü für die eigene Figur](admin.md) verwendet die [Teamrolle Serverleitung](teamrechte.md). Ohne `RPC_DISCORD_LEADERSHIP_ROLE` im Gateway bleibt das Menü für alle gesperrt.
 
+Die [Werkzeuge für die Spielleitung](spielleitung.md) brauchen eine eigene Rolle:
+
+1. In Discord die Rolle **Spielleitung** ohne Serverrechte anlegen und den Personen geben, die Szenen leiten. Die Serverleitung erbt sie nicht.
+2. Die ID der Rolle als `RPC_DISCORD_GAMEMASTER_ROLE=…` in `/etc/roleplaycity/discord.env` eintragen.
+3. Das Gateway mit `systemctl restart roleplaycity-gate.service` neu starten. Dabei werden alle Verbindungen getrennt.
+
+Fehlt die Variable, bleibt das Menü für alle gesperrt. Eine ungültige oder schon für eine andere Rolle verwendete ID verhindert den Start des Gateways. Den Eintrag zurücknehmen und neu starten stellt den alten Stand her. Ein Entzug der Rolle wirkt im Spiel nach der nächsten Mitgliedsprüfung und beendet eine laufende Gastrolle.
+
 **Zum Verlassen von Ironhook Field** braucht eine Figur die Discord-Rolle aus `RPC_DISCORD_WHITELIST_ROLE`. Ohne diese Variable bleiben neue und zurückgesetzte Figuren im Terminal. Vor der ersten Aktivierung die [Schritte zur Einführung](teamrechte.md#whitelist-einführen) beachten. Bestehende Figuren behalten ihren gespeicherten Standort. Wird die Rolle entzogen, wacht die Figur in einer Flughafenzelle auf.
 
 Die [systemd-Unit für den Spielserver](../deploy/systemd/roleplaycity-game.service) verwendet `StateDirectory=roleplaycity-game` mit Modus 0700 und `RPC_PROFILES=/var/lib/roleplaycity-game`. Dieses Verzeichnis überlebt die Freigabe und den Rollback eines Builds. Das Gateway benötigt keinen Lesezugriff auf Profile. Vor dem Umzug sowohl den Bestand als auch den separaten Identitätsschlüssel erhalten. Geht der Schlüssel verloren, lässt sich die Discord-ID nicht mehr derselben Figur zuordnen.
@@ -44,7 +52,7 @@ Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzei
 
 ### Datenbank
 
-Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars` und ihre verliehenen Schlüssel in `car_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
+Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars` und ihre verliehenen Schlüssel in `car_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat, und in den Tabellen mit `gamemaster` am Anfang die Szenen und das Protokoll der [Spielleitung](spielleitung.md). Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
 
 ```sh
 sudo apt install postgresql
@@ -97,6 +105,13 @@ Ohne das Spiel lässt es sich so auslesen, die neuesten 50 Einträge zuerst:
 
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT at, name, account, role, car, plate, action, before, after FROM car_log ORDER BY id DESC LIMIT 50"
+```
+
+Auch das Protokoll der [Spielleitung](spielleitung.md#ende-und-protokoll) bleibt bei einem Neuanfang stehen. Bei einer Kontolöschung den Namen ersetzen, die neuesten 50 Einträge zeigt der zweite Befehl:
+
+```sh
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE gamemaster_log SET name = 'Gelöscht', account = 'Gelöscht' WHERE account = 'PSEUDONYM'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT at, name, account, deed FROM gamemaster_log ORDER BY id DESC LIMIT 50"
 ```
 
 Im Protokoll, als Verfasser und in freien Texten kann der Rollenspielname weiter vorkommen. Verlangt jemand die vollständige Löschung, auch danach suchen:

@@ -1,38 +1,19 @@
--- Every use of the tools with name and time. Nothing ever removes an entry, the menu shows the latest ones.
+-- Every use of the tools with name and time. Somebody who plays a guest role is listed with the own figure.
 local Wire = require("games.linden.records.wire")
-local Journal = {most = 60}
-Journal.__index = Journal
+local Journal = require("games.linden.records.chronicle").extend({
+    table = "gamemaster_log", most = 10000, size = 60, numbers = {}, columns = {"name", "account", "deed"},
+})
 
-function Journal.new(database)
-    local self = setmetatable({database = database, list = {}, serial = 0}, Journal)
-    for _, row in ipairs(database and database:read([[SELECT id, extract(epoch FROM at), name, deed FROM (SELECT * FROM
-        gamemaster_log ORDER BY id DESC LIMIT ]] .. Journal.most .. ") AS latest ORDER BY id") or {}) do
-        self.serial = tonumber(row[1])
-        self.list[#self.list + 1] = {at = tonumber(row[2]), name = row[3], deed = row[4]}
-    end
-    return self
-end
-
--- Somebody who plays a guest role is listed with the own name.
-function Journal:add(player, deed)
+function Journal:note(player, deed)
     local own = player.guest or player
-    local entry = {at = clock.unix(), name = own.characterName or own.name, deed = deed}
-    self.serial = self.serial + 1
-    self.list[#self.list + 1] = entry
-    if #self.list > Journal.most then table.remove(self.list, 1) end
-    if self.database then
-        self.database:write([[INSERT INTO gamemaster_log (id, at, account, name, deed)
-            VALUES ($1, to_timestamp($2), $3, $4, $5) ON CONFLICT DO NOTHING]],
-            self.serial, ("%.0f"):format(entry.at), own.name, entry.name, deed)
-    end
+    self:add({name = own.characterName or own.name, account = own.name, deed = deed})
 end
 
--- The latest entry comes first.
+-- The latest entries for the menu, without the accounts.
 function Journal:rows()
     local rows = {}
-    for i = #self.list, 1, -1 do
-        local entry = self.list[i]
-        rows[#rows + 1] = Wire.row(("%.0f"):format(entry.at), entry.name, entry.deed)
+    for i, item in ipairs((self:page(math.huge))) do
+        rows[i] = Wire.row(("%.0f"):format(item.at), item.name, item.deed)
     end
     return rows
 end
