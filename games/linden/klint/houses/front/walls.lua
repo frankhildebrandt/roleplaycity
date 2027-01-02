@@ -41,6 +41,13 @@ function Walls.street(face,b)
     face.bottom = top
 end
 
+-- The band runs on around both corners, the paint of the wall only towards a street.
+function Walls.side(face,b,street)
+    local plan = Plan.of(b)
+    face.color = street and plan.paint or face.color
+    if plan.dado and face.kit.detail<3 then face:fill(plan.dado.top,plan.dado.color) end
+end
+
 -- The stone base stands 4 cm proud of the wall and breaks off at every recess.
 function Walls.base(k,b,plan)
     local holes = k.detail<2 and openings(plan) or {}

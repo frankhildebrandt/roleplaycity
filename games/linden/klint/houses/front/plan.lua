@@ -1,4 +1,5 @@
 local Paints = require("games.linden.klint.houses.front.paints")
+local Masonry = require("games.linden.klint.houses.masonry")
 local dice = require("games.linden.klint.houses.front.dice")
 local decorated = require("games.linden.klint.quarters.fronts")
 local Plan = {}
@@ -98,9 +99,11 @@ local function row(roll,b,s,gap,pitch,count,seen)
 end
 
 -- Closed bays along the side street, by their number in houses/ends.lua. The second one keeps its steel door there.
+-- Houses with a shop or a decoration of their own keep all their windows.
 local function flank(roll,b,units)
     local art = b.style=="loft" and (b.seed+b.flank)%3~=0
-    if art or b.shop or b.store or decorated[b.address] then return end
+    if art or b.store then return end
+    if b.shop or decorated[b.address] then return {} end
     local bays,last,list,seen = {},nil,backs[b.style],{}
     for i=1,math.floor(b.d/3.2) do
         local kind = (Plan.grand(b) or i~=2) and pick(roll,list,last,seen) or "window"
@@ -129,16 +132,20 @@ function Plan.covers(plan,b)
     return false
 end
 
+-- The plaster of the housing blocks never stays bare at knee height.
+local function dado(roll,b)
+    if roll(9)>3 and b.style~="estate" then return end
+    local base = Masonry.scheme(b).base
+    return {color=base-base%0x1000000+Paints.dado[roll(#Paints.dado)+1],top=1.02+roll(5)*0.11}
+end
+
 -- Every distance draws the same plan. The paint alone reaches the horizon.
 function Plan.of(b)
     local roll = dice(b.seed)
     local plan,walls = {},Paints.walls[b.style]
     local plain = b.shop or b.store or decorated[b.address]
     if walls and not plain and roll(9)<4 then plan.paint = walls[roll(#walls)+1] end
-    if walls and not plain and roll(9)<4 then
-        local material = walls[1]-walls[1]%0x1000000
-        plan.dado = {color=material+Paints.dado[roll(#Paints.dado)+1],top=1.02+roll(5)*0.11}
-    end
+    plan.dado = walls and not b.shop and not b.store and dado(roll,b)
     local gap,span,count,loading = Plan.rhythm(b)
     plan.gap,plan.count,plan.pitch,plan.loading = gap,count,count>0 and span/count or 0,loading
     plan.units = {}
