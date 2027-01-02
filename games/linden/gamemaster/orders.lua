@@ -83,12 +83,19 @@ function Orders.place(order)
     return order.place == "near" and ("Umkreis %d m"):format(order.radius) or places[order.place]
 end
 
+-- How long a change takes.
+function Orders.fade(seconds)
+    return seconds == 0 and "Sofort" or seconds < 60 and seconds .. " s" or ("%g min"):format(seconds / 60)
+end
+
+local function course(order)
+    return Orders.fade(order.fade) .. (order.fade > 0 and " Übergang" or "") .. " · " .. order.minutes .. " min"
+end
+
 local titles = {
     notice = function(o) return "Durchsage · " .. o.sender, ("%s · %d min: %s"):format(Orders.place(o), o.minutes, o.text) end,
-    weather = function(o) return "Wetter · " .. skies[o.sky], ("%d s Übergang · %d min"):format(o.fade, o.minutes) end,
-    clock = function(o)
-        return "Uhrzeit · " .. Orders.time(o.time), ("%d s Übergang · %d min"):format(o.fade, o.minutes)
-    end,
+    weather = function(o) return "Wetter · " .. skies[o.sky], course(o) end,
+    clock = function(o) return "Uhrzeit · " .. Orders.time(o.time), course(o) end,
     role = function(o) return "Gastrolle · " .. o.name, o.age .. " Jahre" end,
 }
 

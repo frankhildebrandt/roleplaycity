@@ -1,4 +1,5 @@
 local Protocol = require("engine.protocol")
+local Status = require("games.linden.pause.status")
 
 -- State for the HUD and device UI.
 return function(client)
@@ -11,7 +12,8 @@ return function(client)
     local admin = session.inbox and session.inbox.admin
     me.keys = session.inbox and session.inbox.cars.keys
     return {
-        me = me, inbox = session.inbox, packages = session.packages, world = client.world, players = session.players,
+        me = me, name = Status.name(client), inbox = session.inbox, packages = session.packages,
+        world = client.world, players = session.players,
         online = session.count, traffic = session.traffic,
         stamp = client.world.environment and client.world.environment.stamp,
         profileError = editor and editor.failure,

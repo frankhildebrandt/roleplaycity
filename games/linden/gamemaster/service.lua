@@ -45,7 +45,7 @@ local function running(self, player)
             rows[#rows + 1] = row(other == player and "role" or "-", 0, author(other), Guest.order(other))
         end
     end
-    return table.concat(rows, "\n")
+    return table.concat(Wire.fit(rows), "\n")
 end
 
 local function log(self)
@@ -156,11 +156,17 @@ local function scenic(act)
     end
 end
 
+-- A step of a later version has no meaning here, but it can still be removed.
+local function title(line)
+    local order = Orders.read(line)
+    return order and (Orders.describe(order)) or "Unbekannter Schritt"
+end
+
 verbs.keep = scenic(function(self, player, scene, line)
     local reason = self.scenes:add(scene, line)
     if reason then return reason end
     share(self, scene)
-    note(self, player, ("Szene %s ergänzt: %s"):format(scene.name, (Orders.describe(Orders.read(line)))))
+    note(self, player, ("Szene %s ergänzt: %s"):format(scene.name, title(line)))
     return "kept"
 end)
 
@@ -169,7 +175,7 @@ verbs.cut = scenic(function(self, player, scene, step)
     if not line then return "gone" end
     self.scenes:cut(scene, tonumber(step))
     share(self, scene)
-    note(self, player, ("Szene %s gekürzt: %s"):format(scene.name, (Orders.describe(Orders.read(line)))))
+    note(self, player, ("Szene %s gekürzt: %s"):format(scene.name, title(line)))
     return "removed"
 end)
 

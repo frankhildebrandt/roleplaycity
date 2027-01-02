@@ -22,6 +22,28 @@ local function verify(tiles, live)
     return view
 end
 
+-- Somebody else on the same slot arrives with an avatar of their own, and the previous one is let go exactly once.
+local function succession(scene)
+    local released = {}
+    scene.style.avatar.new = function()
+        return {animate = function(self, actor) self.hidden = actor.undressed end,
+                release = function(self) released[#released + 1] = self end}
+    end
+    local function show(name, undressed)
+        scene:update({x = 477, z = 0}, {[2] = name and {id = 2, name = name, x = 480, z = 0, undressed = undressed}}, 0)
+        return scene.avatars[2], scene.arrivals[2]
+    end
+    local mira = show("Mira")
+    assert(show("Mira") == mira and #released == 0)
+    local nobody, guest = show("Gast", true)
+    assert(not nobody and guest ~= mira and released[1] == mira)
+    assert(show("Gast") == guest and not scene.arrivals[2] and #released == 1)
+    show("Jo", true)
+    local back = show("Mira")
+    assert(back ~= mira and back.name == "Mira" and #released == 3)
+    assert(not show() and released[4] == back and not next(scene.arrivals))
+end
+
 -- Only a normal frame with the previous footprint in reach can stream after submission.
 return function(mesh, live)
     local function generate(cell)
@@ -46,6 +68,7 @@ return function(mesh, live)
     assert(not visit(480, false, true) and tiles.x == 480 and #tiles.queue == 0)
     verify(tiles, live)
     assert(not visit(477, false, false) and tiles.x == 477)
+    succession(scene)
     tiles:release()
     assert(tiles.batch == nil)
 end

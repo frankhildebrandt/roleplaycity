@@ -8,7 +8,8 @@ local colors = {0x24776a, 0xb95b3a, 0x6e5f87, 0x226089, 0x73524b}
 function People.face(ui, person, x, y, radius)
     local color = colors[tonumber(person.number or "0") % #colors + 1]
     overlay.circle(x, y, radius, color)
-    ui:text(person.name:sub(1,1):upper(), x, y, radius * 1.14, 0xffffff, radius * 1.3, "center", "bold")
+    local initial = person.name:match("^[^\128-\191]?[\128-\191]*"):upper()
+    ui:text(initial, x, y, radius * 1.14, 0xffffff, radius * 1.3, "center", "bold")
 end
 
 local function candidates(view)
@@ -43,7 +44,7 @@ local function personal(ui, view, x, top, w)
         ui:button("decline " .. ask.number, "Ablehnen", x+12, top+65, half, 37, ui.theme.quiet, ui.theme.ink)
         ui:button("agree " .. ask.number, "Annehmen", x+w-half-12, top+65, half, 37)
     else
-        local me = {name = view.me.name, number = inbox.number}
+        local me = {name = view.name, number = inbox.number}
         People.face(ui, me, x+37, top+32, 21)
         ui:text(me.name, x+70, top+22, 19, ui.theme.ink, w-85, nil, "bold")
         ui:text("Meine Nummer   " .. (me.number or "-"), x+70, top+43, 16, ui.theme.soft, w-85)

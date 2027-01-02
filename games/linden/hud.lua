@@ -41,11 +41,12 @@ local function leave(self)
     if screen and screen.leave then screen.leave(self) end
 end
 
+-- A timer and the drafts of a game master outlast a new connection and a change of the figure.
 function Hud:reset()
     self.metrics = nil
     self.last, self.lastCall, self.meeting, self.audio = nil, nil, nil, nil
     self:dismiss(true)
-    self.sheets = {clock = self.sheets.clock}
+    self.sheets = {clock = self.sheets.clock, gamemaster = self.sheets.gamemaster}
 end
 
 function Hud:dismiss(disconnected)

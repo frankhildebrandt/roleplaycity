@@ -55,6 +55,7 @@ local Apps = {
         help = {title = "Handbuch", color = 0x976748, device = "tablet", draw = Settings.help},
         contact = require("games.linden.devices.contact"),
         notices = require("games.linden.devices.notices"),
+        announcement = require("games.linden.devices.announcement"),
         near = {title = "In deiner Nähe", draw = People.draw, back = function() return "contacts" end},
         package = {title = "Vor Ort", draw = Package.draw},
         commands = {title = "Kurzbefehle", draw = Package.commands},

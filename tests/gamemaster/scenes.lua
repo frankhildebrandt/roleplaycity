@@ -25,6 +25,11 @@ assert(#s:inbox(2).direction.scenes[1].steps == 2)
 for i = 1, 8 do s:direct("keep 1 clock " .. i .. " 0 5", "kept") end
 s:direct("keep 1 clock 9 0 5", "full")
 
+-- A step this version cannot read does nothing and can be removed.
+s.tools.scenes.list[1].steps[10] = "quake 9"
+s:direct("play 1 10", "invalid")
+s:direct("cut 1 10", "removed")
+
 -- Every use is in the log with its name, the latest first.
 local log = s:inbox(1).direction.log
 assert(log[1].name == s:player(1).characterName and log[1].deed:find("Szene Sturmnacht am Hafen", 1, true))

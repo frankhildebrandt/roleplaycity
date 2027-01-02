@@ -74,7 +74,7 @@ function Actions:press(keyName, view)
     elseif mark and contact then
         local point = contact.history[mark]
         if point and point.x then
-            local pin = {x = point.x, z = point.z, name = point.me and view.me.name or contact.name}
+            local pin = {x = point.x, z = point.z, name = point.me and view.name or contact.name}
             self:show("map", view, nil, pin)
         end
     elseif keyName:match("^offer ") then
@@ -104,6 +104,19 @@ local function shortcut(self, typing)
     if input.clicked(0) and self.frame then return self.frame:hit() end
 end
 
+-- F5 opens the tools of the server team. Whoever also is a game master reaches those tools with Shift.
+local function tools(self, view)
+    local admin, direction = view.inbox.admin, view.inbox.direction
+    if direction and (not admin or input.down(key.shift)) then
+        self.device, self.app = "gamemaster", "gamemaster"
+        self.counter = require("games.linden.gamemaster.menu").open(self, view)
+    elseif admin then
+        self.device, self.app = "admin", "admin"
+        self.admin = require("games.linden.admin.menu").new(self, view)
+    end
+    return self.device ~= nil
+end
+
 function Actions:control(view, dt)
     if not view.me or not view.inbox then return false end
     if self.device and not self.counter and not self.admin and view.me.state.cuffs and self.app ~= "map" and self.app ~= "help" then
@@ -117,11 +130,7 @@ function Actions:control(view, dt)
         if not view.inbox.admin or self.admin:control(view) then self:dismiss(true) end
         return true
     end
-    if view.inbox.admin and not self.device and window.focused() and input.pressed(key.f5) then
-        self.device, self.app = "admin", "admin"
-        self.admin = require("games.linden.admin.menu").new(self, view)
-        return true
-    end
+    if not self.device and window.focused() and input.pressed(key.f5) and tools(self, view) then return true end
     if self.preview then
         self.preview:control(view, dt)
         return true
