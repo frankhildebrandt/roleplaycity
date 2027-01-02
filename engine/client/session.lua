@@ -11,19 +11,21 @@ function Session.new(game, config)
     local host = link or net.connect(config.host, config.port)
     return setmetatable({
         host = host, link = link, traffic = Traffic.new(host), game = game, join = join, nextMove = 0,
-        inbox = game.inbox and game.inbox.new(),
+        inbox = game.inbox and game.inbox.new(), tickets = game.tickets and game.tickets.sender(),
         photos = game.admin and require("engine.photos.client").new(),
         packages = game.packages and require("engine.packages.client").new(game.packages),
         deadline = clock.now() + 6, status = "Verbinde ...", tick = -1, count = 0, players = {}, open = {},
     }, Session)
 end
 
-function Session:close(reason)
+-- The server logs the code: 1 for a player who leaves, 2 for a silent server, 3 for data nobody can read.
+function Session:close(reason, code)
     if self.packages then self.packages:disconnect() end
-    self.host:disconnect(1)
+    self.host:disconnect(1, code or 3)
     if self.link then self.link:hold() end
     self.id, self.closed, self.status = nil, true, reason
     if self.photos then self.photos:update(self, clock.now()) end
+    if self.tickets then self.tickets:update(self, clock.now()) end
 end
 
 function Session:receive(channel, data, onVoice)
@@ -68,6 +70,8 @@ function Session:receive(channel, data, onVoice)
             if sample then self.environment = sample end
         elseif self.id and self.photos and data:sub(1, 6) == "photo " then
             self.photos:receive(data:sub(7), clock.now())
+        elseif self.id and self.tickets and data:sub(1, 7) == "ticket " then
+            self.tickets:receive(data:sub(8), clock.now())
         elseif self.id and self.packages and data:sub(1, 6) == "packs " then
             self.packages:receive(data:sub(7))
         elseif self.id and self.packages and data:sub(1, 10) == "packreply " then
@@ -117,12 +121,13 @@ function Session:poll(onVoice)
     self.traffic:update(now)
     if self.inbox and self.inbox.flush then self.inbox:flush() end
     if self.photos then self.photos:update(self, now) end
+    if self.tickets then self.tickets:update(self, now) end
     if self.id and self.tick > previous then
         if previous < 0 then self.nextMove = 0 end
         self.ackDue = self.ackDue or now + 1 / 12
     end
     if self.id and self.ackDue and now >= self.ackDue then self:acknowledge() end
-    if not self.closed and now > self.deadline then self:close("Server nicht erreichbar") end
+    if not self.closed and now > self.deadline then self:close("Server nicht erreichbar", 2) end
 end
 
 -- Repeat a changed input for two more ticks before going to 15 Hz. Only small steering corrections may wait. With a

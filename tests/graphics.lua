@@ -220,6 +220,7 @@ local Client = require("engine.client")
 local Templates = require("games.linden.editor.templates")
 
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
+if arg[2] == "tickets" then return require("tests.ticket_graphics")(client, Game) end
 if arg[2] == "photos" then return require("tests.photo_graphics")(client, Game) end
 if arg[2] == "objektiv" then return require("tests.photo_lens_graphics")(client, Game) end
 if arg[2] == "pause" then return require("tests.pause_graphics")(client, Game) end

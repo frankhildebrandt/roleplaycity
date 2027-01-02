@@ -1,4 +1,5 @@
 local Protocol = require("engine.protocol")
+local Journal = require("engine.journal")
 local Server = require("engine.server")
 local Session = require("engine.client.session")
 local Traffic = require("engine.client.traffic")
@@ -31,7 +32,7 @@ return function()
             end,
         }
     end
-    local server = setmetatable({sim = sim, pending = {}, nextTick = 0, host = host(down)}, Server)
+    local server = setmetatable({sim = sim, pending = {}, nextTick = 0, host = host(down), journal = Journal.new()}, Server)
     local session = setmetatable({id = 1, host = host(up), traffic = Traffic.new({}), nextMove = 0, tick = -1, game = Game, deadline = 6}, Session)
     local function deliver(data) server:receive(1, Protocol.movement, data) end
     local function enqueue(data) inbox[#inbox + 1] = data end

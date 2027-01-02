@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/frankhildebrandt/roleplaycity/internal/journal"
 )
 
 // Start the dedicated server behind the gateway and prepare a directory in which the same binary runs test clients.
@@ -73,6 +75,13 @@ func TestNative(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer grants.Close()
+	team := &readers{}
+	team.listen(x.gate.journal)
+	reports, err := x.gate.ListenJournal(filepath.Join(local, "journal.sock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reports.Close()
 	assigned := 0
 	x.gate.assign = func(_ context.Context, member, officer string) string {
 		if member != "42" || officer != "43" {
@@ -88,7 +97,7 @@ func TestNative(t *testing.T) {
 	// and a shared runner needs up to ten more. Every step has its own limit in testdata, so this only ends a hang.
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
 	defer cancel()
-	clients := x.native(ctx, binary, root, "RPC_GRANT_SOCKET="+socket)
+	clients := x.native(ctx, binary, root, "RPC_GRANT_SOCKET="+socket, "RPC_JOURNAL_SOCKET="+filepath.Join(local, "journal.sock"))
 	if err = os.CopyFS(filepath.Dir(clients), os.DirFS("testdata")); err != nil {
 		t.Fatal(err)
 	}
@@ -111,6 +120,19 @@ func TestNative(t *testing.T) {
 	}
 	if assigned != 1 {
 		t.Errorf("expected one whitelist grant, got %d", assigned)
+	}
+	stays := map[string]string{}
+	for _, event := range team.await(t, 4) {
+		switch {
+		case event.Kind == journal.Login:
+			stays[event.Session] = event.Person.Discord
+		case event.Kind == journal.Logout && (event.Reason != "quit" || stays[event.Session] != event.Person.Discord):
+			t.Errorf("wrong logout %+v", event)
+		}
+		t.Log(event.Kind, event.Reason, event.Person.Discord, event.Person.Figure)
+	}
+	if len(stays) != 2 {
+		t.Error("expected both logins", stays)
 	}
 	x.checkCleanup()
 }

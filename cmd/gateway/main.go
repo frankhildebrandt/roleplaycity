@@ -2,6 +2,7 @@
 package main
 
 import (
+	"context"
 	"crypto/ed25519"
 	"encoding/hex"
 	"encoding/json"
@@ -9,7 +10,9 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
 	"path/filepath"
+	"syscall"
 	"time"
 
 	"github.com/frankhildebrandt/roleplaycity/internal/access"
@@ -50,6 +53,8 @@ func main() {
 		GameAddress:       "127.0.0.1:27180",
 		AdmissionsDir:     "/run/roleplaycity-sessions",
 		RoleSocket:        "/run/roleplaycity-roles.sock",
+		JournalSocket:     "/run/roleplaycity-journal.sock",
+		Version:           catalog.PublicVersion().String(),
 	})
 	if err != nil {
 		log.Fatal(err)
@@ -59,14 +64,27 @@ func main() {
 		log.Fatal(err)
 	}
 	defer grants.Close()
+	reports, err := guard.ListenJournal("/run/roleplaycity-sessions/journal.sock")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer reports.Close()
+	stop, release := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
+	defer release()
 	server := &http.Server{
 		Addr: "127.0.0.1:27780", Handler: routes(guard, catalog, gameReady),
 		ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, WriteTimeout: 120 * time.Second, MaxHeaderBytes: 16384,
 	}
 	log.Println("Serving", catalog.Revision)
-	if err = server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
-		log.Fatal(err)
-	}
+	go func() {
+		if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+			log.Fatal(err)
+		}
+	}()
+	<-stop.Done()
+	ending, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+	defer cancel()
+	guard.Farewell(ending)
 }
 
 func gameReady() bool {

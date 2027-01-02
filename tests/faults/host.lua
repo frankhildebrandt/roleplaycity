@@ -1,5 +1,7 @@
 local Faults = require("engine.faults")
+local Journal = require("engine.journal")
 local Server = require("engine.server")
+local Stays = require("engine.stays")
 -- A server for a simulation without a socket. Messages wait in a list until the next poll.
 local Host = {}
 Host.__index = Host
@@ -11,7 +13,8 @@ end
 -- Serve an existing simulation, as the real server does after opening its socket.
 function Host.serve(sim)
     local host = Host.new()
-    return setmetatable({host = host, sim = sim, pending = {}, faults = Faults.new(), nextTick = clock.now(), nextEnvironment = 0}, Server), host
+    local journal = Journal.new()
+    return setmetatable({host = host, sim = sim, journal = journal, stays = Stays.new(journal), pending = {}, faults = Faults.new(), nextTick = clock.now(), nextEnvironment = 0}, Server), host
 end
 
 function Host:push(event, id, channel, data)

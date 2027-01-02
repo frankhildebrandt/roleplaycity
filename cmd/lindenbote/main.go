@@ -24,7 +24,7 @@ type bot struct {
 
 func main() {
 	if len(os.Args) != 2 {
-		log.Fatal("Aufruf: lindenbote setup | support | feedback | posts | changelog | serve | check-pictures | whitelist | check-whitelist")
+		log.Fatal("Aufruf: lindenbote setup | support | feedback | posts | changelog | serve | check-pictures | whitelist | check-whitelist | logs | check-logs")
 	}
 	if err := run(os.Args[1]); err != nil {
 		var api *d.RESTError
@@ -79,6 +79,9 @@ func run(action string) error {
 	if action == "setup" || action == "support" {
 		return b.setup(g, action == "support")
 	}
+	if action == "logs" {
+		return b.setupLogs(g)
+	}
 	channels, err := s.GuildChannels(guild)
 	if err != nil {
 		return err
@@ -111,6 +114,8 @@ func run(action string) error {
 		return nil
 	case "check-whitelist":
 		return b.checkWhitelist()
+	case "check-logs":
+		return b.checkLogs(g)
 	case "serve":
 		return b.serve()
 	default:

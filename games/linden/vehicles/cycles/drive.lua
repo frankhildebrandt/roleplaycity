@@ -11,7 +11,7 @@ local cos, max, min, sin, tan = math.cos, math.max, math.min, math.sin, math.tan
 -- A cycle leans into its bends and falls over instead of sliding, so whatever it hits ends the ride.
 local function stop(fleet, car, hit, speed)
     if hit and hit.person then
-        Gravity.strike(fleet.world, hit.person, -sin(car.yaw) * speed, -cos(car.yaw) * speed)
+        Gravity.strike(fleet.world, hit.person, -sin(car.yaw) * speed, -cos(car.yaw) * speed, car)
     elseif hit then
         local other, closing = hit.other, -speed * (hit.nx * sin(car.yaw) + hit.nz * cos(car.yaw))
         if other then

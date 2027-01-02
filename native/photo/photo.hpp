@@ -32,11 +32,12 @@ Frame crop(const Frame& input, int width, int height);
 Frame fit(const Frame& input, int width, int height);
 Proof prove(Frame small, const Recipe& recipe);
 std::string keep(const std::string& original, const Recipe& recipe, const std::string& suffix);
+void toRGB(Frame& frame);
 void bind(sol::state& lua);
 void close();
 
 // The graphics backend owns readback and the textures of the review.
-enum class Slot { original, version, samples, count };
+enum class Slot { original, version, samples, snapshot, count };
 Frame read();
 bool prepare(Slot slot, const Frame& image);
 bool prepared(Slot slot);

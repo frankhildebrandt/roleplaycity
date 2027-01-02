@@ -75,10 +75,10 @@ func (s Session) play(parent context.Context, baseURL string, run func(context.C
 
 // One binary message is one datagram. The launcher pins its first loopback peer;
 // the gateway uses a connected UDP socket with a fixed game address. It returns a single
-// byte to the client, which proves the way in both directions while the game is loading.
-func relay(parent context.Context, ws *websocket.Conn, udp *net.UDPConn) {
-	ctx, cancel := context.WithCancel(parent)
-	defer cancel()
+// byte to the client, which proves the way in both directions while the game is loading. It returns what ended the connection.
+func relay(parent context.Context, ws *websocket.Conn, udp *net.UDPConn) error {
+	ctx, cancel := context.WithCancelCause(parent)
+	defer cancel(nil)
 	defer context.AfterFunc(ctx, func() { udp.SetReadDeadline(time.Now()) })()
 	ws.SetReadLimit(datagramSize)
 	var peer netip.AddrPort
@@ -86,11 +86,12 @@ func relay(parent context.Context, ws *websocket.Conn, udp *net.UDPConn) {
 	gateway := udp.RemoteAddr() != nil
 	var wg sync.WaitGroup
 	wg.Go(func() {
-		defer cancel()
+		defer cancel(nil)
 		buf := make([]byte, datagramSize+1)
 		for {
 			n, from, err := udp.ReadFromUDPAddrPort(buf)
 			if err != nil {
+				cancel(errBackend)
 				return
 			}
 			if n == 0 || n > datagramSize || from.Addr() != loopback {
@@ -112,8 +113,8 @@ func relay(parent context.Context, ws *websocket.Conn, udp *net.UDPConn) {
 		}
 	})
 	wg.Go(func() {
-		defer cancel()
-		idle := time.AfterFunc(firstSilence, cancel)
+		defer cancel(nil)
+		idle := time.AfterFunc(firstSilence, func() { cancel(errSilent) })
 		defer idle.Stop()
 		var budget traffic
 		for {
@@ -124,12 +125,15 @@ func relay(parent context.Context, ws *websocket.Conn, udp *net.UDPConn) {
 			idle.Reset(silence)
 			if gateway {
 				if !budget.allow(len(data)) {
+					cancel(errFlood)
 					return
 				}
 				if len(data) == 1 {
 					err = ws.Write(ctx, websocket.MessageBinary, data)
 				} else {
-					_, err = udp.Write(data)
+					if _, err = udp.Write(data); err != nil {
+						cancel(errBackend)
+					}
 				}
 			} else {
 				mu.Lock()
@@ -146,6 +150,7 @@ func relay(parent context.Context, ws *websocket.Conn, udp *net.UDPConn) {
 		}
 	})
 	wg.Wait()
+	return context.Cause(ctx)
 }
 
 type traffic struct {

@@ -26,7 +26,7 @@ local rows = {
     {"R", "Hörweite wechseln"}, {"B", "Mikrofon stummschalten"},
     {"F8", "Wiedergabe umschalten"}, {"O / F3", "Bild, Maus, Sprache und Ton"},
     {"F6", "Fotomodus bis 8K"}, {"F12", "Bild ohne Anzeigen speichern"},
-    {"H / F1", "Handbuch"}, {"Esc", "Schließen, sonst Pausenmenü"},
+    {"F9", "Support-Ticket ans Team"}, {"H / F1", "Handbuch"}, {"Esc", "Schließen, sonst Pausenmenü"},
 }
 
 -- The handbook follows the device in the hands of the reader.

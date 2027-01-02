@@ -108,6 +108,6 @@ local nextAction = a.tick + 9
 await(function() return a.tick >= nextAction end)
 a:action("ride")
 await(function() return temporary().driver == a.id and b.players[a.id].state.car == temporary().id end)
-a:close()
-b:close()
+a:close("OK", 1)
+b:close("OK", 1)
 print("Two WSS sessions, escorted arrival, exclusive leadership grant, vehicle, ENet snapshots, wave and two-way Opus passed")
