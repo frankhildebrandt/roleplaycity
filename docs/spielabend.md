@@ -14,9 +14,9 @@ gewünschte Fenster. Die beiden Testfiguren **Frank West** und **Mira West**
 stehen ohne Anmeldung am Lindenkai. Eure Profile und die reguläre Einreise
 bleiben unverändert.
 
-1. Bei Frank **P → Kontakte → Nummer anbieten**. Beim Eintrag mit Richtung
+1. Bei Frank **I → Kontakte → Mit AirShare tauschen**. Beim Eintrag mit Richtung
    und Entfernung **Tauschen** wählen. Bei Mira innerhalb von 30 Sekunden
-   **P → Annehmen**. Bleibt in Sichtweite und höchstens 3,25 m auseinander.
+   **I → Annehmen**. Bleibt in Sichtweite und höchstens 3,25 m auseinander.
 2. Handys schließen. Frank zuerst mit **W** ins **Café Linde** führen, links
    zum Tisch gehen und mit **E** hinsetzen. Dann Mira mit **A** auf die
    Türmitte ausrichten, mit **W** folgen und den freien Stuhl nehmen.

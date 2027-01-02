@@ -153,7 +153,7 @@ function changes.firm(jobs, who, data)
     if who.role ~= "admin" or not exchange then return "rights" end
     if not job then return "gone" end
     if (state == "1") == (jobs:business(job) ~= nil) then return "same" end
-    if state == "1" and jobs.jobs:offline() then return "offline" end
+    if state == "1" and jobs.directory:offline() then return "offline" end
     local reason
     if state == "1" then reason = Closing.open(exchange, job)
     else reason = Closing.close(exchange, job, exchange.companies.person(who.player.phone)) end

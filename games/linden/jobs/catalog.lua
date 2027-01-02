@@ -36,11 +36,6 @@ function Catalog:load(database)
     end
 end
 
--- Whether the database is known to be away. Without one everything only lives in memory, and nothing is missing.
-function Catalog:offline()
-    return self.database ~= nil and self.database.failed == true
-end
-
 function Catalog:write(sql, ...)
     if self.database then self.database:write(sql, ...) end
 end

@@ -88,9 +88,9 @@ local firm = cafe.id .. " "
 -- Only the server team opens a business and hands over shops. Until then the job has nothing of that.
 s:refused(bea, "company " .. cafe.id, "private")
 s:refused(bea, "firm " .. firm .. "1", "rights")
-f.sim.world.jobs.database = {failed = true} -- a crash now would leave an account without its job
+f.sim.service.directory.database = {failed = true} -- a crash now would leave an account without its job
 s:refused(ada, "firm " .. firm .. "1", "offline")
-f.sim.world.jobs.database = nil
+f.sim.service.directory.database = nil
 assert(not s:account().company)
 s:done(ada, "firm " .. firm .. "1")
 s:refused(ada, "firm " .. firm .. "1", "same")

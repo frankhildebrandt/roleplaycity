@@ -30,7 +30,7 @@ In [config.lua](games/linden/environment/config.lua) wählst du den Tageszyklus,
 
 Oben rechts erscheinen [Statushinweise](docs/wirtschaft.md) nur bei Bedarf. Hunger und Durst melden sich ab 75 %, ab 95 % wird die Warnung rot. Ein aktiver Rausch zeigt seine Restzeit. **I** öffnet das Smartphone, **T** das Tablet. Eine Anfrage, Nachricht oder ein Anruf lässt das Telefon kurz unten rechts erscheinen. Unter **Ton → Telefon einblenden** oder mit `notifications = false` in [config.lua](games/linden/devices/config.lua) lässt sich das abschalten.
 
-1. Geht auf ungefähr drei Meter mit freier Sicht zueinander. Wähle **P → Kontakte → Nummer anbieten** und die passende Richtung. Die andere Person nimmt mit **P → Annehmen** an.
+1. Geht auf ungefähr drei Meter mit freier Sicht zueinander. Wähle **I → Kontakte → Mit AirShare tauschen** und die passende Richtung. Die andere Person nimmt mit **I → Annehmen** an. Welchen Namen sie dabei sieht, bestimmt dein [Handyprofil](docs/geraete.md#handyprofil-und-airshare).
 2. Klicke beim Kontakt auf die Sprechblase und schreibe mit **Eingabe** eine Nachricht. Die Stecknadel sendet deine aktuelle Position. Ein Klick auf die Nachricht öffnet den Treffpunkt auf dem Tablet.
 3. Der grüne Hörer startet einen direkten Anruf. Nach der Annahme **V** zum Sprechen halten. Mit **Esc** steckst du das Telefon ein und kannst weiterlaufen. **I** bringt dich zum roten Hörer zurück.
 

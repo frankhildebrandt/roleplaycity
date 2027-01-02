@@ -46,6 +46,8 @@ return function(game, config, mode)
         config.profiles = profileStore(game, config)
         config.characters = true
     end
+    -- The check between two clients keeps its fixed sequence.
+    if mode ~= "check" then math.randomseed(os.time() + math.floor(clock.now() * 1e6)) end
     if dedicated then config.database = require("engine.database").configured() end
     local server = Server.new(game, config)
     print(("RoleplayCity | %s | %s:%d | 60 Hz"):format(game.title, config.host, server.host:port()))

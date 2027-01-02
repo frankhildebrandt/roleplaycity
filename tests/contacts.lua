@@ -87,11 +87,14 @@ end
 local Phonebook = require("games.linden.social.phonebook")
 assert(#Phonebook.sorted(one) == 42 and one.contacts[number] == peer and not peer.slot)
 send(a, "text " .. number .. " Bist du da?")
-assert(one.alert.failed and one.alert.detail == "Kontakt nicht erreichbar")
+assert(peer.history[64].text == "Bist du da?" and not peer.pending)
+send(a, "call " .. number)
+assert(not a.call and one.alert.detail == "Kontakt nicht erreichbar")
 
 -- The figure comes back on another slot with its number, its contact book and the name it gave a contact.
 b, two = join(5, "Bo")
 assert(b.number == number and peer.slot == 5 and two.contacts[a.number].name == "Jo" and two.contacts[a.number].slot == 1)
+assert(two.contacts[a.number].unread == 64 and two.contacts[a.number].history[1].text == "Bist du da?")
 send(b, "save " .. a.number .. " Jo vom Hafen")
 sim:leave(5)
 b, two = join(5, "Bo")
@@ -109,12 +112,12 @@ assert(#Phonebook.sorted(two) == 1 and three.contacts[number].stranger)
 send(b, "save " .. c.number .. " Mo")
 assert(not stranger.stranger and stranger.name == "Mo" and stranger.slot == 3)
 
--- A blocked caller learns nothing more than that nobody can be reached.
+-- A blocked caller learns nothing more than that nobody can be reached, and a text just stays without an answer.
 send(b, "block " .. c.number .. " 1")
 send(c, "text " .. number .. " Hallo?")
-assert(three.alert.detail == "Kontakt nicht erreichbar" and #stranger.history == 1)
+assert(#stranger.history == 1 and #three.contacts[number].history == 2)
 send(c, "call " .. number)
-assert(not c.call and not two.call)
+assert(three.alert.detail == "Kontakt nicht erreichbar" and not c.call and not two.call)
 send(b, "text " .. c.number .. " Nein")
 assert(two.alert.detail == "Du hast die Nummer blockiert")
 send(b, "block " .. c.number .. " 0")
@@ -144,3 +147,32 @@ a.state.wave = 2
 local data = Game.state.encode(a.state)
 assert(#data <= require("engine.protocol").stateLimit and Game.state.decode(data).device == 2)
 assert(not Game.state.decode(data .. ":3") and not Game.state.decode(data:sub(1, -2) .. "!"))
+
+-- A phone forgets strangers without a conversation once its list is full. They can still write afterwards.
+a, one = join(1, "Jo")
+local d = join(6, "Di")
+send(d, "call " .. a.number)
+send(d, "hang " .. one.call.key)
+send(a, "wipe " .. d.number)
+sim:leave(6)
+for i = 1, Phonebook.recent do Phonebook.open(one, tostring(300000 + i)) end
+assert(not one.contacts[d.number])
+d = join(6, "Di")
+send(d, "text " .. a.number .. " Ich bin es wieder")
+assert(one.contacts[d.number].history[1].text == "Ich bin es wieder" and one.contacts[d.number].slot == 6)
+
+-- The number of a figure that is gone never belongs to somebody else, not even if chance picks it again.
+local former, random, drawn = d.number, math.random, {}
+sim:leave(6)
+math.random = function(...)
+    drawn[#drawn + 1] = #drawn < 2 and tonumber(former) or random(...)
+    return drawn[#drawn]
+end
+d = sim:join(6, "Di")
+d.resetUsed = true
+inbox[6] = Game.inbox.new()
+service:join(d)
+math.random = random
+assert(#drawn > 2 and d.number ~= former and not service.directory.numbers[former])
+send(a, "text " .. former .. " Bist du es?")
+assert(one.alert.detail == "Kontakt nicht erreichbar")

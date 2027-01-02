@@ -15,6 +15,9 @@ local Companies = require("games.linden.business")
 local Consent = require("games.linden.character.consent")
 local History = require("games.linden.social.history")
 local Schema = require("games.linden.social.schema")
+local Profile = require("games.linden.social.profile")
+local Messages = require("games.linden.social.messages")
+local Mail = require("games.linden.social.mail")
 local Records = require("games.linden.records.service")
 local Garage = require("games.linden.garage.service")
 local Jobs = require("games.linden.jobs.service")
@@ -51,8 +54,9 @@ function Exchange.new(sim, send, database)
         sim = sim, send = send, history = history, consent = Consent.new(database), calls = Calls.new(send, ended), online = {},
         records = Records.new(sim, send, directory, history, database), garage = Garage.new(sim, send, database),
         jobs = Jobs.new(sim, send, directory),
-        directory = directory, board = Board.new(send, database), hotline = Hotline.new(sim, send), turn = 0,
+        directory = directory, profile = Profile.new(send, database), board = Board.new(send, database), hotline = Hotline.new(sim, send), turn = 0,
     }, Exchange)
+    self.messages, self.mail = Messages.new(self, database), Mail.new(self, database)
     self.police = Police.new(self, database)
     self.records.police = self.police
     if sim.game.id == "linden" then
@@ -89,17 +93,23 @@ local function connect(self, player)
         self.board:purge(retired)
         self.records:purge(retired)
         self.history:purge(retired)
+        self.profile:purge(retired)
+        self.messages:purge(retired)
+        self.mail:purge(retired)
         self.police:purge(retired)
     end
     player.number, player.strangers = player.phone.number, {}
     self.online[player.number] = player
     self.send(player.id, "number " .. player.number)
+    self.profile:tell(player)
     self.send(player.id, self.history:message(player.number))
     self.hotline:tell(player)
     local book = {}
     for _, entry in pairs(player.phone.contacts) do book[#book + 1] = entry end
     table.sort(book, function(a, b) return a.name < b.name end)
     for _, entry in ipairs(book) do contact(self, player, entry) end
+    self.messages:join(player)
+    self.mail:tell(player)
     for _, other in pairs(self.sim.players) do
         if other ~= player and knows(other, player.number) then
             self.send(other.id, ("here %s %d"):format(player.number, player.id))
@@ -161,6 +171,7 @@ function Exchange:reach(player, number)
     if not (entry and entry.blocked) then return peer end
 end
 
+-- Only the name from the phone profile reaches the other client, never the real one.
 function Exchange:offer(player, id)
     local peer = self.sim.players[tonumber(id)]
     if not nearby(self.sim.world, player, peer) then return self.send(player.id, "error far") end
@@ -170,8 +181,9 @@ function Exchange:offer(player, id)
         return self.send(player.id, "error pending")
     end
     player.offer, player.expires, peer.invite = peer, self.sim.tick + 30 * 60, player
-    self.send(player.id, "offered")
-    self.send(peer.id, "invite " .. player.number .. " " .. (player.characterName or player.name))
+    player.alias = self.profile:name(player)
+    self.send(player.id, "offered " .. (player.alias or ""))
+    self.send(peer.id, "invite " .. player.number .. " " .. (player.alias or player.number))
 end
 
 function Exchange:keep(player, number, name, blocked)
@@ -186,25 +198,24 @@ function Exchange:agree(player, number)
     if not sender or sender.number ~= number then return end
     if not nearby(self.sim.world, player, sender) then return withdraw(self, sender, player, "far") end
     sender.offer, player.invite = nil, nil
-    self:keep(player, sender.number, sender.characterName or sender.name)
-    self:keep(sender, player.number, player.characterName or player.name)
+    self:keep(player, sender.number, Profile.entry(player.phone, sender.number, sender.alias))
+    self:keep(sender, player.number, Profile.entry(sender.phone, player.number, self.profile:name(player)))
     self.send(player.id, "agreed " .. sender.number)
     self.send(sender.id, "agreed " .. player.number)
 end
 
--- A caller who is not in the contact book appears with the number only.
-local function introduce(self, player, peer)
-    if knows(player, peer.number) then return end
-    player.strangers[peer.number] = true
-    self.send(player.id, ("stranger %s %d"):format(peer.number, peer.id))
+-- Somebody who is not in the contact book appears with the number only. The phone may have dropped an old stranger from
+-- its list, so it hears the number again every time.
+function Exchange:hint(player, number)
+    if player.phone.contacts[number] then return end
+    local peer = player.strangers[number] and self.online[number]
+    self.send(player.id, ("stranger %s %d"):format(number, peer and peer.id or 0))
 end
 
--- Send only to the two participants, including an authoritative echo to the author.
-function Exchange:deliver(player, peer, payload)
-    introduce(self, player, peer)
-    introduce(self, peer, player)
-    self.send(player.id, "post " .. peer.number .. " me " .. payload)
-    self.send(peer.id, "post " .. player.number .. " them " .. payload)
+-- Whoever talks to a stranger also learns when they come and go.
+function Exchange:introduce(player, number)
+    if not player.phone.contacts[number] then player.strangers[number] = true end
+    self:hint(player, number)
 end
 
 -- Only acknowledge explicit locker use. A held key must not generate a stream of notices. The notice names the job
@@ -263,6 +274,8 @@ function own.cancel(self, player)
     if player.offer then withdraw(self, player, player.offer, "cancelled") end
 end
 
+function own.read(self, player, number) self.messages:read(player, number) end
+
 -- Everything else shares a small budget per player. A verb returns the reason if it is refused.
 local verbs = {}
 
@@ -280,17 +293,13 @@ end
 function verbs.text(self, player, data)
     local number, text = data:match("^(%d+) (.+)$")
     if not number then return end
-    local peer, reason = reachable(self, player, number)
-    if not peer then return reason end
     if not Text.valid(text) then return "invalid" end
-    self:deliver(player, peer, "text " .. Text.trim(text))
+    return self.messages:send(player, number, "text " .. Text.trim(text))
 end
 
 function verbs.pin(self, player, number)
-    local peer, reason = reachable(self, player, number)
-    if not peer then return reason end
     local x, z = math.floor(player.x + 0.5), math.floor(player.z + 0.5)
-    self:deliver(player, peer, ("pin %d %d"):format(x, z))
+    return self.messages:send(player, number, ("pin %d %d"):format(x, z))
 end
 
 -- Pass on a saved contact.
@@ -298,17 +307,19 @@ function verbs.card(self, player, data)
     local number, about = data:match("^(%d+) (%d+)$")
     local entry = about and player.phone.contacts[about]
     if not entry or number == about then return "invalid" end
-    local peer, reason = reachable(self, player, number)
-    if not peer then return reason end
-    self:deliver(player, peer, ("card %s %s"):format(about, entry.name))
+    return self.messages:send(player, number, ("card %s %s"):format(about, entry.name))
 end
+
+function verbs.talk(self, player, number) self.messages:open(player, number) end
+function verbs.wipe(self, player, number) self.messages:wipe(player, number) end
+function verbs.mail(self, player, data) return self.mail:receive(player, data) end
 
 function verbs.call(self, player, number)
     local peer, reason = reachable(self, player, number)
     if not peer then return reason end
     if peer.economy and peer.economy.rest > 0 then return "busy" end
-    introduce(self, player, peer)
-    introduce(self, peer, player)
+    self:introduce(player, peer.number)
+    self:introduce(peer, player.number)
     self.calls:dial(player, peer, self.sim.tick)
 end
 
@@ -318,6 +329,8 @@ function verbs.save(self, player, data)
     local entry = player.phone.contacts[number]
     self:keep(player, number, Text.trim(name), entry and entry.blocked)
 end
+
+function verbs.profile(self, player, name) return self.profile:keep(player, name) end
 
 function verbs.block(self, player, data)
     local number, on = data:match("^(%d%d%d%d%d%d) ([01])$")
@@ -358,7 +371,7 @@ function verbs.ring(self, player, number)
     if player.call then return "busy" end
     local operator, line = self.hotline:operator(player, tonumber(number))
     if not operator then return line end
-    introduce(self, operator, player)
+    self:introduce(operator, player.number)
     self.calls:dial(player, operator, self.sim.tick, tostring(line.number))
     self.send(operator.id, "case ring " .. line.name)
 end
@@ -387,6 +400,7 @@ end
 -- Failed texts name their recipient, so the draft stays in the right conversation. The files show their own notes.
 local function refuse(self, player, verb, detail, reason)
     if verb == "file" then return self.send(player.id, "file refused\n" .. reason) end
+    if verb == "mail" then return self.send(player.id, ("mail refused %s %s"):format(detail:match("^%l*"), reason)) end
     if verb == "garage" or verb == "jobs" or verb == "police" or verb == "cars" or verb == "deal" or verb == "homes"
         or verb == "errand" then
         return self.send(player.id, verb .. " refused " .. reason)
@@ -404,13 +418,19 @@ local function afford(self, player)
     return true
 end
 
+-- What a restart would undo while the database is away. Nobody should rely on it, least of all on a name that hides
+-- the real one.
+local lasting = {wipe = true, forget = true, block = true, profile = true}
+
 local function phone(self, player, data)
     local verb, detail = data:match("^(%a+) ?(.*)$")
     if own[verb] then return own[verb](self, player, detail) end
     if not verbs[verb] then return end
     if player.state.cuffs then return refuse(self, player, verb, detail, "cuffed") end
     local reason = "wait"
-    if afford(self, player) then reason = verbs[verb](self, player, detail) end
+    if afford(self, player) then
+        reason = lasting[verb] and self.directory:offline() and "storage" or verbs[verb](self, player, detail)
+    end
     if reason then refuse(self, player, verb, detail, reason) end
 end
 
@@ -441,7 +461,8 @@ local function inner(data)
 end
 
 function Exchange:receive(player, data)
-    if #data > (data:sub(1, 5) == "file " and Records.limit or Exchange.short) then return end
+    local long = data:sub(1, 5) == "file " or data:sub(1, 5) == "mail "
+    if #data > (long and Records.limit or Exchange.short) then return end
     if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
     if player.economy and player.economy.rest > 0 and not inner(data) then return end
     if self.sim.game.id == "linden" and linden(self, player, data) then return end
@@ -488,6 +509,8 @@ function Exchange:update()
     if self.accounts then self.accounts:update(self.sim.tick) end
     if self.companies and self.sim.tick % 30 == 0 then Till.update(self) end
     self.police:update()
+    self.messages:update()
+    self.mail:update()
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end
