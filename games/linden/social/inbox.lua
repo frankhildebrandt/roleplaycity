@@ -35,7 +35,7 @@ end
 
 -- A new connection starts without the barriers of the last one.
 function Inbox:enter(world)
-    self.world = world
+    self.world, world.homes = world, self.homes
     if world.barriers then world.barriers:clear() end
 end
 

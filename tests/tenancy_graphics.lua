@@ -53,6 +53,7 @@ press("I")
 click("page 2", "wohnen-raster")
 click("homes", "wohnen-leer")
 click("@tab 2", "wohnen-frei")
+click("@tab 3", "wohnen-lager")
 click("@tab 1")
 press(key.escape)
 outside(me, 1.1)
@@ -62,8 +63,9 @@ app("wohnen-vor-ort")
 click("@rent " .. unit.id)
 step(nil, "wohnen-pruefen")
 click("@pay")
-step(nil, "wohnen-vertrag")
-assert(inbox.homes.own.unit == unit and me.economy.bank == 5000000 - rent(unit))
+step(nil, "wohnen-gemietet")
+click("@unit " .. unit.id, "wohnen-vertrag")
+assert(inbox.homes.keys[unit.id].mine and me.economy.bank == 5000000 - rent(unit))
 click("@lend", "wohnen-niemand")
 click("back")
 outside(guest, 1, .7)
@@ -72,14 +74,15 @@ client.session:action("app agree " .. guest.number)
 click("home")
 click("page 2")
 click("homes")
+click("@unit " .. unit.id)
 click("@lend", "wohnen-geben")
 click("@to " .. guest.number)
 step(nil, "wohnen-schluessel")
-assert(#inbox.homes.own.holders == 1 and test.peer.homes.keys[unit.id])
+assert(#inbox.homes.keys[unit.id].holders == 1 and test.peer.homes.keys[unit.id])
 click("@recall " .. guest.number)
 click("@recall " .. guest.number)
 step()
-assert(#inbox.homes.own.holders == 0)
+assert(#inbox.homes.keys[unit.id].holders == 0)
 click("@quit", "wohnen-ausziehen")
 click("@map " .. unit.id)
 step(nil, "wohnen-karte")
@@ -106,7 +109,8 @@ for _, item in ipairs(Storeys.get(world.objects, unit.building, unit.level).item
         local b = item.shape.bounds
         local u, v = b.x, b.z + b.d/2 + .5
         local x, z = item.x + item.c*u + item.s*v, item.z - item.s*u + item.c*v
-        if Cupboard.near(world, {x = x, z = z, state = {floor = unit.level}}) then spot = {x = x, z = z, yaw = item.yaw} break end
+        local _, place = Cupboard.near(world, {x = x, z = z, state = {floor = unit.level}})
+        if place then spot = {x = x, z = z, yaw = item.yaw, place = place} break end
     end
 end
 stand(me, spot.x, spot.z, unit.level)
@@ -123,8 +127,8 @@ client.editor:finish()
 assert(not client.editor.active)
 
 -- A stranger reads what the door says, and after the end the app shows the way to the City Hall.
-local lease = world.leases:of(Roster.figure(me))
-local entry = service.cupboards:of(me.name)
+local lease = world.leases:of(Roster.figure(me), unit.id)
+local entry = service.cupboards:of(me.name, unit.id, spot.place)
 entry.bag.slots[1] = {id = "salve", count = 1}
 lease.ends = clock.unix() + 60
 step()

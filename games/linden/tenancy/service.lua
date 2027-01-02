@@ -1,24 +1,29 @@
-local Access = require("games.linden.klint.homes.access")
 local Bell = require("games.linden.tenancy.bell")
+local Boxes = require("games.linden.tenancy.boxes")
 local Cupboards = require("games.linden.tenancy.cupboards")
 local Leases = require("games.linden.klint.homes.leases")
 local Lineage = require("games.linden.character.lineage")
+local Restraint = require("games.linden.police.restraint")
 local Roster = require("games.linden.jobs.roster")
-local Stock = require("games.linden.klint.homes.stock")
+local Shelter = require("games.linden.ownership.shelter")
+local Shutters = require("games.linden.tenancy.shutters")
+local Units = require("games.linden.tenancy.units")
 local Wire = require("games.linden.records.wire")
 local nearby = require("games.linden.social.nearby")
 local rent = require("games.linden.tenancy.rent")
 local settle = require("games.linden.tenancy.threshold")
--- Renting a flat of the city for 30 days, its lock, its keys and the end of the contract. The server decides everything,
--- the phone only asks. Every payment is a request of the tenant, nothing ever leaves the account by itself.
+-- Renting a flat, a garage or a container of the city for 30 days, its lock, its keys and the end of the contract. The
+-- server decides everything, the phone only asks. Every payment is a request of the tenant, nothing ever leaves the
+-- account by itself.
 -- The last hours in which the tenant hears that the contract runs out.
 local Tenancy = {page = 300, warnings = {72, 24, 1}}
 Tenancy.__index = Tenancy
 
 function Tenancy.new(exchange)
     local leases = exchange.sim.world.leases
-    local self = setmetatable({exchange = exchange, leases = leases, bell = Bell.new(exchange),
-                               cupboards = Cupboards.new(exchange.sim.profiles, leases, exchange.errands.void)}, Tenancy)
+    local cupboards = Cupboards.new(exchange.sim.profiles, leases, exchange.sim.world.objects, exchange.errands.void)
+    local self = setmetatable({exchange = exchange, leases = leases, bell = Bell.new(exchange), cupboards = cupboards}, Tenancy)
+    Shutters.prepare(exchange.sim.world)
     self:expire()
     return self
 end
@@ -27,12 +32,19 @@ local function state(lease)
     return not lease and "free" or lease.locked and "locked" or "open"
 end
 
--- Everybody sees which flats are rented and locked, but never by whom.
+-- Everybody sees what is rented and locked, but never by whom.
 local function announce(self, id)
     local message = ("homes units\n%s\t%s"):format(id, state(self.leases.units[id]))
     for _, player in pairs(self.exchange.sim.players) do
         if player.phone then self.exchange.send(player.id, message) end
     end
+end
+
+-- After a contract begins or ends, the door of a garage takes the position that belongs to it.
+local function follow(self, id)
+    local box = Boxes.byId[id]
+    if box then Shutters.follow(self.exchange.sim.world, box) end
+    announce(self, id)
 end
 
 local function city(self, player)
@@ -55,7 +67,14 @@ local function holders(self, lease)
     return list
 end
 
--- The flats somebody has a key to. Only the tenant learns until when and who else has one.
+-- What waits at the City Hall.
+local function waiting(self, player)
+    local rows = {}
+    for i, entry in ipairs(self.cupboards:waiting(player.name)) do rows[i] = Wire.row(entry.bag.key, entry.unit, entry.place) end
+    self.exchange.send(player.id, "homes waiting\n" .. table.concat(Wire.fit(rows), "\n"))
+end
+
+-- Everything somebody has a key to. Only the tenant learns until when and who else has one.
 function Tenancy:tell(player)
     local figure, rows, now = Roster.figure(player), {}, clock.unix()
     for id, lease in pairs(self.leases.units) do
@@ -66,8 +85,8 @@ function Tenancy:tell(player)
         end
     end
     table.sort(rows)
-    self.exchange.send(player.id, ("homes mine %d\n%s"):format(self.cupboards:stored(player) and 1 or 0,
-        table.concat(Wire.fit(rows), "\n")))
+    self.exchange.send(player.id, "homes mine\n" .. table.concat(Wire.fit(rows), "\n"))
+    waiting(self, player)
 end
 
 local function online(self, figure)
@@ -79,24 +98,24 @@ local function note(self, player, word, lease)
     self.exchange.send(player.id, ("homes note %s %s"):format(word, lease.unit))
 end
 
--- Say once per threshold that the contract runs out, and again after every login.
+-- Say once per threshold that a contract runs out, and again after every login.
 local function remind(self, player)
-    local lease = self.leases:of(Roster.figure(player))
-    if not lease then return end
-    local left, step = lease.ends - clock.unix(), 0
-    for i, hours in ipairs(Tenancy.warnings) do if left <= hours*3600 then step = i end end
-    if step > (player.reminded or 0) then
-        self.exchange.send(player.id, ("homes due %d %s"):format(math.max(0, math.floor(left)), lease.unit))
+    for _, lease in ipairs((self.leases:all(Roster.figure(player)))) do
+        local left, step = lease.ends - clock.unix(), 0
+        for i, hours in ipairs(Tenancy.warnings) do if left <= hours*3600 then step = i end end
+        if step > (lease.reminded or 0) then
+            self.exchange.send(player.id, ("homes due %d %s"):format(math.max(0, math.floor(left)), lease.unit))
+        end
+        lease.reminded = step
     end
-    player.reminded = step
 end
 
--- The flat falls back to the city and its door opens to everybody. Nobody inside has to leave.
+-- The unit falls back to the city and its door opens to everybody. Nobody inside has to leave.
 local function vacate(self, lease)
     local keys = lease.keys
     self.bell:silence(lease)
     self.leases:finish(lease)
-    announce(self, lease.unit)
+    follow(self, lease.unit)
     for figure in pairs(keys) do
         local peer = online(self, figure)
         if peer then
@@ -106,13 +125,13 @@ local function vacate(self, lease)
     end
 end
 
--- A tenant who was away hears at the next login that the contract is over.
+-- A tenant who was away hears at the next login which contracts are over.
 local function ended(self, player)
-    local figure = Roster.figure(player)
-    local lease = self.leases.tenants[figure]
-    if not lease or self.leases:of(figure) then return end
-    self.leases:forget(lease)
-    self.exchange.send(player.id, "homes ended " .. lease.unit)
+    local _, over = self.leases:all(Roster.figure(player))
+    for _, lease in ipairs(over) do
+        self.leases:forget(lease)
+        self.exchange.send(player.id, "homes ended " .. lease.unit)
+    end
 end
 
 function Tenancy:expire()
@@ -127,8 +146,9 @@ function Tenancy:expire()
 end
 
 function Tenancy:join(player)
-    local replaced = Lineage.replaced(player)
-    if replaced then self.leases:inherit(replaced, Roster.figure(player)) end
+    local figure, replaced = Roster.figure(player), Lineage.replaced(player)
+    if replaced then self.leases:inherit(replaced, figure) end
+    for _, lease in ipairs((self.leases:all(figure))) do lease.reminded = nil end
     city(self, player)
     ended(self, player)
     self:tell(player)
@@ -136,13 +156,11 @@ function Tenancy:join(player)
     settle(self.exchange.sim, player)
 end
 
--- The dead rent nothing and give back every key. Their flat falls back to the city.
+-- The dead rent nothing and give back every key. Everything they had falls back to the city.
 function Tenancy:clear(figure)
-    local lease = self.leases.tenants[figure]
-    if lease then
-        if self.leases:of(figure) then vacate(self, lease) end
-        self.leases:forget(lease)
-    end
+    local running, over = self.leases:all(figure)
+    for _, lease in ipairs(running) do vacate(self, lease) end
+    for _, list in ipairs({running, over}) do for _, lease in ipairs(list) do self.leases:forget(lease) end end
     self.leases:surrender(figure)
     for _, player in pairs(self.exchange.sim.players) do if player.phone then self:tell(player) end end
 end
@@ -154,10 +172,15 @@ end
 function Tenancy:update()
     self:expire()
     self.bell:update()
-    for _, player in pairs(self.exchange.sim.players) do if player.phone then remind(self, player) end end
+    for _, player in pairs(self.exchange.sim.players) do
+        if player.phone then
+            remind(self, player)
+            if self.cupboards:changed(player.name) then waiting(self, player) end
+        end
+    end
 end
 
--- Save a changed cupboard. Its owner hears when nothing waits at the City Hall any more.
+-- Save a changed cupboard. Its owner hears when nothing waits in it at the City Hall any more.
 function Tenancy:store(player, draft, entry, bag)
     local failure = self.cupboards:book(player, draft, entry, bag)
     if not failure and player.name == entry.name and not next(bag.slots) then self:tell(player) end
@@ -167,6 +190,23 @@ end
 function Tenancy:ring(player, door)
     local lease = self.leases.units[door.unit.id]
     if lease then self.bell:ring(player, lease, door) end
+end
+
+-- Move the door of the garage in front of somebody. It takes a key, but from inside everybody gets out. Nothing at a place
+-- without a door they may move. With "busy" the key has something else to do here, and only the way out comes first.
+function Tenancy:shutter(player, busy)
+    local unit, inside = Shutters.near(player)
+    local world, lease = self.exchange.sim.world, unit and self.leases.units[unit.id]
+    if not lease then return end
+    local own, raise = Leases.holds(lease, Roster.figure(player)), lease.locked
+    if not own and not (raise and inside) or busy and not raise then return end
+    if not Restraint.reaches(player.state, raise and "open" or "close", world.vehicles:guarded(player)) then return end
+    if not raise and (player.state.cuffs or Shutters.public(world, unit)
+        or not Shutters.clear(world, unit, world.players)) then return false end
+    self.leases:lock(lease, not raise)
+    follow(self, unit.id)
+    if raise then Shelter.open(self.exchange, unit, player) else Shelter.close(self.exchange, unit) end
+    return true
 end
 
 -- Whoever has a key turns it from either side. An open door locks as soon as it has fallen shut.
@@ -189,32 +229,33 @@ end
 
 local payments = {}
 
--- A flat is rented on the spot. Two people at once get one after the other, so the second one finds it taken.
+-- A unit is rented on the spot. Two people at once get one after the other, so the second one finds it taken.
 function payments.rent(self, player, id, quote, draft, commit)
-    local unit = Stock.units[id]
+    local unit = Units.get(id)
     if not unit then return "invalid" end
-    if Access.flat(self.exchange.sim.world, player) ~= unit then return "far" end
+    if Units.at(self.exchange.sim.world, player) ~= unit then return "far" end
     if self.leases.units[id] then return "taken" end
     local figure = Roster.figure(player)
-    if self.leases:of(figure) then return "single" end
+    if #self.leases:all(figure) >= Leases.limit then return "many" end
     local cents = rent(unit)
     if quote ~= tostring(cents) then return "changed" end
     local reason = charge(self, player, draft, cents, commit)
     if reason then return reason end
-    player.reminded = nil
-    self.leases:sign(figure, unit, math.floor(clock.unix()))
-    announce(self, id)
+    local lease = self.leases:sign(figure, unit, math.floor(clock.unix()))
+    -- The door of a garage stays up, so it cannot fall onto somebody or an unknown car.
+    if unit.door then self.leases:lock(lease, false) end
+    follow(self, id)
     self:tell(player)
     return "paid"
 end
 
 -- The tenant extends from any place, at most once ahead.
-function payments.extend(self, player, _, quote, draft, commit)
-    local lease = self.leases:of(Roster.figure(player))
+function payments.extend(self, player, id, quote, draft, commit)
+    local lease = self.leases:of(Roster.figure(player), id)
     local left = lease and lease.ends - clock.unix() or 0
     if left <= 0 then return "over" end
     if left > Leases.term then return "early" end
-    local cents = rent(Stock.units[lease.unit])
+    local cents = rent(Units.get(id))
     if quote ~= tostring(cents) then return "changed" end
     local reason = charge(self, player, draft, cents, commit)
     if reason then return reason end
@@ -224,7 +265,7 @@ function payments.extend(self, player, _, quote, draft, commit)
 end
 
 function Tenancy:pay(player, action, draft, commit)
-    local quote, verb, id = action:match("^home (%d+) (%l+) ?([%w/_%-]*)$")
+    local quote, verb, id = action:match("^home (%d+) (%l+) ([%w/_%-]+)$")
     if not payments[verb] or not player.phone then return "invalid" end
     return payments[verb](self, player, id, quote, draft, commit)
 end
@@ -232,8 +273,9 @@ end
 local verbs = {}
 
 -- A key changes hands in person, like cash.
-function verbs.lend(self, player, number)
-    local lease, peer = self.leases:of(Roster.figure(player)), player.phone.contacts[number] and self.exchange:reach(player, number)
+function verbs.lend(self, player, id, number)
+    local lease = self.leases:of(Roster.figure(player), id)
+    local peer = player.phone.contacts[number] and self.exchange:reach(player, number)
     if not lease then return "over" end
     if not peer then return "contact" end
     if not nearby(self.exchange.sim.world, player, peer) then return "near" end
@@ -248,8 +290,8 @@ function verbs.lend(self, player, number)
 end
 
 -- Taking a key back works from any place, also while its holder is away.
-function verbs.recall(self, player, number)
-    local lease, phone = self.leases:of(Roster.figure(player)), self.exchange.directory.numbers[number]
+function verbs.recall(self, player, id, number)
+    local lease, phone = self.leases:of(Roster.figure(player), id), self.exchange.directory.numbers[number]
     if not lease or not phone or not lease.keys[phone.figure] then return "gone" end
     self.leases:revoke(lease, phone.figure)
     self:tell(player)
@@ -260,9 +302,9 @@ function verbs.recall(self, player, number)
     end
 end
 
--- The tenant moves out early. The rest of the month is not paid back.
-function verbs.quit(self, player)
-    local lease = self.leases:of(Roster.figure(player))
+-- The tenant leaves early. The rest of the month is not paid back.
+function verbs.quit(self, player, id)
+    local lease = self.leases:of(Roster.figure(player), id)
     if not lease then return "over" end
     vacate(self, lease)
     self.leases:forget(lease)
@@ -276,10 +318,10 @@ function verbs.decline(self, player, ticket) return self.bell:decline(player, ti
 local lasting = {lend = true, recall = true, quit = true}
 
 function Tenancy:receive(player, data)
-    local verb, detail = data:match("^(%l+) ?(%d*)$")
+    local verb, subject, number = data:match("^(%l+) ?([%w/_%-]*) ?(%d*)$")
     if not verbs[verb] then return "invalid" end
     if lasting[verb] and self.leases:offline() then return "offline" end
-    local reason = verbs[verb](self, player, detail)
+    local reason = verbs[verb](self, player, subject, number)
     if not reason then self.exchange.send(player.id, "homes done " .. verb) end
     return reason
 end

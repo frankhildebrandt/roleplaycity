@@ -30,6 +30,7 @@ local Fate = require("games.linden.fate.service")
 local Errands = require("games.linden.errands.service")
 local Parcels = require("games.linden.errands.parcels")
 local Sale = require("games.linden.ownership.sale")
+local Shelter = require("games.linden.ownership.shelter")
 local Tenancy = require("games.linden.tenancy.service")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
@@ -494,7 +495,7 @@ function Exchange:update()
         self.garage:update()
         self.hotline:update()
         self.jobs:update()
-        if self.sim.world.deeds then Ownership.update(self) Sale.update(self) end
+        if self.sim.world.deeds then Ownership.update(self) Sale.update(self) Shelter.update(self) end
         if self.tenancy then self.tenancy:update() end
         if self.errands then self.errands:update() end
     end

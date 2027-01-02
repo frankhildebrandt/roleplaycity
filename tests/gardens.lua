@@ -1,5 +1,7 @@
 local Game = require("games.linden")
 local world = require("engine.world").new(Game.layout)
+-- Nobody rents a garage here, so all of them stand open.
+require("games.linden.tenancy.boxes").each(function(unit) world.open[unit.door] = true end)
 local Gardens = require("games.linden.island.gardens")
 local clear = require("tests.gardens.clearance")
 local drive = require("tests.gardens.driving")

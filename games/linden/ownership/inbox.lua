@@ -101,6 +101,16 @@ function actions.arrived(cars, plate, inbox)
     inbox:notify("Wagen angekommen", spot(cars, plate), "cars")
 end
 
+-- A car behind the door of a garage that nobody with a key to both can open any more.
+function actions.moved(cars, plate, inbox)
+    inbox:notify("Berth hat deinen Wagen umgestellt", spot(cars, plate), "cars")
+end
+
+-- The garage is open, but its car cannot come out on the road now.
+function actions.stuck(_, plate, inbox)
+    inbox:notify("Wagen noch nicht bereit", plate .. " · Schließ das Tor und versuch es gleich noch einmal", "cars")
+end
+
 function actions.towed(_, plate, inbox)
     inbox:notify("Abgeschleppt", plate .. " · " .. Impound.name, "cars")
 end

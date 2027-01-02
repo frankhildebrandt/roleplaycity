@@ -1,4 +1,5 @@
-local Garages = {rows = {}, pitch = 4.2, depth = 6.5}
+-- "first" is the number of the first door of a garage that can be rented, and a row takes ten of them.
+local Garages = {rows = {}, pitch = 4.2, depth = 6.5, first = 16190000}
 
 -- Start at the centre of the first threshold. A space at the end shares the apron without a roof.
 local function add(style, x, z, degrees, ...)
@@ -10,30 +11,40 @@ local function add(style, x, z, degrees, ...)
         style = style, x = x, z = z, angle = degrees, bays = bays, roofed = roofed,
         cx = x + half*math.cos(yaw), cz = z - half*math.sin(yaw), half = half,
     }
+    return Garages.rows[#Garages.rows]
+end
+
+-- The city rents the open boxes of this row. Contracts and parked cars name them by the id, so it never changes.
+local function let(id, address, ...)
+    local row = add(...)
+    row.id, row.address, row.doors = id, address, {}
+    for i, bay in ipairs(row.bays) do
+        if bay == "open" then row.doors[i] = Garages.first + 10*#Garages.rows + i end
+    end
 end
 
 -- Courtyard garages along the southern bends, and the back of the old customs row.
-add("brick", -10, 161, 0, "open")
-add("render", 63.8, 161, 0, "open")
-add("brick", 63, -224, 0, "shut", "open", "open", "space")
-add("render", -84, -225, 0, "open", "shut", "space")
-add("brick", -181, -21, -90, "open", "open", "shut", "space")
+let("seilerstieg", "Garage Seilerstieg", "brick", -10, 161, 0, "open")
+let("glutmoewe", "Garage an der Glutmöwe", "render", 63.8, 161, 0, "open")
+let("kontorbogen", "Garagen Kontorbogen", "brick", 63, -224, 0, "shut", "open", "open", "space")
+let("nordbogen", "Garage am Nordbogen", "render", -84, -225, 0, "open", "shut", "space")
+let("stadtring", "Garagen Stadtring", "brick", -181, -21, -90, "open", "open", "shut", "space")
 
 -- Short drives between the cottages, with a lowered kerb wherever the street has paving.
-add("timber", 216.8, 81.5, -90, "open")
-add("brick", 149, 118, 0, "open")
-add("render", -151, 117, 0, "open")
-add("brick", -178, 1, 0, "open", "space")
-add("render", 76.5, 1, 0, "open")
-add("brick", 219, 180, -90, "shut", "open", "open", "space")
-add("render", 171.5, 72, 180, "open", "space")
+let("wattfein", "Garage am Wattfein", "timber", 216.8, 81.5, -90, "open")
+let("zwillingshaus", "Garage am Zwillingshaus", "brick", 149, 118, 0, "open")
+let("stadttor", "Garage am Stadttor", "render", -151, 117, 0, "open")
+let("weststrasse", "Garage am Autohof", "brick", -178, 1, 0, "open", "space")
+let("kornkoje", "Garage an der Kornkoje", "render", 76.5, 1, 0, "open")
+let("ostring", "Garagen Ostring", "brick", 219, 180, -90, "shut", "open", "open", "space")
+let("waschhof", "Garage am Waschhof", "render", 171.5, 72, 180, "open", "space")
 
 -- Fishing village, shipyards and cottages on the approach to the baths.
-add("timber", -3383.5, -710, 0, "open")
-add("brick", -3500, -690, 180, "open", "shut", "space")
-add("brick", 371, 3429, -90, "open", "shut")
-add("render", 479, 3500, 90, "open", "space")
-add("brick", 409, 3360.5, 90, "open", "shut")
+let("fischerweg", "Garage Fischerweg", "timber", -3383.5, -710, 0, "open")
+let("speicher", "Garage am Speicher 7", "brick", -3500, -690, 180, "open", "shut", "space")
+let("werftstrasse", "Garage Werftstraße", "brick", 371, 3429, -90, "open", "shut")
+let("hafenbecken", "Garage am Hafenbecken", "render", 479, 3500, 90, "open", "space")
+let("faehrkai", "Garage am Fährkai", "brick", 409, 3360.5, 90, "open", "shut")
 add("timber", 3040, -2099, 0, "open")
 add("render", 2999, -2080, 180, "open")
 add("timber", 3249, -2073, -90, "open")

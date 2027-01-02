@@ -75,6 +75,13 @@ local function ask(player, message, reason)
     assert(reply.reason == (reason and inbox.homes.reasons[reason]), message .. ": " .. tostring(reply.reason))
 end
 
+-- The only contract of a phone.
+local function own(inbox)
+    local list = inbox.homes:contracts()
+    assert(#list <= 1)
+    return list[1]
+end
+
 -- Every flat has a price in whole five euros.
 local cheapest, dearest = math.huge, 0
 for _, unit in pairs(Stock.units) do
@@ -104,7 +111,7 @@ game:action(anna, ("home %d rent %s"):format(rent(other), other.id), "far")
 game:action(anna, ("home %d rent %s"):format(price - 1, flat.id), "changed")
 game:action(anna, "home 1 rent nowhere/1", "invalid")
 game:action(anna, "home 1 buy " .. flat.id, "invalid")
-game:action(anna, ("home %d extend"):format(price), "over")
+game:action(anna, ("home %d extend %s"):format(price, flat.id), "over")
 anna.economy.bank = price - 1
 game:action(anna, order, "funds")
 anna.economy.bank = price * 10
@@ -114,7 +121,7 @@ game.store.failed = nil
 service.leases.database = {failed = true, write = function() end}
 game:action(anna, order, "error")
 service.leases.database = nil
-assert(anna.economy.bank == price * 10 and not next(world.leases.units) and not annas.homes.own)
+assert(anna.economy.bank == price * 10 and not next(world.leases.units) and not own(annas))
 
 -- A free flat is open to everybody, so a visitor looks around before signing.
 assert(use(anna) and world.open[door.id])
@@ -131,15 +138,13 @@ game:action(anna, order, "paid")
 game:action(ben, order, "taken", revision)
 assert(anna.economy.bank == price * 9 and ben.economy.bank == price * 10)
 assert(annas.ledger[1].text == "Miete" and annas.ledger[1].amount == -price)
-assert(annas.homes.own.unit == flat and not bens.homes.own and bens.homes.city[flat.id] == "locked")
-assert(annas.homes.left(annas.homes.own) == "30 Tage" or annas.homes.left(annas.homes.own) == "29 Tage")
-at(anna, entrance(other))
-game:action(anna, ("home %d rent %s"):format(rent(other), other.id), "single")
+assert(own(annas).unit == flat and not own(bens) and bens.homes.city[flat.id] == "locked")
+assert(annas.homes.left(own(annas)) == "30 Tage" or annas.homes.left(own(annas)) == "29 Tage")
 
 -- The same request again does not pay twice, and nobody pays further ahead than one term.
 at(anna, door)
 game:action(anna, order, "taken")
-local extend = ("home %d extend"):format(price)
+local extend = ("home %d extend %s"):format(price, flat.id)
 game:action(anna, extend, "paid")
 game:action(anna, extend, "early")
 assert(anna.economy.bank == price * 8)
@@ -179,23 +184,23 @@ assert(lock(anna) and lease.locked)
 
 -- Keys change hands in person between contacts.
 local number = ben.phone.number
-ask(anna, "homes lend " .. number, "contact")
+ask(anna, "homes lend " .. flat.id .. " " .. number, "contact")
 at(ben, door, 1, .7)
 at(anna, door, 1, -.3)
 game:send(anna, "offer 2")
 game:send(ben, "agree " .. anna.phone.number)
 at(ben, door, 9)
-ask(anna, "homes lend " .. number, "near")
+ask(anna, "homes lend " .. flat.id .. " " .. number, "near")
 at(ben, door, 1, .7)
-ask(ben, "homes lend " .. anna.phone.number, "over")
-ask(anna, "homes lend " .. number)
-assert(bens.homes.keys[flat.id] and not bens.homes.own and not bens.homes.keys[flat.id].ends)
-assert(annas.homes.own.holders[1] == number and bens.alert.app == "homes")
+ask(ben, "homes lend " .. flat.id .. " " .. anna.phone.number, "over")
+ask(anna, "homes lend " .. flat.id .. " " .. number)
+assert(bens.homes.keys[flat.id] and not own(bens) and not bens.homes.keys[flat.id].ends)
+assert(own(annas).holders[1] == number and bens.alert.app == "homes")
 -- What a restart would forget is refused while the database is away. Locking goes on.
 world.leases.database = {failed = true, write = function() end}
-ask(anna, "homes recall " .. number, "offline")
-ask(anna, "homes lend " .. number, "offline")
-ask(anna, "homes quit", "offline")
+ask(anna, "homes recall " .. flat.id .. " " .. number, "offline")
+ask(anna, "homes lend " .. flat.id .. " " .. number, "offline")
+ask(anna, "homes quit " .. flat.id, "offline")
 assert(lease.keys["Ben:0"] and world.leases.units[flat.id] == lease)
 at(ben, door)
 assert(lock(ben) and not lease.locked and lock(ben) and lease.locked)
@@ -207,9 +212,9 @@ at(ben, door)
 assert(use(ben) and world.open[door.id])
 at(ben, door, 9)
 pass(4)
-ask(anna, "homes recall " .. number)
-ask(anna, "homes recall " .. number, "gone")
-assert(not bens.homes.keys[flat.id] and #annas.homes.own.holders == 0)
+ask(anna, "homes recall " .. flat.id .. " " .. number)
+ask(anna, "homes recall " .. flat.id .. " " .. number, "gone")
+assert(not bens.homes.keys[flat.id] and #own(annas).holders == 0)
 at(ben, door)
 assert(not use(ben) and not lock(ben))
 wait(40)
@@ -218,7 +223,7 @@ wait(40)
 for i = 1, Leases.most do world.leases:grant(lease, "Gast" .. i .. ":0") end
 at(anna, door, 1, -.5)
 at(ben, door, 1, .6)
-ask(anna, "homes lend " .. number, "keys")
+ask(anna, "homes lend " .. flat.id .. " " .. number, "keys")
 for i = 1, Leases.most do world.leases:revoke(lease, "Gast" .. i .. ":0") end
 
 -- The bell reaches whoever has a key, anywhere. A visitor who is let in enters once.
@@ -291,11 +296,11 @@ local function slotOf(bag, id)
 end
 stand(anna, cx, cz, cf)
 stand(ben, cx, cz, cf)
-game:action(ben, "view cupboard", "gone")
+game:action(ben, "view cupboard-1", "gone")
 assert(not bens.economy.state.ground)
-local state = game:action(anna, "view cupboard", "ready")
+local state = game:action(anna, "view cupboard-1", "ready")
 local key = state.ground.key
-assert(state.ground.id == "cupboard" and key ~= "cupboard")
+assert(state.ground.id == "cupboard" and key ~= "cupboard-1")
 local function full(state) return state.revision .. "." .. state.groundRevision end
 local slot = slotOf(anna.economy.pocket, "salve")
 game.store.failed = true
@@ -305,25 +310,25 @@ assert(slotOf(anna.economy.pocket, "salve"))
 state = game:action(anna, ("drop pocket %d %s 0"):format(slot, key), "moved", full(state))
 assert(not slotOf(anna.economy.pocket, "salve") and slotOf(state.ground, "salve"))
 world.leases:grant(lease, "Ben:0")
-local seen = game:action(ben, "view cupboard", "ready")
+local seen = game:action(ben, "view cupboard-1", "ready")
 local take = ("drop %s %d pocket 0"):format(key, slotOf(state.ground, "salve"))
 local annasView, bensView = full(state), full(seen)
 game:action(ben, take, "moved", bensView)
 game:action(anna, take, "changed", annasView)
 assert(slotOf(ben.economy.pocket, "salve") and not slotOf(anna.economy.pocket, "salve"))
-state = game:action(ben, "view cupboard", "ready")
+state = game:action(ben, "view cupboard-1", "ready")
 game:action(ben, ("drop pocket %d %s 0"):format(slotOf(ben.economy.pocket, "salve"), key), "moved", full(state))
 game:action(ben, "lift " .. key .. " worn 0", "gone")
 
 -- A weapon keeps its number in the cupboard, even if the figure that put it there starts over.
 local arms = sim.service.police.firearms
 stock(ben, "pistol")
-state = game:action(ben, "view cupboard", "ready")
+state = game:action(ben, "view cupboard-1", "ready")
 game:action(ben, ("drop pocket %d %s 0"):format(slotOf(ben.economy.pocket, "pistol"), key), "moved", full(state))
 local weapon = arms.list[#arms.list]
 assert(weapon.bag == key and weapon.owner == ben.number)
 sim.service.police:purge(ben.number)
-state = game:action(anna, "view cupboard", "ready")
+state = game:action(anna, "view cupboard-1", "ready")
 game:action(anna, ("drop %s %d pocket 0"):format(key, slotOf(state.ground, "pistol")), "moved", full(state))
 assert(#arms:of(anna.number) == 1 and arms:of(anna.number)[1].serial == weapon.serial)
 local unarmed = Record.copy(anna.economy)
@@ -343,7 +348,7 @@ for _, left in ipairs({71, 23, .5}) do
     wait(5)
     assert(not annas.alert, "The same warning twice")
 end
-assert(annas.homes:badge() == 1 or annas.homes.own.ends)
+assert(annas.homes:badge() == 1 or own(annas).ends)
 game:action(anna, extend, "paid")
 assert(lease.ends > clock.unix() + 30*day and anna.economy.bank == bank - price)
 
@@ -360,30 +365,30 @@ ben.state.ragdoll = nil
 annas.homes.rings = {{ticket = "0", id = flat.id, name = "Ben"}}
 local fresh = Inbox.new()
 fresh:inherit(annas)
-assert(fresh.homes.own.unit == flat and fresh.homes.city[flat.id] and #fresh.homes.rings == 0 and not fresh.homes.reply)
+assert(own(fresh).unit == flat and fresh.homes.city[flat.id] and #fresh.homes.rings == 0 and not fresh.homes.reply)
 
 -- After the end the flat is free, nobody inside is locked in, and the things wait at the City Hall.
 ahead = 31*day
 local function counter(player) stand(player, Cupboard.counter.x, Cupboard.counter.z + 1.4) end
 counter(anna)
-game:action(anna, "view cupboard", "gone")
+game:action(anna, "view cupboard-1", "gone")
 at(ben, door, -1.3)
 wait(1)
-assert(not world.leases.units[flat.id] and not annas.homes.own and annas.homes.stored)
+assert(not world.leases.units[flat.id] and not own(annas) and annas.homes.waiting[1].key == key)
 assert(annas.alert.title == "Mietvertrag abgelaufen" and not carlas.homes.city[flat.id])
 assert(Access.allowed(world, ben, door) and anna.economy.bank == bank - price)
-state = game:action(anna, "view cupboard", "ready")
+state = game:action(anna, "view cupboard-1", "ready")
 assert(state.ground.key == key and slotOf(state.ground, "salve"))
 stock(anna, "antibiotic")
-state = game:action(anna, "view cupboard", "ready")
+state = game:action(anna, "view cupboard-1", "ready")
 game:action(anna, ("drop pocket %d %s 0"):format(slotOf(anna.economy.pocket, "antibiotic"), key), "counter", full(state))
 game:action(anna, ("drop pocket %d %s %d"):format(slotOf(anna.economy.pocket, "antibiotic"), key, slotOf(state.ground, "salve")),
     "counter", full(state))
 counter(ben)
-game:action(ben, "view cupboard", "gone")
+game:action(ben, "view cupboard-1", "gone")
 game:action(anna, ("drop %s %d pocket 0"):format(key, slotOf(state.ground, "salve")), "moved", full(state))
-assert(slotOf(anna.economy.pocket, "salve") and not annas.homes.stored)
-game:action(anna, "view cupboard", "gone")
+assert(slotOf(anna.economy.pocket, "salve") and not annas.homes.waiting[1])
+game:action(anna, "view cupboard-1", "gone")
 
 -- Whoever logs out in a flat that somebody else rents afterwards comes back in front of its door.
 at(ben, door)
@@ -399,16 +404,16 @@ assert(not Spot.inside(carla) and carla.state.floor == flat.level and Access.fla
 at(carla, door, 30)
 
 -- Moving out early frees the flat and everybody hears it.
-ask(ben, "homes quit")
-ask(ben, "homes quit", "over")
-assert(not world.leases.units[flat.id] and not bens.homes.own and not annas.homes.city[flat.id])
+ask(ben, "homes quit " .. flat.id)
+ask(ben, "homes quit " .. flat.id, "over")
+assert(not world.leases.units[flat.id] and not own(bens) and not annas.homes.city[flat.id])
 
 -- A new figure keeps the contract of its account and the keys it gave away, but no borrowed ones.
 lease = world.leases:sign("Ben:0", flat, clock.unix())
 world.leases:grant(lease, "Anna:0")
 world.leases:inherit("Ben:0", "Ben:1")
 world.leases:inherit("Anna:0", "Anna:1")
-assert(world.leases:of("Ben:1") == lease and not world.leases:of("Ben:0") and not next(lease.keys))
+assert(world.leases:of("Ben:1", flat.id) == lease and not world.leases:of("Ben:0", flat.id) and not next(lease.keys))
 world.leases:finish(lease)
 world.leases:forget(lease)
 
@@ -417,24 +422,31 @@ for _, text in ipairs({"homes", "homes lend", "homes lend x", "homes admit 99999
     game:send(anna, text)
 end
 
--- An unreadable cupboard stays closed and is never overwritten. The next start reads what the last one wrote.
+-- An unreadable file stays closed and is never overwritten. The next start reads what the last one wrote.
 local Cupboards = require("games.linden.tenancy.cupboards")
-local kept = game.store:read("&Anna")
-assert(kept:sub(1, 11) == "cupboard 1\n" and Codec.decode(kept:sub(12)).key == key)
-local again = Cupboards.new(sim.profiles, world.leases)
-assert(again:of("Anna").bag.key == key and not next(again:of("Anna").bag.slots))
-game.store:write("&Anna", "cupboard 1\nbroken")
-again = Cupboards.new(sim.profiles, world.leases)
-assert(not again:of("Anna") and not again:stored(anna) and game.store:read("&Anna") == "cupboard 1\nbroken")
+local Keys = require("games.linden.economy.keys")
+assert(game.store:read("&Anna") == "cupboards 1\n", "Empty cupboards take room")
+local function read(data, void)
+    game.store:write("&Anna", data)
+    return Cupboards.new(sim.profiles, world.leases, world.objects, void)
+end
+local shelf = {id = "cupboard", key = Keys.next(), slots = {Bags.article("salve")}}
+local line = flat.id .. " bed1 " .. Codec.encode(shelf) .. "\n"
+assert(read("cupboards 1\n" .. line):of("Anna", flat.id, "bed1").bag.key == shelf.key)
+for _, broken in ipairs({"cupboard 1\n", "cupboards 1\nbroken", "cupboards 1\n" .. line .. line, "cupboards 1\n" .. line:sub(1, -2),
+                         "cupboards 1\n" .. flat.id .. " bed1 broken\n"}) do
+    local again = read(broken)
+    assert(not again:of("Anna", flat.id, "bed1") and #again:waiting("Anna") == 0 and game.store:read("&Anna") == broken)
+end
 -- A parcel waits in the cupboard as long as its order runs.
 local parcel, running = Bags.new("parcel"), true
-game.store:write("&Anna", kept)
-again = Cupboards.new(sim.profiles, world.leases, function(name) return name ~= parcel.key or not running end)
-again:of("Anna").bag.slots[1] = parcel
-assert(again:of("Anna").bag.slots[1] == parcel)
-local revision = again:of("Anna").revision
+local again = read("cupboards 1\n", function(name) return name ~= parcel.key or not running end)
+local entry = again:of("Anna", flat.id, "bed1")
+entry.bag.slots[1] = parcel
+assert(again:waiting("Anna")[1] == entry and entry.bag.slots[1] == parcel)
+local before = entry.revision
 running = false
-assert(not again:of("Anna").bag.slots[1] and again:of("Anna").revision == revision + 1)
+assert(#again:waiting("Anna") == 0 and not entry.bag.slots[1] and entry.revision == before + 1)
 -- The cupboard is never a thing inside of another container.
 assert(not Codec.fill("locker", "0100(abc,)") and not Codec.decode("00(a,0100(b,))"))
 clock.unix = real

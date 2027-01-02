@@ -26,8 +26,8 @@ local function settle(run, anna, ben)
     for figure, unit in pairs({["Anna:0"] = "slate-mason-6/2a", ["Ben:0"] = "slate-mason-6/2b"}) do
         run.world.leases:sign(figure, Stock.units[unit], now)
     end
-    run.world.leases:grant(run.world.leases:of("Anna:0"), "Ben:0")
-    run.world.leases:grant(run.world.leases:of("Ben:0"), "Anna:0")
+    run.world.leases:grant(run.world.leases:of("Anna:0", "slate-mason-6/2a"), "Ben:0")
+    run.world.leases:grant(run.world.leases:of("Ben:0", "slate-mason-6/2b"), "Anna:0")
     local armed, pistol = Record.copy(anna.economy), Bags.article("pistol")
     assert(not Bags.stow(armed.pocket, pistol))
     anna.economy = armed
@@ -40,7 +40,7 @@ end
 local function check(run, serial, retired)
     local leases, roster, entry = run.world.leases, run.world.roster, run.arms.bySerial[serial]
     assert(#roster:ranks("Anna:0") == 0 and #roster:ranks("Anna:1") == 0 and #roster:ranks("Ben:0") == 1)
-    assert(not leases:of("Anna:0") and leases:of("Anna:1").keys["Ben:0"] and not leases:of("Ben:0").keys["Anna:0"])
+    assert(not leases:of("Anna:0", "slate-mason-6/2a") and leases:of("Anna:1", "slate-mason-6/2a").keys["Ben:0"] and not leases:of("Ben:0", "slate-mason-6/2b").keys["Anna:0"])
     assert(entry and not entry.owner and entry.bag == "b1" and entry.state == Firearms.laid)
     assert(not run.service.directory.numbers[retired] and not run.service.directory.figures["Anna:0"])
 end
@@ -59,7 +59,7 @@ return function(connect)
     anna.resetUsed = true
     run.service:join(anna)
     check(run, serial, retired)
-    assert(run.game.inbox[1].homes.own.unit.id == "slate-mason-6/2a")
+    assert(run.game.inbox[1].homes:contracts()[1].unit.id == "slate-mason-6/2a")
     stop(run)
     local log = connect():read("SELECT subject, after FROM job_log WHERE figure = 'Anna:0' ORDER BY id DESC LIMIT 2")
     assert(#log == 2 and called ~= "Anna")

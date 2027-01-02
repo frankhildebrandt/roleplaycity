@@ -1,6 +1,6 @@
 local Garages = require("games.linden.island.gardens.garages")
 local drive = require("games.linden.scenery.gardens.drive")
-local shutters = require("games.linden.scenery.gardens.shutters")
+local Shutters = require("games.linden.scenery.gardens.shutters")
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local C = require("games.linden.scenery.traces.palette")
@@ -76,6 +76,6 @@ return function(k, site, _, mesh)
             k:box(x,0.043,-0.095, 0.224,0.67,0.234,C.stone)
             if row.style == "brick" then k:box(x,2.301,-0.1, 0.26,0.136,0.248,C.paper) end
         end
-        if i > 0 then shutters(k:at((i-1)*pitch,0,0),row.bays[i],site.seed+i,i) end
+        if i > 0 then Shutters.draw(k:at((i-1)*pitch,0,0),row.bays[i],site.seed+i,i,row.doors and row.doors[i]) end
     end
 end
