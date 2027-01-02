@@ -2,6 +2,7 @@
 local Hurt = require("games.linden.influence.catalog").hurt
 local Levels = require("games.linden.levels")
 local Medics = require("games.linden.aid.medics")
+local Stations = require("games.linden.jobs.stations")
 local Reach = {distance = 2.2, slack = 0.4}
 
 -- Helping takes both hands without cuffs and firm ground.
@@ -27,10 +28,13 @@ local function accessible(player)
     return player.created ~= false and not player.flight and not (s.car or s.depth or s.climb or s.lift)
 end
 
--- Strangers notice somebody on the ground or limping. The clinic also recognises an intoxication.
+-- Strangers notice somebody on the ground or limping. The clinic also recognises an intoxication and a bandage. In its own
+-- buildings it examines everybody except colleagues, since painkillers may hide an injury.
 function Reach.needs(me, other)
     local s = other.state
-    return s.ragdoll or s.influence == Hurt.index or s.influence ~= nil and Medics.is(me)
+    if s.ragdoll or s.influence == Hurt.index then return true end
+    return Medics.is(me) and (s.influence ~= nil or s.dressed == true
+        or not Medics.is(other) and Stations.at(other.x, other.z) == 2)
 end
 
 local function height(state)

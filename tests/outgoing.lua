@@ -87,6 +87,34 @@ local function states()
     end
 end
 
+-- Every way of walking arrives under every effect, on land, below a bandage and in the water. An unknown one in the water
+-- does not pass for another pair.
+local function effects()
+    local Catalog = require("games.linden.influence.catalog")
+    local sim, culprit, look = scene()
+    local function both(fields)
+        for key, value in pairs(fields) do culprit.state[key] = value end
+        local view = assert(look())
+        local own = Protocol.readSnapshot(Protocol.snapshot(sim, culprit, Protocol.rows(sim)), Game)
+        return {view.players[1].state, own.players[1].state}
+    end
+    for _, depth in ipairs({false, 2}) do
+        culprit.state.depth = depth or nil
+        for walk = 1, 6 do
+            for effect = 0, #Catalog do
+                culprit.state.influence, culprit.state.dressed = effect > 0 and effect or nil, not depth and walk % 2 == 0 or nil
+                for _, state in ipairs(both({walk = walk})) do
+                    assert((state.walk or 1) == walk and (state.influence or 0) == effect and state.dressed == culprit.state.dressed)
+                end
+            end
+        end
+    end
+    assert(#lines == 0)
+    culprit.state.influence = 2
+    for _, state in ipairs(both({walk = 7})) do assert(state.influence == 2) end
+    heard("depth", "out of range")
+end
+
 -- The longest look needs more room than a change between two snapshots can name.
 local function longest()
     local Look = require("games.linden.character.look")
@@ -193,6 +221,7 @@ end
 
 numbers()
 states()
+effects()
 longest()
 objects()
 helm()

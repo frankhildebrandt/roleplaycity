@@ -11,8 +11,11 @@ local Kinds = {
              times = {fries = 5, stew = 6, moewenrot = 6, deichgruen = 6, sturmflut = 7, leuchtfeuer = 7}},
     smoke = {rise = 0.9, stay = 1.6, sink = 0.9, rest = 2.6, verb = "rauchst", times = {haze = 8}},
     salve = {rise = 0.5, stay = 3.5, sink = 0.5, rest = 0.5, verb = "benutzt", times = {salve = 1}},
+    patch = {rise = 0.7, stay = 1.8, sink = 0.5, rest = 0.5, verb = "benutzt", times = {tiefblau = 1}},
+    drops = {rise = 0.8, stay = 2.0, sink = 0.6, rest = 0.6, verb = "nimmst", times = {seeruh = 1}},
     -- Everything without an entry of its own is swallowed like a tablet.
-    pill = {rise = 0.6, stay = 0.7, sink = 0.6, rest = 1.1, verb = "nimmst", times = {spark = 1, tide = 1}},
+    pill = {rise = 0.6, stay = 0.7, sink = 0.6, rest = 1.1, verb = "nimmst",
+            times = {spark = 1, tide = 1, tablets = 1, antibiotic = 1, windstille = 1}},
 }
 for _, pack in ipairs(require("games.linden.economy.cigarettes")) do Kinds.smoke.times[pack.id] = 10 end
 

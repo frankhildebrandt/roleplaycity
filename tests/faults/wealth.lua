@@ -23,7 +23,8 @@ local function person(store, name)
     local tally = {}
     for _, root in ipairs({"pocket", "worn", "locker"}) do if e[root] then count(tally, e[root]) end end
     local _, pieces = closet:gsub("\n", "")
-    return line(name, tally) .. (" | cash %d bank %d pieces %d rents %s"):format(e.cash, e.bank, pieces, e.lease and e.lease.kind or "-")
+    return line(name, tally) .. (" | cash %d bank %d pieces %d rents %s effect %s"):format(e.cash, e.bank, pieces,
+        e.lease and e.lease.kind or "-", e.effect or "-")
 end
 
 -- Saved records come from the store. The database only repeats what its owners hold in memory, and wounds and the state of
@@ -48,6 +49,13 @@ function Wealth.saved(f, spot, car)
     end
     for _, ticket in ipairs(f.sim.service.records.tickets.list) do lines[#lines + 1] = "ticket " .. tostring(ticket.paid or false) end
     return table.concat(lines, "\n")
+end
+
+-- What a remedy does to somebody. It is never saved, so this also reads a person who has lost the connection.
+function Wealth.treatment(player)
+    local relief, remedy, injury = player.relief, player.remedy, player.injury
+    return ("\nrelief %d salve %d lasting %d"):format(relief and relief.levels or 0, remedy and remedy.times or 0,
+        injury and injury.lasting or 0)
 end
 
 return Wealth

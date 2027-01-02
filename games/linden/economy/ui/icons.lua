@@ -159,6 +159,121 @@ function art.defi()
     end
 end
 
+function art.tablets()
+    -- A blister pack leans on its box.
+    overlay.rect(-20, -12, 27, 29, 3, 0xb9c8cc)
+    overlay.rect(-20, -14, 27, 29, 3, 0xfffaf0)
+    overlay.rect(-20, -6, 27, 6, 0, 0x62a8c9)
+    overlay.circle(-13, 7, 3.4, 0x62a8c9)
+    overlay.rect(-1, -5, 22, 25, 4, 0x8fa3aa)
+    overlay.rect(-1, -7, 22, 25, 4, 0xd3dfe2)
+    for x = 5, 15, 10 do
+        for y = -1, 13, 7 do
+            overlay.circle(x, y+.7, 3.1, 0x9fb1b7)
+            overlay.circle(x, y, 2.9, 0xffffff)
+        end
+    end
+end
+
+function art.antibiotic()
+    overlay.rect(-12, -19, 20, 8, 2, 0xb9c8cc)
+    overlay.rect(-12, -20, 20, 7, 2, 0xfffaf0)
+    overlay.rect(-15, -12, 26, 32, 6, 0x8a4717)
+    overlay.rect(-15, -13, 26, 31, 6, 0xc9732c)
+    overlay.rect(-12, -10, 4, 25, 2, 0xe9a158)
+    overlay.rect(-15, -5, 26, 15, 1, 0xfffaf0)
+    overlay.rect(-11, -1, 15, 2, 1, 0x526765)
+    overlay.rect(-11, 4, 10, 2, 1, 0x9fb1b7)
+    -- One capsule in two colours lies in front.
+    overlay.line(5, 17, 12, 13, 8, 0xf5cb45)
+    overlay.line(12, 13, 19, 9, 8, 0xd8503c)
+    overlay.circle(5, 17, 4, 0xf5cb45)
+    overlay.circle(19, 9, 4, 0xd8503c)
+end
+
+-- A sheet from the pad of the clinic. The band and the small drawing tell the kinds apart.
+local function script(band)
+    overlay.rect(-15, -18, 31, 39, 2, 0xa9b9b4)
+    overlay.rect(-16, -20, 31, 39, 2, 0xfffaf0)
+    overlay.rect(-16, -20, 31, 7, 2, band)
+    for y = -8, 0, 4 do overlay.rect(-11, y, y == 0 and 13 or 21, 1.6, 0, 0x9fb1b7) end
+    overlay.line(-11, 15, -6, 11, 1.4, 0x274b7a)
+    overlay.line(-6, 11, -3, 15, 1.4, 0x274b7a)
+    overlay.line(-3, 15, 2, 11, 1.4, 0x274b7a)
+end
+
+function art.painscript()
+    script(0x62a8c9)
+    overlay.circle(8, 9, 5, 0xb9c8cc)
+    overlay.circle(8, 8.4, 4.6, 0xffffff)
+    overlay.line(5, 8.4, 11, 8.4, 1, 0xb9c8cc)
+end
+
+-- The strong painkillers share the look of one fictional maker: a dark band with a horizon.
+local function maker(x, y, w, color)
+    overlay.rect(x, y, w, 9, 1, color)
+    overlay.rect(x+3, y+4, w-6, 1.6, 0, 0xfffaf0)
+end
+
+function art.seeruh()
+    overlay.rect(-5, -21, 10, 8, 3, 0x274b5a)
+    overlay.rect(-7, -14, 14, 5, 1, 0xfffaf0)
+    overlay.rect(-12, -9, 24, 29, 5, 0x8a5a17)
+    overlay.rect(-12, -10, 24, 28, 5, 0xe0a33c)
+    overlay.rect(-9, -7, 4, 23, 2, 0xf4cf86)
+    maker(-12, 0, 24, 0x2f7f86)
+    overlay.triangle(17, 3, 13.6, 9, 20.4, 9, 0xe0a33c)
+    overlay.circle(17, 10.5, 3.9, 0xe0a33c)
+end
+
+function art.windstille()
+    overlay.rect(-21, -9, 42, 25, 3, 0xa9b0bd)
+    overlay.rect(-21, -11, 42, 25, 3, 0xfffaf0)
+    maker(-21, -5, 42, 0x6a5aa0)
+    overlay.circle(-9, 11, 6.6, 0x8d83ad)
+    overlay.circle(-9, 10, 6.4, 0xd9d2ee)
+    overlay.line(-13, 10, -5, 10, 1.3, 0x8d83ad)
+    overlay.circle(7, 14, 6.6, 0x8d83ad)
+    overlay.circle(7, 13, 6.4, 0xd9d2ee)
+    overlay.line(3, 13, 11, 13, 1.3, 0x8d83ad)
+end
+
+function art.tiefblau()
+    overlay.rect(-17, -18, 32, 36, 2, 0x9fb1c4)
+    overlay.rect(-17, -20, 32, 36, 2, 0xe6edf4)
+    maker(-17, -15, 32, 0x1f4a9a)
+    overlay.rect(-8, -3, 27, 22, 7, 0x16336b)
+    overlay.rect(-8, -5, 27, 22, 7, 0x3a78d8)
+    overlay.rect(-2, 0, 15, 12, 4, 0x8fc0ff)
+end
+
+function art.seeruhscript()
+    script(0x2f7f86)
+    overlay.triangle(8, 1.5, 4.9, 7.5, 11.1, 7.5, 0xe0a33c)
+    overlay.circle(8, 9, 3.6, 0xe0a33c)
+end
+
+function art.windstillescript()
+    script(0x6a5aa0)
+    overlay.circle(8, 9, 5, 0x8d83ad)
+    overlay.circle(8, 8.4, 4.6, 0xd9d2ee)
+    overlay.line(5, 8.4, 11, 8.4, 1, 0x8d83ad)
+end
+
+function art.tiefblauscript()
+    script(0x1f4a9a)
+    overlay.rect(2.5, 4, 11, 9, 3, 0x3a78d8)
+    overlay.rect(5, 6, 6, 5, 2, 0x8fc0ff)
+end
+
+function art.germscript()
+    script(0xd8503c)
+    overlay.line(5, 11, 8, 8, 6, 0xf5cb45)
+    overlay.line(8, 8, 11, 5, 6, 0xd8503c)
+    overlay.circle(5, 11, 3, 0xf5cb45)
+    overlay.circle(11, 5, 3, 0xd8503c)
+end
+
 function art.stew()
     overlay.line(4, -2, 16, -17, 3, 0xc1dae0)
     overlay.rect(-22, -4, 44, 6, 3, amber)

@@ -14,7 +14,7 @@ local ordinary = encode(state)
 
 -- The water pose shares a symbol with the active effect so entering water cannot clear the picture.
 local effects = require("games.linden.influence.catalog")
-assert(#effects <= 7)
+assert(#effects <= 9)
 for effect = 1, #effects do
     for step = 1, 6 do
         state.influence, state.walk = effect, step
@@ -55,7 +55,7 @@ local borderline = decode(encode(state))
 assert(borderline.tank == 0.09 and borderline.air == 0.26)
 state.tank, state.air = nil, nil
 assert(encode(state) == ordinary)
-for _, suffix in ipairs({":___", ":________", ":0000000", ":ZZZ__10", ":ZZZ0000", ":ZZZ001_", ":ZZ!0010"}) do
+for _, suffix in ipairs({":___", ":________", ":00000_0", ":ZZZ__10", ":ZZZ00_0", ":ZZZ001_", ":ZZ!0010"}) do
     assert(not decode(plain .. suffix))
 end
 state.depth = 2
@@ -65,8 +65,7 @@ local symbols = require("games.linden.symbols")
 local function pose(n)
     return decode(plain .. water:sub(1, -3) .. symbols[n] .. water:sub(-1))
 end
-assert(not pose(7) and not pose(8))
-if #effects < 7 then assert(not pose((#effects+1)*8+1)) end
+for n = 0, 63 do assert((pose(n) ~= nil) == (n < 6*(#effects+1)), n) end
 for key, value in pairs({floor = 1, wave = 1, sitting = true, depth = 22}) do
     local before = state[key]
     state[key] = value

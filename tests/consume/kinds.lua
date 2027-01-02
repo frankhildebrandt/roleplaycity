@@ -9,8 +9,8 @@ local kinds = require("games.linden.consume.kinds")
 local function close(a, b) return math.abs(a - b) < 1e-9 end
 
 local limits = {bottle = {8, 12}, cup = {5, 8}, straw = {8, 12}, snack = {8, 12.5}, plate = {12, 18}, smoke = {40, 90},
-                salve = {3, 6}, pill = {2, 4}}
-local swallowed = {spark = true, tide = true}
+                salve = {3, 6}, patch = {3, 6}, drops = {3, 6}, pill = {2, 4}}
+local swallowed = {spark = true, tide = true, tablets = true, antibiotic = true, windstille = true}
 for _, good in ipairs(Goods) do
     if good.food or good.drink or good.seconds or good.care then
         local meal = kinds(good.id)

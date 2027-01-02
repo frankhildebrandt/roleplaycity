@@ -9,14 +9,15 @@ local texts = require("games.linden.economy.notices")
 local notes = {
     hunger = {"Du hast Hunger", "Tab · Etwas essen"},
     thirst = {"Du hast Durst", "Tab · Etwas trinken"},
-    sober = {"Wirkung abgeklungen", "Der Rausch ist vorbei."},
+    sober = {"Wirkung abgeklungen", "Du bist wieder klar."},
+    script = {"Rezept erhalten", "In einer Apotheke einlösen"},
     hands = {"Deine Hände sind voll", "Tab · Erst etwas ablegen oder einstecken"},
     limit = {"Grundgehalt ausstehend", "Schaffe Platz auf dem Bankkonto."},
 }
 local warnings = {
     criticalhunger = "Du wirst bald bewusstlos. Iss etwas!",
     criticalthirst = "Du wirst bald bewusstlos. Trink etwas!",
-    danger = "Starker Rausch. Du wirst gleich bewusstlos!",
+    danger = "Überdosis. Du wirst gleich bewusstlos!",
 }
 
 -- Accept only owner replies. A receipt invalidates the displayed balance without sending anyone else's bag.

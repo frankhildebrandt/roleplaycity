@@ -4,6 +4,7 @@ local Layout = require("games.linden.economy.ui.layout")
 local Luggage = require("games.linden.economy.luggage")
 local Market = require("games.linden.economy.ui.market")
 local Places = require("games.linden.economy.places")
+local Record = require("games.linden.economy.record")
 local Shop = {}
 Shop.draw = require("games.linden.economy.ui.receipt")
 
@@ -17,6 +18,10 @@ function Shop.add(ui, id)
     if id == "locker" and ui.state.locker then ui.note = "Gehört dir bereits." return end
     local count = ui.cart[id] or 0
     if count >= (Goods[id] and Luggage.stack or 1) then ui.note = "Höchstmenge im Korb erreicht." return end
+    if Goods[id] and Goods[id].script and count >= Cart.scripts(ui.state, id) then
+        ui.note = count == 0 and "Dafür brauchst du ein Rezept der Klinik." or "Dafür reichen deine Rezepte nicht."
+        return
+    end
     ui.cart[id], ui.note = count+1, nil
 end
 
@@ -105,7 +110,8 @@ function Shop.press(ui, r)
     if kind == "service" then return ui:select(2) end
     if kind == "review" then
         ui:open("checkout")
-        ui.page.full = not Cart.plan(ui.state, Places[ui.here].stock, ui.cart)
+        local draft = Record.decode(Record.encode(ui.state))
+        ui.page.full = not (Cart.redeem(draft, ui.cart) and Cart.plan(draft, Places[ui.here].stock, ui.cart))
         return
     end
     if kind == "cancel" then return ui:back() end

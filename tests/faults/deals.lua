@@ -1,5 +1,6 @@
 local Aid = require("games.linden.aid")
 local Bonds = require("games.linden.police.bonds")
+local Care = require("games.linden.combat.care")
 local Cells = require("games.linden.ground.cells")
 local Condition = require("games.linden.replication.condition")
 local Consume = require("games.linden.consume")
@@ -32,8 +33,8 @@ local field = Scene.field
 -- These only change fields and queue one statement each. A deal that got this far is through. A loop cannot fail either.
 local solid = {
     [Register.issue] = true, [Register.move] = true, [Register.impound] = true,
-    [Damage.repair] = true, [Aid.effects.bandage] = true, [Exhibits.add] = true, [Exhibits.remove] = true, [Tickets.pay] = true,
-    [Bonds.cuff] = true,
+    [Damage.repair] = true, [Aid.effects.bandage] = true, [Care.begin] = true, [Bonds.cuff] = true,
+    [Exhibits.add] = true, [Exhibits.remove] = true, [Tickets.pay] = true,
 }
 
 local loops = {[pairs] = true, [ipairs] = true, [next] = true, [ipairs({})] = true}
@@ -88,6 +89,7 @@ local function reset()
         s:put(player, field.x, field.z + 8 * id)
         s:change(player, function(e)
             e.cash, e.bank, e.locker, e.lease = 50000, 90000000, nil, nil
+            e.effect, e.remaining, e.risk = nil, 0, 0
             e.pocket, e.worn = Kit.fill("pocket", {water = 2, pistol = 1}), require("games.linden.economy.bags").new("worn")
         end)
     end
@@ -196,6 +198,7 @@ function deals.drink()
 end
 
 require("tests.faults.services")(deals, s, trade)
+require("tests.faults.medicine")(deals, s, trade)
 
 -- Nobody can use or remove a rented car whose tenant is gone. It would keep its bay.
 local function manned(deal)
@@ -221,7 +224,7 @@ local function play(name, number)
     local player, message, step = deals[name]()
     for _, other in pairs(sim.players) do assert(sim.profiles:save(other)) end
     sim.tick = sim.tick + 60
-    local before = Wealth.saved(f, field, s.car)
+    local before = Wealth.saved(f, field, s.car) .. Wealth.treatment(player)
     if message then host:push("data", player.id, Protocol.events, "app " .. message) end
     local log = Host.logged(function()
         interrupted(number, function()
@@ -238,7 +241,7 @@ local function play(name, number)
     grounded()
     manned(name)
     if not sim.players[player.id] then f:join(player.id, player.name) end
-    return Wealth.saved(f, field, s.car), before, total, moments
+    return Wealth.saved(f, field, s.car) .. Wealth.treatment(player), before, total, moments
 end
 
 -- Every call around each moment of saving and a sample of all others.

@@ -25,6 +25,8 @@ local goods = {
     Pill = {grip = "upright", form = "pill", at = {0, -0.036, 0}, round = 0.004, once = true, shape = pinch},
     Salve = {grip = "upright", at = {0, 0, 0}, round = 0.006,
              shape = {0.10, 0.10, 0.12, 0.16, -0.10, 0.10, -0.10, 0.10, 0.10}},
+    Patch = {grip = "upright", form = "patch", at = {0, 0, 0}, round = 0.004, shape = pinch},
+    Dropper = {grip = "upright", form = "dropper", color = 0xe0a33c, at = {0, 0.034, 0}, round = 0.024},
     Cigarette = {grip = "finger", form = "cigarette", at = {0, 0, 0}, left = true, shape = finger},
     Joint = {grip = "finger", form = "joint", at = {0, 0, 0}, left = true, shape = finger},
 }
@@ -41,6 +43,7 @@ local Servings = {
     stew = {hand = "Spoon", other = "Bowl", reach = 0.112, rim = 0, above = 0.060},
     fries = {hand = "Fry", other = "fries", reach = 0.078, rim = 0, above = 0.090},
     salve = {hand = "Salve", other = "salve", reach = 0, rim = 0},
+    tiefblau = {hand = "Patch", reach = 0.010, rim = 0}, seeruh = {hand = "Dropper", reach = 0.085, rim = 0},
     haze = {hand = "Joint", reach = 0.030, rim = 0},
 }
 for _, id in ipairs({"moewenrot", "sturmflut", "deichgruen", "leuchtfeuer"}) do

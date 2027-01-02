@@ -74,12 +74,33 @@ function Cart.grant(e, id)
     return add(e, {id}, {[id] = 1}) and "added" or "full"
 end
 
+-- How many packages the prescriptions on the person still allow.
+function Cart.scripts(e, id)
+    return Carried.count(e, Goods[id].script)
+end
+
+-- The pharmacy keeps the prescriptions, which also leaves room for the goods. Works on a draft only.
+function Cart.redeem(e, cart)
+    for id, count in pairs(cart) do
+        local paper = Goods[id] and Goods[id].script
+        if paper then
+            if Cart.scripts(e, id) < count then return false end
+            for _ = 1, count do
+                local place = Carried.find(e, paper)
+                Bags.take(place.bag, place.slot, true)
+            end
+        end
+    end
+    return true
+end
+
 local function purchase(e, site, cart, payment)
     if payment ~= "cash" and (payment ~= "bank" or site.id == "gaengeviertel") then return "invalid" end
     if cart.locker and cart.locker ~= 1 then return "invalid" end
     if cart.locker and e.locker then return "owned" end
     local total = Cart.total(cart)
     if e[payment] < total then return "funds" end
+    if not Cart.redeem(e, cart) then return "script" end
     if not add(e, site.stock, cart) then return "full" end
     e[payment] = e[payment] - total
     return "bought"

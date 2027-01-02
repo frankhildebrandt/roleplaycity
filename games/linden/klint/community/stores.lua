@@ -23,7 +23,7 @@ pawn.stock = {"bat","crowbar","pack","briefcase"}
 -- The till stands at the prescription counter in the right rear corner.
 local drugs = site("tansy","Tansy Drugs","Drugstore mit Getränketresen · 23 Civic Avenue",533,11965)
 drugs.till, drugs.counter, drugs.label = 4, -8.3, "Rezepttheke hinten rechts"
-drugs.stock = {"bandage","salve","cola","water"}
+drugs.stock = {"bandage","salve","tablets","antibiotic","seeruh","windstille","tiefblau","cola","water"}
 
 return {
     serving("shop", site("corvane","Corvane","Wäsche, Nachtmode und Lingerie · 25 Chain Street",629,11773), 10.9,20.4),

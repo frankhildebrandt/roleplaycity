@@ -81,6 +81,22 @@ function Forms.pill(k)
     k:ball(0, 0, 0, 0.0055, 0xf7f4ec, 0.0035)
 end
 
+-- A plaster with the blue mark of its maker, as the fingertips hold it.
+function Forms.patch(k)
+    k:bevel(0, 0.030, 0, 0.0016, 0.060, 0.042, 0xe9c9a4, 0.008, 0.0004)
+    k:box(-0.0010, 0.030, 0, 0.0008, 0.030, 0.022, 0x1f4a9a)
+end
+
+-- A small medicine bottle without its cap. A drop hangs from the spout.
+function Forms.dropper(k, color)
+    k:post(0, 0, 0, 0.024, 0.054, color, 0.024, 16)
+    k:post(0, 0.054, 0, 0.024, 0.008, color, 0.012, 16)
+    k:post(0, 0.012, 0, 0.0245, 0.034, 0xfffaf0, 0.0245, 16)
+    k:post(0, 0.062, 0, 0.011, 0.008, 0xd3dfe2, 0.008, 14)
+    k:post(0, 0.070, 0, 0.005, 0.012, 0xd3dfe2, 0.003, 10)
+    k:ball(0, 0.087, 0, 0.0032, color, 0.0048)
+end
+
 -- Between two fingers, with the filter at the palm. The burning end moves towards the hand.
 local function smoke(k, left, radius, filter, color)
     local long = 0.016 + 0.036 * left

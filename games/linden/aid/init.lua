@@ -1,6 +1,7 @@
 -- First aid. The server checks every step, counts the time and only tells the clinic what caused an unconsciousness.
 local Bags = require("games.linden.economy.bags")
 local Carried = require("games.linden.economy.carried")
+local Cart = require("games.linden.economy.cart")
 local Measures = require("games.linden.aid.measures")
 local Medics = require("games.linden.aid.medics")
 local Needs = require("games.linden.economy.needs")
@@ -37,6 +38,18 @@ function useful.detox(patient)
 end
 
 function useful.treat(patient) return patient.wounds ~= nil or patient.injury ~= nil and unconscious(patient) end
+
+-- Nobody gets a second prescription of a kind as long as the first one is on the person.
+for _, id in ipairs({"relief", "seeruh", "windstille", "tiefblau"}) do
+    useful[id] = function(patient)
+        return not unconscious(patient) and (patient.wounds or 0) >= Wounds.hurt and not Carried.find(patient.economy, Measures[id].grants)
+    end
+end
+
+function useful.germs(patient)
+    return not unconscious(patient) and patient.wounds ~= nil and patient.injury ~= nil and patient.injury.lasting ~= nil
+        and not Carried.find(patient.economy, "germscript")
+end
 
 -- Only somebody on the ground has to be lifted.
 function useful.litter(patient, world)
@@ -193,12 +206,24 @@ local function spend(exchange, player, measure)
     return service().commit(exchange.sim, player, draft)
 end
 
--- The article is gone as soon as it is spent, so its effect comes before anything else that could fail.
+-- Put the granted article into the bags of the patient. Returns the reason if that fails.
+local function hand(exchange, patient, measure)
+    local draft = Record.copy(patient.economy)
+    if Cart.grant(draft, measure.grants) ~= "added" then return "full" end
+    if not service().commit(exchange.sim, patient, draft) then return "changed" end
+    exchange.send(patient.id, "econ keys " .. patient.economy.revision)
+    exchange.send(patient.id, "econ note script")
+end
+
+-- The article is gone as soon as it is spent, so its effect comes before anything else that could fail. No measure both
+-- spends and grants something.
 local function complete(exchange, player, care)
     local measure, patient = care.measure, care.patient
     if state(exchange.sim.world, player, patient, measure) ~= "ok" or not spend(exchange, player, measure) then
         return Aid.stop(exchange, player, "changed")
     end
+    local refusal = measure.grants and hand(exchange, patient, measure)
+    if refusal then return Aid.stop(exchange, player, refusal) end
     local effect = effects[measure.id]
     if effect then effect(exchange, patient) end
     finish(player)

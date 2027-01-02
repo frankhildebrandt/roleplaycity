@@ -131,14 +131,16 @@ local function dish(self)
     return x, y + self.serving.above, z
 end
 
--- Where salve goes: up and down the other forearm.
-local function forearm(self)
+-- Where salve and plasters go: along the other arm between two joints.
+local function skin(self)
     local side = self.sign == 1 and "_l" or "_r"
     local pose = self.pose
-    local ax, ay, az = pose:point("lowerarm" .. side, pose:pivot("lowerarm" .. side))
-    local bx, by, bz = pose:point("hand" .. side, pose:pivot("hand" .. side))
-    local share = 0.88 + 0.08 * sin(5.2 * self.time)
-    return ax + (bx - ax) * share, ay + (by - ay) * share + 0.050, az + (bz - az) * share
+    local place = self.style.skin
+    local from, to = place.from .. side, place.to .. side
+    local ax, ay, az = pose:point(from, pose:pivot(from))
+    local bx, by, bz = pose:point(to, pose:pivot(to))
+    local share = place.share + place.stroke * sin(5.2 * self.time)
+    return ax + (bx - ax) * share, ay + (by - ay) * share + place.above, az + (bz - az) * share - place.before
 end
 
 -- Take the arm of the hand that is at work from its dish, or from the ordinary grip, to the mouth.
@@ -152,8 +154,8 @@ function Motion:reach(arm, mix, free)
     end
     if self.near == 0 then return end
     local tilt = style.tilt[1] + (style.tilt[2] - style.tilt[1]) * self.drained
-    if self.meal.kind.name == "salve" then
-        local x, y, z = forearm(self)
+    if style.skin then
+        local x, y, z = skin(self)
         mix(arm.shown, touch(self, x, y, z, chest, tilt, style), arm.shown.shape, self.near * weight)
         return
     end

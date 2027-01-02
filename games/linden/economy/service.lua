@@ -138,15 +138,16 @@ end
 
 -- Why a remedy would be wasted, or nothing.
 local function refuse(player, good)
-    return good.care and Care.refuse(player, Wounds.hurt)
+    return good.care and Care.refuse(player, good.care, Wounds.hurt)
 end
 
--- Book an article as used up. A remedy works right after the payment, before anything else that could fail.
+-- Book an article as used up. A remedy works right after the payment, before anything else that could fail. An
+-- overdose relieves nothing.
 local function consume(exchange, player, draft, good, status)
     local refusal = refuse(player, good)
     if refusal then return refusal end
     if not commit(exchange.sim, player, draft) then return "error" end
-    return good.care and Care.begin(player, good.care) or status
+    return good.care and status == "used" and Care.begin(player, good.care) or status
 end
 
 -- Somebody has just finished an article. Only now it takes effect. If that fails they still have it.

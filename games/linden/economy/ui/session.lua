@@ -4,7 +4,7 @@ local Opened = require("games.linden.ground.opened")
 local Reach = require("games.linden.ground.reach")
 local Session = {}
 -- The end of a meal arrives without a request and never answers one.
-local finished = {used = true, danger = true, tended = true}
+local finished = {used = true, danger = true, tended = true, eased = true, cleared = true}
 
 function Session:send(action)
     if self.pending or self.request then return end

@@ -1,5 +1,6 @@
 local targets = require("games.linden.island.atlas").targets
 local Terminals = require("games.linden.island.terminals")
+local Night = require("games.linden.doors.night")
 local Places = {}
 
 -- Targets are the actual registers, counters and reception desk, in metres from the venue threshold.
@@ -18,7 +19,7 @@ counter("cafe", .88, -7.52, "Kasse am Lindenkai", {"pastry", "coffee", "water"})
 counter("shop", 3.94, -1.886, "Kasse rechts · Bankservice", {"water", "apple", "bread", "pack", "shopping"})
 counter("restaurant", -2.52, -2.04, "Empfang links", {"stew", "water", "coffee"})
 counter("pizzeria", 1.29, -7.30, "Pizza zum Mitnehmen", {"moewenrot", "sturmflut", "deichgruen", "leuchtfeuer", "food"})
-counter("lindwurm", -4.35, -4.35, "Theke vor der Schubladenwand", {"bandage", "salve", "water"})
+counter("lindwurm", -4.35, -4.35, "Theke vor der Schubladenwand", {"bandage", "salve", "tablets", "antibiotic", "seeruh", "windstille", "tiefblau", "water"})
 counter("kneipe", -.75, -6.66, "Zapfhahn am Tresen", {"beer", "spirit", "water"})
 counter("gaengeviertel", -16.619, -23.756, "Seilerei · am Tresen", {"haze", "spark", "tide"})
 counter("motel", 0, -9.055, "Rezeption · Schließfach", {"locker"})
@@ -70,6 +71,14 @@ for _, bar in ipairs(require("games.linden.klint.clubs.bars")) do
     Places[bar.id].bar = bar
 end
 
+-- The hatches sell the same goods while the shop door is locked.
+for _, shop in ipairs(Night) do
+    local hatch = shop.hatch
+    local place = {id = shop.id .. "night", name = shop.name, label = hatch.label, stock = Places[shop.id].stock,
+                   night = shop, x = hatch.x + 0.15 * hatch.nx, z = hatch.z + 0.15 * hatch.nz}
+    Places[#Places+1], Places[place.id] = place, place
+end
+
 function Places.bank(id)
     return type(Places[id]) == "table" and Places[id].bank
 end
@@ -89,7 +98,7 @@ function Places.at(world, player, candidates)
     for _, site in ipairs(candidates or Places) do
         local dx, dz = site.x - player.x, site.z - player.z
         local d = dx*dx + dz*dz
-        if d <= distance and inFront(site, dx, dz) then
+        if d <= distance and inFront(site, dx, dz) and (not site.night or Night.closed(world, site.night)) then
             local eyes = world:height(player.x, player.z) + (state.sitting and 1.18 or 1.57)
             local target = {x = site.x, z = site.z, y = world:height(site.x, site.z) + 1.58}
             if world:trace({x = player.x, z = player.z, y = eyes}, target) == 1 then

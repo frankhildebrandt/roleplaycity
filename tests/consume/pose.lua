@@ -41,7 +41,7 @@ end
 
 for body = 1, 2 do
     for _, id in ipairs({"water", "beer", "coffee", "cola", "apple", "pastry", "bread", "burger", "fries", "stew", "moewenrot",
-                         "smokeslate", "haze", "spark"}) do
+                         "smokeslate", "haze", "spark", "seeruh", "windstille"}) do
         for _, turn in ipairs({1, kinds(id).times}) do
             local f = mouthful(Figure.new(body), id, turn)
             assert(f.motion.arms.meal.near > 0.99)

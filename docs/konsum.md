@@ -24,7 +24,9 @@ Der Artikel ist erst am Ende verbraucht und wirkt erst dann. Wer vorher abbricht
 | Mit beiden Händen | Pommes, Eintopf, Pizza | 12,5 bis 17,5 s |
 | Rauchen | Hafennebel, Zigaretten | 48 bis 60 s |
 | Salbe | Wundsalbe | 5 s |
-| Tablette | Leuchtstaub, Mondflut und alles ohne Eintrag | 3 s |
+| Pflaster | Tiefblau | 3,5 s |
+| Tropfen | Seeruh | 4 s |
+| Tablette | Leuchtstaub, Mondflut, Schmerztabletten, Antibiotikum, Windstille und alles ohne Eintrag | 3 s |
 
 Ein neuer Artikel gilt ohne Eintrag als Tablette. Bekommt er eine andere Art, braucht er dort eine Anzahl und in [`servings.lua`](../games/linden/consume/servings.lua) die Form in der Hand. Haltung und Neigung stehen in [`poses.lua`](../games/linden/consume/poses.lua), zusammen mit den Aufnahmen, nach denen sie entstanden sind.
 
