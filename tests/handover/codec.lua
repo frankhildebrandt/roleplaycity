@@ -20,7 +20,7 @@ local plain = State.encode(state({}))
 for role = 1, 2 do
     for _, left in ipairs({false, true}) do
         for _, passed in ipairs({false, true}) do
-            for _, good in ipairs({false, "pistol", "pack"}) do
+            for _, good in ipairs({false, "pistol", "pack", "neuaaa", "neudat"}) do
                 local sent = state({pass = role, passPeer = 128, passLeft = left or nil, passed = passed or nil,
                                     passGood = good or nil, gear = {back = "pack"}, sitting = role == 2,
                                     consume = left and "haze" or nil, consumeAge = left and 3 or nil})
@@ -34,7 +34,7 @@ for role = 1, 2 do
     end
 end
 assert(#State.encode(state({pass = 1, passPeer = 1})) == #plain + 7 and State.decode(plain).pass == nil)
-for _, broken in ipairs({"~:", "~:10100", "~:100", "~:00100", "~:30100", "~:10000", "~:G0100", "~:101__", "~:1010:"}) do
+for _, broken in ipairs({"~:", "~:10100", "~:100", "~:00100", "~:30100", "~:10000", "~:G0100", "~:101VG", "~:1010:"}) do
     local read = receive(plain .. broken)
     assert(broken == "~:10100" and read or not read, broken)
 end

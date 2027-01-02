@@ -3,12 +3,14 @@
 local Bags = require("games.linden.economy.bags")
 local Codec = require("games.linden.economy.codec")
 local Firearms = require("games.linden.police.firearms")
+local Goods = require("games.linden.economy.goods")
 local Space = require("games.linden.economy.space")
 local Account = {}
 
 -- The serial numbers of a package stand in the order in which its weapons are found.
 local function describe(thing, serials)
-    local item = {good = thing.id, count = thing.count or 1, serial = Firearms.is(thing.id) and serials() or nil}
+    local item = {good = thing.id, name = Goods[thing.id].name, count = thing.count or 1,
+                  serial = Firearms.is(thing.id) and serials() or nil}
     if not thing.slots then return item end
     item.content = {}
     for slot = 1, Space.count(thing) do
@@ -24,7 +26,7 @@ end
 -- Call this once per booking and only after it is saved. "kind" is "slip" or "robbery", the culprit is who did it, and the
 -- packages are those of transfer.lua. The entry goes to `exchange.witness`, which the log of the team sets:
 -- {kind, at, place = {x, z, floor}, culprit = {number, name, account}, victim = the same, cash in cents,
--- items = {{good, count, serial, content = the same list for a bag}}}.
+-- items = {{good, name, count, serial, content = the same list for a bag}}}.
 function Account.note(exchange, kind, culprit, victim, packages)
     if not exchange.witness then return end
     local entry = {kind = kind, at = clock.unix(), culprit = person(culprit), victim = person(victim), cash = 0, items = {},

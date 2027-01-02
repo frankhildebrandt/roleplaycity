@@ -8,7 +8,7 @@ local function found(rows, i, request, app)
     local row, inner = rows[i], rows[i + 1]
     local whole = Goods[row.good].rank
     local full = whole and inner and inner.depth > row.depth
-    local text = ("    "):rep(row.depth) .. (row.count > 1 and row.count .. " × " or "") .. row.name
+    local text = ("    "):rep(row.depth) .. (row.count > 1 and row.count .. " × " or "") .. Goods[row.good].name
     return {text = text .. (full and " samt Inhalt" or ""),
             note = row.serials ~= "" and row.serials or places[row.place] or "", app = app,
             send = ("%s %s%s"):format(request, row.bag, whole and "" or " " .. row.good)}

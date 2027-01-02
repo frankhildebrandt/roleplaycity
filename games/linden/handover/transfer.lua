@@ -51,12 +51,13 @@ local function receive(draft, package)
     return Money.move({amount = package.amount}, "amount", draft, "cash", package.amount) == "paid"
 end
 
--- What somebody would have with all packages, or nothing if there is no room for them.
+-- What somebody would have with all packages, or nothing if there is no room for them. Every thing looks for a fitting place
+-- itself. What was out of order before, such as an article of the project leadership that has grown, is no reason to refuse.
 local function credit(draft, packages)
     for _, package in ipairs(packages) do
         if not receive(draft, package) then return end
     end
-    return not Carried.fault(draft) and draft or nil
+    return draft
 end
 
 -- Each side is {player, draft, packages}, with the packages already taken out of the draft. Without them a side only

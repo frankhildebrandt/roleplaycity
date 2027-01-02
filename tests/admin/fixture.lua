@@ -4,8 +4,8 @@ local Server = require("engine.server")
 local Protocol = require("engine.protocol")
 
 -- Bind synthetic role records to simulation slots, without reading any account or profile directory.
-return function()
-    local f = Fixture.new()
+return function(store, database)
+    local f = Fixture.new(store, database)
     local admissions = {records = {}}
     function admissions:name(_, id)
         local entry = self.records[id]

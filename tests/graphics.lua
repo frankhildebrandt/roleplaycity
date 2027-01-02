@@ -235,6 +235,7 @@ if arg[2] == "pause" then return require("tests.pause_graphics")(client, Game) e
 if arg[2] == "photo_filters" then return require("tests.photo_filters_graphics")(client, Game) end
 if arg[2] == "packages" then return require("tests.packages.graphics")(client, Game) end
 if arg[2] == "admin" then return require("tests.admin.graphics")(client, Game) end
+if arg[2] == "creations" then return require("tests.creations.graphics")(client, Game) end
 if arg[2] == "wirtschaft" then return require("tests.treasury.graphics")(client, Game) end
 if arg[2] == "klint_security" then return require("tests.klint_security_graphics")(client, Game) end
 if arg[2] == "economy" then return require("tests.economy.graphics")(client, Game) end

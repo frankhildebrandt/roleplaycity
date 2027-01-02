@@ -3,6 +3,7 @@ local Goods = require("games.linden.economy.goods")
 local Items = require("games.linden.economy.ui.items")
 local Layout = require("games.linden.economy.ui.layout")
 local Money = require("games.linden.economy.money")
+local Needs = require("games.linden.economy.needs")
 local Panel = require("games.linden.ui.panel")
 local Pawn = require("games.linden.economy.pawn")
 local Offer = require("games.linden.trade.offer")
@@ -36,7 +37,8 @@ local function stowed(ui, r, add)
     if r.key and not (Goods[r.id] or {}).sealed then add("Öffnen", function() ui:look(r) end) end
     if r.kind == "ground" then add("Aufheben", function() ui:send("lift " .. r.key .. " worn 0") end) end
     local own = r.kind ~= "ground" and not ui:foreign(r)
-    if own and not r.key then
+    local useful = own and not r.key and Needs.usable(Goods[r.id])
+    if useful then
         add(usage(Goods[r.id]), function() Items.use(ui, r.kind, r.slot, r.id) end)
     end
     add("Umpacken ...", function() repack(ui, r) end)
@@ -50,13 +52,13 @@ local function stowed(ui, r, add)
         end)
     end
     if own then Offer.entries(ui, r, add) end
-    if own and not r.key then bind(ui, r.id, add) end
+    if useful then bind(ui, r.id, add) end
 end
 
 -- A key uses the first article of its kind, wherever it is stowed.
 local function shortcut(ui, r, add)
     local place = Carried.find(ui.state, r.id)
-    if place then add(usage(Goods[r.id]), function() Items.use(ui, place.bag.key, place.slot, r.id) end) end
+    if place and Needs.usable(Goods[r.id]) then add(usage(Goods[r.id]), function() Items.use(ui, place.bag.key, place.slot, r.id) end) end
     bind(ui, r.id, add)
 end
 
@@ -70,13 +72,17 @@ function Menu.open(ui, r, x, y)
 end
 
 -- Keep the whole menu clickable at the cursor, even at the last slot of a small window.
-function Menu.layout(menu, l)
-    local step, header, width = l.small and 33 or 43, l.small and 56 or 72, l.small and 250 or 309
+function Menu.layout(ui, l)
+    local menu, good = ui.menu, Goods[ui.menu.id]
+    local step, head, width = l.small and 33 or 43, l.small and 56 or 72, l.small and 250 or 309
+    local size = l.small and 14 or 17
+    local lines = good and Items.lines(good, menu.caption or Items.describe(good), ui.editor.fonts.body, size, width-head-8, 4) or {}
+    local header = head + math.max(0, #lines-1) * (size+2)
     local height = #menu.choices * step + header + 6
     local x = math.max(6, math.min(menu.x, l.w-width-6))
     local y = math.max(6, math.min(menu.y, l.h-height-6))
     local box = Layout.box(x, y, width, height)
-    box.rows, box.header = {}, header
+    box.rows, box.head, box.size, box.lines = {}, head, size, lines
     for i = 1, #menu.choices do
         box.rows[i] = Layout.box(x+6, y+header+(i-1)*step, width-12, step-2)
     end
@@ -91,7 +97,7 @@ function Menu.control(ui, l, x, y)
     end
     if input.pressed(key.escape) or input.clicked(1) then ui.menu = nil return end
     if input.clicked(0) then
-        for i, area in ipairs(Menu.layout(menu, l).rows) do
+        for i, area in ipairs(Menu.layout(ui, l).rows) do
             if Panel.hit(area, x, y) then return choose(i) end
         end
         ui.menu = nil
@@ -104,18 +110,20 @@ end
 
 function Menu.draw(ui, l)
     local m, fonts = ui.menu, ui.editor.fonts
-    local box, good = Menu.layout(m, l), Goods[m.id]
+    local box, good = Menu.layout(ui, l), Goods[m.id]
     local x, y, w, h = box.x, box.y, box.w, box.h
-    local size, head = l.small and 15 or 18, box.header
+    local size, head = box.size+1, box.head
     overlay.rect(x+3, y+6, w, h, 12, 0x58050c12)
     overlay.rect(x, y, w, h, 12, 0x71b5a7)
     overlay.rect(x+1, y+1, w-2, h-2, 11, 0x10232b)
     if good then
         icon(m.id, x+head/2, y+head/2, head*.73)
         label(fonts.bold, good.name, x+head, y+head*.34, size, 0xfff9ee, w-head-8)
-        label(fonts.body, m.caption or Items.describe(good), x+head, y+head*.68, size-1, 0xb8c9cd, w-head-8)
     else
         label(fonts.bold, m.caption, x+12, y+head/2, size, 0xfff9ee, w-20)
+    end
+    for i, line in ipairs(box.lines) do
+        label(fonts.body, line, x+head, y+head*.68+(i-1)*(box.size+2), box.size, 0xb8c9cd, w-head-8)
     end
     for i, r in ipairs(box.rows) do
         local hover = Panel.row(r, i == m.row)
