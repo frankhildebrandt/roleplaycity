@@ -1,10 +1,4 @@
-local M = require("games.linden.scenery.materials")
-local brick,stone,render = M.exterior(M.brick),M.exterior(M.concrete),M.exterior(M.plaster)
-local finishes = {
-    clay=brick+0x90513d, ochre=render+0xa68861, chalk=stone+0xb7af99,
-    smoke=stone+0x67696a, port=brick+0x56352e, moss=render+0x70725d,
-    oxide=M.salt+0x834538, charcoal=brick+0x493f3a, zinc=M.iron+0x606766,
-}
+local finishes = require("games.linden.klint.oldtown.paints").finishes
 local plots = {}
 for i=1,10 do
     for address,lot in pairs(require("games.linden.klint.oldtown.plots.block"..i)) do
@@ -19,5 +13,6 @@ return function(b)
     local lot = plots[b.address]
     if not lot then return end
     local kind,finish,pitch,accent,side = unpack(lot)
-    b.design = {kind=kind, wall=assert(finishes[finish]), pitch=pitch, accent=accent, side=side}
+    assert(finishes[finish],finish)
+    b.design = {kind=kind, finish=finish, pitch=pitch, accent=accent, side=side}
 end
