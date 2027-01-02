@@ -52,4 +52,9 @@ return {
         lie = {0.09, 0.11, pin = {0, 0.12, -0.056}, pitch = -quarter, roll = 0},
         handle = {0, 0.283, 0}, deep = 0.12, fall = 0.18, loose = 0.45, light = true,
     },
+    parcel = {
+        model = object("tasche_paket"),
+        stand = {0.15, 0.10, pin = {0, 0, 0}, pitch = 0, roll = 0},
+        handle = {0, 0.28, 0}, deep = 0.20, fall = 0.17, loose = 0.4,
+    },
 }

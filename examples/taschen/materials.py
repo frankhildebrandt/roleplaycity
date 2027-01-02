@@ -14,7 +14,9 @@ OCHRE, CREAM = "#5f4a1e", "#f1e2b8"
 BLUE, PALE = "#173274", "#fff1d6"
 GREEN, LAMP = "#16433e", "#ffc15e"
 RED, YELLOW = "#b92d28", "#f6b73c"
+MAROON, MUSTARD = "#5b1f2a", "#d8a032"
 KRAFT, FOLD, SHADE = "#cf9f63", "#b98950", "#8d683b"
+CORD, WOOD = "#c8b189", "#8a5a34"
 BLACK, GRAPHITE, STEEL = "#1f2425", "#39413f", "#b4b7b2"
 
 
@@ -144,4 +146,15 @@ def crossed():
     image, d = plate("#7b5427", 64, 32)
     d.rectangle((0, 34, 256, 74), OCHRE)
     d.rectangle((0, 84, 256, 96), CREAM)
+    return done(image)
+
+
+@cache
+def bulkhead():
+    """The two bulkheads of Bulkhead Freight with the arrow that leads through."""
+    image, d = plate(MAROON, 64, 102)
+    for x in (22, 206):
+        d.rectangle((x, 110, x + 28, 298), MUSTARD)
+    d.rectangle((66, 186, 136, 222), MUSTARD)
+    d.polygon([(130, 150), (192, 204), (130, 258)], MUSTARD)
     return done(image)

@@ -58,6 +58,7 @@ function Hud:dismiss(disconnected)
     self.banner, self.alert, self.sent, self.scrollAnchor = nil, nil, nil, nil
 end
 
+-- The map opens on a pin, else on the last meeting point or the closest recipient of a parcel. With false it shows none.
 function Hud:show(app, view, number, pin)
     local screen, from = Apps.screens[app], {app = self.app, number = self.number}
     if screen and screen.launch then return screen.launch(view, self) end
@@ -84,7 +85,10 @@ function Hud:show(app, view, number, pin)
     if screen and screen.open then screen.open(view, self, from) end
     if app == "map" then
         self.meeting = pin or self.meeting
-        if self.meeting then self.map:locate(self.meeting, view.me) else self.map:open(view.me) end
+        local errands = pin ~= false and inbox.errands
+        local mark = self.meeting or errands and errands:nearest(view.me)
+        self.map.freight = inbox.errands and #inbox.errands.goals > 0
+        if mark then self.map:locate(mark, view.me) else self.map:open(view.me) end
     end
 end
 
@@ -187,6 +191,7 @@ local function prompts(self, view, edge, shortcut)
     end
     local rental = require("games.linden.klint.rental.prompt")(view, self.fonts)
         or require("games.linden.ownership.prompt")(view, self.fonts)
+        or require("games.linden.errands.prompt").draw(view, self.fonts)
     local assistance = not rental and require("games.linden.aid.prompt").draw(view, self.fonts)
     local bag = not (rental or assistance) and require("games.linden.ground.prompt")(view, self.fonts)
     local vehicle = not (assistance or bag) and require("games.linden.vehicles.prompt")(view, self.fonts)
@@ -223,6 +228,7 @@ function Hud:present(view, time)
         self.metrics = nil
     end
     self:peek()
+    require("games.linden.errands.prompt").guide(view, self.fonts)
     require("games.linden.combat.crosshair")(view.me)
     local edge = require("games.linden.economy.ui.conditions")(view.inbox, self.fonts)
     local shortcut = require("games.linden.economy.ui.hotbar").present(view, self.fonts, edge)

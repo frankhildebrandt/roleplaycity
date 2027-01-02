@@ -61,6 +61,7 @@ end
 -- Tell the player what stands between them and the selected destination.
 function Map:obstacle(player)
     if Airfield.restrictsTravel(player) then return "Erst zum Hauptausgang" end
+    if self.freight then return "Mit Paket keine Schnellreise" end
     if player.state.sitting then return "Zum Reisen erst aufstehen" end
     local island = Atlas.island(player)
     if island ~= self.island and not player.roaming then return "Erst zur Fähre · " .. island.port.name end

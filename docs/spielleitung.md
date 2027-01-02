@@ -33,6 +33,7 @@ Der Gast besitzt nichts:
 
 - Er kann kein Geld und keine Gegenstände annehmen, weitergeben, kaufen oder aufheben.
 - Er bekommt keine Schlüssel, keinen Job, kein Gehalt, keine Tattoos und keine anderen Teamrechte. Hunger und Durst ruhen.
+- Er bekommt keine Pakete von Bulkhead Freight und keine Angebote für Autos. Für [Pakete](auslieferung.md), die deine eigene Figur gerade austrägt, läuft die Frist weiter.
 - Seine Kontakte und Kurznachrichten siehst du nur während der Rolle. Gespeicherte Kontakte sind beim nächsten Mal wieder da.
 
 Vor dem Start muss deine Figur frei stehen. Der Server lehnt ab, wenn sie verletzt ist, sitzt, fährt, etwas trägt, Handschellen hat oder noch einen Miet-, Dienst- oder Adminwagen nutzt. Ein fremdes Stadtauto, das du gerade benutzt hast, gibst du wie beim Abmelden frei. Ist bei der Rückkehr kein Platz für deine Figur, geh ein paar Schritte weiter und beende die Rolle noch einmal.

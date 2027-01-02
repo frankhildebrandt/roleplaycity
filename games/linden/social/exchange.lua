@@ -23,6 +23,8 @@ local Police = require("games.linden.police.service")
 local Ownership = require("games.linden.ownership.service")
 local Road = require("games.linden.ownership.road")
 local Gamemaster = require("games.linden.gamemaster.service")
+local Errands = require("games.linden.errands.service")
+local Parcels = require("games.linden.errands.parcels")
 local Sale = require("games.linden.ownership.sale")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
@@ -49,7 +51,10 @@ function Exchange.new(sim, send, database)
     self.records.police = self.police
     self.gamemaster = Gamemaster.new(self, database)
     if sim.game.id == "linden" then
-        sim.world.exchange, self.ground = self, Ground.new(sim.profiles)
+        self.errands = Errands.new(self)
+        sim.world.exchange, self.ground = self, Ground.new(sim.profiles, function(entries)
+            return Parcels.sift(entries, self.errands.void)
+        end)
     end
     if database then sim.world.roster:adopt() end
     Sale.start(self, database)
@@ -95,6 +100,7 @@ local function connect(self, player)
     self.jobs:tell(player)
     self.police:join(player)
     Ownership.join(self, player)
+    if self.errands and player.created then self.errands:check(player) end
 end
 
 function Exchange:join(player)
@@ -343,6 +349,7 @@ end
 
 function verbs.garage(self, player, data) self.garage:receive(player, data) end
 function verbs.cars(self, player, data) return Ownership.receive(self, player, data) end
+function verbs.errand(self, player, data) return self.errands and self.errands:receive(player, data) end
 function verbs.deal(self, player, data) return Sale.receive(self, player, data) end
 function verbs.jobs(self, player, data) self.jobs:receive(player, data) end
 function verbs.file(self, player, data) self.records:receive(player, data) end
@@ -363,7 +370,7 @@ end
 -- Failed texts name their recipient, so the draft stays in the right conversation. The files show their own notes.
 local function refuse(self, player, verb, detail, reason)
     if verb == "file" then return self.send(player.id, "file refused\n" .. reason) end
-    if verb == "garage" or verb == "jobs" or verb == "police" or verb == "cars" or verb == "deal" then
+    if verb == "garage" or verb == "jobs" or verb == "police" or verb == "cars" or verb == "deal" or verb == "errand" then
         return self.send(player.id, verb .. " refused " .. reason)
     end
     local number = verb == "text" and detail:match("^%d+")
@@ -447,6 +454,7 @@ function Exchange:update()
         self.jobs:update()
         self.gamemaster:update()
         if self.sim.world.deeds then Ownership.update(self) Sale.update(self) end
+        if self.errands then self.errands:update() end
     end
     if self.sim.tick % 600 == 0 and self.sim.world.deeds then Road.watch(self.sim.world) end
     self.turn = (self.turn + 1) % Exchange.shares

@@ -76,6 +76,7 @@ end
 local function spring(ui, l, drag, x, y)
     local over = l:hit(x, y)
     local key = over and over.row and over.kind ~= "ground" and over.key ~= drag.source.key and over.key
+    if key and (Goods[over.id] or {}).sealed then key = nil end
     if key ~= drag.over then drag.over, drag.since = key, clock.now() end
     if key and key ~= ui.container and clock.now() - drag.since > Pointer.rest then ui.container = key end
 end

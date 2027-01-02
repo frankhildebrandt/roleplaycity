@@ -53,7 +53,7 @@ Jeder Job mit einem passenden Rang steht mit seinem Namen in der App [Notruf](ge
 
 ## Gehalt
 
-Der Zuschlag eines Rangs kommt [alle 30 Onlineminuten](wirtschaft.md#geld-und-zahlungen) zum Grundgehalt dazu, auch ohne Dienst. Möglich sind bis zu 10.000 €.
+Der Zuschlag eines Rangs kommt [alle 30 Onlineminuten](wirtschaft.md#geld-und-zahlungen) zum Grundgehalt dazu, auch ohne Dienst. Möglich sind bis zu 10.000 €. Ohne Anstellung bringen [Auslieferungen](auslieferung.md) bis zu 108 € je halbe Stunde. Der Zuschlag sollte darüber liegen, sonst lohnt sich der Job weniger.
 
 ## Protokoll
 
