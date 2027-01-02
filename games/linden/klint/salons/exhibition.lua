@@ -8,7 +8,7 @@ local Exhibition = {}
 function Exhibition.wall(k,length,height,thick)
     for s=-1,1,2 do
         k:box(s*(length/2-0.35),0.03,0,0.1,0.06,0.62,iron)
-        k:box(s*(length/2-0.03),height/2,0,0.06,height,thick,iron)
+        k:box(s*(length/2-0.03),height/2-0.02,0,0.06,height-0.04,thick,iron)
     end
     k:box(0,height/2+0.07,0,length-0.1,height-0.14,thick-0.03,M.plaster+0x31473f)
     k:box(0,height-0.02,0,length,0.04,thick+0.02,oak)

@@ -28,7 +28,7 @@ local function room(b,s,y,h,side)
     b:wall(x,y+(h+2.1)/2,z,1.32,h-2.1,0.2,color)
     b:door(x,y,z,1.32,2.1,side<0 and "oak" or "privacy")
     for t=-1,1,2 do b:box(x+t*0.68,y+1.06,z,0.058,2.12,0.23,s.paint) end
-    b:box(x,y+2.14,z,1.43,0.08,0.23,s.paint)
+    b:box(x,y+2.135,z,1.43,0.09,0.24,s.paint)
     lamp(b,center,y+h,z-1.7,0xfff3d9)
 end
 
