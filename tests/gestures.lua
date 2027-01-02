@@ -12,6 +12,7 @@ input = {
     clicked = function(button) return button == event.button end,
     pressed = function(code) return code == event.key end,
     repeated = function(code) return code == event.held end,
+    wheel = function() return event.wheel or 0 end,
 }
 
 local player, menu, action = {state = {}}

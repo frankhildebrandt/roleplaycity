@@ -11,7 +11,7 @@ local Styles = require("games.linden.character.animation.dances")
 --   steps, index, code         from the server: the running choreography
 --   base                       the last dance that was no link
 --   draft, slot                steps in the making and their slot, if they replace an older choreography
-local Stage = {actions = {}, news = 4}
+local Stage = {actions = {}, news = 4, keys = 7}
 Stage.__index = Stage
 
 function Stage.new()
@@ -44,11 +44,21 @@ function Stage:current()
     return self.note and clock.now() - self.note.at < Stage.news and self.note.text or nil
 end
 
-local floor, samples = {}, {label = "Vorlagen"}
-for i, style in ipairs(Styles) do
-    floor[i] = {label = style.label, style = style}
-    for k, dance in ipairs(style) do floor[i][k] = {label = dance.label, id = dance.id, action = "emote:" .. dance.id} end
+-- A style with more dances than number keys spreads evenly over several pages.
+local function spread(pages, style)
+    local parts = math.ceil(#style / Stage.keys)
+    local size = math.ceil(#style / parts)
+    for part = 1, parts do
+        local page = {label = parts > 1 and style.label .. " " .. part or style.label, style = style}
+        for i = (part - 1) * size + 1, math.min(#style, part * size) do
+            page[#page + 1] = {label = style[i].label, id = style[i].id, action = "emote:" .. style[i].id}
+        end
+        pages[#pages + 1] = page
+    end
 end
+
+local floor, samples = {}, {label = "Vorlagen"}
+for _, style in ipairs(Styles) do spread(floor, style) end
 for i, sample in ipairs(Choreo.samples) do
     samples[i] = {label = sample.label, code = sample.code, action = "dance:perform:" .. sample.code}
 end
@@ -77,15 +87,18 @@ function Stage:follow(me)
     if not Emotes[id].once or not self.base then
         local began = not self.base
         self.base = Emotes[id].once and Styles[1][1].id or id
-        if began then self:turn(me, Emotes[self.base].style) end
+        if began then self:turn(me, self.base) end
     end
     if self.wish and (clock.now() - self.wish.at > 6 or self.wish.item.id == self.base) then self.wish = nil end
     return true
 end
 
-function Stage:turn(me, style)
+-- Open the page with this dance.
+function Stage:turn(me, id)
     for i, page in ipairs(self:pages(me)) do
-        if page.style == style then self.page = i end
+        for _, item in ipairs(page) do
+            if item.id == id then self.page = i end
+        end
     end
 end
 

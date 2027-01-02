@@ -2,13 +2,14 @@ local Area = require("games.linden.gestures.area")
 local Layout = require("games.linden.gestures.area.layout")
 local Palette = require("games.linden.gestures.layout")
 local Dances = require("games.linden.gestures.dances")
+local scrolling = require("tests.gestures_scroll")
 
--- A full page with two groups, as large as the layout allows. The second one is refused.
+-- As many groups and entries as fit without scrolling.
 local function sample()
     local page = {label = "Probe", note = "Hinweis", stop = "probe:stop", leave = "Beenden", groups = {}}
     for i = 1, Layout.rows do
         page.groups[i] = {label = "Gruppe " .. i}
-        for k = 1, i == 1 and Layout.rows - 2 or 3 do
+        for k = 1, i == 1 and Layout.entries or 3 do
             page.groups[i][k] = {label = "Eintrag " .. k, action = ("probe:%d:%d"):format(i, k)}
         end
     end
@@ -36,7 +37,7 @@ return function(menu, step, click, resize)
                 click(area:layout().groups[i])
                 assert(menu.area == area and area.group == i and not area.entries)
                 local l, r = area:layout(), area:layout().items[k]
-                assert(r.h >= 22 and r.x > l.groups[i].x + l.groups[i].w and r.x + r.w <= l.panel.x + l.panel.w - l.pad)
+                assert(r.h >= 28 and r.x > l.groups[i].x + l.groups[i].w and r.x + r.w <= l.panel.x + l.panel.w - l.pad)
                 assert(l.card.h >= 50 and l.card.y + l.card.h <= l.footer)
                 click(r, item.action)
             end
@@ -108,7 +109,9 @@ return function(menu, step, click, resize)
     step({key = string.byte("J")})
     assert(not menu.active)
 
-    -- The real pages fit, and every dance has its own request.
+    scrolling(menu, step, click, resize)
+
+    -- Every dance has its own request.
     local seen = {}
     for i, group in ipairs(Dances.groups) do
         assert(Layout.new(Palette.new(), Dances, i))

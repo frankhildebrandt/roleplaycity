@@ -1,6 +1,7 @@
 local Choreo = require("games.linden.dancing.choreo")
 local Emotes = require("games.linden.character.animation.emotes")
 local Nearby = require("games.linden.dancing.nearby")
+local Stage = require("games.linden.dancing.stage")
 local Store = require("games.linden.dancing.store")
 
 -- The keys of the dance mode. They only count while the own figure dances and replace what they do otherwise.
@@ -55,7 +56,7 @@ local function compose(stage, me, dispatch)
         end
         stage.draft = stage.slot and Choreo.read(stage.code) or {}
         local last = stage.draft[#stage.draft]
-        stage:turn(me, Emotes[last and last.id or stage.base].style)
+        stage:turn(me, last and last.id or stage.base)
         return
     end
     local slot = stage.slot
@@ -110,7 +111,7 @@ function Control.read(me, view, inbox, camera, dispatch)
     local stage = inbox and inbox.dance
     if not stage or not me or not me.state or not view or not view.players or not stage:follow(me) then return false end
     local page = stage:open(me)
-    for i = 1, 7 do
+    for i = 1, Stage.keys do
         if input.pressed(string.byte("0") + i) then choose(stage, page[i], dispatch) end
     end
     local shift = input.down(key.shift)

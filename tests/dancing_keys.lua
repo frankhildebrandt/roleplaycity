@@ -100,7 +100,7 @@ return function(open)
     -- Compose with the same keys, change it later and throw it away.
     press(key.enter)
     assert(stage.draft and #sent == 0)
-    stage:turn(me, Emotes[20].style)
+    stage:turn(me, 20)
     press("1")
     press("1")
     press("3")

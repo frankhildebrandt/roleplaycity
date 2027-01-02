@@ -7,10 +7,10 @@ local stretcher = require("games.linden.aid.litter.prompt")
 local Prompt = {}
 
 -- One line above the lower edge, with a bar for the "share" that is done.
-function Prompt.box(fonts, text, color, share)
+function Prompt.box(fonts, text, color, share, above)
     local w, h = window.size()
     local width = math.min(w - 24, math.max(share and 300 or 0, fonts.bold:width(text, 15, 0) + 36))
-    local x, y = (w - width)/2, h - 112
+    local x, y = (w - width)/2, h - 112 - (above or 0)
     overlay.rect(x, y, width, 38, 10, 0xee142127)
     if share then overlay.rect(x + 12, y + 31, math.max(3, (width - 24) * share), 3, 1, 0x91e2c6) end
     Panel.label(fonts.bold, text, w/2, y + (share and 16 or 19), 15, color, width - 16, "center")

@@ -8,8 +8,8 @@ local label, rect, circle = Panel.label, overlay.rect, overlay.circle
 local ink, paper, soft, mint, gold = Parts.ink, Parts.paper, Parts.soft, Parts.mint, Parts.gold
 
 -- The bar of the dance mode at the lower edge: style and beat above, the dances of the open page in the middle and the
--- keys below.
-local Bar = {height = 106}
+-- keys below. "lift" moves the other boxes of the lower edge above it.
+local Bar = {height = 106, lift = 50}
 
 -- A dot per beat of the bar. The running one is bright and shrinks until the next.
 local function beats(state, x, y)

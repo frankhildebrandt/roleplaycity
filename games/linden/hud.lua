@@ -225,7 +225,11 @@ function Hud:present(view, time)
     require("games.linden.combat.crosshair")(view.me)
     local edge = require("games.linden.economy.ui.conditions")(view.inbox, self.fonts)
     local shortcut = require("games.linden.economy.ui.hotbar").present(view, self.fonts, edge)
-    if not DanceBar.draw(view, self.fonts, self.peekBox and self.peekBox.x) then prompts(self, view, edge, shortcut) end
+    if DanceBar.draw(view, self.fonts, self.peekBox and self.peekBox.x) then
+        require("games.linden.consume.prompt")(view, self.fonts, DanceBar.lift)
+    else
+        prompts(self, view, edge, shortcut)
+    end
     require("games.linden.police.prompt")(view, self.fonts)
     if view.active and (view.automatic or view.radio) then
         local w, h = window.size()
