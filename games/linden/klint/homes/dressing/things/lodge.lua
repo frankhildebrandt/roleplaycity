@@ -1,4 +1,5 @@
 local Cloth = require("games.linden.klint.homes.dressing.things.cloth")
+local disc = require("games.linden.klint.homes.dressing.things.disc")
 local M = require("games.linden.scenery.materials")
 local P = require("games.linden.scenery.traces.paint")
 local Signet = require("games.linden.klint.homes.hotel.signet")
@@ -37,11 +38,11 @@ end
 function Lodge.porthole(k,dice)
     local sky,sun,bands = unpack(dice:pick(views))
     local y = 1.57
-    k:rod(0,y,0,0,y,0.04,0.31,bronze,24)
-    k:rod(0,y,0.04,0,y,0.05,0.265,cream,24)
-    k:rod(0,y,0.05,0,y,0.051,0.24,sky,24)
+    k:rod(0,y,0,0,y,0.045,0.31,bronze,20)
+    disc(k,0,y,0.048,0.265,20,cream)
+    disc(k,0,y,0.0505,0.24,20,sky)
     local x = dice:between(-0.11,0.11)
-    k:rod(x,y+0.09,0.051,x,y+0.09,0.0515,0.045,sun,14)
+    disc(k,x,y+0.09,0.0515,0.045,10,sun)
     for i,band in ipairs(bands) do below(k,y,0.24,band[1],0.051+i*0.0012,band[2]) end
 end
 
@@ -124,9 +125,9 @@ function Lodge.routes(k)
             points[#points+1] = 0.034
         end
         k:cord(0.006,bronze,points)
-        k:rod(p[1],p[2],0.029,p[1],p[2],0.036,0.024,cream,10)
+        disc(k,p[1],p[2],0.041,0.024,8,cream)
     end
-    k:rod(-0.25,1.62,0.029,-0.25,1.62,0.04,0.045,coral,14)
+    disc(k,-0.25,1.62,0.043,0.045,12,coral)
 end
 
 -- A retired propeller as the only ornament of a wall.

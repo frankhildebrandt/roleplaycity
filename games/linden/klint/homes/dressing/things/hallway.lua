@@ -30,9 +30,9 @@ local function box(k,x,y,color,open,dice)
         return
     end
     k:box(x,y,0.157,w,h,0.012,color)
-    k:box(x,y+0.046,0.1635,w*0.66,0.016,0.003,dark)
+    P.face(k,x,y+0.046,0.1645,w*0.66,0.016,dark)
     P.face(k,x-0.03,y-0.012,0.164,0.1,0.026,0xe6dfce)
-    k:box(x+0.075,y-0.03,0.165,0.018,0.018,0.006,brass)
+    P.face(k,x+0.075,y-0.03,0.1645,0.018,0.018,brass)
     if dice:chance(22) then k:box(x+dice:between(-0.02,0.02),y+0.05,0.18,0.12,0.005,0.07,dice:pick(paper)) end
 end
 

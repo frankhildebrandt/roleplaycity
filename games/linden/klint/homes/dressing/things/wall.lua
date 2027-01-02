@@ -1,4 +1,5 @@
 local Cloth = require("games.linden.klint.homes.dressing.things.cloth")
+local disc = require("games.linden.klint.homes.dressing.things.disc")
 local M = require("games.linden.scenery.materials")
 local P = require("games.linden.scenery.traces.paint")
 local Table = require("games.linden.klint.homes.dressing.things.table")
@@ -12,7 +13,7 @@ local mirror = M.lacquer+0x9fb3b6
 -- The face of a clock at this hour of the day, which may have a fraction.
 function Wall.dial(k,rim,hour)
     k:rod(0,1.95,0,0,1.95,0.035,0.16,rim,18)
-    k:rod(0,1.95,0.035,0,1.95,0.037,0.14,0xece5d4,18)
+    disc(k,0,1.95,0.037,0.14,18,0xece5d4)
     for i=1,12 do
         local a = i*math.pi/6
         P.face(k,0.115*math.sin(a),1.95+0.115*math.cos(a),0.039,0.01,i%3==0 and 0.032 or 0.018,dark,-math.deg(a))
@@ -192,8 +193,8 @@ end
 
 function Wall.socket(k,worn)
     k:box(0,0.3,0.006,0.085,0.085,0.012,worn and 0xc9bd9d or 0xe9e5da)
-    k:rod(0,0.3,0.012,0,0.3,0.0135,0.026,0xa9a497,10)
-    for s=-1,1,2 do k:box(s*0.011,0.3,0.014,0.006,0.006,0.002,dark) end
+    disc(k,0,0.3,0.0135,0.026,8,0xa9a497)
+    for s=-1,1,2 do P.face(k,s*0.011,0.3,0.0145,0.007,0.007,dark) end
 end
 
 function Wall.keyboard(k,dice)
@@ -236,9 +237,9 @@ function Wall.meters(k)
     for row=0,1 do for col=-1,1 do
         local x,y = col*0.245,1.36+row*0.4
         k:box(x,y,0.11,0.17,0.27,0.025,dark)
-        k:box(x,y+0.05,0.124,0.12,0.09,0.004,0xd9d4c4)
-        k:box(x,y+0.05,0.127,0.09,0.02,0.003,dark)
-        k:box(x,y-0.07,0.124,0.05,0.02,0.004,M.backlit+0xd98a3c)
+        P.face(k,x,y+0.05,0.1245,0.12,0.09,0xd9d4c4)
+        P.face(k,x,y+0.05,0.126,0.09,0.02,dark)
+        P.face(k,x,y-0.07,0.1245,0.05,0.02,M.backlit+0xd98a3c)
     end end
     k:rod(-0.3,2,0.05,-0.3,2.5,0.05,0.022,M.iron+0x6a6c60,6)
 end
