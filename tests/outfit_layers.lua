@@ -230,6 +230,14 @@ local function studio(look)
     look.briefs = 1
     worn = fit(look, "torsoBare arms waistShorts shorts legs feet")
     assert(worn.waistShorts.kind == bare and worn.waistShorts.mesh.back == 1)
+    local Underwear = require("games.linden.character.underwear")
+    Underwear.bareMode = 1
+    worn = fit(look, "torso17 arms waistShorts shorts legs feet")
+    assert(worn.torso17.kind == 17 and worn.arms.kind == 17 and worn.waistShorts.kind == 17)
+    Underwear.bareMode = 3
+    worn = fit(look, "torsoBare arms waistShorts shorts legs feet")
+    assert(worn.torsoBare.kind == 1 and worn.arms.kind == 1 and worn.waistShorts.kind == 1)
+    Underwear.bareMode = 2
 end
 
 -- Only the mascot is visible. The saved outfit returns when the wearer changes.

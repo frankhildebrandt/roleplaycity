@@ -251,3 +251,44 @@ for body = 1, 2 do
         end
     end
 end
+
+-- Exercise all bare upper-body modes: 1 = stylised (torso17 + mask), 2 = default, 3 = natural (torsoBare + skin).
+for mode = 1, 3 do
+    Underwear.bareMode = mode
+    for body = 1, 2 do
+        local look = {
+            body = body, build = 5, fitness = 4, bra = 17, briefs = 5,
+            braColor = 1, briefsColor = 1, braPrint = 1, briefsPrint = 1,
+        }
+        local natural = mode == 3 or mode == 2 and body == 1
+        assert(Underwear.natural(look) == natural)
+        assert(not Underwear.natural({body = body, studio = true}))
+        local tone, texture, mask = 0xe9c5af, {}, {}
+        local parts = {{kind = 1, color = tone}, worn = {}}
+        local targets = {build = look.build, fitness = look.fitness}
+        local function add(name, file, kind, color, shape, library)
+            local part = {mesh = library:part(name, targets, {"blink1"}), color = color, kind = kind}
+            parts[#parts + 1] = part
+            return part
+        end
+        Underwear.fit(look, add, parts, targets, {"blink1"}, function() return texture end, true, true, function() return mask end)
+        local torso, arms = parts[2], parts[3]
+        assert(torso.mesh.name == (mode == 1 and "torso17" or "torsoBare"))
+        assert(torso.kind == (natural and 1 or 17) and arms.kind == torso.kind)
+        assert(torso.texture == (natural and texture or mask))
+        -- Studio always stays stylised on torso17 regardless of bareMode.
+        local studioLook = {
+            studio = true, body = body, build = 5, fitness = 4, bra = 17, briefs = 5,
+            braColor = 1, briefsColor = 1, braPrint = 1, briefsPrint = 1,
+        }
+        local studioParts = {{kind = 1, color = tone}, worn = {}}
+        local function addStudio(name, file, kind, color, shape, library)
+            local part = {mesh = library:part(name, targets, {"blink1"}), color = color, kind = kind}
+            studioParts[#studioParts + 1] = part
+            return part
+        end
+        Underwear.fit(studioLook, addStudio, studioParts, targets, {"blink1"}, function() return texture end, true, true, function() return mask end)
+        assert(studioParts[2].mesh.name == "torso17" and studioParts[2].kind == 17 and studioParts[2].texture == mask)
+    end
+end
+Underwear.bareMode = 2

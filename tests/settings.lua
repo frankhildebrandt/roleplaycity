@@ -4,6 +4,7 @@ local Voice = require("engine.voice")
 local Options = require("games.linden.settings.options")
 local Presets = require("games.linden.settings.presets")
 local Settings = require("games.linden.settings")
+local Underwear = require("games.linden.character.underwear")
 local controls = require("games.linden.controls")
 local originalInput, originalWindow, originalStorage = input, window, storage
 local event, changes, stored, failed = {}, {}, {}
@@ -250,7 +251,7 @@ assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial
 -- Its light cones at full size now simply stay on.
 assert(migrated.shafts == 2 and Options.graphics(migrated).film.shafts)
 local code = ultra45:sub(1, 17) .. "2" .. ultra45:sub(19)
-assert(Options.pack(migrated) == code .. "2222222222199222222222222222222")
+assert(Options.pack(migrated) == code .. "22222222221992222222222222222222")
 for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
     local v = Options.read(code)
     assert(v[effect] == 2 and Options.graphics(v).film[effect], effect)
@@ -403,6 +404,29 @@ local beforeCasts = Options.read(Options.pack(beforeRumble):sub(1, 66))
 assert(beforeCasts.rumble == 2 and Options.graphics(beforeCasts).casts)
 beforeCasts.casts = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeCasts))).casts and low50.casts == 1)
+-- Older profiles keep the default bare-torso mode, including the low graphics preset.
+local beforeBare = Options.read(Options.pack(beforeCasts):sub(1, 67))
+assert(beforeBare.casts == 1 and beforeBare.bareTorso == 2 and low50.bareTorso == 2)
+for mode = 1, 3 do
+    beforeBare.bareTorso = mode
+    assert(Options.read(Options.pack(beforeBare)).bareTorso == mode)
+end
+assert(Underwear.bareMode == 2)
+step("O")
+settings.page, settings.row = 1, 11
+step(key.right)
+assert(settings.draft.bareTorso == 3 and Underwear.bareMode == 3)
+step(key.escape)
+assert(settings.values.bareTorso == 2 and Underwear.bareMode == 2)
+step("O")
+settings.page, settings.row = 1, 11
+step(key.left)
+assert(settings.draft.bareTorso == 1 and Underwear.bareMode == 1)
+step(key.enter)
+assert(Settings.new(config, {}).values.bareTorso == 1 and Underwear.bareMode == 1)
+settings.values.bareTorso, settings.graphics = 2, nil
+settings:apply(client)
+assert(Underwear.bareMode == 2)
 local full = Options.graphics(settings.values)
 for level, scale in ipairs({full.scale, 0.77, 0.67}) do
     settings.values.driving, settings.graphics = level, nil

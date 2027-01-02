@@ -148,10 +148,16 @@ function Underwear.body(look)
     return (look.swimTop or 1) == 1 and Corvane.body(look.bra)
 end
 
--- The first body uses its own skin for the fitted silhouette outside the tattoo studio.
--- The second body and the tattoo studio keep the stylised torso, whose mask covers the whole upper body.
+-- Bare upper-body mode: 1 = stylised (torso17 + mask), 2 = default (body 1 natural, body 2 stylised),
+-- 3 = natural (both torsoBare + skin). The tattoo studio always stays stylised.
+Underwear.bareMode = 2
+
+-- Return whether a bare upper body uses its own skin texture instead of the stylised tattoo mask.
 function Underwear.natural(look)
-    return look.body == 1 and not look.studio
+    if look.studio then return false end
+    if Underwear.bareMode == 1 then return false end
+    if Underwear.bareMode == 3 then return true end
+    return look.body == 1
 end
 
 -- Only the last skin part receives legwear.
@@ -163,7 +169,8 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     if not top and not bottom and not under then return end
     local bare = top and not bathing and look.bra == 17
     -- Tattoo journals use the original face numbers of torso17 on both rigs.
-    local fitted = bare and not look.studio and not targets.picking
+    -- Stylised mode (1) also uses the smooth torso17 mannequin mesh on both bodies.
+    local fitted = bare and not look.studio and not targets.picking and Underwear.bareMode ~= 1
     local mannequin = bare and not Underwear.natural(look)
     local mask = mannequin and assert(studioMask and studioMask(), "The stylised torso needs a tattoo mask")
     local skin = (bottom or top and not mannequin) and lowerSkin()
