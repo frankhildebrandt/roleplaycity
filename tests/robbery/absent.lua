@@ -61,17 +61,21 @@ assert(Scene.total("spark", ida) == spark)
 ben = s.f:join(3, ben.name)
 assert(Scene.content(ben) == before and not ben.state.tend)
 
--- Nobody can be called or written to who is not connected.
+-- Nobody can be called who is not connected, and a message waits for the phone to come back.
 s:put(s.doctor, ben.x + 3, ben.z)
 sim.service.directory:keep(s.doctor.phone, ida.number, "Ida", false)
 sim:part(ida.id)
 assert(sim.players[ida.id] == ida)
 s.f.sent = {}
 s.f:send(s.doctor, "text " .. ida.number .. " hallo")
-assert(s.f.sent[#s.f.sent][2] == "failed " .. ida.number .. " offline", s.f.sent[#s.f.sent][2])
+assert(s.f.sent[#s.f.sent][2] == "post " .. ida.number .. " me text hallo")
+for _, message in ipairs(s.f.sent) do assert(message[1] ~= ida.id, message[2]) end
+s.f:send(s.doctor, "call " .. ida.number)
+assert(s.f.sent[#s.f.sent][2]:find("offline"), s.f.sent[#s.f.sent][2])
 
 -- Coming back and leaving again does not end the scene, and the word still works after it.
 ida = s.f:join(4, ida.name)
+assert(s:heard(ida, "1", "last " .. s.doctor.number):find("text hallo", 1, true))
 sim:part(ida.id)
 assert(sim.players[ida.id] == ida)
 ida = s.f:join(4, ida.name)

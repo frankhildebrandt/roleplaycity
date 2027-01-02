@@ -9,6 +9,7 @@ Notices.reasons = {
     engaged = "Alle Leitungen sind besetzt",
     ended = "Anruf beendet", missed = "Keine Antwort", rejected = "Anruf abgelehnt",
     blocked = "Du hast die Nummer blockiert", full = "Kontaktbuch ist voll",
+    storage = "Der Server kann gerade nichts speichern", silent = "Keine Antwort vom Server",
     cuffed = "Dafür brauchst du freie Hände", ads = "Du hast schon fünf Anzeigen",
 }
 

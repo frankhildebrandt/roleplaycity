@@ -11,7 +11,7 @@ Homes.__index = Homes
 Homes.reasons = {
     over = "Der Mietvertrag ist abgelaufen.", contact = "Dieser Kontakt ist nicht erreichbar.",
     near = "Ihr müsst euch sehen und nah beieinander stehen.", keys = "Mehr Schlüssel gibt es für diese Wohnung nicht.",
-    gone = "Das hat sich schon erledigt.", wait = "Bitte kurz warten.", cuffed = "Mit Handschellen geht das nicht.",
+    gone = "Das hat sich schon erledigt.", wait = "Bitte kurz warten.", cuffed = "Dafür brauchst du freie Hände.",
     offline = "Die Stadt kann das gerade nicht eintragen. Versuch es später noch einmal.",
     invalid = "Das geht gerade nicht.",
 }

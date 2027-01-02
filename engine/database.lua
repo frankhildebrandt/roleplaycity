@@ -25,6 +25,11 @@ function Database:write(sql, ...)
     return self.queue[self.last]
 end
 
+-- `heard(stored)` runs as soon as the database has accepted or refused the change. Until then its outcome is open.
+function Database:confirm(heard, sql, ...)
+    self:write(sql, ...).heard = heard
+end
+
 function Database:waiting()
     return self.last - self.first + 1
 end
@@ -35,8 +40,10 @@ local function offline(self, now)
 end
 
 local function finish(self)
+    local job = self.queue[self.first]
     self.queue[self.first], self.running = nil, nil
     self.first = self.first + 1
+    if job.heard then job.heard(job.done == true) end
 end
 
 -- Returns true if another statement can follow at once. A refused statement would be refused again, so it is dropped.
@@ -77,13 +84,15 @@ function Database:flush(seconds)
     return self:waiting() == 0
 end
 
+-- Long tables arrive in many small pieces, so only give way between two looks. Waiting a millisecond each time made the
+-- start ten times slower.
 local function await(self, call)
     local deadline = clock.now() + 10
     while true do
         local status = call()
         if status ~= "pending" then return status end
         assert(clock.now() < deadline, "The database does not answer")
-        clock.sleep(1)
+        clock.sleep(0)
     end
 end
 

@@ -14,8 +14,7 @@ return function(pair, me, other, elapsed, received)
     if state == "exchange" then
         if first and other and elapsed > 0.4 then
             client:action("phone")
-            press("contacts")
-            press("near")
+            press("airshare")
             press("offer " .. other.id)
             pair:stage("contacts")
         elseif inbox.invite then

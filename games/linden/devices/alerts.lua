@@ -3,6 +3,7 @@ local Config = require("games.linden.devices.config")
 local Apps = require("games.linden.devices.apps")
 local Clock = require("games.linden.devices.clock")
 local Phonebook = require("games.linden.social.phonebook")
+local Messages = require("games.linden.social.messages.inbox")
 local Text = require("games.linden.social.text")
 local Night = require("games.linden.devices.theme").night
 local Alerts = {}
@@ -103,7 +104,9 @@ function Alerts:sync(view)
     end
     if self.app == "thread" then
         local contact = inbox.contacts[self.number]
-        if contact then contact.unread = 0 else self:show("messages", view) end
+        if not contact then return self:show("messages", view) end
+        Messages.expire(inbox, contact)
+        Messages.sync(self, contact)
     end
 end
 

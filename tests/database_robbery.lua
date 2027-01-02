@@ -6,15 +6,24 @@ local Newcomers = require("games.linden.robbery.newcomers")
 local Scene = require("tests.robbery.scene")
 local Schema = require("games.linden.social.schema")
 
+-- The steps that the previous server knows.
+local function before()
+    local steps = {}
+    for i, step in ipairs(Schema) do
+        if step == require("games.linden.robbery.schema") then return steps end
+        steps[i] = step
+    end
+end
+
 -- Figures from long ago count as experienced, the others start at zero. The previous server still works afterwards.
 local function migrate(database)
-    database:migrate({unpack(Schema, 1, 8)})
+    database:migrate(before())
     database:read("INSERT INTO phones (number, figure, created_at) VALUES (100001, 'Jule:0', now() - interval '8 days')")
     database:read("INSERT INTO phones (number, figure) VALUES (100002, 'Ole:0')")
     database:migrate(Schema)
     local newcomers = Newcomers.new({players = {}}, database)
     assert(not newcomers:protected({number = "100001"}) and newcomers:protected({number = "100002"}))
-    database:migrate({unpack(Schema, 1, 8)})
+    database:migrate(before())
     database:read("DELETE FROM phones")
     assert(#database:read("SELECT person FROM online_time") == 0)
 end

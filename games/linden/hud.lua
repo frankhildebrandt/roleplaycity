@@ -43,11 +43,13 @@ local function leave(self)
     if screen and screen.leave then screen.leave(self) end
 end
 
+-- A new connection starts over. The timer keeps running and unsent mails stay, as long as the address is the same.
 function Hud:reset()
     self.metrics = nil
     self.last, self.lastCall, self.meeting, self.audio = nil, nil, nil, nil
     self:dismiss(true)
-    self.sheets = {clock = self.sheets.clock}
+    local mail = self.sheets.mail
+    self.sheets = {clock = self.sheets.clock, mail = mail and {owner = mail.owner, drafts = mail.drafts}}
 end
 
 function Hud:dismiss(disconnected)
@@ -73,7 +75,6 @@ function Hud:show(app, view, number, pin)
     if app == "call" and not inbox.call then app = "messages" end
     if app == "thread" and not Phonebook.open(inbox, number) then app = "messages" end
     if app == "call" then number = inbox.call.contact.number end
-    if app == "thread" then inbox.contacts[number].unread = 0 end
     local device = self.device
     if screen and screen.device then device = screen.device end
     if app == "call" then device = "phone" end
@@ -152,7 +153,7 @@ function Hud:launch(action, view)
     if action == "phone" then
         local alert = self:current()
         if inbox.call then app = "call"
-        elseif inbox.invite then app = "contacts"
+        elseif inbox.invite then app = "airshare"
         elseif alert then app, number = alert.app or app, alert.number end
     elseif action ~= "tablet" then
         app = action

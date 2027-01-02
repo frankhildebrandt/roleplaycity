@@ -16,14 +16,13 @@ local Settings = require("games.linden.devices.settings")
 -- Services carry the name and the colours of their company, `kind` says below it what they do.
 local Apps = {
     dock = {phone = 4, tablet = 6},
-    phone = {"calls", "messages", "contacts", "map", "bank", "cars", "camera", "clock", "weather", "news", "ads", "rescue", "notes",
+    phone = {"calls", "messages", "contacts", "map", "mail", "airshare", "bank", "cars", "camera", "clock", "weather", "news", "ads", "rescue", "notes",
              "calculator", "homes", "audio", "look"},
     tablet = {"map", "messages", "contacts", "editor", "files", "tuning", "jobs", "audio", "help",
-              "bank", "cars", "homes", "camera", "clock", "weather", "news", "ads", "rescue", "notes", "calculator", "look"},
+              "mail", "airshare", "bank", "cars", "homes", "camera", "clock", "weather", "news", "ads", "rescue", "notes", "calculator", "look"},
     screens = {
         calls = require("games.linden.devices.calls"),
-        contacts = {title = "Kontakte", color = 0x6d5788, draw = People.draw,
-                    badge = function(inbox) return inbox.invite and 1 or 0 end},
+        contacts = {title = "Kontakte", color = 0x6d5788, draw = People.draw},
         messages = {title = "Nachrichten", color = 0x3a5a96, draw = People.draw,
                     badge = function(inbox) return inbox:unread() end},
         map = {title = "Karte", color = 0xb5622e, device = "tablet"},
@@ -56,7 +55,9 @@ local Apps = {
         help = {title = "Handbuch", color = 0x976748, device = "tablet", draw = Settings.help},
         contact = require("games.linden.devices.contact"),
         notices = require("games.linden.devices.notices"),
-        near = {title = "In deiner Nähe", draw = People.draw, back = function() return "contacts" end},
+        mail = require("games.linden.devices.mail"),
+        airshare = require("games.linden.devices.airshare"),
+        profile = require("games.linden.devices.profile"),
         package = {title = "Vor Ort", draw = Package.draw},
         commands = {title = "Kurzbefehle", draw = Package.commands},
     },
