@@ -41,10 +41,11 @@ local function fixture()
         end
         return loaded[name]
     end
-    return env.require("games.linden.character.wardrobe"), env.require("games.linden.character.accessories.init")
+    return env.require("games.linden.character.wardrobe"), env.require("games.linden.character.accessories.init"),
+           env.require("games.linden.character.underwear")
 end
 
-local Wardrobe, Accessories = fixture()
+local Wardrobe, Accessories, Underwear = fixture()
 local count = 0
 
 -- Check the complete set of visible pieces, including the absence of duplicate limbs.
@@ -220,23 +221,22 @@ local function studio(look)
     look.braColor, look.braPrint, look.briefsColor, look.briefsPrint = 12, 4, 16, 7
     local chosen = fit(look, "torsoBare arms waist5 briefs5 legs5 feet")
     assert(chosen.torsoBare.mesh ~= cover.torso17.mesh and chosen.briefs5.mesh ~= cover.briefs5.mesh)
-    -- Outside the studio only the second body wears the stylised torso.
-    local bare = look.body == 1 and 1 or 17
-    assert(chosen.torsoBare.kind == bare and chosen.arms.kind == bare and chosen.waist5.kind == bare)
+    -- Outside the studio default mode uses torsoBare on both rigs, with a minimal bandeau on body 2.
+    assert(chosen.torsoBare.kind == 1 and chosen.arms.kind == 1 and chosen.waist5.kind == 1)
+    assert((chosen.torsoBare.variant == -128) == (look.body == 2))
     look.picking = true
     local pick = fit(look, expected)
     assert(pick.torso17.mesh == cover.torso17.mesh and pick.briefs5.mesh == cover.briefs5.mesh)
     look.picking = nil
     look.briefs = 1
     worn = fit(look, "torsoBare arms waistShorts shorts legs feet")
-    assert(worn.waistShorts.kind == bare and worn.waistShorts.mesh.back == 1)
-    local Underwear = require("games.linden.character.underwear")
+    assert(worn.waistShorts.kind == 1 and worn.waistShorts.mesh.back == 1)
     Underwear.bareMode = 1
-    worn = fit(look, "torso17 arms waistShorts shorts legs feet")
-    assert(worn.torso17.kind == 17 and worn.arms.kind == 17 and worn.waistShorts.kind == 17)
+    worn = fit(look, "torsoBare arms waistShorts shorts legs feet")
+    assert(worn.torsoBare.kind == 17 and worn.arms.kind == 17 and worn.waistShorts.kind == 17)
     Underwear.bareMode = 3
     worn = fit(look, "torsoBare arms waistShorts shorts legs feet")
-    assert(worn.torsoBare.kind == 1 and worn.arms.kind == 1 and worn.waistShorts.kind == 1)
+    assert(worn.torsoBare.kind == 1 and worn.torsoBare.variant >= 0 and worn.arms.kind == 1 and worn.waistShorts.kind == 1)
     Underwear.bareMode = 2
 end
 

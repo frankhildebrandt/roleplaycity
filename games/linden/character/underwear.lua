@@ -148,11 +148,33 @@ function Underwear.body(look)
     return (look.swimTop or 1) == 1 and Corvane.body(look.bra)
 end
 
--- Bare upper-body mode: 1 = stylised (torso17 + mask), 2 = default (body 1 natural, body 2 stylised),
--- 3 = natural (both torsoBare + skin). The tattoo studio always stays stylised.
+local bandeauMaps = setmetatable({}, {__mode = "k"})
+
+-- Project a minimal matte bandeau top onto torsoBare so Standard mode keeps the exact sculpted breast shape.
+local function minimalBandeau(skin, rig, name, key, targets, animated)
+    if type(skin) ~= "userdata" then return skin end
+    local cache = bandeauMaps[skin]
+    if not cache then
+        cache = setmetatable({}, {__mode = "v"})
+        bandeauMaps[skin] = cache
+    end
+    local covered = cache[key]
+    if not covered then
+        local layers = {
+            {rig = rig, name = name, dye = Fabrics.palette[3], cloth = false},
+            {rig = rig, name = name, dye = Fabrics.palette[3], cloth = true, front = true, shape = "bandeau"},
+        }
+        covered = Surface.lined(skin, layers, targets, animated)
+        cache[key] = covered
+    end
+    return covered
+end
+
+-- Bare upper-body mode: 1 = stylised (torsoBare + mask), 2 = default (body 1 natural, body 2 minimal bandeau on torsoBare),
+-- 3 = natural (both torsoBare + skin). The tattoo studio always stays stylised on torso17.
 Underwear.bareMode = 2
 
--- Return whether a bare upper body uses its own skin texture instead of the stylised tattoo mask.
+-- Return whether a bare upper body uses uncovered natural skin.
 function Underwear.natural(look)
     if look.studio then return false end
     if Underwear.bareMode == 1 then return false end
@@ -169,9 +191,9 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     if not top and not bottom and not under then return end
     local bare = top and not bathing and look.bra == 17
     -- Tattoo journals use the original face numbers of torso17 on both rigs.
-    -- Stylised mode (1) also uses the smooth torso17 mannequin mesh on both bodies.
-    local fitted = bare and not look.studio and not targets.picking and Underwear.bareMode ~= 1
-    local mannequin = bare and not Underwear.natural(look)
+    local fitted = bare and not look.studio and not targets.picking
+    local mannequin = bare and (look.studio or Underwear.bareMode == 1)
+    local minimal = fitted and Underwear.bareMode == 2 and look.body == 2
     local mask = mannequin and assert(studioMask and studioMask(), "The stylised torso needs a tattoo mask")
     local skin = (bottom or top and not mannequin) and lowerSkin()
     local body, onePiece = bodies[look.body], not bathing and Underwear.body(look)
@@ -225,20 +247,20 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
             if not bare then wear("bra", fit, family, "bra") end
             if top then
                 if fitted and look.body == 2 then
-                    local savedBust, savedGather = targets.bust, targets.gather
-                    local bust, lift, gather = savedBust or 0, targets.neckline or 0, savedGather or 0
+                    local bust, lift = targets.bust or 0, targets.neckline or 0
                     local large = math.max(0, math.min(1, bust))
                     targets.bustSmall = math.max(0, math.min(1, -bust))
                     targets.bustLarge = large
                     targets.bustFull = math.max(0, math.min(1, (bust - 1) * 1.5))
-                    targets.bustLift = large * math.max(0, math.min(1, lift))
-                    targets.bustClose = math.max(0, math.min(1, gather))
-                    targets.bustWide = math.max(0, math.min(1, -gather))
-                    targets.bust, targets.gather, targets.sculpted = 0, gather * 0.45, 1
-                    exposed("torsoBare", fit, mask, family)
-                    targets.bust, targets.gather, targets.sculpted = savedBust, savedGather, nil
-                    targets.bustSmall, targets.bustLarge, targets.bustFull = nil, nil, nil
-                    targets.bustLift, targets.bustClose, targets.bustWide = nil, nil, nil
+                    targets.bustLift = (0.4 + 0.6 * large) * math.max(0, math.min(1, lift))
+                    targets.sculpted = 1
+                    local chest = exposed("torsoBare", fit, mask, family)
+                    if minimal then
+                        chest.texture = minimalBandeau(skin, library(body, family), "torsoBare",
+                            Torso.key(body, "torsoBare", fit, targets), targets, animated)
+                        chest.variant = -128
+                    end
+                    targets.bustSmall, targets.bustLarge, targets.bustFull, targets.bustLift = nil, nil, nil, nil
                 else
                     exposed(fitted and "torsoBare" or "torso" .. look.bra, fit, mask, family)
                 end
@@ -278,7 +300,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     if bottom then
         parts.hips = {underShirt = targets.underShirt, backEase = targets.backEase, rolled = targets.rolledWaist}
     end
-    targets.underShirt, targets.backEase, targets.rolledWaist = shirt, back, nil
+    targets.underShirt, targets.backEase, targets.rolledWaist, targets.sculpted = shirt, back, nil, nil
     return legs
 end
 
