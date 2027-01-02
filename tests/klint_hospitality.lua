@@ -89,7 +89,7 @@ local function visit(world,p)
     walk(0,z)
     assert(Game.location(world,player)==p.name,p.name)
     for s=-1,1,2 do
-        local door = s<0 and "shop_buerotuer" or "shop_wctuer"
+        local door = s<0 and "klintshop_buerotuer" or "klintshop_wctuer"
         walk(s*0.67,z)
         use("open",door)
         walk(s*2.11,z)
