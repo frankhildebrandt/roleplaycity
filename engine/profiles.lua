@@ -16,9 +16,10 @@ local function hex(name)
     return (name:gsub(".", function(c) return ("%02x"):format(c:byte()) end))
 end
 
--- The squares of the world, the cupboards of the tenants and the accounts of organisations, which have a number or a word,
--- share the store and the journal with the characters. No pseudonym can look like their names.
-local function shared(name)
+-- The file of a record beside the characters: a square of the world, the cupboard of a tenant or the account of an
+-- organisation, which has a number or a word. They share the store and the journal, and no pseudonym can look like their
+-- names. They count neither as a visitor nor as a seat.
+local function beside(name)
     if type(name) ~= "string" then return end
     local i, j = name:match("^@(%-?%d%d?%d?%d?):(%-?%d%d?%d?%d?)$")
     if i then return ("ground-%s-%s"):format(i:gsub("-", "m"), (j:gsub("-", "m"))) end
@@ -29,7 +30,7 @@ local function shared(name)
 end
 
 function Profiles:path(name)
-    local file = shared(name)
+    local file = beside(name)
     if file then return ("%s/%s.txt"):format(self.directory, file) end
     if type(name) ~= "string" or not Protocol.validName(name) then return end
     return self.directory .. "/profile-" .. hex(name) .. ".txt"
@@ -59,7 +60,7 @@ end
 function Profiles.temporary(capacity)
     local records, count, store = {}, 0, {}
     function store:read(name)
-        if shared(name) then return records[name] end
+        if beside(name) then return records[name] end
         if type(name) ~= "string" or not Protocol.validName(name) then return nil, "invalid profile name" end
         if not records[name] and count >= capacity then return nil, "temporary roster full" end
         return records[name]
@@ -67,12 +68,12 @@ function Profiles.temporary(capacity)
     function store:write(name, data)
         local previous, err = self:read(name)
         if err or not valid(data) then return false end
-        if not previous and not shared(name) then count = count + 1 end
+        if not previous and not beside(name) then count = count + 1 end
         records[name] = data
         return true
     end
     function store:writePair(a, first, b, second)
-        if a == b or not records[a] or not (records[b] or shared(b)) or not valid(first) or not valid(second) then return false end
+        if a == b or not records[a] or not (records[b] or beside(b)) or not valid(first) or not valid(second) then return false end
         records[a], records[b] = first, second
         return true
     end
