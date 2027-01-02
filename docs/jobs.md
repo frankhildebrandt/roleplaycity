@@ -1,6 +1,6 @@
 # Jobs
 
-Ein Job hat einen oder mehrere Ränge, und jeder Rang hat eigene Rechte. Eine Figur kann zu mehreren Jobs gehören, in jedem mit eigenem Rang. Im Dienst ist sie immer nur in einem. Ein Verein ist ein Job, dessen Ränge weder Dienst noch Lohn haben. Verwaltet wird alles im Spiel in der App **Jobs** auf dem Tablet. Zum Start gibt es **Polizei**, **Klinik** und **Werkstatt** mit je [fünf Rängen](dienst.md#ränge).
+Ein Job hat einen oder mehrere Ränge, und jeder Rang hat eigene Rechte. Eine Figur kann zu mehreren Jobs gehören, in jedem mit eigenem Rang. Im Dienst ist sie immer nur in einem. Ein Verein ist ein Job, dessen Ränge weder Dienst noch Lohn haben. Ein [Betrieb](betriebe.md) ist ein Job mit eigenem Konto, Lager und Läden. Verwaltet wird alles im Spiel in der App **Jobs** auf dem Tablet. Zum Start gibt es **Polizei**, **Klinik** und **Werkstatt** mit je [fünf Rängen](dienst.md#ränge).
 
 ![Ränge eines Jobs in der App Jobs](jobs.png)
 
@@ -36,6 +36,7 @@ Jeder Rang bekommt sie einzeln. Die Dienststelle bestimmt, welche es gibt.
 | Aushänge, fremde Einträge ändern oder löschen, Vertrauliches | Polizei und Klinik |
 | Protokoll lesen | Protokoll der Akten oder der Werkstatt |
 | Leute einstellen und befördern | Siehe oben |
+| Firmenkonto, Ein- und Auszahlen, Überweisen, Lager, Rechnungen | Nur in einem [Betrieb](betriebe.md#wer-was-darf) |
 
 Wechselst du in derselben Dienststelle den Rang, läuft dein Dienst weiter, solange der neue Rang ihn erlaubt. Mit dem Austritt, der Entlassung oder dem Verlust des Dienstrechts endet er. Das gilt auch, wenn die Änderung während deiner Abwesenheit passiert.
 
@@ -63,7 +64,7 @@ Jeder Job mit einem passenden Rang steht mit seinem Namen in der App [Notruf](ge
 
 Jeder Rang hat einen Lohn für eine halbe Stunde im Dienst, bis zu 10.000 €. Gezählt wird jede Sekunde in dem Job, in dem du gerade im Dienst bist. Der Lohn kommt [alle 30 Onlineminuten](wirtschaft.md#geld-und-zahlungen) zusammen mit dem Grundgehalt aufs Konto. Zehn Minuten im Dienst bringen also ein Drittel. Was du schon verdient hast, bleibt beim Abmelden, beim Wechsel in einen anderen Job und nach einer Entlassung erhalten. Nur mit dem [Tod der Figur](charaktertod.md#was-bleibt-und-wie-es-weitergeht) verfällt er. Ohne Dienst gibt es nur das Grundgehalt. Polizei, Klinik und Werkstatt beginnen auf einem neuen Server mit 150 € je halbe Stunde.
 
-Die Löhne kommen aus der [Stadtkasse](geldkreislauf.md#stadtkasse). Ist sie leer, zahlt der Zahltag höchstens den Mindestlohn. Der Rest bleibt offen und kommt an den nächsten Zahltagen in Höhe des Mindestlohns oder, wenn wieder Geld da ist, auf einmal. Ohne Anstellung bringen [Auslieferungen](auslieferung.md) bis zu 108 € je halbe Stunde. Der Lohn sollte darüber liegen, sonst lohnt sich der Job weniger.
+Die Löhne kommen aus der [Stadtkasse](geldkreislauf.md#stadtkasse). Ist sie leer, zahlt der Zahltag höchstens den Mindestlohn. Der Rest bleibt offen und kommt an den nächsten Zahltagen in Höhe des Mindestlohns oder, wenn wieder Geld da ist, auf einmal. In einem [Betrieb](betriebe.md#löhne) kommt der Lohn stattdessen aus dem Firmenkonto, ohne Mindestlohn. Ohne Anstellung bringen [Auslieferungen](auslieferung.md) bis zu 108 € je halbe Stunde. Der Lohn sollte darüber liegen, sonst lohnt sich der Job weniger.
 
 ## Protokoll
 

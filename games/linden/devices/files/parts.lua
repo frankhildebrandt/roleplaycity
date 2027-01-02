@@ -72,9 +72,9 @@ function Parts.more(ui, a, data)
     ui:text(data.total .. " Treffer. Grenze die Suche ein.", a.x + a.w, ui.h - 30, 14, ui.theme.soft, a.w / 3, "right")
 end
 
-function Parts.wrapped(ui, text, x, y, w, size)
+function Parts.wrapped(ui, text, x, y, w, size, color)
     for _, line in ipairs(Text.wrap(text, ui.fonts.body, size, w)) do
-        ui:text(line, x, y + size * 0.65, size, ui.theme.ink)
+        ui:text(line, x, y + size * 0.65, size, color or ui.theme.ink)
         y = y + size * 1.3
     end
     return y

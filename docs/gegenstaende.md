@@ -22,7 +22,7 @@ Die Projektleitung legt im Spiel neue Gegenstände an. Sie gelten sofort für al
 
 Name, Beschreibung, Gewicht, Größe und Zeichen sehen alle Spieler. Kennung, Stand, Notiz und Protokoll sieht nur die Projektleitung. Schreibe in die Notiz, was aus dem Gegenstand werden soll.
 
-Ein Stück lässt sich tragen, verstauen, in Taschen ablegen, weitergeben und von der Polizei beschlagnahmen wie jeder andere Artikel. In der Hand ist es ein neutrales Päckchen. Benutzen lässt es sich nicht. Läden verkaufen es nicht, und der Pfandleiher nimmt es nicht an. Was 8 kg oder 8 × 4 Felder überschreitet, passt nicht in die Hosentaschen. Nimm dafür vorher einen Rucksack oder Koffer mit.
+Ein Stück lässt sich tragen, verstauen, in Taschen ablegen, weitergeben und von der Polizei beschlagnahmen wie jeder andere Artikel. In der Hand ist es ein neutrales Päckchen. Benutzen lässt es sich nicht. Läden verkaufen es nicht, [Betriebe](betriebe.md#lager) können es weder bestellen noch zurückgeben, und der Pfandleiher nimmt es nicht an. Was 8 kg oder 8 × 4 Felder überschreitet, passt nicht in die Hosentaschen. Nimm dafür vorher einen Rucksack oder Koffer mit.
 
 ## Zurückziehen
 

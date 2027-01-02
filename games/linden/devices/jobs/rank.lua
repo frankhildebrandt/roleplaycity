@@ -9,7 +9,8 @@ local Stack = require("games.linden.devices.stack")
 local Rank = {confirm = {cut = true}}
 local most = 1000000
 
--- Fill the fields once. A new rank begins with the rights of the highest one below it.
+-- Fill the fields once. A new rank begins with the rights of the highest one below it. The page keeps the revision that it
+-- shows, so an old form never brings back a right that somebody else took away meanwhile.
 local function prepare(c)
     local page, job = c.page, Rows.job(c, c.page.job)
     if page.title or not job then return job end
@@ -17,7 +18,7 @@ local function prepare(c)
     page.title, page.pay, page.rights = Field.new(32), Field.new(8, {only = "[%d,]"}), {}
     page.title.value = rank and rank.title or ""
     page.pay.value = ("%d,%02d"):format(math.floor(model.pay / 100), model.pay % 100)
-    page.grade = model.grade
+    page.grade, page.revision = model.grade, job.revision
     for key in pairs(model.rights) do page.rights[key] = rank ~= nil or key ~= "lead" end
     page.focus = page.title
     return job
@@ -32,7 +33,7 @@ end
 
 local function toggles(ui, page, job, x, y, w)
     for _, right in ipairs(Rights) do
-        if Rights.fits(right.key, job.base) then
+        if Rights.shown(right, job) then
             local on = page.rights[right.key]
             local hot = ui:area("@right " .. right.key, x, y, w, 32)
             if hot then overlay.rect(x, y, w, 32, 9, ui.theme.hover) end
@@ -83,7 +84,7 @@ function Rank.submit(c)
     local page, job = c.page, Rows.job(c, c.page.job)
     local pay = page.title and cents(page.pay.value)
     if not job or not pay or not Text.valid(page.title.value, 32) then return end
-    c.hud:send(("jobs rank %d %d %d\t%s\t%d\t%d\t%s"):format(job.id, job.revision, page.rank, Text.trim(page.title.value), pay,
+    c.hud:send(("jobs rank %d %d %d\t%s\t%d\t%d\t%s"):format(job.id, page.revision, page.rank, Text.trim(page.title.value), pay,
         page.grade, Rights.write(page.rights)))
     Stack.back(c)
 end
@@ -95,7 +96,7 @@ function Rank.press(verb, value, c)
     elseif verb == "right" then page.rights[value] = not page.rights[value]
     elseif verb == "save" then Rank.submit(c)
     elseif verb == "cut" and job then
-        c.hud:send(("jobs cut %d %d %d"):format(job.id, job.revision, page.rank))
+        c.hud:send(("jobs cut %d %d %d"):format(job.id, page.revision, page.rank))
         Stack.back(c)
     end
 end

@@ -4,6 +4,7 @@ local Alerts = require("games.linden.treasury.alerts")
 local Book = require("games.linden.treasury.book")
 local City = require("games.linden.treasury.city")
 local Flows = require("games.linden.treasury.flows")
+local Record = require("games.linden.accounts.record")
 local Scene = require("tests.treasury.rates_scene")
 
 do -- Grants and withdrawals
@@ -35,6 +36,18 @@ do -- Grants and withdrawals
     assert(#rows == 51 and rows[1][1] == "1" and rows[2][1] == "55" and rows[51][1] == "6")
     rows = s:page("book 6")
     assert(#rows == 6 and rows[1][1] == "0" and rows[2][1] == "5" and rows[6][1] == "1")
+end
+
+do -- A booking of somebody else neither stops a grant nor lets the same one pass twice
+    local s = Scene.new()
+    s:grant(300)
+    local seen = s:row("city")[1]
+    assert(not s.service.accounts:book(City.key, function(account)
+        return Record.post(account, 0, {figure = "Mila:0", name = "Kaffeekontor"}, "Abgabe auf einen Verkauf")
+    end))
+    s:ask("grant " .. seen .. " 700", "done")
+    s:ask("grant " .. seen .. " 700", "changed")
+    assert(s:city().balance == 1000)
 end
 
 do -- The overview counts money and names nobody

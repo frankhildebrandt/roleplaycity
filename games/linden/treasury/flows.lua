@@ -6,7 +6,7 @@ for i, entry in ipairs({
     {"opening", "Übernommener Bestand"}, {"welcome", "Startgeld"}, {"basic", "Grundgehalt"},
     {"minimum", "Mindestlohn ohne Stadtkasse"}, {"parcels", "Auslieferungen"}, {"pawn", "Pfandleiher"},
     {"admin", "Adminmenü"}, {"grant", "Zuschuss an die Stadt"}, {"shops", "Einkäufe"}, {"clothes", "Kleidung"},
-    {"dealer", "Autohändler"}, {"service", "Tanken und Werkstatt"}, {"rental", "Mietwagen"},
+    {"dealer", "Autohändler"}, {"service", "Tanken und Werkstatt"}, {"rental", "Mietwagen"}, {"wholesale", "Großhandel der Betriebe"},
     {"evidence", "Asservatenkammer"}, {"locksmith", "Schlosser"}, {"estate", "Nachlass"}, {"unknown", "Ohne Quelle"},
 }) do
     local source = {id = entry[1], title = entry[2]}

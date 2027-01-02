@@ -43,6 +43,11 @@ local services = {
     homes lend {number}|homes recall {number}|homes quit|homes admit {small}
     homes decline {small}|econ view cupboard|econ {rev} home {cents} rent {word}|econ {rev} home {cents} extend
     errand look|errand take kcpd|errand take {word}|errand deliver|errand back]],
+    [[jobs firm {small} {flag}|jobs firm {small} 1|jobs shop {small} {shop} {flag}|jobs shop {small} {shop} 1|jobs shops {small}|jobs company {small}
+    jobs book {small} {number}|jobs stock {small}|jobs bills {small} {number}|jobs waive {small} {word} {cents}|jobs wage {small}|jobs order {small} {good} {small}
+    jobs order {small} {good} -{small}|jobs bill {small} {cents}	{number}	{word}|jobs revoke {small} {small}|jobs deposit {small} {cents}
+    jobs withdraw {small} {cents}|jobs transfer {small} {cents}	{number}	{word}|jobs transfer {small} {cents}	{firm}	{word}
+    jobs reward {small} {cents}	{number}	{word}|econ {rev} invoice {small} {small} {pay}|econ {rev} cart {shop} {pay} {cents} {small}]],
 }
 
 -- One list for each area, so that a long one does not crowd out the others.
@@ -71,6 +76,9 @@ local values = {
     good = function() return pick({"water", "bread", "apple", "bandage", "pistol", "knife", "pack", "haze", "beer", "defi", "crowbar", "locker", "neuaaa", "neuaab"}) end,
     word = function() return pick({"ben", "Anker", "ä", "%", "x y", "XX 1", "0", "-", ("z"):rep(70)}) end,
     place = function() return pick(places) end,
+    flag = function() return pick({"0", "1"}) end,
+    shop = function() return pick({"shop", "cafe", "pizzeria", "lindwurm", "motel"}) end,
+    firm = function() return pick({"Polizei", "Klinik", "Werkstatt", "Nirgendwo"}) end,
     mail = function() return pick({"kutter", "moewe", "gewitter", "anker@packetrow.klint"}) end,
     line = function() return "\n" end,
     id = function(crowd) return tostring(random(4) > 1 and random(#crowd) or random(200)) end,

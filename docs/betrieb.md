@@ -41,7 +41,7 @@ Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzei
 - `profile-….txt.2027.01.2`: der unveränderte Stand einer Figur vor ihrer ersten Anmeldung mit dem neuen Inventar.
 - `account-….txt`: das Konto einer Organisation. `account-city.txt` ist die [Stadtkasse](geldkreislauf.md#stadtkasse) mit Kassenbuch und dem verdienten, noch nicht ausgezahlten [Lohn](jobs.md#gehalt).
 - `account-flows.txt`: die [Bücher](geldkreislauf.md#technik) über entstandenes und verschwundenes Geld. Fehlt oder zerbricht die Datei, beginnen sie mit dem vorhandenen Bestand neu.
-- `profile-pair.txn`: eine noch offene Buchung zwischen zwei Dateien. Der Server schreibt sie beim nächsten Zugriff zu Ende.
+- `profile-pair.txn`: eine noch offene Buchung zwischen mehreren Dateien. Der Server schreibt sie beim nächsten Zugriff zu Ende.
 - `car-sales.txt`: [verkaufte Autos](autos.md#an-andere-spieler-verkaufen), deren Halterwechsel noch nicht in der Datenbank steht. Nach einem Absturz trägt der nächste Start sie nach. Im normalen Betrieb gibt es die Datei nur für einen Augenblick. Lassen sich dabei die Profile beider Seiten nicht lesen, startet der Server nicht und nennt die Datei. Dann zuerst die Profile wieder lesbar machen und die Datei nicht löschen, sie ist der einzige Beleg. Liegt sie vor einem Rollback noch da, erst den neuen Server einmal starten.
 
 2027.01.2 und ältere Versionen können die neuen Stände nicht lesen. Ein Rollback des Builds reicht deshalb nicht. Der [Rückweg auf 2027.01.2](wirtschaft.md#server-und-spielstände) steht Schritt für Schritt beim Inventar. Er kostet jede Figur alles seit ihrer ersten Anmeldung mit der neuen Version.
@@ -91,7 +91,7 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DEL
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM fates WHERE figure ~ '^PSEUDONYM:'"
 ```
 
-In `account-city.txt` stehen Zeilen mit `wage` und dem Pseudonym des Kontos. Auch sie entfernen, sonst bekommt ein neuer Spielstand den restlichen Lohn. Dort und in den anderen Dateien `account-….txt` nennen Zeilen mit `entry` Pseudonym und Namen der Figur, wie das Kassenbuch sie zeigt. Hat die Person Beträge der Wirtschaft geändert, stehen Name und Konto auch in `economy_log`. Das Geld des gelöschten Spielstands meldet der nächste Start als [Geld ohne Quelle](geldkreislauf.md#hinweise).
+In `account-city.txt` und den Dateien `account-NUMMER.txt` stehen Zeilen mit `wage` und dem Pseudonym des Kontos. Auch sie entfernen, sonst bekommt ein neuer Spielstand den restlichen Lohn. Zeilen mit `entry` nennen die Figur, bei der Stadt mit Namen und in den [Betrieben](#konten-der-betriebe) mit ihrer Rufnummer. In den Dateien der Betriebe stehen außerdem Zeilen mit `bill`. Offene Rechnungen an die Figur löschen. In allen übrigen Zeilen `PSEUDONYM:` mit der Zahl dahinter, den Namen und die Rufnummer durch `Gelöscht` ersetzen, auch in einem selbst getippten Zweck. Zahl und Reihenfolge der Felder müssen dabei gleich bleiben, sonst liest der Server die Datei nicht mehr. Hat die Person Beträge der Wirtschaft geändert, stehen Name und Konto auch in `economy_log`. Das Geld des gelöschten Spielstands meldet der nächste Start als [Geld ohne Quelle](geldkreislauf.md#hinweise).
 
 Die Datenbank sperrt jede gelöschte Nummer von selbst, auch beim Löschen von Hand. In `retired_numbers` steht nur die Nummer, ohne Figur und Konto. Andere haben sie vielleicht noch im Kontaktbuch oder in einer Unterhaltung, deshalb bekommt sie niemand ein zweites Mal. Die Tabelle nicht leeren. Nur ein Stand von vor dieser Tabelle kennt die Sperre nicht. Nach einer Rückkehr dorthin kann er eine alte Nummer noch einmal vergeben.
 
@@ -178,6 +178,16 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SEL
 Für einen einmaligen Neuanfang eine normale Discord-Rolle `characterzurücksetzung` ohne Serverrechte anlegen. Ihre ID als `RPC_DISCORD_RESET_ROLE` in `/etc/roleplaycity/discord.env` hinterlegen. Ohne ID bleibt der Neuanfang aus. Nach Zuweisung ist die Rolle beim nächsten Beitritt oder nach der nächsten Mitgliedsprüfung sichtbar. Im Spiel **P → N → Neu erstellen** wählen. Nur **Figur ersetzen** verbraucht die Freigabe. Die Rolle kann danach entfernt werden. Die Verbrauchsmarke bleibt auch bei erneuter Vergabe im Profil.
 
 Der [Caddy-Eintrag](../deploy/caddy-route.json) leitet ausschließlich die Domain von RoleplayCity weiter. HTTPS und WebSocket verwenden Port 443. Nur `/deploy` landet beim Auslieferungsdienst auf `127.0.0.1:27781`. Die anderen Pfade gehen zum Zugangsdienst auf `127.0.0.1:27780`. UDP 27180 bleibt auf dem Server lokal. Ein direkt gestarteter LAN-Server bietet diese Zugangskontrolle nicht. Weitere Details zur Sprache stehen in der [Architektur](architektur.md#öffentlicher-zugang).
+
+### Konten der Betriebe
+
+Jeder [Betrieb](betriebe.md) hat neben den Profilen eine Datei `account-NUMMER.txt` mit der Nummer seines Jobs. Darin stehen Kontostand, Läden, Lager, offene Rechnungen, offene Löhne und das Kassenbuch. Ein Verkauf ändert Profil, Konto und die [Stadtkasse](geldkreislauf.md#stadtkasse) gemeinsam über `profile-pair.txn`. Lässt sich `account-city.txt` nicht lesen, lehnt der Server Verkäufe der Betriebe und das Bezahlen ihrer Rechnungen ab, solange eine Abgabe eingestellt ist. Die Rechte der Ränge liegen in der Datenbank in der Spalte `job_ranks.business`.
+
+Profile, Konten und Datenbank gehören zusammen und werden zusammen gesichert. Eine Nummer, unter der noch ein Betrieb geführt wird, vergibt der Server nicht an einen neuen Job, auch wenn die Datenbank verloren ging.
+
+Eine beschädigte Datei überschreibt der Server nie. Geld und Ware darin bleiben erhalten. Bis sie wieder lesbar ist, zeigt die App den Betrieb nicht, seine Läden verkaufen wie Läden ohne Betrieb, und Dienstzeit zählt dort nicht für den Lohn. Dieser Job lässt sich so lange nicht auflösen, und niemand kann Läden übergeben. Der Server versucht das Lesen jede Minute erneut und meldet im Journal **Could not load an account**.
+
+Ein Server von vor den Betrieben kennt diese Konten nicht. Er verkauft in allen Läden wie früher und lässt Konten und Rechte liegen. Nach der nächsten Aktualisierung sind sie wieder da.
 
 ## Veröffentlichen und Fehler eingrenzen
 

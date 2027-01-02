@@ -24,18 +24,10 @@ function Log.draw(ui, a, c)
     if not answer then return Rows.loading(ui, a) end
     if #answer.rows == 0 then return Parts.empty(ui, a, "Noch nichts geändert", "Hier steht später jede Änderung mit Namen.") end
     local more = answer.head[2] == "1"
-    local foot = (more or page.before) and 44 or 0
-    Widgets.list(ui, c.hud, answer.rows, a.y, a.y + a.h - foot, 56, function(line, x, y, w)
+    Widgets.list(ui, c.hud, answer.rows, a.y, a.y + a.h - Rows.foot(ui, a, page, answer, more), 56, function(line, x, y, w)
         row(Rows.entry(line), page.job == 0)(ui, x, y, w)
     end, a.x, a.w)
-    local y = a.y + a.h - 36
-    if page.before then Widgets.quiet(ui, "@newest", "Neueste", a.x, y, 130, 32) end
-    if more then Widgets.quiet(ui, "@older " .. answer.rows[#answer.rows][1], "Ältere", a.x + a.w - 130, y, 130, 32) end
 end
 
-function Log.press(verb, value, c)
-    if verb == "older" then c.page.before, c.hud.scroll = tonumber(value), 0
-    elseif verb == "newest" then c.page.before, c.hud.scroll = nil, 0 end
-end
-
+Log.press = Rows.turn
 return Log
