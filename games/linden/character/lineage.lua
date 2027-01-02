@@ -24,6 +24,16 @@ function Lineage.replaced(player)
     return over and name(player, index(player) - 1) or nil
 end
 
+-- All earlier figures of the account, apart from the one that this one has replaced.
+function Lineage.past(player)
+    local list, replaced = {}, Lineage.replaced(player)
+    for number = 0, index(player) - 1 do
+        local figure = name(player, number)
+        if figure ~= replaced then list[#list + 1] = figure end
+    end
+    return list
+end
+
 -- The same figure in a new object, as after its registration.
 function Lineage.keep(fresh, player)
     fresh.resetUsed, fresh.line, fresh.over = player.resetUsed, player.line, player.over

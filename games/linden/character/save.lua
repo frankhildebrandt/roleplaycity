@@ -142,10 +142,10 @@ local function restore(world, player, players, data, radius)
     return true
 end
 
--- Whoever comes back to a dead figure goes on with the next one.
+-- Whoever comes back to a dead figure goes on with the next one. The place of the body must not keep anybody out.
 function Save.restore(world, player, players, data, radius)
     if type(data) ~= "string" or not Succession.label(data) then return restore(world, player, players, data, radius) end
-    local former = {name = player.name, state = {}}
+    local former = {name = player.name, x = player.x, z = player.z, yaw = player.yaw, state = {}}
     if not restore(world, former, players, data, radius) then return false end
     Succession.follow(player, former)
     return true

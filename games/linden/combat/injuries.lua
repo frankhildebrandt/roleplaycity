@@ -14,6 +14,11 @@ local kinds = {
     cause = {write = function(value) return causes[value] and value or nil end, read = tostring},
 }
 
+-- A remedy without its time or its strength cannot work.
+local function works(remedy)
+    return (number(remedy.levels) or number(remedy.times)) ~= nil and number(remedy.remaining) ~= nil
+end
+
 -- A name, the part of the player it belongs to and its kind. Append only, the order is part of saved profiles.
 local fields = {
     {"wounds", nil, kinds.number},
@@ -21,16 +26,18 @@ local fields = {
     {"shot", "injury", kinds.number}, {"stab", "injury", kinds.number}, {"blow", "injury", kinds.number},
     {"levels", "relief", kinds.number}, {"relief", "relief", kinds.number, "remaining"},
     {"times", "remedy", kinds.number}, {"salve", "remedy", kinds.number, "remaining"},
-    {"cause", "faint", kinds.cause}, {"served", "faint", kinds.flag}, {"doomed", "faint", kinds.flag},
+    {"cause", "faint", kinds.cause}, {"served", "faint", kinds.flag}, {"doomed", "faint", kinds.number},
 }
 local byName = {}
 for _, field in ipairs(fields) do byName[field[1]] = field end
 
--- A faint ends with the unconsciousness.
+-- A faint ends with the unconsciousness. The second result names a remedy that no profile can hold.
 local function holder(player, part)
     if not part then return player end
+    local owner = player[part]
     if part == "faint" and player.economy.rest == 0 then return end
-    return player[part]
+    if (part == "relief" or part == "remedy") and owner and not works(owner) then return nil, part end
+    return owner
 end
 
 -- Nothing for somebody healthy. A value that no profile can hold is left out and named as the second result.
@@ -38,18 +45,13 @@ function Injuries.encode(player)
     local words, wrong = {}, nil
     for _, field in ipairs(fields) do
         local name, part, kind, key = unpack(field)
-        local owner = holder(player, part)
+        local owner, broken = holder(player, part)
         local value = owner and owner[key or name]
         local text = value and kind.write(value)
-        if text then words[#words + 1] = name .. " " .. text elseif value then wrong = "health " .. name end
+        if text then words[#words + 1] = name .. " " .. text
+        elseif value or broken then wrong = "health " .. (broken or name) end
     end
     return #words > 0 and table.concat(words, " ") or nil, wrong
-end
-
--- A remedy without its time or its strength cannot work.
-local function complete(player)
-    local relief, remedy = player.relief, player.remedy
-    return not (relief and not (relief.levels and relief.remaining)) and not (remedy and not (remedy.times and remedy.remaining))
 end
 
 -- Whoever left unconscious comes back to the same countdown.
@@ -70,7 +72,7 @@ function Injuries.decode(player, text)
     end
     if player.wounds or player.faint and player.faint.cause == "wound" then player.injury = player.injury or {} end
     resume(player)
-    return complete(player)
+    return (not player.relief or works(player.relief)) and (not player.remedy or works(player.remedy))
 end
 
 return Injuries

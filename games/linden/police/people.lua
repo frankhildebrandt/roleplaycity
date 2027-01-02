@@ -6,6 +6,7 @@ local Economy = require("games.linden.economy.service")
 local Exhibits = require("games.linden.police.exhibits")
 local Firearms = require("games.linden.police.firearms")
 local Locks = require("games.linden.vehicles.locks")
+local Medics = require("games.linden.aid.medics")
 local Reach = require("games.linden.garage.reach")
 local Record = require("games.linden.economy.record")
 local Restraint = require("games.linden.police.restraint")
@@ -149,28 +150,30 @@ function People.unload(self, officer, person)
     told(self, person, "unload")
 end
 
--- The clinic has a defibrillator for this. The police only steps in while nobody of the clinic is on duty.
-local function barred(self, officer)
+-- The clinic has a defibrillator for this. The police only steps in while nobody else of the clinic could come.
+local function barred(self, officer, person)
     if Shift.base(officer) ~= 1 then return "rights" end
-    for _, other in pairs(self.sim.players) do if Shift.base(other) == 2 then return "medic" end end
+    if Medics.ready(self.sim, person) then return "medic" end
 end
 
 function People.aid(self, officer, person)
     local function possible()
         if not asleep(person) then return "awake" end
         if person.dead then return "dead" end
-        if not nearby(self.sim.world, officer, person) then return "far" end
-        local reason = barred(self, officer)
+        if self.sim.players[person.id] ~= person or not nearby(self.sim.world, officer, person) then return "far" end
+        local reason = barred(self, officer, person)
         if reason then return reason end
         local state = officer.state
         if state.car or state.carry or state.ragdoll or state.cuffs then return "busy" end
     end
-    return self:begin(officer, "aid", 8, possible, function()
+    local reason = self:begin(officer, "aid", 8, possible, function()
         person.economy.rest = 1
         if person.faint then person.faint.doomed = nil end
         self:note(officer, "Erste Hilfe", self:called(person))
         self:tell(officer, "aid")
     end)
+    if reason then return reason end
+    self.tasks[officer].patient = person
 end
 
 -- Who may ask for what. Everything else needs the right to arrest.

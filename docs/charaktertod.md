@@ -18,7 +18,7 @@ Die Projektleitung kann eine Figur freigeben, zum Beispiel für eine Geschichte,
 Mit Flag stirbt die Figur nach einer schweren Verletzung, wenn beides zutrifft:
 
 - Als sie umfiel, war jemand von der Klinik im Dienst und bei Bewusstsein.
-- Zehn Minuten lang hat niemand sie wiederbelebt oder in der Klinik versorgt. Hat eine Wiederbelebung rechtzeitig begonnen, darf sie zu Ende gehen.
+- Zehn Minuten lang hat niemand sie wiederbelebt oder in der Klinik versorgt. Hat eine Wiederbelebung durch Klinik oder Polizei rechtzeitig begonnen, darf sie zu Ende gehen.
 
 Auf dem Bildschirm steht, wie viel Zeit bleibt. Selbst aufstehen geht in diesem Fall nicht. Ausloggen hält die Zeit an, ändert aber nichts. Ohne Klinik im Dienst wachst du wie immer nach zwei Minuten auf. Hunger, Durst und Überdosis enden auch mit Flag nie tödlich.
 
@@ -27,7 +27,7 @@ Nimmt die Projektleitung das Flag zurück, gelten sofort wieder die normalen Reg
 ## Was bleibt und wie es weitergeht
 
 - **Akten:** In den [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) steht die Figur als verstorben. Einträge, Bescheide, Spuren, Asservate und Waffennummern bleiben erhalten.
-- **Der Körper** bleibt liegen, solange du nicht weitergehst. Die Klinik kann ihn auf die Trage legen, die Polizei ihn durchsuchen.
+- **Der Körper** bleibt in seiner Kleidung liegen, solange du nicht weitergehst. Die Klinik kann ihn auf die Trage legen, die Polizei ihn durchsuchen. Steht die Trage zehn Minuten lang unbenutzt, liegt er wieder daneben.
 - **Eigentum:** Geld und Sachen bleiben bei der toten Figur. Ihre Autos lassen sich nicht mehr öffnen oder abholen, verliehene und geliehene Schlüssel gelten nicht mehr. Ihren Job ist sie los.
 - **Deine nächste Figur** legst du mit **Neue Figur anlegen** gleich im Spiel an. Sie beginnt am Flughafen mit eigener Nummer, leerem Telefon und dem normalen Startgeld. Sie erbt nichts.
 
@@ -41,7 +41,7 @@ Der Reiter **Figuren** im [Adminmenü](admin.md) (**F5**) ist nur für die Rolle
 2. Schreib eine Begründung mit höchstens 160 Zeichen.
 3. Drücke **Flag setzen** oder **Flag entfernen** und bestätige ein zweites Mal.
 
-Das geht auch, wenn die Person nicht online ist. Sie erfährt dann bei der nächsten Anmeldung vom Flag, aber nicht, wer es gesetzt hat und warum. Name, Zeit und Begründung stehen im **Protokoll**, ebenso jeder Todesfall. Nach dem Tod lässt sich nichts mehr zurücknehmen. Ein Flag gilt für genau eine Figur, nicht für ihre Nachfolgerin.
+Das geht auch, wenn die Person nicht online ist. Sie erfährt dann bei der nächsten Anmeldung vom Flag, aber nicht, wer es gesetzt hat und warum. Name, Zeit und Begründung stehen im **Protokoll**, ebenso jeder Todesfall. Nach dem Tod lässt sich nichts mehr zurücknehmen. Ein Flag gilt für genau eine Figur, nicht für ihre Nachfolgerin. Auch ein [einmaliger Neuanfang](charaktere.md#einmaliger-neuanfang) beendet es, das Protokoll vermerkt ihn als Grund.
 
 Setz ein Flag nur mit Einverständnis oder wenn es die Regeln des Projekts vorsehen.
 
@@ -55,7 +55,7 @@ Setz ein Flag nur mit Einverständnis oder wenn es die Regeln des Projekts vorse
 ## Für die Entwicklung
 
 - [fate/service.lua](../games/linden/fate/service.lua) entscheidet über den Tod und regelt, was danach geschieht. [office.lua](../games/linden/fate/office.lua) beantwortet die Projektleitung, [register.lua](../games/linden/fate/register.lua) führt das Protokoll.
-- [succession.lua](../games/linden/character/succession.lua) lässt auf eine Figur die nächste folgen. `Succession.follow(player, former)` macht aus einer frisch angelegten Figur die Nachfolgerin, ohne dass sie etwas erbt. Ob jemand ohne neue Anmeldung wechselt oder erst beim nächsten Beitritt, läuft über dieselbe Funktion.
+- [succession.lua](../games/linden/character/succession.lua) lässt auf eine Figur die nächste folgen. `Succession.follow(player, former)` macht aus einer frisch angelegten Figur die Nachfolgerin, ohne dass sie etwas erbt. Ob jemand ohne neue Anmeldung wechselt oder erst beim nächsten Beitritt, läuft über dieselbe Funktion. Voraussetzung ist `player.dead` an der bisherigen Figur. Für einen anderen Abschied ergänzt du seine Ursache in `Succession.causes`.
 - [lineage.lua](../games/linden/character/lineage.lua) zählt die Figuren eines Kontos. Der Schlüssel `Konto:Nummer` gehört für immer zu einer Figur. Bilde ihn nur mit `Lineage.figure`.
 - `player.dead` steht an einer toten Figur. Ihre Bewusstlosigkeit endet nie. Wer `economy.rest` ändert, muss vorher danach fragen.
 

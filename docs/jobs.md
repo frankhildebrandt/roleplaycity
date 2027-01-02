@@ -63,7 +63,7 @@ Jede Änderung an Jobs, Rängen, Leuten, Türen und Wagen steht mit Namen, Zeitp
 
 Ist noch nichts geändert, übernimmt der Server einmalig die Zuteilungen aus `RPC_ROSTER` oder ohne diese Variable aus `fraktionen.txt` im Verzeichnis `RPC_PROFILES`. Danach zählt nur noch die [Datenbank](betrieb.md#datenbank). Ohne Datenbank gilt die Datei bei jedem Start, und Änderungen im Spiel gehen beim Neustart verloren.
 
-Pro Zeile stehen Spielkennung, Fraktion und Stufe. Die Kennung ist das Pseudonym aus dem Fenstertitel. Dahinter steht `:0`, nach der einmaligen Zurücksetzung der Figur `:1`. Ein Fehler oder ein doppelter Eintrag macht die ganze Datei ungültig.
+Pro Zeile stehen Spielkennung, Fraktion und Stufe. Die Kennung ist das Pseudonym aus dem Fenstertitel. Dahinter steht `:0`, nach der einmaligen Zurücksetzung und nach jedem [Tod](charaktertod.md) eine höhere Nummer, zuerst `:1`. Ein Fehler oder ein doppelter Eintrag macht die ganze Datei ungültig.
 
 ```text
 # Beispiel für drei verschiedene Konten

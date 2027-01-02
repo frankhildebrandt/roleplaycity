@@ -5,7 +5,8 @@ local Permissions = require("engine.permissions")
 local Whitelist = {}
 
 -- The profile remembers the last confirmed role. A withdrawal therefore also takes effect after a logout.
--- Players read nothing about any of this. The alarm, the doors and the cell tell the story.
+-- Players read nothing about any of this. The alarm, the doors and the cell tell the story. Whoever has to be rescued in
+-- time stays where the clinic can reach them.
 local function check(exchange, player)
     if Clearance.listed(player) then
         player.whitelisted = true
@@ -14,6 +15,7 @@ local function check(exchange, player)
     local sim = exchange.sim
     if not player.whitelisted or sim.tick < (player.nextCustody or 0) then return end
     player.nextCustody = sim.tick + 60
+    if player.faint and player.faint.doomed then return end
     if not Custody.detain(exchange, player) then return end
     player.whitelisted = nil
     if sim.profiles then sim.profiles:save(player) end

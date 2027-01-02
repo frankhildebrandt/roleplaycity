@@ -81,7 +81,7 @@ function Recovery.asleep(exchange, player, cause)
     player.faint = {cause = cause, served = Medics.ready(sim, player), lying = 0}
     if player.faint.served then
         player.economy.rest = Needs.rescue
-        player.faint.doomed = exchange.fates:condemns(player, cause) or nil
+        player.faint.doomed = exchange.fates:condemns(player, cause)
     end
     Recovery.collapse(exchange, player)
     player.economy.revision = Record.next(player.economy)

@@ -166,3 +166,12 @@ assert(injuries(q) == "" and Wounds.speed(q) == 7.6 and not q.state.influence an
 q.wounds = math.huge
 local data, wrong = Save.encode(q)
 assert(data and wrong == "health wounds")
+-- A broken remedy goes as a whole, since half of one would keep the profile from loading.
+q.wounds = 50
+for _, broken in ipairs({{relief = {levels = 1, remaining = math.huge}}, {relief = {levels = 0, remaining = 9}},
+    {remedy = {times = 2, remaining = 0}}, {remedy = {times = 2, remaining = -1}}}) do
+    q.relief, q.remedy = broken.relief, broken.remedy
+    data, wrong = Save.encode(q)
+    assert(wrong == "health " .. next(broken) and data:find("\n@health wounds 50\n", 1, true))
+    assert(Save.restore(sim.world, {name = "Emil", state = {}}, {}, data, sim.game.radius))
+end

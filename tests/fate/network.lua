@@ -24,6 +24,7 @@ await(function() return b.inbox.paused and a.players[b.id].state.ragdoll end, "t
 -- Nothing that another client sends is about this figure.
 a:action("app fate end ask")
 a:action("app fate end yes")
+await(function() return server.sim.tick > server.sim.players[a.id].nextEdit end, "the next request of Nora")
 a:action("depart")
 b:action("depart")
 await(function() return a.profile.status == "denied" and b.profile.status == "busy" end, "the refusals")

@@ -28,14 +28,21 @@ function Fate.new(exchange, database)
     return self
 end
 
+-- The number of the flag that somebody stands under. Another flag gets another number.
+local function flag(self, player)
+    local entry = self.register:flag(Lineage.figure(player))
+    return entry and entry.id
+end
+
 -- Whoever collapses by an injury under the flag has to be rescued in time. Without the clinic nobody could do that.
+-- Returns the flag that decides it.
 function Fate:condemns(player, cause)
-    return cause == "wound" and self.register:flag(Lineage.figure(player)) ~= nil
+    return cause == "wound" and flag(self, player) or nil
 end
 
 -- The player learns about the flag, and nothing about who set it or why.
 function Fate:tell(player)
-    self.send(player.id, "fate flag " .. (self.register:flag(Lineage.figure(player)) and 1 or 0))
+    self.send(player.id, "fate flag " .. (flag(self, player) and 1 or 0))
 end
 
 -- A flag that is gone no longer threatens anybody who already lies there.
@@ -46,15 +53,52 @@ function Fate:spare(player)
     self.send(player.id, Recovery.countdown(player))
 end
 
--- Settle first what a dead figure has left behind if the server could not do it at the time of the death.
+-- Starting over ends the flag of the old figure. The log says so, since nobody of the project leadership has lifted it.
+local function release(self, player)
+    local figure = Lineage.replaced(player)
+    local entry = figure and self.register:flag(figure)
+    if not entry then return end
+    self.register:note({figure = figure, person = entry.person, deed = "lifted", cause = "", reason = "Neuanfang der Figur",
+                        author = player.characterName, account = player.name})
+    self:tell(player)
+end
+
+-- Note the death of a figure and take away what nobody may use any more. It can run again at any time and changes nothing the
+-- second time. Files, traces, exhibits and weapons stay untouched, since the number of the figure stays.
+local function close(self, figure, person, account, cause)
+    if not self.register:death(figure) then
+        self.register:note({figure = figure, person = person, deed = "died", cause = cause, reason = "", author = person,
+                            account = account})
+    end
+    bury(self, self.register:death(figure))
+    local jobs = self.exchange.jobs
+    if jobs.roster.list[figure] then jobs:assign(figure, nil, person, {name = "Tod der Figur", account = account}) end
+    Ownership.seal(self.exchange, figure)
+    for department = 1, 2 do Desk.refresh(self.exchange.records, department, "person") end
+end
+
+-- An earlier figure of the account that still counts as alive has died, too. The database has lost its death, and the cause
+-- with it.
+local function recall(self, player)
+    for _, figure in ipairs(Lineage.past(player)) do
+        local phone = self.exchange.directory.figures[figure]
+        if phone and not phone.dead then close(self, figure, phone.name, player.name, "") end
+    end
+end
+
+-- Settle first what a dead figure has left behind if the server could not do it at the time of the death. Only the flag that
+-- was there at the collapse threatens somebody who comes back unconscious.
 function Fate:join(player)
     if player.former then
         self:settle(player.former)
         player.former = nil
     end
+    recall(self, player)
     if not player.created then return end
-    if self.register:flag(Lineage.figure(player)) then self:tell(player)
-    elseif player.faint then player.faint.doomed = nil end
+    release(self, player)
+    local current = flag(self, player)
+    if current then self:tell(player) end
+    if player.faint and player.faint.doomed ~= current then player.faint.doomed = nil end
 end
 
 local function attended(self, patient)
@@ -62,7 +106,7 @@ local function attended(self, patient)
         local care = player.care
         if care and care.patient == patient and rescues[care.measure.id] then return true end
     end
-    return false
+    return self.exchange.police:rescues(patient)
 end
 
 -- Somebody doomed never wakes up alone: the last second ends with the death. A rescue that has already begun may finish.
@@ -87,20 +131,10 @@ function Fate:die(player, cause)
     return true
 end
 
--- What follows from a death. It can run again at any time and changes nothing the second time. Files, traces, exhibits and
--- weapons stay untouched, since the number of the figure stays.
+-- What follows from a death: the log, the estate, and the tattoos that wait beside the record of the figure.
 function Fate:settle(former)
-    local figure, name = Lineage.figure(former), former.characterName
-    if not self.register:death(figure) then
-        self.register:note({figure = figure, person = name, deed = "died", cause = former.dead.cause, reason = "",
-                            author = name, account = former.name})
-    end
-    bury(self, self.register:death(figure))
-    local jobs = self.exchange.jobs
-    if jobs.roster.list[figure] then jobs:assign(figure, nil, name, {name = "Tod der Figur", account = former.name}) end
-    Ownership.seal(self.exchange, figure)
+    close(self, Lineage.figure(former), former.characterName, former.name, former.dead.cause)
     if self.sim.profiles then Journal.archive(self.sim.profiles.store, former, "dead-" .. former.dead.at) end
-    for department = 1, 2 do Desk.refresh(self.exchange.records, department, "person") end
 end
 
 -- The decision of the player: a question, and the answer to it. An answer that comes too early or too late asks again.

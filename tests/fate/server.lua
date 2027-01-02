@@ -141,11 +141,12 @@ deeds:grant(own, Lineage.figure(p))
 deeds:grant(other, figure)
 jobs:assign(figure, jobs.jobs.ranks[2], "Emil", {name = "Test", account = "-"})
 assert(q.rank)
+q.state.duty = q.rank:dress()
 sim.service.directory:keep(p.phone, number, "Emil")
 f:advance(1)
 assert(q.dead and q.dead.cause == "wound" and q.economy.rest == 1 and inbox().dead and s:heard(q, "fate") == "dead")
 assert(deeds.plates[own.plate].owner == figure and not next(own.keys) and not next(other.keys))
-assert(not jobs.roster.list[figure] and not q.rank and not q.state.duty)
+assert(not jobs.roster.list[figure] and not q.rank and q.state.duty == 2, "The body keeps its uniform")
 local entry = sim.service.fates.register:death(figure)
 assert(entry.person == "Emil West" and entry.cause == "wound" and sim.service.directory.numbers[number].dead == entry)
 
@@ -188,12 +189,15 @@ f:advance(Needs.rescue)
 
 -- The reset still works afterwards. It takes the money and the cars along, but never those of the dead.
 q.economy.bank, q.resetGranted = 12345, true
+s:flag(q)
 local car = issue(Lineage.figure(q))
 sim.tick = sim.tick + 10
 local previous = q.number
 assert(Characters.request(sim, q, "reset 33 " .. Holdings.basic(q.state.look) .. " Mika Nord") == "reset")
 q = sim.players[2]
 s.patient = q
+local lifted = sim.service.fates.register.last["Emil:1"]
+assert(lifted.deed == "lifted" and lifted.reason == "Neuanfang der Figur" and s:heard(q, "fate") == "flag 0")
 assert(Lineage.figure(q) == "Emil:2" and q.resetUsed and q.economy.bank == 12345 and car.owner == "Emil:2" and own.owner == figure)
 assert(not sim.service.directory.numbers[previous] and sim.service.directory.numbers[number])
 
@@ -222,6 +226,29 @@ assert(not q.created and not q.dead and Lineage.figure(q) == "Emil:3" and q.rese
 assert(#sim.service.fates.register.list == count and not q.former)
 returns()
 assert(not q.created and Lineage.figure(q) == "Emil:3", "A second visit must not skip a number")
+-- The database can lose a death that the profile no longer knows either. The next visit finds the gap.
+local register, lost = sim.service.fates.register, sim.service.directory.figures["Emil:2"]
+register.last["Emil:2"], lost.dead = nil, nil
+returns()
+assert(register:death("Emil:2").cause == "" and lost.dead and Lineage.figure(q) == "Emil:3")
+
+-- A house on the place of the body keeps nobody out.
+local function walled(x, z)
+    for along = -4, 4 do
+        for across = -4, 4 do if not sim.world:blocked(x + along, z + across, sim.game.radius) then return false end end
+    end
+    return true
+end
+local function house()
+    for x = -300, 300, 7 do for z = -300, 300, 7 do if walled(x, z) then return x, z end end end
+end
+local moved = Scene.new()
+moved:shoot(moved.patient)
+moved:consent(moved.patient)
+moved:leave(moved.patient)
+local record = moved.f.store:read("Emil")
+moved.f.store:write("Emil", (record:gsub("\n[^\n]+\n%-\n", ("\n%d %d 0\n-\n"):format(house()), 1)))
+assert(Lineage.figure(moved.f:join(2, "Emil", true)) == "Emil:1")
 
 -- Without a database a restart forgets the flag, so nobody dies from one that nobody can look up any more.
 sim.tick = sim.tick + 10
@@ -233,6 +260,17 @@ s:shoot(q)
 assert(q.faint.doomed)
 returns(true)
 assert(not q.faint.doomed and q.economy.rest == Needs.rescue and inbox().rise)
+
+-- Nobody dies from a flag that came while they already lay there, also not if they were away meanwhile.
+f:advance(Needs.rescue)
+s:flag(q)
+s:shoot(q)
+s:leave(q)
+s:lift(q)
+s:flag(q)
+q = f:join(2, "Emil", true)
+s.patient = q
+assert(not q.faint.doomed and inbox().permadeath and inbox().rise)
 
 -- The death by consent, with a server that ends before it could write anything down.
 s:consent(q)

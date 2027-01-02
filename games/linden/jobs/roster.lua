@@ -11,8 +11,8 @@ local function parse(text)
     for line in text:gmatch("[^\n]+") do
         line = line:gsub("#.*", "")
         if line:find("%S") then
-            local account, group, grade = line:match("^%s*([%w_%-]+:[01])%s+(%a+)%s+([1-5])%s*$")
-            if not account or #account > 18 or not first[group] or list[account] then return end
+            local account, group, grade = line:match("^%s*([%w_%-]+:%d+)%s+(%a+)%s+([1-5])%s*$")
+            if not account or #account > 23 or not first[group] or list[account] then return end
             list[account] = first[group] + tonumber(grade)
         end
     end
@@ -106,7 +106,8 @@ function Roster:members(job)
     return list
 end
 
--- Bring a player in line with the job. The duty only goes on in the same station and while the rank allows it.
+-- Bring a player in line with the job. The duty only goes on in the same station and while the rank allows it. The dead have
+-- no job any more, but their body keeps the clothes.
 function Roster:check(player)
     local figure, state = Roster.figure(player), player.state
     local rank = self.list[figure]
@@ -116,7 +117,7 @@ function Roster:check(player)
         state.duty = rank:dress()
         if self.shifts[figure] then state.vest = nil end
     else
-        state.duty, state.vest = nil, nil
+        if not player.dead then state.duty, state.vest = nil, nil end
         self:shift(figure, nil)
     end
 end
