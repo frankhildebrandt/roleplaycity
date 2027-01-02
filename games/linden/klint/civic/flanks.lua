@@ -14,8 +14,8 @@ local function window(face,x,y,w,s,tint)
     if face.detail>1 then return end
     Paint.face(face,x,middle,0.07,0.074,h,s.trim)
     Paint.face(face,x,y+3.04,0.07,w,0.065,s.trim)
-    face:box(x,y+low-0.1,0.13,w+0.5,0.16,0.26,s.stone)
-    face:box(x,y+high+0.24,0.09,w+0.5,0.26,0.18,s.stone)
+    face:box(x,y+low-0.1,0.13,w+0.5,0.16,0.26,s.ashlar)
+    face:box(x,y+high+0.24,0.09,w+0.5,0.26,0.18,s.ashlar)
 end
 
 local function side(face,s,length,number)
@@ -33,7 +33,7 @@ local function side(face,s,length,number)
     local top = (s.top+1)*Sites.pitch-0.35
     for i=0,bays do
         local x = (i-bays/2)*gap-(i==0 and -1 or i==bays and 1 or 0)*pier/2
-        Masonry.pier(face,x,(top+0.68)/2,0,pier,top-0.68,Flanks.proud,s.stone)
+        Masonry.pier(face,x,(top+0.68)/2,0,pier,top-0.68,Flanks.proud,s.ashlar)
     end
 end
 

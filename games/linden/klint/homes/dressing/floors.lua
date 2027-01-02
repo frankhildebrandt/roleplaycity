@@ -1,11 +1,13 @@
 local Floor = require("games.linden.klint.homes.dressing.things.floor")
-local Floors = {}
+-- Half width, lower and upper edge and depth of what stands close to a wall.
+local Floors = {draw=Floor,sizes={}}
+for _,name in ipairs({"shoes","basket","papers","empties","bucket","umbrellas"}) do Floors.sizes[name] = {0.36,0,0.5,0.5} end
 local wide = {{2.8,1.9},{2.3,1.6},{1.9,1.3},{1.5,1},{1.2,0.75}}
 local rugs = {living=wide,bed=wide,study=wide,hall={{3,0.75},{2.2,0.7},{1.5,0.65},{1,0.55}},bath={{0.85,0.5}}}
 local beside = {
     hall={"shoes","umbrellas"},bed={"basket","shoes"},bath={"basket"},
 }
-local poor = {hall={"empties"},bed={"papers","empties"},living={"empties","papers","bucket"},bath={"bucket"},kitchen={"empties"}}
+local poor = {hall={"empties"},living={"empties","papers","bucket"},bath={"bucket"},kitchen={"empties"}}
 
 -- The largest rug that lies flat between the furniture.
 function Floors.rug(places,dice)
@@ -29,13 +31,19 @@ function Floors.runner(places,width,color)
     if k then Floor.runner(k,long-0.3,d,color) end
 end
 
+-- A round inlay where the middle of the room is free. Whoever comes in from the street sees it upright.
+function Floors.emblem(places,draw)
+    local k = places:floor(1.72,1.72)
+    if k then draw(places:frame(k.x,k.z,0)) end
+end
+
 -- Low things close to a wall, clear of every door.
 function Floors.beside(places,class,dice)
     local list = (class=="slum" and poor or beside)[places.space.kind]
     if not list or class=="reich" then return end
     for _,thing in ipairs(list) do
         if dice:chance(65) then
-            local k = places:hang(dice,0.36,0,0.5,0.5)
+            local k = places:hang(dice,unpack(Floors.sizes[thing]))
             if k then Floor[thing](k,dice) end
         end
     end

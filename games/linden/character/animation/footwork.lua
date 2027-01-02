@@ -120,6 +120,16 @@ local function away(a, b)
     return sqrt((a.x - b.x)^2 + (a.z - b.z)^2)
 end
 
+-- Whether the whole figure turns while the feet would still find their way into the dance.
+local function whirls(dancing, time)
+    local spot = dancing.scratch
+    spot.spin = 0
+    dancing.routine.move(spot, time)
+    local from = spot.spin
+    dancing.routine.move(spot, time + 0.6)
+    return spot.spin ~= from
+end
+
 -- Let the foot with less weight go first. The second one waits until the first has settled into its steps.
 local function enter(gait, time)
     local dancing, feet = gait.dancing, gait.feet
@@ -134,9 +144,9 @@ local function enter(gait, time)
     local second, start = 3 - first, time
     dancing.enter[first] = {start = time, span = span(first)}
     local need = span(second)
-    if routine.pivot then
+    if routine.once and routine.pivot or whirls(dancing, time) then
         -- The whole body turns soon, so nobody may still stand on an old footprint.
-        start = time + 0.08
+        start = time + (routine.once and 0.08 or 0)
     elseif feet[second].planted then
         start = time + dancing.enter[first].span
         for at = start, start + period, 1 / 30 do
@@ -266,9 +276,10 @@ local function walk(gait, first)
     moving.planted, standing.planted, moving.afterTap = true, true, true
 end
 
--- The lower foot on a step leaves no reach for rising onto the balls or for a long way ahead.
+-- The lower foot on a step leaves no reach for rising onto the balls or for a long way ahead or aside.
 local function restrain(gait)
-    gait.dip, gait.ahead = max(0, gait.dip), 0.3 * gait.ahead
+    local side = 0.095 * gait.scale
+    gait.dip, gait.ahead, gait.sway = max(0, gait.dip), 0.3 * gait.ahead, max(-side, min(side, gait.sway))
 end
 
 -- Returns whether the feet belong to a dance. Gives the ordinary gait control again once the stance has settled or

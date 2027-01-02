@@ -1,5 +1,6 @@
 local sielwerk = require("games.linden.vehicles.sielwerk")
 local softtops = require("games.linden.vehicles.convertibles")
+local tordalk = require("games.linden.vehicles.tordalk")
 local coachwork = require("games.linden.vehicles.coachwork.mounts")
 -- Where the parts of the workshop meet each body, in garage order without the cycles. All sizes are in metres, +X is
 -- the right side and -Z the nose.
@@ -25,4 +26,7 @@ return {
     [10] = coachwork(softtops.roadster),
     [11] = coachwork(softtops.cabrio),
     [16] = coachwork(require("games.linden.vehicles.supersport")),
+    [18] = coachwork(tordalk.saebler),
+    [19] = coachwork(tordalk.sterntaucher),
+    [20] = coachwork(tordalk.skua),
 }

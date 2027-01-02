@@ -80,7 +80,7 @@ end
 -- the payment, before anything else can fail.
 function Burglary.pick(self, player)
     local function possible()
-        if not player.state.cuffs then return "free" end
+        if not player.state.cuffs or player.state.tie then return "free" end
         if not Locksmith.near(player) then return "left" end
         if self.bonds:guarded(player) then return "watched" end
         if self.exhibits:offline() then return "error" end

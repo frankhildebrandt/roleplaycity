@@ -31,7 +31,7 @@ def quartz():
     for offset in (68, 153, 318, 364, 505):
         vein = wave-offset + grain*.4
         shade -= 34*np.exp(-abs(vein)*.66) + 12*np.exp(-abs(vein-.19*y+8)*.49)
-    return surface([226, 218, 202], shade).quantize(48)
+    return surface([226, 218, 202], shade).quantize(48, method=Image.Quantize.MEDIANCUT)
 
 
 @cache
@@ -42,7 +42,7 @@ def veneer():
     wave = x + 1.6*np.sin(x*.13+y*.047) + .55*np.cos(.31*x-.09*y)
     rings = np.hypot((wave+16)%32-16, (y-27-48*np.sin(x//32*4))*.105)
     grain = 11*np.sin(.32*wave) + 6*np.cos(.88*wave) + 7*np.sin(rings*2.7)
-    return surface([122, 79, 53], grain + rng.normal(0, 3.5, x.shape)).quantize(64)
+    return surface([122, 79, 53], grain + rng.normal(0, 3.5, x.shape)).quantize(64, method=Image.Quantize.MEDIANCUT)
 
 
 def hob_print(d):
@@ -108,7 +108,7 @@ def appliances():
         d.line((274, y+14, 296, y+14), ZINC)
     for x in (277, 292):
         d.ellipse((x-5, 426, x+5, 436), outline=STEEL)
-    return sheet.quantize(192)
+    return sheet.quantize(192, method=Image.Quantize.MEDIANCUT)
 
 
 def kitchen_finishes():
@@ -350,7 +350,7 @@ def orchard():
         skin = base + (blush+.25)[..., None]*[26, 17, 5]
         flecks = rng.normal(0, 3, x.shape) + rng.choice((0, -26, 46), x.shape, p=(.944, .021, .035))
         picture.paste(surface(skin, flecks + .71*y-28), (i%3*64, i//3*64))
-    return picture.quantize(192)
+    return picture.quantize(192, method=Image.Quantize.MEDIANCUT)
 
 
 @cache
@@ -361,7 +361,7 @@ def pottery():
     draw = ImageDraw.Draw(clay)
     for y, shade, width in ((5, LINEN, 4), (10, LINEN, 1), (12, INK, 2), (48, LINEN, 1)):
         draw.line((0, y, 95, y), shade, width)
-    return clay.quantize(64)
+    return clay.quantize(64, method=Image.Quantize.MEDIANCUT)
 
 
 def fruit(m):

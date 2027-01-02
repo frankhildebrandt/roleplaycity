@@ -1,6 +1,8 @@
 -- How a figure wears cuffs and an ankle monitor: both hands close together in front of the belly or behind the back, a ring
--- around every wrist and a short chain in between. The monitor is a strap with a flat case above the right ankle.
+-- around every wrist and a short chain in between, or the tie of civilians around both. The monitor is a strap with a flat
+-- case above the right ankle.
 local Arm = require("games.linden.character.animation.arm")
+local Bindings = require("games.linden.police.bindings")
 local Hand = require("games.linden.character.animation.settled.hand")
 local Materials = require("games.linden.scenery.materials")
 local Shackled = {}
@@ -37,7 +39,7 @@ function Shackled:update(state, dt)
     local target = state.cuffs and 1 or 0
     local step = dt / 0.45
     self.amount = self.amount < target and min(target, self.amount + step) or max(target, self.amount - step)
-    self.cuffs, self.monitor = state.cuffs, state.monitor
+    self.cuffs, self.tie, self.monitor = state.cuffs, state.tie, state.monitor
 end
 
 -- Called after all gestures, because none of them gets the hands apart.
@@ -140,9 +142,11 @@ local function cuffs(renderer, pose, motion, near)
     if near and together then hang(renderer, motion, a, b, 0.012) end
 end
 
-function Shackled:draw(renderer, motion, distance, time)
+function Shackled:draw(renderer, motion, look, distance, time)
     if not self.cuffs and not self.monitor or distance and distance > sight then return end
-    if self.cuffs then cuffs(renderer, self.pose, motion, not distance or distance < 9) end
+    local near = not distance or distance < 9
+    if self.tie then Bindings.draw(renderer, self.pose, look, self.tie, near)
+    elseif self.cuffs then cuffs(renderer, self.pose, motion, near) end
     if not self.monitor then return end
     local body, lights = device()
     clasp(renderer, self.pose, "calf_r", body, "calf_r", "foot_r", 0.085)

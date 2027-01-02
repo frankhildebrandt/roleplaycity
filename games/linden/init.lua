@@ -1,3 +1,4 @@
+local Address = require("games.linden.klint.homes.studio.address")
 local Projects = require("games.linden.klint.projects")
 local Clearance = require("games.linden.klint.airport.clearance")
 local Breach = require("games.linden.doors.breach")
@@ -20,6 +21,7 @@ local Service = require("games.linden.economy.service")
 local Aid = require("games.linden.aid")
 local Consume = require("games.linden.consume")
 local Combat = require("games.linden.combat")
+local Surrender = require("games.linden.robbery.surrender")
 local Errands = require("games.linden.errands.service")
 
 local Acts = require("games.linden.activities")
@@ -131,7 +133,7 @@ function Game.interaction(world, player, players)
     if state.car then return end
     if state.bed then return "rest" end
     if state.sitting then return "stand" end
-    local smith = state.cuffs and Locksmith.near(player)
+    local smith = state.cuffs and not state.tie and Locksmith.near(player)
     if smith then return "pick", smith end
     if Breach.at(world, player) then return "pry", Breach.at(world, player) end
     local destination = Ferry.destination(player)
@@ -159,11 +161,12 @@ local vehicles = {
     latch = require("games.linden.vehicles.locks").toggle,
 }
 
--- Get up from the ground, a bed or a seat, or end a gesture. Somebody in a car stays there.
+-- Get up from the ground, a bed or a seat, or end a gesture. Somebody in a car stays there. Raised hands come down first.
 local function cancel(world, player, players)
     local state = player.state
     if state.ragdoll then return Gravity.action(world, player, "fall") end
     if state.bed then return Rest.use(world, player, players) end
+    if Surrender.raised(state) then return Acts.cancel(player) end
     if state.sitting and not state.car then
         return Seats.stand(player, Levels.view(world, state.floor), players, Game.radius)
     end
@@ -278,10 +281,16 @@ function Game.action(world, player, players, action)
         return true
     end
     if not Acts.play(player, action, world.time, players) then return false end
+    if Surrender.raised(state) then Combat.holster(player) end
     if (action == "wave" or action == "emote:1") and not state.sitting then
         faceNeighbor(Levels.view(world, state.floor), player, players)
     end
     return true
+end
+
+-- Whether the figure of somebody who lost the connection stays for now.
+function Game.lingers(world, player)
+    return world.exchange ~= nil and world.exchange.robbery:holds(player)
 end
 
 local precinct = {[3] = "KCPD · Helipad", [4] = "KCPD · Tiefgarage", [5] = "KCPD · Fitness", [6] = "KCPD · Command"}
@@ -304,6 +313,10 @@ function Game.location(world, player)
         return "6 Crown Walk · "..(floor==3 and "Dachterrasse" or floor==0 and "EG" or floor..". OG")
     end
     if player.z>=11982 and player.z<=12052 and player.x>=611 and player.x<=677 then return precinct[floor] or "KCPD" end
+    local hall = require("games.linden.klint.townhall.site").location(player.x,player.z,floor)
+    if hall then return hall end
+    local studio = player.z > 11000 and Address(player, floor)
+    if studio then return studio end
     if (floor == 3 or floor == 4) and player.z > 10000 then
         if Belt.height(player.x,player.z) then
             return floor == 4 and "Ironhook Spur" or Belt.name

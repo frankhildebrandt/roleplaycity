@@ -42,7 +42,7 @@ end
 -- A model may shape its bumper with a "face" of its own. Rows marked "far" remain in the middle distance, "skid"
 -- names another colour for the middle of the car.
 local function shaped(body, face)
-    local rows, colors = {}, {paint = body.paint, rubber = body.shape.plastic or rubber, steel = steel}
+    local rows, colors = {}, {paint = body.paint, rubber = body.shape.plastic or rubber, steel = steel, accent = body.accent}
     for _, p in ipairs(face) do
         if body.near or p.far then rows[#rows+1] = {p[1], p[2], colors[p[3]], skid = colors[p.skid]} end
     end

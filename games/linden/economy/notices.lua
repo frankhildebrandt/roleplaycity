@@ -23,6 +23,7 @@ return {
     needless = "Das hilft hier nicht. Du behältst den Artikel.",
     inert = "Das lässt sich nicht benutzen. Du behältst den Artikel.",
     script = "Dafür brauchst du ein Rezept der Klinik.", redeem = "Löse das Rezept in einer Apotheke ein.",
+    tie = "Damit fesselst du jemanden, der die Hände hebt.",
     bleeding = "Die Wunde blutet noch. Verbinde sie zuerst.",
     clinic = "Den Rest muss die Klinik versorgen. Du behältst den Artikel.",
     closed = "Hier bedient gerade niemand.", soldout = "So viel ist nicht mehr da.",

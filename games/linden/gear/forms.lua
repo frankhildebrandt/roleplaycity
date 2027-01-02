@@ -2,6 +2,7 @@
 local Frame = require("games.linden.scenery.city.frame")
 local Meal = require("games.linden.klint.gateway.hoppers.meal")
 local Forms = {}
+local sin, cos = math.sin, math.cos
 local glass, cork, paper, crust = 0x4d6b4a, 0xd8c49a, 0xf0e9da, 0xb97a3a
 
 function Forms.bottle(k, label)
@@ -79,6 +80,35 @@ function Forms.bread(k)
     k:box(0, 0.032, 0, 0.130, 0.004, 0.090, 0x7ca348)
     k:bevel(0, 0.045, 0, 0.130, 0.022, 0.085, crust, 0.016, 0.005)
     k:box(0.030, 0.029, 0, 0.074, 0.060, 0.094, paper)
+end
+
+-- An open cable tie, bent a little, with its lock at the top and the teeth on one side.
+function Forms.ziptie(k)
+    local x, y, count = 0.006, 0.010, 10
+    for i = 1, count do
+        local u, v = 0.006 + 0.05 * (i / count - 0.35)^3, 0.010 + i * 0.026
+        k:tube(x, y, 0, u, v, 0, 0.0036, 0.0036, 4, 0x202427)
+        x, y = u, v
+    end
+    k:box(x, y + 0.005, 0.001, 0.0070, 0.0130, 0.0120, 0x2c3236)
+end
+
+-- A hank of rope, held at the turns around its middle.
+function Forms.rope(k)
+    local hemp, strand = 0xb49a72, 0x97805a
+    for ring = 1, 5 do
+        local z, wide, high = (ring - 3) * 0.0075, 0.034 + 0.007 * (ring % 3), 0.135 - 0.008 * (ring % 2)
+        local x, y = 0, 0.150 - high
+        for i = 1, 16 do
+            local a = i * math.pi / 8
+            local u, v = -sin(a) * wide * (0.45 + 0.55 * math.abs(cos(a))), 0.150 - high * cos(a)
+            k:rod(x, y, z, u, v, z * (1 + 0.5 * cos(2 * a)), 0.0046, i % 2 == 0 and hemp or strand, 6)
+            x, y = u, v
+        end
+    end
+    for turn = -3, 3 do k:post(0, 0.146 + turn * 0.009, 0, 0.026, 0.009, turn % 2 == 0 and hemp or strand, 0.026, 10) end
+    k:rod(0.020, 0.120, 0.018, 0.030, 0.075, 0.024, 0.0046, hemp, 6)
+    k:rod(0.030, 0.075, 0.024, 0.031, 0.062, 0.024, 0.0062, 0xd6c6a4, 6)
 end
 
 for _, dish in ipairs({"burger", "fries", "cola"}) do

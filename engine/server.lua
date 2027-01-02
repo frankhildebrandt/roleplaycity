@@ -3,13 +3,14 @@ local Protocol = require("engine.protocol")
 local Snapshots = require("engine.snapshots")
 local Admissions = require("engine.admissions")
 local Faults = require("engine.faults")
+local Links = require("engine.links")
 local Server = {}
 Server.__index = Server
 
 function Server.new(game, config)
     local admissions = Admissions.new(config.host)
-    local host = net.listen(config.host, config.port, game.capacity)
     local sim = Simulation.new(game, config.profiles)
+    local host = Links.new(net.listen(config.host, config.port, game.capacity), game.capacity, sim.players)
     if game.replication then sim.replication = game.replication.sender(sim.world) end
     if game.environment then sim.environment = game.environment.new() end
     if game.service then
@@ -56,7 +57,7 @@ end
 function Server:receive(id, channel, data)
     local sim = self.sim
     local player = sim.players[id]
-    if not player then
+    if not player or self.pending[id] then
         if channel ~= Protocol.events or not self.pending[id] then return end
         local name = Protocol.readJoin(sim.game, data)
         if self.admissions and (not name or not self.admissions:allows(self, id, name)) then
@@ -69,6 +70,7 @@ function Server:receive(id, channel, data)
             self.host:disconnect(id)
             return
         end
+        if name and player and player.name ~= name then sim:leave(id) end
         if name and sim:join(id, name) then
             self.pending[id] = nil
             sim.players[id].snapshots = Snapshots.new()
@@ -128,6 +130,8 @@ function Server:receive(id, channel, data)
     end
 end
 
+-- A new connection only gets the number of a figure without one if no other is left, see engine/links.lua. The figure
+-- stays until somebody may really take its place. Whoever comes back to it takes over in Simulation:join.
 function Server:handle(event, id, channel, data)
     if event == "connect" then
         local name = self.admissions and self.admissions:name(self.host, id)
@@ -138,7 +142,7 @@ function Server:handle(event, id, channel, data)
         end
     elseif event == "disconnect" then
         self.pending[id] = nil
-        self.sim:leave(id)
+        self.sim:part(id)
     elseif event == "data" then
         self:receive(id, channel, data)
     end
@@ -147,11 +151,12 @@ end
 -- A Lua error while handling a message only ends the connection it came from.
 function Server:expel(id, trace, data)
     local now, player = clock.now(), self.sim.players[id]
+    if player and player.absent then player = nil end
     local name = player and player.name or self.pending[id] and data and Protocol.readJoin(self.sim.game, data)
     self.faults:report(trace, now)
     if name then self.faults:blame(name, now) end
     self.pending[id] = nil
-    self.sim:expel(id, name)
+    if player or not self.sim.players[id] then self.sim:expel(id, name) end
     self.host:disconnect(id)
 end
 
@@ -197,9 +202,11 @@ function Server:update()
         end
         local rows = Protocol.rows(self.sim)
         for id, player in pairs(self.sim.players) do
-            player.snapshots:encode(self.sim, player, rows, function(data, reliable)
-                self.host:send(id, reliable and Protocol.events or Protocol.movement, reliable, data)
-            end)
+            if not player.absent then
+                player.snapshots:encode(self.sim, player, rows, function(data, reliable)
+                    self.host:send(id, reliable and Protocol.events or Protocol.movement, reliable, data)
+                end)
+            end
         end
     end
     self.host:flush()

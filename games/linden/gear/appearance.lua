@@ -62,7 +62,8 @@ local function holster(renderer, motion, id, distance, weapon)
     end
 end
 
--- Hang a bag from the fist. Gravity and its swing set the lean, the knuckles only its heading.
+-- Hang a bag from the fist. Gravity and its swing set the lean, the knuckles only its heading. An arm that hands it over
+-- turns it further.
 local function hanging(renderer, motion, hand, side, distance)
     local hold, bag = motion.arms.gear, hand.bag
     local measured = hold.keys.hand
@@ -71,7 +72,8 @@ local function hanging(renderer, motion, hand, side, distance)
     local t = measured.thumb
     local ax, _, az = motion.pose:point(side.joint, x + side.sign * 0.1 * t[1], y + 0.1 * t[2], z + 0.1 * t[3])
     local heading = atan(px - ax, pz - az)
-    heading = motion.yaw + math.max(-0.5, math.min(0.5, heading)) + side.sign * pi / 2
+    local most = 0.5 + (pi / 2 - 0.5) * motion.arms.handover:at(side.sign)
+    heading = motion.yaw + math.max(-most, math.min(most, heading)) + side.sign * pi / 2
     Turns.hang(lean, hand.x, hand.z)
     Rotation.multiply(turn, lean, Turns.yaw(yaw, heading))
     Rotation.multiply(turn, turn, Rotation.euler(local_, bag.stand.pitch, 0, 0))
@@ -97,8 +99,11 @@ local function seat(hold, good, sign)
     return x + sign * n[1] * away, y + n[2] * away, z + n[3] * away
 end
 
+-- A weapon that somebody hands over turns across the outstretched hand, so that it points past the other one.
 local function weapon(renderer, motion, hold, good, side)
-    local x, y, z, turned, pitch, roll = Grasp.mount(hold.keys.hand, stance[good.weapon])
+    local tilt = stance[good.weapon]
+    tilt = tilt + ((good.weapon == "pistol" and pi / 2 or 0) - tilt) * motion.arms.handover:at(side.sign)
+    local x, y, z, turned, pitch, roll = Grasp.mount(hold.keys.hand, tilt)
     renderer:attach(Weapons.mesh(good.weapon), motion.pose, side.joint, side.sign * x, y, z, side.sign * turned, pitch,
                     side.sign * roll)
 end
@@ -144,7 +149,7 @@ end
 -- Draw everything a person wears and holds. "state.gear" names one article for each of back, hip, left and right.
 -- "state.holstered" names the weapon in the holster, if there is one.
 function Appearance.wear(renderer, pose, motion, look, state, distance)
-    if not (state.gear or state.consume) then return end
+    if not (state.gear or state.consume or state.pass) then return end
     local back, hip = Slots.worn(state)
     if back then pack(renderer, motion, back, distance) end
     if hip then holster(renderer, motion, hip, distance, state.holstered) end

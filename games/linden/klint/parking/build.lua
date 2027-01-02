@@ -30,9 +30,10 @@ function Build:sign(text,u,y,v,height,angle,color)
     self.labels[#self.labels+1] = {text,x,self.site.y+y,z,height,self.site.yaw+math.rad(angle),color or 0xfff1cc,0.036}
 end
 
+-- Only the lamps of an open lot and the one over the entry of a garage count as street lamps.
 function Build:light(u,y,v,radius,color,power)
     local x,z = Sites.point(self.site,u,v)
-    self.lamps[#self.lamps+1] = {x,self.site.y+y,z,radius,color,power,true}
+    self.lamps[#self.lamps+1] = {x,self.site.y+y,z,radius,color,power,not self.site.floors or v>self.site.d/2}
 end
 
 function Build:door(objects,u,v,id,level)

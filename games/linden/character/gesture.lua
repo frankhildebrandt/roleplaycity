@@ -153,6 +153,7 @@ local function pose(self, arm, now, frame, act, hold)
     Path.apply(self.keys, arm, act, frame, free)
     if self.gear then self.gear:reach(arm, mix, now, frame, free * (1 - act.load)) end
     if self.meal then self.meal:reach(arm, mix, free * (1 - act.load)) end
+    if self.handover then self.handover:reach(arm, mix, free * (1 - act.load)) end
     if self.shackled then self.shackled:reach(arm, mix, 1) end
     local raise = base + (shown.raise - base) * free
     rig:rotate(arm.clavicle, 0, sign * shown.forward * free, sign * raise)

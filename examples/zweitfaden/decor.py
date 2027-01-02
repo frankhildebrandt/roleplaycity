@@ -48,10 +48,10 @@ def gallery(m):
                 m.box(HONEY, (x, -.065, h+s*.444), (.689, .011, .012), .003)
 
 
-def donations(m):
+def donations(m, labels=("MÄNTEL", "JEANS", "SPENDEN")):
     """Two taped boxes under a half-packed donation, with folded knitwear peeking out."""
     m.solid("cartons", (0, 0, .48), (1.22, .72, .96))
-    for x, z, yaw, label in ((-.303, 0, 3, "MÄNTEL"), (.303, 0, -4, "JEANS"), (.12, .377, 9, "SPENDEN")):
+    for (x, z, yaw), label in zip(((-.303, 0, 3), (.303, 0, -4), (.12, .377, 9)), labels):
         with m.frame((x, 0, z), yaw):
             m.box(HONEY if z else SAND, (0, 0, .188), (.576, .555, .376), .009)
             if not m.near:

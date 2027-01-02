@@ -14,24 +14,29 @@ local function reflected(g)
     end}
 end
 
+-- A band across the whole tail needs more pieces than a lamp to follow the metal.
 local function field(g, sign, side, corners, color, place)
-    local sheet = Sheet.new(side > 0 and g or reflected(g))
-    sheet:grid(patch(Ends.corners(corners), 4, 1, place), color, sign > 0, true)
+    local sheet, c = Sheet.new(side > 0 and g or reflected(g)), Ends.corners(corners)
+    local width = c[2][1] - c[1][1]
+    sheet:grid(patch(c, width > 0.6 and math.ceil(width/0.1) or 4, 1, place), color, sign > 0, true)
 end
 
-local function lens(g, spec, sign, side, corners, color)
+-- "height" says how far the light stands in front of the metal, "surface" names another one than the wall.
+function Glow.lens(g, spec, sign, side, corners, color, height, surface)
     local hull = Body.hull(spec)
     field(g, sign, side, corners, color, function(x, y)
-        return hull:at("wall", hull:across(sign, x), y, sign < 0 and -0.003 or -0.009)
+        return hull:at(surface or "wall", hull:across(sign, x), y, -(height or sign < 0 and 0.003 or 0.009))
     end)
 end
+local lens = Glow.lens
 
 -- A round or square lamp shines as a whole, a wide one with its bowls and the line below them.
 function Glow.head(g, spec, side)
     local lamp, hull = spec.coach.headlamp, Body.hull(spec)
+    local surface = lamp.wing and "wing" or "wall"
     local sunk = spec.coach.mask and spec.coach.mask.depth or 0
     for _, unit in ipairs(lamp.units or {{lamp.x, lamp.y, lamp.radius}}) do
-        local p, r = hull:at("wall", hull:across(-1, unit[1]), unit[2], lamp.units and -0.002 or sunk-0.015), unit[3]
+        local p, r = hull:at(surface, hull:across(-1, unit[1]), unit[2], lamp.units and -0.002 or sunk-0.015), unit[3]
         local x, y, z = side*p[1], p[2], p[3]
         if lamp.width then
             g:box(x,y,z, 1.7*lamp.width,1.55*r,0.004,beam)
@@ -41,7 +46,7 @@ function Glow.head(g, spec, side)
             g:tube(x,y,z-0.004, x,y,z-0.006, 0.42*r,0.3*r,14,core)
         end
     end
-    if lamp.line then lens(g, spec, -1, side, lamp.line, core) end
+    if lamp.line then lens(g, spec, -1, side, lamp.line, core, nil, surface) end
 end
 
 -- "white" is the colour of the reversing lamp, nothing leaves it dark.
@@ -56,7 +61,7 @@ end
 function Glow.indicator(g, spec, sign, side, amber)
     local s, hull = spec.coach, Body.hull(spec)
     local lamp = sign < 0 and s.headlamp or s.taillamp
-    if lamp.amber then return lens(g, spec, sign, side, lamp.amber, amber) end
+    if lamp.amber then return lens(g, spec, sign, side, lamp.amber, amber, nil, lamp.wing and "wing") end
     field(g, sign, side, s.bumper.indicator, amber, function(x, y)
         return Bumper.at(hull, hull:across(sign, x), y, -0.013)
     end)

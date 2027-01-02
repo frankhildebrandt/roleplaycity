@@ -9,6 +9,8 @@ if arg[2] == "harness" then return require("tests.harness_graphics") end
 if arg[2] == "taschen" then return require("tests.gear_graphics") end
 if arg[2] == "charaktertod" then return require("tests.fate.graphics") end
 if arg[2] == "konsum" then return require("tests.consume_graphics") end
+if arg[2] == "uebergabe" then return require("tests.handover_graphics") end
+if arg[2] == "handel" then return require("tests.handel_graphics") end
 if arg[2] == "taschensitz" then return require("tests.gear_fit") end
 if arg[2] == "taschenkosten" then return require("tests.gear_cost") end
 if arg[2] == "lining" then return require("tests.sheer_lining") end
@@ -24,6 +26,7 @@ if arg[2] == "ankunftsbilder" then return require("tests.arrival_pictures") end
 if arg[2] == "activity" then return require("tests.activity_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
 if arg[2] == "ohnmacht" then return require("tests.police.fallen_graphics") end
+if arg[2] == "ueberfall" then return require("tests.robbery.graphics") end
 if arg[2] == "polizeimenue" then return require("tests.police.menu_graphics") end
 if arg[2] == "join" then return require("tests.join_graphics") end
 if arg[2] == "passengers" then return require("tests.passengers_graphics") end

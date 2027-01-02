@@ -74,6 +74,7 @@ local allowed = {
         ["jobs/funds.lua changes.waive"] = "Record.post",
     },
     ["only counts money"] = {
+        ["handover/account.lua Account.note"] = "{cash} entry.cash",
         ["economy/booking.lua sources"] = "notes[source]",
         ["treasury/book.lua copied"] = "copy[source]",
         ["treasury/book.lua add"] = "flows[source]",
@@ -83,14 +84,22 @@ local allowed = {
         ["treasury/service.lua add"] = "sums[source]",
         ["treasury/worth.lua Worth.read"] = "{cash} {cash}",
     },
+    ["an amount on the table of a trade, which stays in the wallet until both agree"] = {
+        ["trade/side.lua Side.new"] = "{cash}",
+        ["trade/side.lua Side:pay"] = "self.cash",
+        ["trade/side.lua Side:review"] = "self.cash",
+        ["trade/inbox.lua actions.open"] = "{cash}",
+        ["trade/inbox.lua actions.table"] = "{cash} {cash}",
+    },
     ["a limit or the amount for a new figure"] = {
         ["economy/money.lua -"] = "{cash}",
+        ["robbery/ledger.lua -"] = "{cash}",
         ["accounts/record.lua -"] = "{balance}",
     },
     ["what a client shows"] = {
         ["admin/inbox.lua -"] = "{cash}",
         ["labor/admin.lua Admin:send"] = "{cash}",
-        ["police/inbox.lua actions.bags"] = "{cash}",
+        ["police/inbox.lua Police.contents"] = "{cash}",
         ["treasury/inbox.lua kinds.now"] = "view.bank view.cash",
         ["treasury/inbox.lua kinds.city"] = "{balance}",
         ["treasury/inbox.lua -"] = "{balance}",

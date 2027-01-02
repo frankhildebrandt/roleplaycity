@@ -18,7 +18,7 @@ OXIDE, WASH, PINE = "#8B3F29", "#D2C7A7", "#A7774D"
 @lru_cache
 def peeling():
     planks = driftwood().convert("L")
-    return ImageOps.colorize(planks, RAIL, FLAX, OXIDE, 41, 176, 88).quantize(32)
+    return ImageOps.colorize(planks, RAIL, FLAX, OXIDE, 41, 176, 88).quantize(32, method=Image.Quantize.MEDIANCUT)
 
 
 @lru_cache

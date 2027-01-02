@@ -97,7 +97,7 @@ def uprights(m, shop, h):
 
 
 def rack(m, shop, offer):
-    style, description, euros = offer
+    style, description, terms = offer
     h = 1.695 if shop in (COAST, VINTAGE) else 1.824
     uprights(m, shop, h)
     if shop is not VINTAGE:
@@ -120,5 +120,5 @@ def rack(m, shop, offer):
         for x in (.064, .613):
             with m.frame((x, -.03, .173)):
                 stack(m, shop.cloth if style == "parka" else shop.cloth[3:], 3)
-    card(m, shop, (description, euros), (-.713, 0, rail+.016), .454, stem=.079, both=True)
+    card(m, shop, (description, terms), (-.713, 0, rail+.016), .454, stem=.079, both=True)
     m.solid("staender", (0, 0, h/2), (2.409, .775, h))

@@ -18,6 +18,7 @@ from atlas import printed
 from bundle import docket, parcel, terry
 from carton_print import wrapper
 from counter import counter, counter_sign, cubbies, menu
+from glazing import dry, wash
 from house import rooms, shell, slider
 from machines import dryer, washer
 from paint import AQUA, CLAY, CORAL, FINISHES, INK, OIL, TEAL
@@ -51,6 +52,8 @@ RECIPES = {
     "waescherei_waschmaschine": washer,
     "waescherei_beladung": partial(washer, opened=True),
     "waescherei_trockner": dryer,
+    "waescherei_waschmaschine_en": partial(washer, program=partial(wash, "COTTON")),
+    "waescherei_trockner_en": partial(dryer, program=partial(dry, "EXTRA DRY")),
     "waescherei_wagen": trolley,
     "waescherei_ladung": load,
     "waescherei_stange": rail,

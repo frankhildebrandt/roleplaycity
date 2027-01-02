@@ -17,9 +17,10 @@ local function known(inbox, index)
 end
 
 -- The digits 1 to 8 name a slot. Zero leaves the choice of the next weapon to the server. Modal screens have already
--- claimed their input. A held key never repeats a use.
+-- claimed their input, and a trade that just closed keeps the keys for a moment. A held key never repeats a use.
 function Shortcuts.control(me, inbox, dispatch)
     if not me or not me.state or not inbox or inbox.paused or inbox.call or Actions.handsBusy(me, true) then return end
+    if inbox.keysRest and clock.now() < inbox.keysRest then return end
     for index = 0, Slots.keys do
         if input.pressed(string.byte("0") + index) then
             local now, last = clock.now(), inbox.shortcut

@@ -37,8 +37,6 @@ return function(k,site,z)
         end
         return
     end
-    k:box(-5.615,0.42,z-6.51,0.052,0.34,1.83,site.color)
-    k:box(-3.65,2.41,z-11.02,3.8,0.26,0.052,site.color)
     for _,x in ipairs({2.43,4.65}) do
         k:box(x,0.48,z-2.51,2.18,0.75,0.063,site.color)
         mark(k,site,x,0.48,z-2.46)

@@ -3,6 +3,8 @@ local M = require("games.linden.scenery.materials")
 local Rooms = require("games.linden.klint.window_rooms")
 local Masonry = require("games.linden.klint.houses.masonry")
 local canopy = require("games.linden.klint.houses.canopy")
+local Gilt = require("games.linden.klint.houses.gilt.design")
+local Ground = require("games.linden.klint.houses.gilt.ground")
 local iron, zinc = M.iron+0x32383a, M.iron+0x626260
 local print = M.exterior(M.plaster)
 
@@ -71,9 +73,11 @@ local function service(k, x, z, shallow)
     k:box(x+s*0.56,1.09,z+s*0.095, 0.22,0.044,0.085, iron)
 end
 
-return function(k, b)
+-- Bays taken by houses/front/flank.lua on the side towards a cross street stay empty here.
+return function(k, b, taken)
+    if Gilt.clad(b) then return Ground.yard(k, b) end
     local side = Frame.turn(k)
-    local grand = b.style == "luxury" or b.style == "finance"
+    local grand = b.style == "finance"
     local back = Frame.turn(Frame.turn(k))
     local rear = b.d/2-0.066
     local bays = 2*math.floor(b.w/6.4)+1
@@ -98,12 +102,13 @@ return function(k, b)
         if art then mural(side, 0, z, b.seed) end
         for i = 1, count do
             local x = (i-(count+1)/2)*step
-            if i == 2 and not grand and not art then
+            local free = not (taken and s == b.flank and taken[i])
+            if free and i == 2 and not grand and not art then
                 service(side, x, z, shallow)
                 if (b.seed+s)%3~=0 then
                     canopy(s==1 and side or Frame.turn(back),s*x,3.57,math.abs(z)+0.21,step+0.27,b.seed+3)
                 end
-            elseif not art or math.abs(x)>6.3 then
+            elseif free and (not art or math.abs(x)>6.3) then
                 if grand or (i+b.seed)%5 ~= 0 then grille(side, x, z, step*(grand and 0.82 or 0.64), grand, true, shallow)
                 else blind(side, x, z, step*0.64, trim) end
             end

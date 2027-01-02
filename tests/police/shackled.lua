@@ -6,6 +6,7 @@ local Motion = require("games.linden.character.motion")
 local Pose = require("games.linden.rest.pose")
 local Postures = require("games.linden.postures")
 local Ragdoll = require("games.linden.character.ragdoll")
+local Rotation = require("games.linden.character.animation.rotation")
 local sole = require("games.linden.character.animation.soles")
 local world = require("engine.world").new(require("games.linden").layout)
 local bare = require("games.linden.gear.slots").held
@@ -116,6 +117,35 @@ for body = 1, 2 do
         end
     end
 end
+
+-- A tie sits in the middle between both wrists and runs from one to the other. Only the chain of real cuffs hangs free.
+local function tied(body, tie)
+    local one = person(body, {cuffs = 2, tie = tie})
+    pass(one, 1.5)
+    local pose, drawn = one.motion.pose, {}
+    local renderer = {attach = function(_, _, _, joint, x, y, z, yaw, pitch, roll)
+        drawn[#drawn + 1] = {joint, {x, y, z}, Rotation.euler(Rotation.new(), pitch, yaw, roll)}
+    end, draw = function() error("A tie has no chain") end}
+    one.motion.arms.shackled:draw(renderer, one.motion, Look.decode(one.player.state.look), 2, one.time)
+    assert(#drawn == 1, "One tie for both hands")
+    local joint, at, turn = unpack(drawn[1])
+    local function place(reach)
+        local x, y, z = Rotation.apply(turn, reach, 0, 0)
+        return {pose:point(joint, at[1] + x, at[2] + y, at[3] + z)}
+    end
+    local half = gap(one) / 2
+    for side, reach in pairs({hand_r = -half, hand_l = half}) do
+        local p, x, y, z = place(reach), pose:point(side, pose:pivot(side))
+        local way = math.sqrt((p[1] - x)^2 + (p[2] - y)^2 + (p[3] - z)^2)
+        assert(way < 0.045, ("tie %d of body %d is %.3f m beside %s"):format(tie, body, way, side))
+    end
+end
+
+-- Meshes need a window. Here only their place counts.
+local real = Geometry
+Geometry = {new = function() return setmetatable({}, {__index = function() return function() end end}) end}
+for body = 1, 2 do for tie = 1, 2 do tied(body, tie) end end
+Geometry = real
 
 -- What stays locked in cuffed hands does not show between them.
 local laden = {gear = {left = "suitcase", right = "coffee"}}

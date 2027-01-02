@@ -7,17 +7,17 @@ from PIL import Image, ImageDraw
 from signs import MILK, MINT, NAVY, SEA, SUN, heart, label
 
 
-def vitals():
+def vitals(place="LINDENHOLM", heartbeat="EKG"):
     image = Image.new("RGB", (576, 336), "#101e2b")
     d = ImageDraw.Draw(image)
     d.rectangle((0, 0, 575, 40), "#22394b")
-    label(d, (15, 20), "LINDENHOLM    /    MONITOR", 19, MILK, "lm")
+    label(d, (15, 20), f"{place}    /    MONITOR", 19, MILK, "lm")
     label(d, (557, 20), "10:09", 22, MILK, "rm")
     for x in range(15, 414, 18):
         d.line((x, 50, x, 326), "#1c3542")
     for y in range(50, 327, 18):
         d.line((15, y, 412, y), "#1c3542")
-    for i, (name, value, colour) in enumerate([("EKG", "72", "#8ef793"), ("SpO2", "98", "#61e1ff"),
+    for i, (name, value, colour) in enumerate([(heartbeat, "72", "#8ef793"), ("SpO2", "98", "#61e1ff"),
                                                ("RESP", "16", SUN)]):
         y = 97 + i * 95
         label(d, (428, y - 25), name, 18, colour, "lm")
@@ -37,13 +37,13 @@ def vitals():
     return image
 
 
-def reception():
+def reception(name="Klinik Lindenholm", title="Anmeldung", mark=heart):
     image = Image.new("RGB", (512, 288), "#e8f3ee")
     d = ImageDraw.Draw(image)
     d.rectangle((0, 0, 511, 55), SEA)
-    heart(d, 32, 27, 21)
-    label(d, (70, 28), "Klinik Lindenholm", 26, MILK, "lm")
-    label(d, (26, 91), "Anmeldung", 24, NAVY, "lm")
+    mark(d, 32, 27, 21)
+    label(d, (70, 28), name, 26, MILK, "lm")
+    label(d, (26, 91), title, 24, NAVY, "lm")
     for i in range(4):
         y = 119 + i * 38
         d.rounded_rectangle((24, y, 485, y + 29), radius=6, fill="#ffffff")
@@ -130,25 +130,28 @@ def clock():
     return image
 
 
-def newspaper():
+def newspaper(name="Inselpost", issue="L I N D E N H O L M    /    0 7", headline="Sommer am Kai", ink=SEA):
     image = Image.new("RGB", (352, 456), MILK)
     d = ImageDraw.Draw(image)
-    d.rectangle((0, 0, 351, 86), SEA)
-    label(d, (176, 44), "Inselpost", 68, MILK, width=326)
-    label(d, (176, 107), "L I N D E N H O L M    /    0 7", 18, SEA)
+    d.rectangle((0, 0, 351, 86), ink)
+    label(d, (176, 44), name, 68, MILK, width=326)
+    label(d, (176, 107), issue, 18, ink)
     image.paste(quay().resize((320, 200)), (16, 136))
-    label(d, (176, 369), "Sommer am Kai", 34, NAVY)
+    label(d, (176, 369), headline, 34, NAVY)
     for i in range(5):
         for x in (16, 184):
             d.line((x, 404 + i * 7, x + 141 - 17 * (i % 3), 404 + i * 7), "#72948a", width=3)
     return image
 
 
-def keyboard():
-    """Compact German key layout, with bevels painted into the key bed."""
+GERMAN = ("1234567890ß", "QWERTZUIOPÜ", "ASDFGHJKLÖÄ", "YXCVBNM,.-")
+
+
+def keyboard(rows=GERMAN):
+    """Compact key layout, with bevels painted into the key bed."""
     image = Image.new("RGB", (432, 144), "#344651")
     d = ImageDraw.Draw(image)
-    for j, row in enumerate(("1234567890ß", "QWERTZUIOPÜ", "ASDFGHJKLÖÄ", "YXCVBNM,.-")):
+    for j, row in enumerate(rows):
         offset = (4, 17, 26, 42)[j]
         y = 4 + 28 * j
         for i, key in enumerate(row):
@@ -163,12 +166,12 @@ def keyboard():
     return image
 
 
-def chart():
+def chart(title="Verlauf", mark=heart):
     image = Image.new("RGB", (168, 240), MILK)
     d = ImageDraw.Draw(image)
     d.rectangle((10, 26, 157, 50), SEA)
-    heart(d, 24, 38, 9)
-    label(d, (43, 38), "Verlauf", 16, MILK, "lm")
+    mark(d, 24, 38, 9)
+    label(d, (43, 38), title, 16, MILK, "lm")
     for x in range(10, 160, 12):
         d.line((x, 65, x, 125), "#b3ded1")
     for y in range(65, 126, 12):

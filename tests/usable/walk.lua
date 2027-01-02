@@ -76,13 +76,16 @@ function Walk:from(x,z)
     return self
 end
 
--- Upstairs only the rooms and decks count. The well of a stair stays open.
+local open = {stair=true,ascent=true,void=true}
+-- Upstairs only the rooms and decks count. The well of a stair and the air of a high room stay open.
 function Walk:floor(n,key)
     if self.place.floor then return self.place.floor(n,self:point(key)) end
     if n==0 then return true end
-    local u,v = self.home:locate(self:point(key))
+    local x,z = self:point(key)
+    if math.abs(self.views[n]:height(x,z)-self.home.y-self.home.heights[n])>0.1 then return end
+    local u,v = self.home:locate(x,z)
     for _,s in ipairs(self.home.plans[n].spaces) do
-        if s.kind~="stair" and u>s.x1 and u<s.x2 and v>s.z1 and v<s.z2 then return true end
+        if not open[s.kind] and u>s.x1 and u<s.x2 and v>s.z1 and v<s.z2 then return true end
     end
 end
 

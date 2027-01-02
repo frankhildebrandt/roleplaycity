@@ -19,6 +19,7 @@ local notes = {
     tended = "Versorgt · Heilt jetzt schneller", bleeding = "Blutet noch · Erst verbinden",
     eased = "Die Schmerzen lassen nach", cleared = "Heilt jetzt auch ohne Klinik aus",
     needless = "Hilft hier nicht · Artikel behalten", redeem = "In einer Apotheke einlösen",
+    tie = "An Person mit erhobenen Händen",
     clinic = "Das muss die Klinik versorgen", inert = "Lässt sich nicht benutzen",
     unarmed = "Keine Waffe auf der Schnellleiste",
     bandaging = "Bleib stehen", others = "An einer bewusstlosen Person mit F",

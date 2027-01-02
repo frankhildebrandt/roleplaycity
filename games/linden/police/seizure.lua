@@ -71,9 +71,6 @@ local function whole(draft, bag, serials)
         return thing == bag and Bags.take(outer, slot)
     end)
     if not taken then return end
-    -- Parcels go back to their depot. The evidence room would keep them beyond their order.
-    Parcels.take(taken, function() return true end)
-    if taken.id == Parcels.id then return {} end
     local list = {}
     Bags.each(taken, function(thing) list[#list + 1] = serials[thing] end)
     return {{kind = "bag", good = taken.id, content = Codec.encode(taken), serial = table.concat(list, " ")}}
@@ -100,6 +97,15 @@ function Seizure.take(draft, serials, key, good)
     if not bag or root == "locker" then return end
     if good == "" then return whole(draft, bag, serials) end
     return sort(bag, good, serials)
+end
+
+-- The same for the evidence room. Parcels go back to their depot, because the room would keep them beyond their order.
+function Seizure.confiscate(draft, serials, key, good)
+    local bag, root = Carried.container(draft, key)
+    if good ~= "" or not bag or root == "locker" then return Seizure.take(draft, serials, key, good) end
+    Parcels.take(bag, function() return true end)
+    local entries = Seizure.take(draft, serials, key, good)
+    return entries and bag.id == Parcels.id and {} or entries
 end
 
 local function hand(e, thing)

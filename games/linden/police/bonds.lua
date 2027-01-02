@@ -54,7 +54,7 @@ end
 
 -- Cuffed hands let go of everything: weapon, load, goods, phone, the running call and an open bag on the ground. This runs
 -- again whenever the person returns, and then finds nothing left to do.
-local function disarm(self, player)
+function Bonds:disarm(player)
     local state = player.state
     Combat.holster(player)
     if state.carry and self.sim.world.props then self.sim.world.props:leave(player) end
@@ -66,7 +66,7 @@ local function disarm(self, player)
 end
 
 function Bonds:cuff(player, kind)
-    if kind then disarm(self, player) end
+    if kind then self:disarm(player) end
     player.state.cuffs = kind
     keep(self, player.number, kind, self:zone(player.number))
 end
@@ -76,10 +76,11 @@ function Bonds:zone(number)
     return self.kept[number] and self.kept[number].zone
 end
 
--- Put the monitor on with this spot as the middle, or take it off without a zone.
+-- Put the monitor on with this spot as the middle, or take it off without a zone. A tie of civilians is no matter of the
+-- police and stays out of its table.
 function Bonds:watch(player, zone)
     player.state.monitor = zone and 1 or nil
-    keep(self, player.number, player.state.cuffs, zone)
+    keep(self, player.number, not player.state.tie and player.state.cuffs or nil, zone)
 end
 
 -- Another radius around the same place, also while the person is away.
@@ -92,7 +93,7 @@ end
 function Bonds:join(player)
     local kept = self.kept[player.number]
     if not kept then return end
-    if kept.cuffs then disarm(self, player) end
+    if kept.cuffs then self:disarm(player) end
     player.state.cuffs, player.state.monitor = kept.cuffs, kept.zone and 1 or nil
 end
 
@@ -136,7 +137,7 @@ end
 
 -- Somebody in cuffs stays in the car while the police is around. Otherwise they get out by themselves.
 function Bonds:guarded(player)
-    if not player.state.cuffs then return false end
+    if not player.state.cuffs or player.state.tie then return false end
     for _, other in pairs(self.sim.players) do
         if other ~= player and Bonds.officer(other)
             and (other.x - player.x)^2 + (other.z - player.z)^2 < Bonds.guard^2 then return true end

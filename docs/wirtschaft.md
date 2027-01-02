@@ -27,8 +27,8 @@
 | [Glutmöwe](pizzeria.md) | Theke vor dem Holzofen | Vier Pizzen zum Mitnehmen und Lebensmitteltüte |
 | [Lindwurm-Apotheke](lindwurm.md) | Theke vor der Schubladenwand, [nachts](lindwurm.md#nachtklappe) die Klappe in der Marktgasse | Verband, Wundsalbe, Wasser, auf [Rezept](erste-hilfe.md#rezepte) vier Schmerzmittel und Antibiotikum |
 | Kuttermond | Zapfhahn am Tresen | Kaigold, Roter Priel und Wasser |
-| Gängeviertel | Hinter dem Torbogen links zur alten Seilerei, dann an den Tresen | Fiktive RP-Rauschmittel, nur Barzahlung |
-| [Thornvane](waffen.md), 17 Chain Street auf Klint | Nach dem Eingang rechts an die Kasse | Arbeitsmesser, Baseballschläger, Brechstange, Pistole, Rucksack und Waffenholster |
+| Gängeviertel | Hinter dem Torbogen links zur alten Seilerei, dann an den Tresen | Fiktive RP-Rauschmittel und Seil, nur Barzahlung |
+| [Thornvane](waffen.md), 17 Chain Street auf Klint | Nach dem Eingang rechts an die Kasse | Arbeitsmesser, Baseballschläger, Brechstange, Pistole, Rucksack, Waffenholster, Kabelbinder und Seil |
 | Hopper's gegenüber vom Terminal auf Klint | Geradeaus an den Tresen, linke Kasse | Hopper Classic, Pommes, Cola, Wasser und Lebensmitteltüte |
 | Tansy Drugs, 23 Civic Avenue auf Klint | Geradeaus, dann rechts an die Rezepttheke, [nachts](lindwurm.md#nachtklappe) die Klappe links im Schaufenster | Verband, Wundsalbe, Cola, Wasser, auf [Rezept](erste-hilfe.md#rezepte) vier Schmerzmittel und Antibiotikum |
 | Ninth St. Diner am Airport auf Klint | Kasse im Terminal | Pizza, Wasser und Lebensmitteltüte |
@@ -62,6 +62,7 @@ Links im Reiter **Taschen** steht alles, was etwas aufnehmen kann: die Hosentasc
 - **Wenn beide Hände gebraucht werden:** Waffen, Möbel, die [Trage](erste-hilfe.md#trage), Leitern und das Hochziehen an Mauern verlangen zwei freie Hände. Mit vollen Händen kommt ein Hinweis, und du legst selbst etwas weg. Beim Fahren, Sitzen, Schwimmen, Telefonieren, bei Gesten und bei Bewusstlosigkeit behältst du alles. Von selbst fällt nie etwas herunter.
 - **Ablegen:** Ziehe eine Tasche auf **Boden** oder wähle **Auf den Boden legen**. Sie liegt samt Inhalt vor dir, auch in Räumen und in oberen Stockwerken. Einzelne Artikel lassen sich nicht ablegen. Im Wasser und im Flug geht es ebenfalls nicht, und auch nicht dort, wo du die Tasche nicht wieder aufheben könntest. Wer im Sitzen ablegt, erreicht sie nach dem Aufstehen.
 - **Aufheben und öffnen:** Stell dich vor die Tasche. **E** öffnet sie, **F** hebt sie auf. Mit dem [Gamepad](gamepad.md) sind es **X** und **B**. Eine nähere Tür, ein näherer Sitz und die Kasse haben bei **E** Vorrang. Ein Rucksack kommt beim Aufheben auf den freien Rücken, alles andere in eine freie Hand. Ist dafür kein Platz, steht statt **F** „Hände voll“ da. Steht ein Auto in Reichweite, steigst du mit **F** dann ein.
+- **Weitergeben:** Mit Leuten in deiner Nähe kannst du [handeln oder ihnen heimlich etwas zustecken](handeln.md).
 - **Für alle offen:** Jeder in Reichweite darf eine abgelegte Tasche öffnen, leeren oder mitnehmen. Sie bleibt liegen, bis sie jemand aufhebt, auch nach dem Abmelden und nach einem Serverneustart.
 
 ### Schränke und Regale

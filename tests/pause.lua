@@ -348,9 +348,12 @@ assert(client.quit)
 client.quit, session.closed = nil, nil
 
 -- Start opens and closes the menu. B closes it and never opens it, and nobody leaves an unconscious body by pressing B.
-for _, name in ipairs({"foot", "stop", "armed", "aim", "wheel"}) do
+for _, name in ipairs({"foot", "stop", "armed", "aim", "wheel", "asked foot", "asked armed"}) do
     assert(Layouts[name].start == key.escape)
     for button, code in pairs(Layouts[name]) do assert(button == "start" or code ~= key.escape, name .. " " .. button) end
+end
+for _, name in ipairs({"foot", "stop", "dance", "bound", "armed", "aim"}) do
+    assert(Layouts["asked " .. name].dpright == ("N"):byte() and Layouts["asked " .. name].rightshoulder == ("J"):byte())
 end
 assert(Layouts.menu.b == key.escape and Layouts.menu.start == key.escape and Layouts.menu.a == key.enter)
 assert(Layouts.asleep.start == key.escape and not Layouts.asleep.b and not Layouts.asleep.back)

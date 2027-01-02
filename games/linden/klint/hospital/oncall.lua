@@ -21,7 +21,7 @@ function OnCall.furnish(b,_,_,wall)
         end
     end
     b:prop("krankenhaus_tisch",x,z+0.6)
-    b:prop("krankenhaus_zeitschrift",x+0.12,z+0.68,24,0.537)
+    b:prop("krankenhaus_zeitschrift_en",x+0.12,z+0.68,24,0.537)
     b:prop("krankenhaus_becher",x-0.2,z+0.45,0,0.537)
     for s=-1,1,2 do b:prop("krankenhaus_wartestuhl",x+s,z+0.6,-90*s) end
     for i=0,2 do b:prop("polizei_schliessfach",x+2.1+i*0.61,35.5) end

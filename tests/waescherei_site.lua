@@ -27,7 +27,7 @@ end
 
 local function assets(world, site)
     local used, lights = {}, 0
-    local shelter = {waescherei_waschmaschine=true,waescherei_trockner=true,waescherei_wagen=true}
+    local shelter = {waescherei_waschmaschine_en=true,waescherei_trockner_en=true,waescherei_wagen=true}
     for _, item in ipairs(world.objects.all) do
         if math.abs(item.cx-site.x) < site.rx and math.abs(item.cz-site.z) < site.rz then
             local problem = Placement.check(world, item, item)

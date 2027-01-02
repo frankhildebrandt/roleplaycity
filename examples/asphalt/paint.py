@@ -87,4 +87,4 @@ def distressed(image, count, seed=13):
         x, y = rng.randrange(image.width), rng.randrange(image.height)
         shade = (226, 217, 197, 80) if i%3 else (25, 30, 45, 70)
         draw.line((x, y, x+rng.randrange(1, 12), y+rng.randint(-1, 1)), shade)
-    return image.quantize(128, dither=Image.Dither.NONE)
+    return image.quantize(128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)

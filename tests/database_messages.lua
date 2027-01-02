@@ -83,6 +83,7 @@ return function(connect)
     local stderr = io.stderr
     io.stderr = {write = function() end}
     for i = 1, 5 do
+        assert(s.database:flush(5))
         backend = s.database:read("SELECT pg_backend_pid()")[1][1]
         frank:action("app text " .. peer .. " Nr. " .. i)
         if i % 2 == 0 then kill() end

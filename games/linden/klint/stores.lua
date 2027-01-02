@@ -43,7 +43,7 @@ branch("rookspindle", "Spindle Yard", "Getränke und Abendbrot", 1013,12253, 3,
 
 local outfitter = store("klintvane", "Thornvane", "Ausrüster · Werkzeug, Sport und Waffen", 283,11773,
     0x5f4a1e, 0xf1e2b8, "vane", 0xffe2b4)
-outfitter.stock = {"knife","bat","crowbar","pistol","pack","holster"}
+outfitter.stock = {"knife","bat","crowbar","pistol","pack","holster","ziptie","rope"}
 stores[#stores+1] = outfitter
 
 -- The fascia carries the word mark in its own spelling and a plain face.

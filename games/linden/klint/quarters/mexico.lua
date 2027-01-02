@@ -4,6 +4,7 @@ local trough = require("games.linden.klint.quarters.trough")
 local Crate = require("games.linden.scenery.planter.crate")
 local sill = require("games.linden.scenery.planter.sill")
 local plans = require("games.linden.klint.sills").mexico
+local face = require("games.linden.scenery.traces.paint").face
 local paint = M.exterior(M.plaster)
 local cobalt, jade, clay = paint+0x20426b, paint+0x148783, paint+0xc34c31
 local ivory, maize, pink = paint+0xffebbc, paint+0xffb52d, paint+0xd93268
@@ -64,7 +65,7 @@ local function surround(k, x, width, base, tile)
         for s=-1,1,2 do
             k:tri(u-s*0.27,3.29,0.054, u+s*0.27,3.29,0.054, u,3.29+s*0.21,0.054,ivory)
         end
-        if k.detail == 0 then k:box(u,3.29,0.064, 0.135,0.135,0.014,maize) end
+        if k.detail == 0 then face(k,u,3.29,0.071,0.135,0.135,maize) end
     end
 end
 
@@ -105,7 +106,7 @@ local function windows(k, b, base, tile, colour)
                 local w,h = o.width,o.high-o.low
                 for s=-1,1,2 do k:box(o.at+s*(w/2+0.13),o.low+h/2,0.03, 0.2,h,0.08,base) end
                 k:box(o.at,o.high+0.26,0.045, w+0.62,0.24,0.09,tile)
-                for j=-1,1 do k:box(o.at+j*w*0.36,o.high+0.26,0.095, 0.13,0.13,0.014,maize) end
+                for j=-1,1 do face(k,o.at+j*w*0.36,o.high+0.26,0.102,0.13,0.13,maize) end
                 count = count+1
                 flowers(k:at(o.at,o.low-0.92,0),0,(i+n)%2==0 and colour or ivory,count,n==0)
             end

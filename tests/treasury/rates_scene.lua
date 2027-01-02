@@ -20,7 +20,7 @@ function Scene.new(store, database)
         if records[id] then return records[id].name, false, records[id].roles end
     end
     local self = setmetatable({f = f, sim = f.sim, service = f.sim.service, records = records}, Scene)
-    self.server = setmetatable({sim = f.sim, admissions = admissions, admin = Game.admin}, Server)
+    self.server = setmetatable({sim = f.sim, admissions = admissions, admin = Game.admin, pending = {}}, Server)
     self.lead = self:join(1, "Ada", {leadership = true})
     return self
 end

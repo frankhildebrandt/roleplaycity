@@ -19,7 +19,7 @@ function Surface.own(item, x, z)
     Surface.tiles:add(item, x + 24, z + 24, x + 24, z + 24)
 end
 
-local walks = {}
+local curbs = {}
 local function add(p)
     local x1, z1, x2, z2
     if p.kind == "corner" then
@@ -30,11 +30,11 @@ local function add(p)
         local outer = math.max(p.edge, p.endEdge) + p.width
         x1, z1 = Plan.point(p.run, p.a, inner * p.side)
         x2, z2 = Plan.point(p.run, p.b, outer * p.side)
-        walks[#walks + 1] = p
     else
         x1, z1 = Plan.point(p.run, p.a, -p.radius)
         x2, z2 = Plan.point(p.run, p.b, p.radius)
     end
+    if p.kind ~= "setts" then curbs[#curbs + 1] = p end
     surfaces:add(p, math.min(x1, x2), math.min(z1, z2), math.max(x1, x2), math.max(z1, z2))
     Surface.own(p, (x1 + x2) / 2, (z1 + z2) / 2)
 end
@@ -52,7 +52,7 @@ for _, r in ipairs(Plan.roads) do
     end
 end
 
-Gutters.build(walks)
+Gutters.build(curbs, Surface.facets)
 
 -- Leave a level bed for the cast-iron tree grilles, including their outer rim.
 function Surface.apron(width)

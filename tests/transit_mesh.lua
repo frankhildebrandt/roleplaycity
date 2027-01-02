@@ -3,9 +3,9 @@ local clear = require("games.linden.vehicles.glass").clear
 local Mesh = {}
 Mesh.__index = Mesh
 
-function Mesh.new(spec, level, paint, accent, display)
+function Mesh.new(spec, level, paint, accent, display, saloon)
     local mesh = setmetatable({faces = 0, colors = {}, spec = spec}, Mesh)
-    spec.build(mesh, level, paint, accent, display)
+    spec.build(mesh, level, paint, accent, display, saloon)
     return mesh
 end
 

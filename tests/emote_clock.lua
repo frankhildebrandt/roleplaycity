@@ -11,9 +11,9 @@ local function period(id)
 end
 
 -- The first gesture travels as the legacy wave without an extra posture field. Hold each network
--- snapshot for several display frames, including one missing packet during the descent.
+-- snapshot for several display frames, including one missing packet during the descent. Whoever runs cannot hold a gesture.
 local function snapshots(id, rate)
-    local player = {x = Poles[1].x + 0.5, z = Poles[1].z, state = {look = Look.encode(Look.neutral()), mode = 1}}
+    local player = {x = Poles[1].x + 0.5, z = Poles[1].z, speed = Emotes[id].held and 5 or 0, state = {look = Look.encode(Look.neutral()), mode = 1}}
     assert(Acts.play(player, id == 1 and "wave" or "emote:" .. id))
     local act, state = Performance.new()
     local frames, scale = math.floor(rate * period(id) + 0.5), 2 / period(id)
@@ -62,6 +62,25 @@ local function repeatGesture(id)
     state.wave = 2
     act:update(state, nil, nil, 1 / 60, 1)
     assert(act.time == 0 and act.weight == 0 and act.fade == 0)
+end
+
+-- Raised hands stay up as long as the person stands there and come down in one go.
+local function hold(id, rate)
+    local player = {speed = 0, state = {look = Look.encode(Look.neutral()), mode = 1}}
+    assert(Acts.play(player, "emote:" .. id))
+    local act, highest = Performance.new(), 0
+    for frame = 1, 8 * rate do
+        if frame == 6 * rate then player.speed = 5 end
+        Acts.tick(player, 1 / rate)
+        act:update(player.state, nil, nil, 1 / rate, 1)
+        if frame > 2 * rate and frame < 6 * rate then assert(act.weight == 1 and player.state.emote == id, frame) end
+        highest = math.max(highest, act.weight)
+    end
+    assert(highest == 1 and act.weight == 0 and not player.state.emote)
+end
+
+for id, emote in ipairs(Emotes) do
+    if emote.held then for _, rate in ipairs({30, 60, 120}) do hold(id, rate) end end
 end
 
 -- Nobody starts a link between two dances on its own, see tests/dancing.lua.

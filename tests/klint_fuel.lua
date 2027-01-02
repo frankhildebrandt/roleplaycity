@@ -47,7 +47,7 @@ local function office(world,origin)
     for s=-1,1,2 do
         walk(s*0.67,1.84)
         local verb,door = Game.interaction(world,player,players)
-        assert(verb=="open" and door.object.shape.id==(s==1 and "shop_buerotuer" or "shop_wctuer"))
+        assert(verb=="open" and door.object.shape.id==(s==1 and "klintshop_buerotuer" or "klintshop_wctuer"))
         assert(Game.action(world,player,players,"use"))
         Game.updateDoors(world,players,0.8,Game.radius)
         walk(s*2.72,1.84)

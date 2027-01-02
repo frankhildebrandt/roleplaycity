@@ -11,7 +11,7 @@ return function(store, database)
         local entry = self.records[id]
         if entry then return entry.name, false, entry.roles end
     end
-    local server = setmetatable({sim = f.sim, admissions = admissions, admin = Game.admin}, Server)
+    local server = setmetatable({sim = f.sim, admissions = admissions, admin = Game.admin, pending = {}}, Server)
     function f:roles(p, roles)
         admissions.records[p.id] = {name = p.name, roles = roles}
         p.teamRoles = roles

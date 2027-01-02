@@ -11,17 +11,17 @@ FINISHES = {
 }
 
 
-def lackwand(m):
+def lackwand(m, title="LACKFARBEN", names=FINISHES.values()):
     m.box("cream", (0, .057, 1.074), (2.169, .157, 1.913), .074)
     m.slab("navy", (0, 0, .087), (2.245, .51, .174), .063)
     m.solid("tafel", (0, 0, 1.008), (2.196, .451, 2.016))
     if m.lod == 2:
         return
-    m.images["titel"] = header("LACKFARBEN")
+    m.images["titel"] = header(title)
     m.box("navy", (0, -.031, 1.773), (2.148, .097, .424), .039)
     m.panel("titel", (0, -.1, 1.768), 1.562, .26)
     if not m.lod:
-        m.images["muster"] = labels(FINISHES.values())
+        m.images["muster"] = labels(names)
     for i, colour in enumerate(FINISHES):
         x, z = (i % 4-1.5)*.49, 1.286-(i//4)*.367
         m.box(colour, (x, -.082, z), (.367, .123, .234), .057)

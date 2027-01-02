@@ -4,6 +4,7 @@ local Turn = require("games.linden.scenery.buildings.coastline.frame")
 local M = require("games.linden.scenery.materials")
 local Masonry = require("games.linden.klint.houses.masonry")
 local windows = require("games.linden.klint.houses.windows")
+local Flanks = require("games.linden.klint.houses.flanks")
 local tower = require("games.linden.klint.houses.towers")
 local roof = require("games.linden.klint.houses.roofs")
 local Details = require("games.linden.klint.oldtown.details")
@@ -80,6 +81,7 @@ local function base(k,b,center,scheme)
 end
 
 return function(frame,b,p)
+    if b.facing and b.facing*p.c<0 then b = Flanks.reversed(b) end
     local center = (b.x-p.x)*p.c-(b.z-p.z)*p.s
     local k = frame:at(center,0,-b.d/2)
     k.panel,k.b,k.spire = Kit.panel,b,Kit.spire

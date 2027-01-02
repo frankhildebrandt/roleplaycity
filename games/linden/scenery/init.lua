@@ -50,6 +50,7 @@ local Scenery = {
     toppled = require("games.linden.scenery.toppled"),
     belongings = require("games.linden.ground.belongings"),
     street = require("games.linden.police.street_models"),
+    outlook = require("games.linden.klint.clubs.outlook").from,
     trodden = require("games.linden.scenery.trodden"),
     wakes = require("games.linden.scenery.wakes"),
     heat = require("games.linden.scenery.heat"),

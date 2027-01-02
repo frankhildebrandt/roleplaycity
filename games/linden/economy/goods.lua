@@ -102,6 +102,16 @@ end
 -- The parcels of Bulkhead Freight.
 Goods[#Goods+1] = luggage.parcel
 
+-- What civilians tie somebody up with, see robbery/ties.lua.
+for _, article in ipairs({
+    {id = "ziptie", name = "Kabelbinder", price = 250, grams = 10, stack = true, tie = true, kind = "Zum Fesseln",
+     use = "An Person mit erhobenen Händen"},
+    {id = "rope", name = "Seil", price = 1200, grams = 900, w = 2, tie = true, kind = "Zum Fesseln",
+     use = "An Person mit erhobenen Händen"},
+}) do
+    Goods[#Goods+1] = article
+end
+
 local function complete(index, good)
     good.index, good.w, good.h = index, good.w or 1, good.h or 1
     good.meal = (good.food or good.drink or good.kind == "Alkohol") and true

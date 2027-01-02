@@ -3,11 +3,9 @@ local Rooms = require("games.linden.klint.window_rooms")
 local iron, copper = M.iron+0x282e2e, M.iron+0x49625a
 local brownstone = M.exterior(M.concrete)+0x714939
 
--- Paired corbels support a projecting sheet-metal cornice.
+-- Rusticated stone frames both corners above a stone course.
 local function brownstoneFlats(k, f)
-    local top, z, w = 4.12+f.rise, f.z, f.half*2
-    k:box(0,top-0.18,z+0.21, w,0.42,0.79,f.paint)
-    k:box(0,top+0.08,z+0.37, w+0.15,0.15,1.05,copper)
+    local z, w = f.z, f.half*2
     k:box(0,4.19,z+0.07, w,0.24,0.61,brownstone)
     for s = -1, 1, 2 do
         local x = s*(f.half-0.34)
@@ -16,13 +14,6 @@ local function brownstoneFlats(k, f)
             for i = 0, 7 do
                 k:box(x,4.43+i*0.49,z+0.09, 0.78,0.43,0.61,brownstone)
             end
-        end
-    end
-    if k.detail > 0 then return end
-    for i = 0, math.floor(w/f.gap+0.5) do
-        local x = (i*f.gap-f.half)*0.94
-        for s = -1, 1, 2 do
-            k:box(x+s*0.167,top-0.45,z+0.26, 0.18,0.52,0.77,f.paint)
         end
     end
 end

@@ -1,10 +1,6 @@
 local Paint = require("games.linden.scenery.traces.paint")
 local Masonry = {}
 
-function Masonry.bay(b)
-    return (b.seed%2==0 and 1 or -1)*b.w*0.17,math.min(4.4,b.w*0.4)
-end
-
 -- Only the outward face and the two reveals can be seen between the sill and cornice.
 function Masonry.pier(k,x,y,z,w,h,depth,color)
     local a,b = y-h/2,y+h/2

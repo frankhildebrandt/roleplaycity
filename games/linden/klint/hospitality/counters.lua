@@ -35,7 +35,7 @@ function Counters.diner(site)
         site:row("restaurant_teller",{x=x-0.39,z=-8.14,lift=1.09,count=2,dx=0.78})
     end
     site:row("kneipe_barhocker",{x=-5.4,z=-7.11,lift=0.01,yaw=180,count=4,dx=0.97})
-    site:place("baudi_markt_brotregal",{x=3.97,z=-11.43,lift=0.01})
+    site:place("baudi_markt_brotregal_en",{x=3.97,z=-11.43,lift=0.01})
 end
 
 return Counters

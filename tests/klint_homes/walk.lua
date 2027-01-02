@@ -127,13 +127,13 @@ local function cramped(world,b,near)
     return list
 end
 
--- Name the districts to walk. The watcher may note every reached step.
-return function(districts,watch)
+-- Name the districts to walk, or pass the ids of single houses. The watcher may note every reached step.
+return function(districts,watch,ids)
     local world = require("engine.world").new(Game.layout)
     local failures,wanted,houses = {},{},0
-    for _,district in ipairs(districts) do wanted[district] = true end
+    for _,name in ipairs(ids or districts) do wanted[name] = true end
     for _,b in ipairs(Stock.all()) do
-        if wanted[b.district] then
+        if wanted[ids and b.id or b.district] then
             houses = houses+1
             open(world,b)
             local missing,near = walk(world,b,watch)

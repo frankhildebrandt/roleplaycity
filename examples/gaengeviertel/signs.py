@@ -29,7 +29,7 @@ def age(image, count):
     for _ in range(count):
         x, y = rng.randrange(w), rng.randrange(h)
         draw.line((x, y, x+rng.randint(1, 13), y+rng.randint(-2, 1)), (225, 203, 160, 76), 1)
-    return image.quantize(64)
+    return image.quantize(64, method=Image.Quantize.MEDIANCUT)
 
 
 def gull(draw, x, y, scale, colour):

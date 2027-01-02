@@ -10,7 +10,7 @@ local Plan = require("games.linden.klint.plan")
 local Forecourt = require("games.linden.klint.transit.forecourt")
 local Flanks = require("games.linden.klint.flanks")
 local stations = require("games.linden.klint.rental.stations")
-local Walk = {road=0.03, asphalt=M.road+0x38393a}
+local Walk = {road=0.03, asphalt=M.road+0x5f5d5a}
 local joints, face, lip = 0x41413e, M.concrete+0x9b9587, M.concrete+0xd3cabb
 local gutter = M.asphalt+0x26292a
 local granite = M.palette(M.concrete,{0xb7ae9c,0xa9a89f,0xc1baad,0xaea797})
@@ -30,7 +30,7 @@ local function spans(cell,across)
             return {{corner,26},{36,48}}
         end
         if z==11952 and x==240 or z==12240 and x==432 or z==11616 and x==336
-            or z==11904 and (x==-240 or x==1056) or z==12096 and x==912 then
+            or z==11904 and (x==-240 or x==1056) or z==12096 and (x==624 or x==912) then
             return {{corner,25.5},{32.5,48}}
         end
     elseif x==-240 and (z==12000 or z==12048) then

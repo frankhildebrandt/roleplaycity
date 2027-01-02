@@ -4,6 +4,7 @@ local Walks = require("games.linden.character.animation.walks")
 local Dance = require("games.linden.gestures.dance")
 local Dancing = require("games.linden.dancing")
 local Interactions = require("games.linden.character.interactions")
+local Surrender = require("games.linden.robbery.surrender")
 local Acts = {}
 
 function Acts.begin(player, id)
@@ -26,7 +27,7 @@ end
 function Acts.tick(player, dt, move, clock, players)
     local state = player.state
     if not Dancing.tick(player, dt, move, clock, players) then
-        state.wave = Dance.is(state.emote) and 0 or math.max(0, state.wave - dt)
+        state.wave = Dance.is(state.emote) and 0 or math.max(Surrender.hold(player), state.wave - dt)
     end
     if state.wave == 0 then state.emote = nil end
     if state.remaining then

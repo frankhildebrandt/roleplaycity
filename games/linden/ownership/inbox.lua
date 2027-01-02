@@ -19,7 +19,7 @@ Cars.reasons = {
     stand = "Dafür musst du am Steuer sitzen und anhalten.", bay = "Stell den Wagen gerade in eine Bucht.",
     driven = "Erst müssen alle aussteigen.", pending = "Hier läuft schon ein Angebot.",
     busy = "Die Person kann gerade nicht antworten.",
-    wait = "Bitte kurz warten.", cuffed = "Mit Handschellen geht das nicht.", invalid = "Das geht gerade nicht.",
+    wait = "Bitte kurz warten.", cuffed = "Dafür brauchst du freie Hände.", invalid = "Das geht gerade nicht.",
 }
 
 function Cars.new()

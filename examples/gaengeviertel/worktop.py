@@ -67,4 +67,5 @@ def used_oak():
     tone -= 19*np.exp(-((x+.41)/.44)**2-((y-.19)/.28)**2)*np.clip(.77+damp*.34, 0, 1)
     tone -= transfer(x, y, fleck, damp)
     colour = [159, 110, 73] + np.rint(tone[..., None])*[1, .83, .67]
-    return Image.fromarray(colour.clip(0, 255).astype("uint8")).quantize(32, dither=Image.Dither.NONE)
+    return Image.fromarray(colour.clip(0, 255).astype("uint8")).quantize(
+        32, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)

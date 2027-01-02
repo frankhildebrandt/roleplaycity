@@ -45,8 +45,10 @@ local function support(k,z)
 end
 
 local function truss(k,z)
-    k:rod(0,7.8,z,2.2,7.32,z,0.13,green)
-    k:rod(1.97,6.59,z,7.81,5.24,z,0.14,green)
+    if k.detail<3 then
+        k:rod(0,7.8,z,2.2,7.32,z,0.13,green)
+        k:rod(1.97,6.59,z,7.81,5.24,z,0.14,green)
+    end
     k:box(1.97,6.26,z,0.17,2.28,0.18,green)
     k:box(3.96,5.09,z,7.89,0.21,0.19,iron)
     if k.detail > 1 then return end
@@ -58,7 +60,7 @@ local function truss(k,z)
 end
 
 local function light(k,z)
-    k:box(2.69,4.74,z,0.43,0.15,3.42,iron)
+    if k.detail<2 then k:box(2.69,4.74,z,0.43,0.15,3.42,iron) end
     k:box(2.69,4.65,z,0.31,0.059,3.22,0x18ffe7bd)
     if k.detail > 0 then return end
     for i = -1,1,2 do k:post(2.69,4.8,z+1.44*i,0.022,1.57,zinc) end

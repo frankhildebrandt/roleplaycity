@@ -1,9 +1,9 @@
--- Who works for the clinic right now.
+-- Who works for the clinic right now. A figure without a connection helps nobody.
 local Ranks = require("games.linden.duty.ranks")
 local Medics = {}
 
 function Medics.is(player)
-    return player.created ~= false and Ranks.department(player.state.duty) == 2
+    return player.created ~= false and not player.absent and Ranks.department(player.state.duty) == 2
 end
 
 -- Whether somebody other than this patient could come and help.

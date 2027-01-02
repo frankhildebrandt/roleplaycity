@@ -83,9 +83,9 @@ def badge():
     return image
 
 
-def schedule(m):
+def schedule(m, artwork=fixtures):
     """The fixture list on thin card, 1.3 metres wide. Its origin is the middle of the back."""
-    m.framed(SOOT, (0, -.005, 0), (1.32, .01, .8), fixtures, (1.3, .78))
+    m.framed(SOOT, (0, -.005, 0), (1.32, .01, .8), artwork, (1.3, .78))
 
 
 cinema = partial(canvas, picture=sunset)

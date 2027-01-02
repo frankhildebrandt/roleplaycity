@@ -3,7 +3,7 @@ local Shop = require("games.linden.klint.community.shop")
 local Goods = require("games.linden.klint.community.drugstore_goods")
 local plum,tansy,cream = 0x472443,0xf5cb45,0xf3e9d8
 local marble,steel,oak = M.concrete+0xe8e2d8,M.lacquer+0xaeb6b8,M.planks+0x7a5238
-local Drugstore = {shop=true,skin=M.exterior(M.concrete)+0xa9977f,trim=plum,floor=M.concrete+0xd8ccb6}
+local Drugstore = {shop=true,skin=M.exterior(M.concrete)+0xbdb8ab,stone=M.concrete+0xd6d2c6,trim=plum,floor=M.concrete+0xd8ccb6}
 local gondolas = {2,4.6}
 local bar,back = {x=-4.7,z=-5.4,w=0.62,h=0.8,d=5.2},{x=-7.08,z=-5.4,w=0.6,h=0.94,d=5.2}
 local till = {x=5,z=-8.3,w=4.8,h=1.02,d=0.7}
@@ -18,7 +18,7 @@ function Drugstore.fit(b)
     b:solid(5,1.3,-10.32,4.7,2.6,0.4)
     for s=-1,1,2 do b:solid(s*4.4,0.2,-0.62,3.6,0.4,0.7) end
     for i=0,3 do b:prop("kneipe_barhocker",-3.95,-3.55-i*1.22,-90) end
-    b:prop("kasse",4,-8.34,0,1.075)
+    b:prop("klint_kasse",4,-8.34,0,1.075)
     b:prop("mode_salon_kartenleser",4.48,-8.12,-8,1.075)
     b:prop("baudi_markt_siebtraeger",-7.08,-7.3,90,0.98)
     b:prop("friseur_wartebank",7,-6.72,-90)

@@ -17,7 +17,7 @@ from finishes import DESIGNS
 from fittings import bench, hooks, mat, mirror, slider
 from lamps import flush, pendant, spot
 from prints import frame
-from samples import board
+from samples import board, draft
 from shell import shell
 from signs import LABELS, fascia, inscription, plaque
 
@@ -30,6 +30,7 @@ def recipes():
     for key in LABELS:
         yield "schild_" + key, partial(plaque, artwork=partial(inscription, key))
     yield from (("bank", bench), ("spiegel", mirror), ("haken", hooks), ("muster", board),
+                ("muster_en", partial(board, artwork=partial(draft, "P A T T E R N   /   0 7"))),
                 ("strahler", spot), ("raumlicht", flush), ("matte", mat))
 
 

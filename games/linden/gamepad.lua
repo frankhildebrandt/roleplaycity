@@ -3,6 +3,7 @@ local Layouts = require("games.linden.gamepad.layouts")
 local Rumble = require("games.linden.gamepad.rumble")
 local Signals = require("games.linden.gamepad.signals")
 local Routes = require("games.linden.klint.transit.routes")
+local Surrender = require("games.linden.robbery.surrender")
 local Gamepad = {hands = true}
 local abs, max, min, pi, sqrt = math.abs, math.max, math.min, math.pi, math.sqrt
 local idle, edge, steady = 0.17, 0.97, 0.45
@@ -76,6 +77,7 @@ function Gamepad.stance(player)
     if Dance.current(player.state) then return "dance" end
     if player.state.aim then return "aim" end
     if player.state.weapon then return "armed" end
+    if player.state.tie or Surrender.raised(player.state) then return "bound" end
     return Routes.near(player) and "stop" or "foot"
 end
 

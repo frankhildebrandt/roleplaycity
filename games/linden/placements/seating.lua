@@ -39,6 +39,7 @@ local points = {
     polizei_wc = {{z = .116}},
     restaurant_bank = {{x = -.46, z = .0725}, {x = .46, z = .0725}},
     restaurant_stuhl = {{z = .035}},
+    saltlight_barhocker = {{z = .052}},
     shop_hocker = {{z = 0}},
     -- Four people face each other in the water, three sit side by side in the sauna.
     suedkap_sauna = {{x = -.45, z = -.24}, {x = .12, z = -.24}, {x = .69, z = -.24}},

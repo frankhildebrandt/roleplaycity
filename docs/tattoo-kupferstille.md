@@ -143,7 +143,7 @@ denselben Katalog.
 
 ## Bauen und prüfen
 
-Im Projektstamm mit Python, Pillow ab 11.3 und einem aktuellen Build ausführen. Nur die Beschriftung der
+Im Projektstamm mit Python, Pillow 13.0.0 und einem aktuellen Build ausführen. Nur die Beschriftung der
 Bildtafeln braucht eine lokale Schrift. Die Motivtafeln sind mit Python 3.13 gezeichnet. Unter Python 3.15
 weichen 26 Bildpunkte eines Motivs ab, der bytegenaue Vergleich in `tattoo_kupferstille.py` schlägt dort fehl.
 

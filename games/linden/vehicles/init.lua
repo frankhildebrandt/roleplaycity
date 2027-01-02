@@ -207,7 +207,7 @@ function Fleet:load(car, player)
     return true
 end
 
--- Only the server chooses a nearby vehicle. No client-supplied ID can claim a seat.
+-- Only the server chooses a nearby vehicle. No client-supplied ID can claim a seat. Getting in ends a gesture.
 function Fleet:use(player, players)
     local state = player.state
     if state.car then
@@ -226,6 +226,7 @@ function Fleet:use(player, players)
     end
     player.standing, player.move = {x = player.x, z = player.z, yaw = player.yaw, floor = state.floor or 0}, nil
     Access.enter(self, car, player, entry)
+    state.wave, state.emote = 0, nil
     Riders.board(car, player, place)
     if place == 1 then Locks.take(car, player) end
     seat(car, player)
@@ -300,11 +301,14 @@ function Fleet:lights(renderer, steady)
     self.lit = steady or Blinkers.lit(self.world.environment)
     local Lights = require("games.linden.vehicles.lights")
     local Underglow = require("games.linden.vehicles.custom.underglow")
+    local Saloon = require("games.linden.vehicles.saloon")
     local lamps = self.world.environment and self.world.environment.lamps or 0
+    local levels = self.meshes and self.meshes.levels or {}
     for _, car in pairs(self.list) do
         if car.driver and not car.off then Lights.road(renderer, self.world, car) end
         local fittings = car.spec.fittings
         if fittings then fittings.glow(renderer, car, steady, 1.5 + 4 * lamps) end
+        if levels[car.id] == 0 and Saloon.lit(car, self.world.environment) then Saloon.light(renderer, car) end
         if car.burning then Lights.flame(renderer, car) end
         if lamps > 0 and Underglow.lit(car) then Underglow.light(renderer, car, clock.now(), 9 * lamps) end
     end

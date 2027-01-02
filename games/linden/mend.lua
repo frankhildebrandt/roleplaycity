@@ -3,9 +3,9 @@ local Look = require("games.linden.character.look")
 local rows = {
     {"floor"}, {"mode"}, {"wave"}, {"device"}, {"sitting"}, {"walk"}, {"emote"}, {"tempo"}, {"activity", "remaining"},
     {"climb", "grip"}, {"car", "seat"}, {"bed"}, {"carry"}, {"tend"}, {"lift"}, {"ragdoll", "impact"},
-    {"influence"}, {"dressed"}, {"weapon", "aim"}, {"legPose"}, {"pose"}, {"cuffs"}, {"monitor"}, {"duty", "vest"},
+    {"influence"}, {"dressed"}, {"weapon", "aim"}, {"legPose"}, {"pose"}, {"cuffs", "tie"}, {"monitor"}, {"duty", "vest"},
     {"depth", "stroke"}, {"tank"}, {"air"}, {"gear", "holstered"},
-    {"consume", "consumeLeft", "consumeAge"},
+    {"consume", "consumeLeft", "consumeAge"}, {"pass", "passLeft", "passPeer", "passGood", "passed"},
 }
 
 local function code(codec, state, previous)

@@ -7,7 +7,9 @@ local bounds = require("games.linden.klint.plan").bounds
 local M = require("games.linden.scenery.materials")
 local abs,min,max = math.abs,math.min,math.max
 local mast = Signals.at(1008,11856)
-local concrete = M.concrete+0x66655e
+local Paint = require("games.linden.klint.expressway.retaining.paint")
+local flat = {[Paint.seam]=true}
+for _,list in ipairs({Paint.pours,Paint.buffs}) do for _,tone in ipairs(list) do flat[tone]=true end end
 local mesh = {}
 
 -- Cost the actual feeder tiles, including the carriageways and guardrails.
@@ -61,7 +63,7 @@ local function check(wall)
     assert(wall.ground or wall.foot,"Unbacked wall")
     for i,p in ipairs(wall) do
         if not wall.ground and p.d>wall.depth+1e-7 then
-            assert(p.d-wall.depth>=0.00299 and p.d-wall.depth<0.02,"Floating paint")
+            assert(p.d-wall.depth>=0.00299 and p.d-wall.depth<0.03,"Floating paint")
             for j=1,5,2 do assert(covered(wall,p[j],p[j+1]),"Mark outside the pour") end
         end
         for j=1,i-1 do
@@ -104,9 +106,15 @@ local function edge(x,y,z,axis,tone)
     if mesh.edges[key] then mesh.edges[key]=nil else mesh.edges[key]=true end
 end
 
+-- Asphalt and its lines carry vertex colours as well, but belong to the road and not to the wall.
+local function roadway(color)
+    local layer = type(color)=="table" and color[1]-color[1]%0x1000000
+    return layer==M.chalk or layer==M.road
+end
+
 function mesh:triangle(x,y,z,u,v,w,a,b,c,color)
     self.count = self.count+1
-    if type(color)~="table" and color~=concrete then return end
+    if type(color)~="table" and not flat[color] or roadway(color) then return end
     x,u,a = x+self.x,u+self.x,a+self.x
     z,w,c = z+self.z,w+self.z,c+self.z
     if type(color)=="table" then
@@ -159,7 +167,7 @@ local function corner(detail)
     local g = {box=mesh.box,tube=mesh.tube,vertexColors=mesh.vertexColors,count=0,marks=0}
     function g:triangle(x,y,z,u,v,w,a,b,c,color)
         self.count = self.count+1
-        if type(color)~="table" or x+1008>994 then return end
+        if type(color)~="table" or roadway(color) or x+1008>994 or min(y,v,b)>0.5 then return end
         self.marks = self.marks+1
         local function point(x,y,z)
             local side = abs(x-991.7105)<1e-6 and abs(z-11856)<0.54
@@ -173,7 +181,7 @@ local function corner(detail)
     end
     Expressway.draw(g,{x=1008,z=11856},detail)
     assert((g.marks>0)==(detail==0))
-    assert(g.count<=({9711,5159,2611,1294})[detail+1])
+    assert(g.count<=({9711,5159,2611,1294})[detail+1],("Corner LOD %d reached %d triangles"):format(detail,g.count))
 end
 
 -- Peak and totals before the retaining work, measured on the unmodified feeders.

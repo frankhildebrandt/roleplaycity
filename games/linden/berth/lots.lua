@@ -1,6 +1,7 @@
 -- The car parks of Berth: their painted bays and the machine that takes cars and brings them back. On Lindenholm, Baudi
 -- shares its car park and three rows at the coast are paved for Berth. On Klint, every public car park takes part.
 local Bays = require("games.linden.klint.parking.bays")
+local Saltlight = require("games.linden.klint.saltlight.site").parking
 local Sites = require("games.linden.klint.parking.sites")
 local Lots = {}
 
@@ -54,10 +55,14 @@ local function edge(p)
     return {x = x, z = z, yaw = p.yaw + math.pi, y = p.y}
 end
 
-local names = {"civic", "pilot", "beacon", "eastcut", "ashbank", "blackwaterpark", "terminal", "belmont"}
+local names = {"civic", "pilot", "beacon", "eastcut", "ashbank", "blackwaterpark", "terminal", "belmont", "townhall"}
 for i, p in ipairs(Sites) do
     lot(names[i], p.address or "Belmont Drive", "Klint", p.floors and lobby(p) or edge(p), Bays.of(p))
 end
+
+-- The guests of Saltlight pass the machine on the footpath to the club.
+local u, v = Sites.point(Saltlight, 10.6, 4.4)
+lot("saltlight", "Saltlight", "Klint", {x = u, z = v, yaw = Saltlight.yaw - math.pi/2, y = Saltlight.y}, Bays.of(Saltlight))
 
 -- Whether the ground belongs to one of the rows that are paved for Berth, up to the road.
 function Lots.paved(x, z)

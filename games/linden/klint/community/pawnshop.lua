@@ -26,7 +26,7 @@ local function counter(b)
     b:prop("mode_salon_kartenleser",-3.8,-3.95,-9,1.065)
     b:prop("polizei_drehstuhl",-3.1,-5.6,0)
     b:prop("polizei_schreibtischlampe",-5.4,-4.15,30,1.065)
-    b:prop("polizei_wanduhr",-7.38,-5.9,90,1.9)
+    b:prop("kcpd_clock",-7.38,-5.9,90,1.9)
     b:solid(-1.28,1.1,-7.2,0.34,2.2,3.7)
 end
 
@@ -47,7 +47,7 @@ local function rearShelf(b)
     b:prop("lotsen_fernseher",3.4,-10.33,0,1.62)
     b:prop("ton_amp",4.7,-10.32,6,1.62)
     b:prop("kcpd_radio",5.3,-10.3,20,1.62)
-    b:prop("polizei_funkgeraet",5.85,-10.32,-8,1.62)
+    b:prop("kcpd_radio",5.85,-10.32,-8,1.62)
 end
 
 -- Instruments stand on a platform at the window, small machines on steps behind the showcase.

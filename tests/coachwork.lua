@@ -5,6 +5,7 @@ local Glass = require("games.linden.vehicles.glass")
 local Chassis = require("games.linden.vehicles.chassis")
 local Interior = require("games.linden.vehicles.interior")
 local coachwork = require("games.linden.vehicles.coachwork")
+local factorywing = require("games.linden.vehicles.custom.factorywing")
 local mounts = require("games.linden.vehicles.custom.mounts")
 local models = require("games.linden.vehicles.catalog")
 local abs, cos, sin = math.abs, math.cos, math.sin
@@ -137,8 +138,17 @@ local function skin(mesh, slack, car)
     end
 end
 
+-- The triangles that a wing from the factory adds to the body.
+local function wing(car, level)
+    local count = 0
+    factorywing({triangle = function() count = count + 1 end, triangles = function() return count end, smooth = function() end},
+        car, level, {spoiler = 0})
+    return count
+end
+
 local function size(mesh, level, car)
-    assert(#mesh.faces <= budget[level], #mesh.faces .. " triangles in stage " .. level)
+    local count = #mesh.faces + wing(car, level)
+    assert(count <= budget[level], count .. " triangles in stage " .. level)
     local wide, left = 0, 0
     for _, f in ipairs(mesh.faces) do
         for i = 1, 9, 3 do
@@ -227,7 +237,7 @@ local function cabin(mesh, car)
 end
 
 for kind, car in ipairs(models) do
-    if car.coach then
+    if car.coach and car.coach.cabin then
         for level = 0, 2 do size(record(car, level), level, car) end
         local near = record(car, 0)
         skin(near, 0.016, car)

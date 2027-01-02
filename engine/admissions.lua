@@ -43,9 +43,23 @@ end
 function Admissions:allows(server, id, name)
     if server.pending[id].name ~= name or self:name(server.host, id) ~= name then return false end
     for _, player in pairs(server.sim.players) do
-        if player.name == name then return false end
+        if player.name == name and not player.absent then return false end
     end
     return true
+end
+
+local function check(self, server, id, player)
+    local name, reset, roles = self:name(server.host, id)
+    if name ~= player.name then
+        server.host:disconnect(id)
+        return server.sim:part(id)
+    end
+    player.teamRoles = roles
+    if server.admin then server.admin.sync(server, player) end
+    if server.characters and player.resetGranted ~= reset then
+        player.resetGranted = reset
+        server:profile(id, "permission")
+    end
 end
 
 -- Drop stale sessions even when the gateway closed before an ENet disconnect.
@@ -53,18 +67,7 @@ function Admissions:refresh(server, now)
     if now < self.nextCheck then return end
     self.nextCheck = now + 0.25
     for id, player in pairs(server.sim.players) do
-        local name, reset, roles = self:name(server.host, id)
-        if name ~= player.name then
-            server.host:disconnect(id)
-            server.sim:leave(id)
-        else
-            player.teamRoles = roles
-            if server.admin then server.admin.sync(server, player) end
-            if server.characters and player.resetGranted ~= reset then
-                player.resetGranted = reset
-                server:profile(id, "permission")
-            end
-        end
+        if not player.absent then check(self, server, id, player) end
     end
 end
 

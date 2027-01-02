@@ -74,8 +74,9 @@ return function(world,place)
         end
     end
     for _,item in ipairs(items) do
+        local kind = name(item):gsub("werkbank","")
         for _,part in ipairs(inviting) do
-            if name(item):find(part,1,true) and not item.shape.seats and not Beds.collect({item},0)[1] then
+            if kind:find(part,1,true) and not item.shape.seats and not Beds.collect({item},0)[1] then
                 fail(walk.top,name(item).." offers no place",item.x,item.z)
                 break
             end

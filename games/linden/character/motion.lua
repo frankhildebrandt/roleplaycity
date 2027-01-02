@@ -10,6 +10,7 @@ local Outfit = require("games.linden.character.outfit")
 local Armed = require("games.linden.combat.armed")
 local Hold = require("games.linden.gear.hold")
 local Meal = require("games.linden.consume.motion")
+local Handover = require("games.linden.handover.motion")
 local Grip = require("games.linden.character.grip")
 local Expression = require("games.linden.character.expression")
 local Stature = require("games.linden.character.stature")
@@ -55,6 +56,7 @@ function Motion.new(pose, body, height, collar, sole, look, shirtWidth, shortSki
     arms.armed, arms.gear = Armed.new(pose, body), Hold.new(pose, body, look and Figure.belly(look))
     arms.shackled = Shackled.new(pose, body)
     arms.meal = Meal.new(pose, body, arms.gear, arms.keys.arm)
+    arms.handover = Handover.new(pose, arms.gear, arms.keys.arm)
     gait.hem = skirt and true
     return setmetatable({
         pose = pose, body = body, collar = collar, gait = gait, face = Expression.new(),
@@ -177,13 +179,23 @@ function Motion:look(weight)
     self.eyeY = self.eyeY + (self.offset + (ay + by) * scale / 2 - self.eyeY) * weight
 end
 
--- A full turn of a dance belongs to the visible figure only. At an edge the feet stay on their prints, and nobody spins
--- across the floor.
+local function around(angle)
+    return (angle + pi) % (2 * pi) - pi
+end
+
+-- A full turn of a dance belongs to the visible figure only. At an edge the feet stay on their prints, and whoever
+-- walks across the floor faces the way again.
 function Motion:pirouette()
-    local dancing = self.gait.dancing
-    local spin = dancing and not dancing.edge and self.act.spin or 0
-    self.whirl = (spin - (self.spin or 0) + pi) % (2 * pi) - pi
-    self.spin = spin
+    local dancing, still = self.gait.dancing, 1 - self.gait.roamed
+    local turned = self.turned or 0
+    local free = turned ~= 0
+    if dancing then free = not dancing.edge end
+    local goal = free and self.act.spin or 0
+    turned = turned + around(goal - turned)
+    if still > 0.9999 or still < 0.0001 then turned = around(turned) end
+    local spin = turned * still
+    self.whirl = around(spin - (self.spin or 0))
+    self.spin, self.turned = spin, turned
     return spin
 end
 
@@ -216,7 +228,8 @@ function Motion:apply(player, time, actors, world)
     self.arms.gear:update(state, self.arms.armed.amount > 0 or self.pole.share > 0, dt)
     self.arms.gear:climb(self.root, dt)
     self.arms.meal:update(state, dt)
-    act.still = max(act.still, self.arms.meal.still)
+    self.arms.handover:update(state, dt)
+    act.still = max(act.still, self.arms.meal.still, self.arms.handover.near)
     self.arms.shackled:update(state, dt)
     self.hold:update(not state.climb and not state.depth and state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)
@@ -234,10 +247,12 @@ function Motion:apply(player, time, actors, world)
     torso:apply(now, frame, face, act, ease)
     self.eyeX, self.eyeZ, frame.settled = nil, nil, self:settle(player, world, dt)
     self.arms.meal:nod()
+    self.arms.handover:lean(player, actors, world, self)
     self.arms:apply(now, frame, act, self.hold)
     self.arms.armed:bend(self)
     if state.climb then climb(self, player, dt) end
-    if frame.settled then self:look(frame.settled.weight) end
+    local bent = max(frame.settled and frame.settled.weight or 0, self.arms.handover.near)
+    if bent > 0 then self:look(bent) end
     self.pole:apply(self, player, dt)
     self:hair(self.yaw + face.yaw + frame.lead, dt, frame.phase)
 end

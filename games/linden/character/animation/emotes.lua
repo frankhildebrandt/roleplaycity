@@ -124,7 +124,7 @@ local Emotes = {
         end,
     },
     {
-        label = "Hände hoch", side = "both", solo = true, span = 0.47, release = 0.50, delay = 0.025,
+        label = "Hände hoch", side = "both", solo = true, held = 0.75, span = 0.47, release = 0.50, delay = 0.025,
         arm = Poses.high, shape = "open", curl = 0.61,
         beat = function(t) return pulse(t, 0.28, 0.54, 0.57, 0.91) + 0.59 * pulse(t, 0.91, 1.21, 1.29, 1.62) end,
         move = function(p, t)
