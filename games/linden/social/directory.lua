@@ -30,6 +30,11 @@ function Directory:write(sql, ...)
     if self.database then self.database:write(sql, ...) end
 end
 
+-- Whether the database is known to be away, so a restart would undo the next change.
+function Directory:offline()
+    return self.database ~= nil and self.database.failed == true
+end
+
 -- Six digits that say nothing about the next free number. The number of a figure that is gone stays free of a new owner,
 -- since others still have it in their contacts and conversations.
 local function free(self)

@@ -168,6 +168,7 @@ end
 function verbs.delete(self, player, id)
     local mail, list, place = find(self, player, tonumber(id))
     if not mail then return "gone" end
+    if self.exchange.directory:offline() then return "storage" end
     table.remove(list, place)
     self:write("DELETE FROM mails WHERE owner = $1 AND id = $2", player.number, mail.id)
     self:tell(player)
@@ -177,6 +178,7 @@ end
 function verbs.block(self, player, detail)
     local on, address = detail:match("^([01]) (%S+)$")
     if not on or not self.owners[address] or address == self.addresses[player.number] then return "invalid" end
+    if self.exchange.directory:offline() then return "storage" end
     self:blocked(player.number)[address] = on == "1" or nil
     self:write(on == "1" and "INSERT INTO mail_blocks (owner, address) VALUES ($1, $2) ON CONFLICT DO NOTHING"
         or "DELETE FROM mail_blocks WHERE owner = $1 AND address = $2", player.number, address)

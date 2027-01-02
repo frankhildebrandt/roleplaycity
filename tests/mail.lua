@@ -247,6 +247,14 @@ s.service:update()
 assert(not draft.sent and not one.mail.pending and two.mail.unread == 1 and #list(s, jo, "out") == 1)
 s:send(jo, "mail send gewitter\tVier\nText")
 assert(one.alert.detail == "Der Server kann gerade nichts speichern")
+local sentID = list(s, jo, "out")[1].id
+for _, data in ipairs({"mail delete " .. sentID, "mail block 1 gewitter"}) do
+    one.alert = nil
+    s:send(jo, data)
+    assert(one.alert.detail == "Der Server kann gerade nichts speichern", data)
+end
+s:send(jo, "mail blocks")
+assert(#list(s, jo, "out") == 1 and #one.mail.answers.blocks == 0 and database:waiting() == 2)
 link.status, link.down, Scene.passed = "done", nil, Scene.passed + 2
 database:update()
 assert(link.sent[#link.sent].sql:match("^DELETE FROM mails WHERE id") and two.mail.unread == 1)

@@ -28,7 +28,7 @@ Mit **Esc**, **Einstecken** oder einem Klick neben das Gerät läuft das Gesprä
 
 Beide Geräte zeigen dieselben Kontakte und Unterhaltungen. Der Balken am unteren Rand führt zum Startbildschirm. Die Zahl am Nachrichtensymbol zählt ungelesene Einträge, die am Telefon verpasste Anrufe. Pro Nachricht sind bis zu 180 Zeichen möglich, einschließlich Umlauten und ß. Es gelten die druckbaren Zeichen der eingebauten Schriften aus ASCII und Latin-1. Erst die Bestätigung des Servers leert den Entwurf.
 
-Nachrichten, Standorte und geteilte Kontakte erreichen auch jemanden, der gerade nicht auf der Insel ist. Der [Server](../games/linden/social/messages/init.lua) speichert sie. Beim nächsten Anmelden stehen sie in der Liste und zählen als ungelesen. Ohne erreichbare Datenbank meldet das Telefon **Der Server kann gerade nichts speichern** und der Entwurf bleibt im Feld.
+Nachrichten, Standorte und geteilte Kontakte erreichen auch jemanden, der gerade nicht auf der Insel ist. Der [Server](../games/linden/social/messages/init.lua) speichert sie. Beim nächsten Anmelden stehen sie in der Liste und zählen als ungelesen. Ohne erreichbare Datenbank meldet das Telefon **Der Server kann gerade nichts speichern** und der Entwurf bleibt im Feld. Solange die Störung dauert, lehnt der Server mit derselben Meldung auch ab, was nach einem Neustart wieder anders wäre: Verläufe, Kontakte und Mails löschen, Nummern und Adressen blockieren und den Namen im Handyprofil ändern.
 
 Jede Seite hat ihre eigene Kopie mit den letzten 64 Einträgen je Unterhaltung. **Kontakt → Verlauf löschen** entfernt nur deine. Anrufe stehen bis zum Abmelden als Notiz dazwischen, danach nur noch in der Anrufliste.
 

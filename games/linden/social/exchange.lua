@@ -404,13 +404,19 @@ local function afford(self, player)
     return true
 end
 
+-- What a restart would undo while the database is away. Nobody should rely on it, least of all on a name that hides
+-- the real one.
+local lasting = {wipe = true, forget = true, block = true, profile = true}
+
 local function phone(self, player, data)
     local verb, detail = data:match("^(%a+) ?(.*)$")
     if own[verb] then return own[verb](self, player, detail) end
     if not verbs[verb] then return end
     if player.state.cuffs then return refuse(self, player, verb, detail, "cuffed") end
     local reason = "wait"
-    if afford(self, player) then reason = verbs[verb](self, player, detail) end
+    if afford(self, player) then
+        reason = lasting[verb] and self.directory:offline() and "storage" or verbs[verb](self, player, detail)
+    end
     if reason then refuse(self, player, verb, detail, reason) end
 end
 

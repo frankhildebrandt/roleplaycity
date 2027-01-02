@@ -181,6 +181,17 @@ assert(not contact.pending and contact.draft == "Verloren" and #contact.history 
 local count = #link.sent
 s:send(jo, "text " .. bo.number .. " Gleich noch mal")
 assert(one.alert.failed and database:waiting() == 2, "Without the database nothing is accepted")
+
+-- While the database is away, nothing is promised that a restart would undo.
+for _, data in ipairs({"wipe " .. bo.number, "block " .. bo.number .. " 1", "profile Kutter"}) do
+    one.alert = nil
+    s:send(jo, data)
+    assert(one.alert.detail == "Der Server kann gerade nichts speichern", data)
+end
+jo.phone.contacts[bo.number] = {number = bo.number, name = "Bo"}
+s:send(jo, "forget " .. bo.number)
+assert(jo.phone.contacts[bo.number] and one.profile == "Jo" and database:waiting() == 2 and #contact.history == 1)
+jo.phone.contacts[bo.number] = nil
 link.status, link.down, Scene.passed = "done", nil, Scene.passed + 2
 database:update()
 assert(link.sent[#link.sent].sql:match("^DELETE FROM messages WHERE id") and link.sent[#link.sent - 1].values[4] == "text Verloren")
