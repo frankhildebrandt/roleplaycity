@@ -1,61 +1,30 @@
--- Which figure has which rank. A figure has one job at most. The database keeps it.
+-- Which ranks a figure has. It may belong to several jobs, with one rank in each, but only works in one of them at a time.
+-- `list` holds the first job and `extras` all others by their number. The database keeps them apart for the previous server,
+-- which only knows the first one. In the game nothing tells them apart.
+local Listing = require("games.linden.jobs.listing")
+local Posts = require("games.linden.jobs.posts")
+local KCPD = require("games.linden.duty.kcpd")
 local Ranks = require("games.linden.duty.ranks")
-local Roster = {}
+local Roster = {unnamed = "Figur ohne Namen"}
 Roster.__index = Roster
-local first = {polizei = 0, klinik = 5, werkstatt = 10}
 
 -- A character reset changes the suffix. Old assignments cannot follow the previous identity.
 function Roster.figure(player)
     return player.name .. (player.resetUsed and ":1" or ":0")
 end
 
--- Accept only plain data from the operator, never executable configuration.
-local function parse(text)
-    local list = {}
-    for line in text:gmatch("[^\n]+") do
-        line = line:gsub("#.*", "")
-        if line:find("%S") then
-            local account, group, grade = line:match("^%s*([%w_%-]+:[01])%s+(%a+)%s+([1-5])%s*$")
-            if not account or #account > 18 or not first[group] or list[account] then return end
-            list[account] = first[group] + tonumber(grade)
-        end
-    end
-    return list
-end
-
--- Read one bounded file. A missing or ambiguous one never grants a rank.
-local function import(path)
-    local file = path and io.open(path, "rb")
-    if not file then return {} end
-    local data, err = file:read(256 * 1024 + 1)
-    file:close()
-    local list = not err and #(data or "") <= 256 * 1024 and parse(data or "")
-    if not list then io.stderr:write("Invalid duty roster. Nobody was assigned from it.\n") end
-    return list or {}
-end
-
 -- The file only fills an empty roster, with the ranks of a new server. Without a database it does so at every start.
 function Roster.new(jobs, path)
-    local self = setmetatable({jobs = jobs, list = {}, shifts = {}}, Roster)
-    for figure, id in pairs(import(path)) do self.list[figure] = jobs.ranks[id] end
+    local self = setmetatable({jobs = jobs, list = {}, extras = {}, shifts = {}}, Roster)
+    for figure, id in pairs(Listing(path)) do self.list[figure] = jobs.ranks[id] end
     return self
-end
-
-local function keep(self, figure, rank)
-    if not rank then return self.jobs:write("DELETE FROM job_members WHERE figure = $1", figure) end
-    self.jobs:write([[INSERT INTO job_members (figure, rank, shift_desk) VALUES ($1, $2, $3)
-        ON CONFLICT (figure) DO UPDATE SET rank = excluded.rank, shift_desk = excluded.shift_desk]],
-        figure, rank.id, self.shifts[figure] or 0)
 end
 
 -- From here on the database decides. `adopt` follows once everything else was read, because it already writes.
 function Roster:load(database)
-    self.imported, self.list, self.shifts = self.list, {}, {}
+    self.imported = self.list
     self.jobs:load(database)
-    for _, row in ipairs(database:read("SELECT figure, rank, shift_desk FROM job_members")) do
-        self.list[row[1]] = self.jobs.ranks[tonumber(row[2])]
-        if tonumber(row[3]) > 0 then self.shifts[row[1]] = tonumber(row[3]) end
-    end
+    self.list, self.extras, self.shifts = Posts.read(database, self.jobs.ranks)
 end
 
 -- As long as nothing was ever changed in the database, it takes over the people of the file.
@@ -63,66 +32,131 @@ function Roster:adopt()
     local people = self.jobs.register.serial == 0 and self.imported or {}
     self.imported = nil
     for figure, rank in pairs(people) do
-        self:assign(figure, self.jobs.ranks[rank.id], figure:match("^[^:]+"), {name = "fraktionen.txt", account = "-"})
+        self:assign(figure, self.jobs.ranks[rank.id], Roster.unnamed, {name = "fraktionen.txt", account = "-"})
     end
 end
 
-local function continues(rank, desk)
-    return rank and rank:may("duty") and rank:desk() == desk
+-- All ranks of a figure.
+function Roster:ranks(figure)
+    local ranks = {}
+    for _, rank in pairs(self.extras[figure] or {}) do ranks[#ranks + 1] = rank end
+    table.sort(ranks, function(a, b) return a.job.id < b.job.id end)
+    if self.list[figure] then table.insert(ranks, 1, self.list[figure]) end
+    return ranks
 end
 
--- Store plain-clothes shifts with the membership. Their shared outfit cannot identify a station.
-function Roster:shift(figure, desk)
-    if self.shifts[figure] == desk then return end
-    self.shifts[figure] = desk
-    self.jobs:write("UPDATE job_members SET shift_desk = $2 WHERE figure = $1", figure, desk or 0)
-end
-
--- A station or rights change also ends the shifts of absent members.
-function Roster:renew(job)
-    for figure, desk in pairs(self.shifts) do
-        local rank = self.list[figure]
-        if rank.job == job and not continues(rank, desk) then self:shift(figure, nil) end
-    end
-end
-
--- Give a figure a rank, or none. `by` names who decided. Leaving a job and joining another one are two entries.
-function Roster:assign(figure, rank, person, by)
-    local before = self.list[figure]
-    if before == rank then return end
-    self.list[figure] = rank
-    if not continues(rank, self.shifts[figure]) then self.shifts[figure] = nil end
-    keep(self, figure, rank)
-    local old, new = before and before.job, rank and rank.job
-    if old and old ~= new then self.jobs:note(by, old, {figure = figure, subject = person, before = before.title}) end
-    if new then
-        self.jobs:note(by, new, {figure = figure, subject = person, before = old == new and before.title or nil, after = rank.title})
-    end
-end
-
-function Roster:rank(player)
-    return self.list[Roster.figure(player)]
+-- The rank of a figure in one job, if it belongs to it.
+function Roster:rank(figure, job)
+    local first, extras = self.list[figure], self.extras[figure]
+    return first and first.job == job and first or extras and extras[job.id] or nil
 end
 
 function Roster:members(job)
     local list = {}
     for figure, rank in pairs(self.list) do if rank.job == job then list[figure] = rank end end
+    for figure, extras in pairs(self.extras) do list[figure] = list[figure] or extras[job.id] end
     return list
 end
 
--- Bring a player in line with the job. The duty only goes on in the same station and while the rank allows it.
+local function continues(rank, desk)
+    return rank:may("duty") and rank:desk() == desk
+end
+
+-- The desk that the database keeps with a job. The profile remembers a uniform, which is enough for the first job.
+local function desk(self, figure, rank)
+    local shift = self.shifts[figure]
+    if not shift or shift.job ~= rank.job.id or self.list[figure] == rank and rank:dress() ~= Ranks.plain then return 0 end
+    return shift.desk
+end
+
+local function keep(self, figure, rank)
+    Posts[self.list[figure] == rank and "first" or "extra"](self.jobs, figure, rank, desk(self, figure, rank))
+end
+
+-- Store in which job somebody begins a shift, or that the shift is over. Plain clothes cannot tell it by themselves.
+function Roster:shift(figure, rank)
+    local before = self.shifts[figure]
+    if rank and before and before.job == rank.job.id and before.desk == rank:desk() or not rank and not before then return end
+    self.shifts[figure] = rank and {job = rank.job.id, desk = rank:desk()} or nil
+    for _, other in ipairs(self:ranks(figure)) do
+        if other == rank or before and before.job == other.job.id then keep(self, figure, other) end
+    end
+end
+
+-- A station or rights change also ends the shifts of absent members.
+function Roster:renew(job)
+    for figure, shift in pairs(self.shifts) do
+        if shift.job == job.id and not continues(self:rank(figure, job), shift.desk) then self:shift(figure, nil) end
+    end
+end
+
+-- Give a figure a rank in a job. It keeps its other jobs. `by` names who decided.
+function Roster:assign(figure, rank, person, by)
+    local job = rank.job
+    local before, first, shift = self:rank(figure, job), self.list[figure], self.shifts[figure]
+    if before == rank then return end
+    if not first or first.job == job then self.list[figure] = rank
+    else
+        self.extras[figure] = self.extras[figure] or {}
+        self.extras[figure][job.id] = rank
+    end
+    if shift and shift.job == job.id and not continues(rank, shift.desk) then self.shifts[figure] = nil end
+    keep(self, figure, rank)
+    self.jobs:note(by, job, {figure = figure, subject = person, before = before and before.title, after = rank.title})
+end
+
+-- Another job takes the place of the first one. It is written there before it disappears from the others.
+local function succeed(self, figure, rank)
+    self.list[figure], self.extras[figure][rank.job.id] = rank, nil
+    keep(self, figure, rank)
+    Posts.cut(self.jobs, figure, rank.job)
+end
+
+-- End one job. All others stay.
+function Roster:dismiss(figure, job, person, by)
+    local rank, shift = self:rank(figure, job), self.shifts[figure]
+    if not rank then return end
+    if shift and shift.job == job.id then self.shifts[figure] = nil end
+    if self.list[figure] ~= rank then
+        self.extras[figure][job.id] = nil
+        Posts.cut(self.jobs, figure, job)
+    else
+        local heir = self:ranks(figure)[2]
+        self.list[figure] = nil
+        if heir then succeed(self, figure, heir) else Posts.leave(self.jobs, figure) end
+    end
+    self.jobs:note(by, job, {figure = figure, subject = person, before = rank.title})
+end
+
+-- Whether a stored shift belongs to the clothes in the profile. The previous server leaves those of extra jobs behind.
+local function current(self, figure, shift, state)
+    local job = self.jobs.list[shift.job]
+    local rank = job and self:rank(figure, job)
+    return rank and Ranks.department(Ranks.uniform(rank:dress())) == Ranks.department(Ranks.uniform(state.duty))
+end
+
+-- The rank somebody goes on working with. Who is already here stays in that job. A login in uniform only knows the station.
+local function working(self, figure, player, ranks)
+    local shift, state = self.shifts[figure], player.state
+    if shift and not player.rank and not current(self, figure, shift, state) then shift = nil end
+    local number = shift and shift.desk or Ranks.department(Ranks.uniform(state.duty))
+    local job = shift and shift.job or state.duty and player.rank and player.rank.job.id
+    for _, rank in ipairs(number and ranks or {}) do
+        if (not job or rank.job.id == job) and continues(rank, number) then return rank end
+    end
+end
+
+-- Bring a player in line with the jobs, see Shift. The duty only goes on in the same job and station and while the rank
+-- allows it.
 function Roster:check(player)
     local figure, state = Roster.figure(player), player.state
-    local rank = self.list[figure]
-    player.rank = rank
-    local desk = self.shifts[figure] or Ranks.department(Ranks.uniform(state.duty))
-    if continues(rank, desk) then
-        state.duty = rank:dress()
-        if self.shifts[figure] then state.vest = nil end
-    else
-        state.duty, state.vest = nil, nil
-        self:shift(figure, nil)
-    end
+    local ranks = self:ranks(figure)
+    local rank = working(self, figure, player, ranks)
+    player.rank, player.others = rank or ranks[1], {}
+    for _, other in ipairs(ranks) do if other ~= player.rank then table.insert(player.others, other) end end
+    state.duty = rank and rank:dress() or nil
+    if not KCPD.uniformed(state.duty) then state.vest = nil end
+    self:shift(figure, rank)
 end
 
 return Roster

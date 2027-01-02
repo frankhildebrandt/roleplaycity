@@ -21,6 +21,7 @@ local Garage = require("games.linden.garage.service")
 local Jobs = require("games.linden.jobs.service")
 local Duty = require("games.linden.duty")
 local Ground = require("games.linden.ground")
+local Accounts = require("games.linden.accounts")
 local Stream = require("games.linden.ground.stream")
 local Police = require("games.linden.police.service")
 local Ownership = require("games.linden.ownership.service")
@@ -56,7 +57,7 @@ function Exchange.new(sim, send, database)
     self.records.police = self.police
     if sim.game.id == "linden" then
         self.errands = Errands.new(self)
-        sim.world.exchange, self.ground = self, Ground.new(sim.profiles, function(entries)
+        sim.world.exchange, self.accounts, self.ground = self, Accounts.new(sim.profiles), Ground.new(sim.profiles, function(entries)
             return Parcels.sift(entries, self.errands.void)
         end)
         self.tenancy = Tenancy.new(self)
@@ -79,6 +80,7 @@ end
 -- A number belongs to a figure, not to a connection or an ENet slot. It comes with the first registration.
 local function connect(self, player)
     local retired
+    if player.resetUsed then self.jobs:retire(player) end
     player.phone, retired = self.directory:claim(player)
     if retired then
         self.board:purge(retired)
@@ -88,7 +90,6 @@ local function connect(self, player)
         self.messages:purge(retired)
         self.mail:purge(retired)
         self.police:purge(retired)
-        self.jobs:retire(player)
     end
     player.number, player.strangers = player.phone.number, {}
     self.online[player.number] = player
@@ -206,11 +207,13 @@ function Exchange:introduce(player, number)
     self:hint(player, number)
 end
 
--- Only acknowledge explicit locker use. A held key must not generate a stream of notices.
+-- Only acknowledge explicit locker use. A held key must not generate a stream of notices. The notice names the job
+-- of the shift, so the client learns about that first.
 function Exchange:result(player, action, accepted)
-    if action ~= "duty" and action ~= "vest" then return end
+    if action ~= "vest" and not action:find("^duty") then return end
     if not accepted and self.sim.tick < (player.nextNotice or 0) then return end
     player.nextNotice = self.sim.tick + 60
+    if accepted then self.jobs:tell(player) end
     if accepted and require("games.linden.duty.kcpd").kit(player) then
         self.send(player.id, "kcpd " .. player.state.duty .. " " .. (player.state.vest or 0))
     else
@@ -464,9 +467,11 @@ function Exchange:look(turn)
     end
 end
 
--- The last look at the private cars on the road before the server ends.
+-- Save the work done so far and take a last look at the private cars on the road before the server ends.
 function Exchange:flush()
+    local saved = not self.accounts or self.accounts:flush()
     if self.sim.world.deeds then Road.watch(self.sim.world) end
+    return saved
 end
 
 function Exchange:update()
@@ -483,6 +488,7 @@ function Exchange:update()
     if self.sim.tick % 600 == 0 and self.sim.world.deeds then Road.watch(self.sim.world) end
     self.turn = (self.turn + 1) % Exchange.shares
     if self.ground then self:look(self.turn) end
+    if self.accounts then self.accounts:update(self.sim.tick) end
     self.police:update()
     self.messages:update()
     self.mail:update()

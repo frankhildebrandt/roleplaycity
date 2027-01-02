@@ -51,9 +51,8 @@ function actions.sent(inbox, detail)
     inbox:notify(name, count == "0" and "Gerade sitzt niemand an der Hotline." or "Deine Nachricht ist angekommen.", "rescue")
 end
 
-function actions.help(inbox, detail)
-    local job, name = detail:match("^([^\n]+)\n([^\n]+)$")
-    if job and Text.valid(job) and Text.valid(name) then inbox:notify(job, name .. " ist unterwegs", "rescue") end
+function actions.help(inbox, name)
+    if Text.valid(name) then inbox:notify(name, "Hilfe ist unterwegs", "rescue") end
 end
 
 -- Somebody reached this operator over the hotline. The call itself rings like any other.

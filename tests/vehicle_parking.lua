@@ -77,7 +77,7 @@ local function depart(fleet, car, player, ramp)
     elseif car.id == 5 or car.id == 6 then
         baudi(car, drive)
     end
-    if car.display or car.base then
+    if car.display or car.station then
         local x, z = car.x, car.z
         local length = car.spec.halfLength * 2
         while (car.x-x)^2 + (car.z-z)^2 < length^2 do drive(0, true) end
@@ -103,9 +103,9 @@ local function step(world, car)
     local door = Seating.door(car, 1)
     p.x, p.z = Chassis.point(car, door.x + 0.47*door.side, door.z)
     assert(not world:blocked(p.x, p.z, Game.radius) and not world.vehicles:blocked(p.x, p.z, Game.radius))
-    if car.base then
+    if car.station then
         assert(world.vehicles:nearest(p) ~= car, "Anybody takes the ambulance")
-        p.rank = {job = {base = car.base}, may = function(_, right) return right == "cars" end}
+        p.rank = {job = {base = car.station}, may = function(_, right) return right == "cars" end}
     end
     assert(world.vehicles:nearest(p) == car, "Door of car " .. car.id)
     return p

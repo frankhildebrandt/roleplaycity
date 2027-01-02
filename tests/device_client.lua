@@ -24,7 +24,7 @@ service:join(guest)
 
 function session:action(action)
     if action:sub(1, 4) == "app " then service:receive(me, action:sub(5))
-    else Game.action(sim.world, me, sim.players, action) end
+    else service:result(me, action, Game.action(sim.world, me, sim.players, action)) end
     self.last = action
 end
 

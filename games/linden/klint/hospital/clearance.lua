@@ -1,11 +1,11 @@
 local Permissions = require("engine.permissions")
+local Shift = require("games.linden.jobs.shift")
 local Site = require("games.linden.klint.hospital.site")
 local Clearance = {}
 
 -- Clinic jobs whose rank may open doors pass on and off duty, and so does the server team.
 function Clearance.staff(player)
-    local rank = player.rank
-    return rank~=nil and rank.job.base==2 and rank:may("doors") or Permissions.allows(player,"airportDoors")
+    return Shift.staff(player,2,"doors") or Permissions.allows(player,"airportDoors")
 end
 
 -- Note once per step whether anybody online could open the staff storey.
