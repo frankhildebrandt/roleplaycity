@@ -344,6 +344,8 @@ local function above(joint)
 end
 
 -- Compare a DJ with one who neither watches the show nor nods at a pace of their own. Only neck and head may differ.
+-- LuaJIT rounds x^2 differently in interpreted and in compiled code, which moves a joint by up to 4e-15 m. A picometre
+-- leaves room for that and for nothing else.
 local function sameWork(set,plain)
     local pose,other = set.avatar.pose,plain.avatar.pose
     for _,joint in ipairs(pose) do
@@ -351,7 +353,10 @@ local function sameWork(set,plain)
             local at = {axis==1 and 1 or 0,axis==2 and 1 or 0,axis==3 and 1 or 0}
             local x,y,z = pose:point(joint.name,unpack(at))
             local u,v,w = other:point(joint.name,unpack(at))
-            assert(x==u and y==v and z==w,set.actor.name.." moves "..joint.name.." with the head")
+            local gap = math.abs(x-u)+math.abs(y-v)+math.abs(z-w)
+            if not (gap<=1e-12) then
+                error(("%s moves %s (axis %d) by %.3g m with the head at %.3f s"):format(set.actor.name,joint.name,axis,gap,set.time))
+            end
         end
     end
 end
