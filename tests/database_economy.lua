@@ -166,12 +166,20 @@ local function lost(start, connect)
     quiet(function() database:update() end)
     log = chronicle(settings)
     assert(settings:set(ada, "tax", 20, 25) == "offline" and settings:undo(ada, settings.log.serial) == "offline")
-    assert(Tax.sales == 20 and chronicle(settings) == log and database:waiting() == 2)
+    assert(Tax.sales == 20 and chronicle(settings) == log and database:waiting() == 1)
     back()
     assert(database:flush(5) and not settings:set(ada, "tax", 20, 25) and database:flush(5))
     log = chronicle(settings)
     _, database, settings = start()
     assert(Tax.sales == 25 and chronicle(settings) == log and #settings.log.list == 13)
+
+    -- If the database refuses an amount, its log does not tell of it either.
+    database:read("ALTER TABLE economy_rates ADD CONSTRAINT never CHECK (value <> 27)")
+    assert(not settings:set(ada, "tax", 25, 27))
+    quiet(function() assert(database:flush(5)) end)
+    database:read("ALTER TABLE economy_rates DROP CONSTRAINT never")
+    _, database, settings = start()
+    assert(Tax.sales == 25 and chronicle(settings) == log, "The log tells of an amount that does not count")
 end
 
 -- The records already hold the payment of a fine when the server ends, but the database still calls it open.

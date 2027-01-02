@@ -116,6 +116,7 @@ end
 -- A fine goes to the city. The files only call it settled once both sides are saved.
 local function fine(exchange, player, draft, id)
     local records = exchange.records
+    if not City.recall(exchange) then return "error" end
     local bill = records.tickets:bill(player.number, tonumber(id))
     if not bill then return "settled" end
     if draft.bank < bill.cents then return "funds" end

@@ -59,15 +59,14 @@ idle(599)
 local earned, till = 600 * 10007 + 1200 * 27013, s:city().balance
 local wage = math.floor(earned / half)
 paid(1, 13000, wage)
-assert(due() == earned % half and due() > 0 and s:city().balance == till - wage)
+assert(earned % half > 0 and due() == 0 and s:city().balance == till - wage)
 local line = s:page("book")[2]
 assert(line[3] == tostring(-wage) and line[5] == "Cem West" and line[6] == "Lohn")
 
--- The next one is due exactly half an hour later, with the fraction of a cent from before.
+-- The next one is due exactly half an hour later. The fraction of a cent from before has lapsed.
 idle(half - 1)
-earned = earned % half + half * 27013
-paid(1, 13000, math.floor(earned / half))
-assert(due() == earned % half and not s:balanced().minimum)
+paid(1, 13000, 27013)
+assert(due() == 0 and not s:balanced().minimum)
 assert(s:balanced().basic[1] == 4 * 13000, "Ada and Cem had two pay days each")
 
 -- An empty till pays the minimum, which comes into being. The rest stays due and the overview says how much is missing.
@@ -78,9 +77,8 @@ local function short(cents)
 end
 s:grant(-s:city().balance)
 pay(27000)
-local rest = due()
 paid(half, 13000, 15000)
-assert(due() == rest + half * 12000 and s:balanced().minimum[1] == 15000)
+assert(due() == half * 12000 and s:balanced().minimum[1] == 15000)
 short(12000)
 
 -- A minimum from the middle of the half hour counts on the pay day. What the city still has goes first.
@@ -89,20 +87,20 @@ s:ask("set minimum 15000 20000", "done")
 s:grant(5000)
 short(12000 + 13500 - 5000)
 paid(half / 2, 13000, 20000)
-assert(due() == rest + half * 19000 and s:city().balance == 0 and s:balanced().minimum[1] == 15000 + 15000)
+assert(due() == half * 19000 and s:city().balance == 0 and s:balanced().minimum[1] == 15000 + 15000)
 short(19000)
 
 -- Without a minimum everything waits, only the basic pay comes.
 s:ask("set minimum 20000 0 sure", "done")
 paid(half, 13000, 0)
-assert(due() == rest + half * 46000 and s:balanced().minimum[1] == 30000)
+assert(due() == half * 46000 and s:balanced().minimum[1] == 30000)
 
 -- Once the city has money again it pays everything that is due, also to somebody off duty, and nothing twice.
 cem.state.duty = nil
 s:grant(50000)
 short(0)
 paid(half, 13000, 46000)
-assert(due() == rest and s:city().balance == 4000)
+assert(due() == 0 and s:city().balance == 4000)
 paid(half, 13000, 0)
 
 -- The minimum never gives more than somebody has earned.
@@ -112,5 +110,5 @@ s:work(cem, rank)
 idle(100)
 cem.state.duty = nil
 paid(half - 100, 13000, 1500)
-assert(due() == rest and s:balanced().minimum[1] == 31500)
+assert(due() == 0 and s:balanced().minimum[1] == 31500)
 s:balanced()

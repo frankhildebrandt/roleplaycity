@@ -61,18 +61,18 @@ local wage = math.floor((600 * 2500 + 300 * 4000) / Money.interval)
 assert(wage == 1500 and p.economy.bank == Money.bank + 2 * Money.salary + wage)
 assert(inbox.credit.amount == Money.salary + wage and owed(f, p) == 0)
 
--- The fraction of a cent waits for the next time.
+-- The fraction of a cent lapses, so nobody keeps a line for it.
 local bank = p.economy.bank
 work(p, mechanic)
 f:advance(1)
 work(p)
 f:advance(Money.interval - 1)
-assert(p.economy.bank == bank + Money.salary + 1 and owed(f, p) == 2500 - Money.interval)
+assert(p.economy.bank == bank + Money.salary + 1 and not f.sim.service.accounts:open(Payroll.city).wages[p.name])
 work(p, mechanic)
 f:advance(1)
 work(p)
 f:advance(Money.interval - 1)
-assert(p.economy.bank == bank + 2 * Money.salary + 2 and owed(f, p) == 2 * 2500 - 2 * Money.interval)
+assert(p.economy.bank == bank + 2 * Money.salary + 2 and owed(f, p) == 0)
 
 -- Work survives a logout, a dismissal and a restart, and only the time here brings the pay day closer.
 work(p, driver)
@@ -86,7 +86,7 @@ f.sim.service:flush()
 f = Fixture.new(Profiles.new(path))
 mechanic, driver = jobs(f)
 p, inbox = f:join(2, "Cem")
-assert(owed(f, p) == sum and sum > 600 * 4000)
+assert(owed(f, p) == sum and sum == 600 * 4000)
 f:advance(Money.interval - 600)
 assert(p.economy.bank == before + Money.salary + math.floor(sum / Money.interval))
 
@@ -95,7 +95,7 @@ local q = f:join(3, "Nora")
 work(p, mechanic)
 work(q, driver)
 f:advance(60)
-assert(owed(f, p) - sum % Money.interval == 60 * 2500 and owed(f, q) == 60 * 4000)
+assert(owed(f, p) == 60 * 2500 and owed(f, q) == 60 * 4000)
 work(p)
 work(q)
 
@@ -110,7 +110,7 @@ assert(p.economy.bank == before and p.economy.online == Money.interval + 2 and o
 assert(not f.sim.service.accounts:flush())
 profiles.write, profiles.writePair = write, pair
 f:advance(1)
-assert(p.economy.bank == before + Money.salary + math.floor(sum / Money.interval) and owed(f, p) == sum % Money.interval)
+assert(p.economy.bank == before + Money.salary + math.floor(sum / Money.interval) and owed(f, p) == 0)
 
 -- A full bank account also defers the wage, at least the part that does not fit.
 work(p, mechanic)

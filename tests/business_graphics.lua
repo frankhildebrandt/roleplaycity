@@ -118,7 +118,7 @@ me.admin = nil
 jobs:update()
 settle()
 -- A sale has the share of the city right below it.
-assert(not companies:sell(cafe, {cents = 640, by = by, purpose = "Verkauf: 2 × Cappuccino"}, function() end))
+assert(not companies:sell(cafe, {cents = 640, by = companies.person(me.phone), purpose = "Verkauf: 2 × Cappuccino"}, function() end))
 press("@go book ledger", "betrieb-kassenbuch")
 press("back")
 

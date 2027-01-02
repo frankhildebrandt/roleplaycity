@@ -281,7 +281,7 @@ do
     end
     assert(not pcall(City.change, g.sim.service, a, 500) and not Flows.current)
     replace(g.store, nil)
-    assert(image(folder) == old)
+    assert(image(folder) == old and not select(2, books:circulation()) and audit(books) == 0)
     check(books, expected, "a Lua error")
     g:action(a, "buy crowbar cash", "bought")
     expected.shops[2] = 5 * tool
@@ -296,8 +296,8 @@ do
     assert(not pcall(Flows.during, {clothes = -300}, function() return books:write("Ria", poorer) end))
     replace(g.store, nil)
     expected.clothes = {0, 300}
-    check(books, expected, "a late Lua error")
     assert(audit(books) == 0)
+    check(books, expected, "a late Lua error")
 end
 
 -- Books that cannot be read are put aside, and the count opens new ones.
@@ -603,12 +603,34 @@ do
     forge(folder, "Nora", 777)
     _, books = deaf(folder, "Nora")
     assert(not books.counted and told(books:books().all) == told(want))
-    assert(audit(books) == 0 and books.counted)
+    assert(audit(books) == 0)
+    books:audit()
+    assert(books.counted)
     expected = {unknown = {777, 0}}
     for source, flow in pairs(want) do expected[source] = flow end
     check(books, expected, "a figure that did not answer")
     _, books = start(folder)
     check(books, expected, "the start after that")
+
+    -- Later each step of the audit reads at most one record, and the overview none at all.
+    folder = directory(main)
+    local store = Profiles.new(folder)
+    store.read = function() return nil, "broken" end
+    g = Fixture.new(store)
+    local reads = 0
+    store.read = function(self, key)
+        if key ~= Ledger.key then reads = reads + 1 end
+        return Profiles.read(self, key)
+    end
+    books = g.sim.profiles.store
+    assert(not select(2, books:circulation()) and reads == 0)
+    for i = 1, #books.names do
+        books:audit()
+        assert(not books.counted and reads == i, "The audit read " .. reads .. " records in " .. i .. " steps")
+    end
+    books:audit()
+    assert(books.counted and select(2, books:circulation()) and reads == #books.names + 1)
+    check(books, want, "a start without any record")
 end
 
 -- If the first count does not get to the disk, the next start opens the books.

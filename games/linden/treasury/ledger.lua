@@ -125,19 +125,20 @@ function Ledger:writeAll(records) return put(self, {unpack(records)}) end
 function Ledger:read(name) return self.store:read(name) end
 
 -- Count all records, also of those who are away, and compare the sum with the books. The first count opens them. It waits
--- until the disk answers for every record, or the money of somebody would seem to be gone.
-local function census(self)
+-- until every record was read, or the money of somebody would seem to be gone. Only the start reads them here, later the
+-- audit brings one at a time.
+local function census(self, starting)
     if not self.listed then
         local names = self.store.names and self.store:names()
         if not names then return end
         for _, name in ipairs(names) do if counts(name) then enter(self, name) end end
         self.listed = true
     end
+    if starting then for _, name in ipairs(self.names) do known(self, name) end end
     local sum = 0
     for _, name in ipairs(self.names) do
-        local worth = known(self, name)
-        if worth == nil then return end
-        sum = sum + Worth.total(worth)
+        if self.worth[name] == nil then return end
+        sum = sum + Worth.total(self.worth[name])
     end
     local book = opened(self)
     if not book then return end
@@ -154,18 +155,18 @@ function Ledger.new(store)
     for _, method in ipairs({"archive", "keep", "recover", "path"}) do
         if store[method] then self[method] = function(_, ...) return store[method](store, ...) end end
     end
-    census(self)
+    census(self, true)
     return self
 end
 
--- Compare the next record with what the ledger knows of it. Returns the difference if somebody else changed it. A count
--- that could not finish comes first.
+-- Compare the next record with what the ledger knows of it. Returns the difference if somebody else changed it. This reads
+-- one record. If the ledger does not know it yet, that is all, and a count that could not finish goes on with it.
 function Ledger:audit()
     if not self.counted then census(self) end
     if #self.names == 0 then return end
     self.cursor = self.cursor % #self.names + 1
     local name = self.names[self.cursor]
-    if self.worth[name] == nil then return end
+    if self.worth[name] == nil then known(self, name) return end
     local data, err = self.store:read(name)
     if err then return end
     local found = data and Worth.read(name, data) or false
@@ -176,17 +177,18 @@ function Ledger:audit()
     return change
 end
 
--- The money in circulation by where it is.
+-- The money in circulation by where it is, as far as the ledger knows, and whether that is everything.
 function Ledger:circulation()
-    local sum = {cash = 0, bank = 0, till = 0}
+    local sum, complete = {cash = 0, bank = 0, till = 0}, self.counted == true
     for _, name in ipairs(self.names) do
-        local worth = known(self, name)
+        local worth = self.worth[name]
+        if worth == nil then complete = false end
         if worth then for place in pairs(sum) do sum[place] = sum[place] + worth[place] end end
     end
-    return sum
+    return sum, complete
 end
 
--- Nothing while the disk does not answer. `counted` tells whether they include everybody.
+-- Nothing while the disk does not answer.
 function Ledger:books()
     return opened(self)
 end

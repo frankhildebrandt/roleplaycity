@@ -1,4 +1,5 @@
 -- The catalogue of the police: name, fine in cents and custody in minutes. Tickets store the id, so ids stay as they are.
+local Money = require("games.linden.economy.money")
 local groups = {
     {"Verkehr", {
         {"parken", "Falschparken", 3500, 0}, {"tempo", "Zu schnell gefahren", 9000, 0},
@@ -57,13 +58,14 @@ function Offences.write(counts)
     return table.concat(parts, ",")
 end
 
--- The sum in cents and minutes. A discount in percent only lowers the fine.
+-- The sum in cents and minutes. A discount in percent only lowers the fine. It is never more than an account can hold, or
+-- nobody could pay it.
 function Offences.total(counts, discount)
     local cents, minutes = 0, 0
     each(counts, function(offence, count)
         cents, minutes = cents + offence.cents * count, minutes + offence.minutes * count
     end)
-    return math.floor(cents * (100 - (discount or 0)) / 100), math.min(Offences.custody, minutes)
+    return math.min(Money.limit, math.floor(cents * (100 - (discount or 0)) / 100)), math.min(Offences.custody, minutes)
 end
 
 function Offences.describe(text)

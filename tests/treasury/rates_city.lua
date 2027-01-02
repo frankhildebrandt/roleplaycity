@@ -139,6 +139,9 @@ do -- What deserves a look
     days[1].parcels[1] = 9000000
     expect(days, 0, "came parcels 70000 20000")
     expect({{shops = {0, 1}}, {shops = {0, 1}}, {parcels = {60000}}, {parcels = {70000}}}, 0, "came parcels 70000 20000")
+    -- So does a day on which nothing moved at all, but not one before the books began.
+    expect({{parcels = {30000}}, {}, {}, {}, {}, {}, {parcels = {60000}}}, 0, "came parcels 60000 5000")
+    expect({{}, {}, {}, {parcels = {30000}}, {}, {parcels = {900000}}}, 0, "")
     -- A day on which nothing moved yet has no jumps, and yesterday does not count for today.
     days = past(3, 20000, {parcels = {900000}})
     days[5] = {}
@@ -218,6 +221,43 @@ do -- The fine is paid, but the server ends before the database hears of it
     assert(cem.economy.bank == bank - 3500 and s:city().balance == 12500)
     s:balanced()
 
+    -- Nor has one with another sum, even within the same second.
+    local sum = tickets.byID[paid.id].cents
+    database.tables.tickets[paid.id][4], database.tables.tickets[paid.id][9] = tostring(sum), "f"
+    database.tables.tickets[open.id] = {tostring(open.id), cem.number, "parken:1", "3500", "0", "Mira", "1", tostring(Scene.now), "f", "t"}
+    local entry = s:city().entries[1]
+    assert(entry.cents == 9000 and entry.purpose == "Bußgeld " .. paid.id)
+    database.tables.tickets[paid.id][4], database.tables.tickets[paid.id][8] = "9100", tostring(entry.time)
+    assert(s.sim:flush())
+    s = Scene.new(s.f.store, database)
+    assert(not s.service.records.tickets.byID[paid.id].paid, "A payment of 90 euros settled 91")
+
     -- Nothing is left to do after the next start.
     assert(s.sim:flush() and Scene.new(s.f.store, database):city().balance == 12500)
+end
+
+do -- The cash book cannot be read at the start, and only it knows that the fine is paid
+    local database = Scene.database()
+    local s = Scene.new(nil, database)
+    local cem = s:join(2, "Cem")
+    local paid = s.service.records.tickets:issue(cem.number, {tempo = 1}, 0, "Mira", "1")
+    database.lost = "UPDATE tickets"
+    s.f:action(cem, "fine " .. paid.id, "paid")
+    local bank, store, read, now = cem.economy.bank, s.f.store, s.f.store.read, clock.now
+    assert(s.sim:flush())
+    database.lost = nil
+    function store:read(name)
+        if name == City.key then return nil, "broken" end
+        return read(self, name)
+    end
+    s = Scene.new(store, database)
+    cem = s:join(2, "Cem")
+    s.f:action(cem, "fine " .. paid.id, "error")
+    store.read = read
+    s.f:action(cem, "fine " .. paid.id, "error")
+    local later = now() + 61
+    clock.now = function() return later end
+    s.f:action(cem, "fine " .. paid.id, "settled")
+    clock.now = now
+    assert(cem.economy.bank == bank and s:city().balance == 9000 and database.tables.tickets[paid.id][9] == "t")
 end

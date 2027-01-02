@@ -64,7 +64,7 @@ Jeder Job mit einem passenden Rang steht mit seinem Namen in der App [Notruf](ge
 
 Jeder Rang hat einen Lohn für eine halbe Stunde im Dienst, bis zu 10.000 €. Gezählt wird jede Sekunde in dem Job, in dem du gerade im Dienst bist. Der Lohn kommt [alle 30 Onlineminuten](wirtschaft.md#geld-und-zahlungen) zusammen mit dem Grundgehalt aufs Konto. Zehn Minuten im Dienst bringen also ein Drittel. Was du schon verdient hast, bleibt beim Abmelden, beim Wechsel in einen anderen Job und nach einer Entlassung erhalten. Nur mit dem [Tod der Figur](charaktertod.md#was-bleibt-und-wie-es-weitergeht) verfällt er. Ohne Dienst gibt es nur das Grundgehalt. Polizei, Klinik und Werkstatt beginnen auf einem neuen Server mit 150 € je halbe Stunde.
 
-Die Löhne kommen aus der [Stadtkasse](geldkreislauf.md#stadtkasse). Ist sie leer, zahlt der Zahltag höchstens den Mindestlohn, und der Rest bleibt offen, bis wieder Geld da ist. In einem [Betrieb](betriebe.md#löhne) kommt der Lohn stattdessen aus dem Firmenkonto, ohne Mindestlohn. Ohne Anstellung bringen [Auslieferungen](auslieferung.md) bis zu 108 € je halbe Stunde. Der Lohn sollte darüber liegen, sonst lohnt sich der Job weniger.
+Die Löhne kommen aus der [Stadtkasse](geldkreislauf.md#stadtkasse). Ist sie leer, zahlt der Zahltag höchstens den Mindestlohn. Der Rest bleibt offen und kommt an den nächsten Zahltagen in Höhe des Mindestlohns oder, wenn wieder Geld da ist, auf einmal. In einem [Betrieb](betriebe.md#löhne) kommt der Lohn stattdessen aus dem Firmenkonto, ohne Mindestlohn. Ohne Anstellung bringen [Auslieferungen](auslieferung.md) bis zu 108 € je halbe Stunde. Der Lohn sollte darüber liegen, sonst lohnt sich der Job weniger.
 
 ## Protokoll
 

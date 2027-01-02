@@ -5,6 +5,7 @@ local Garages = require("games.linden.ownership.garages")
 local Impound = require("games.linden.ownership.impound")
 local Lots = require("games.linden.berth.lots")
 local Money = require("games.linden.economy.money")
+local Offences = require("games.linden.records.offences")
 local Order = require("games.linden.ownership.order")
 local Ownership = require("games.linden.ownership.service")
 local Rent = require("games.linden.tenancy.rent")
@@ -78,6 +79,7 @@ assert(order.done and cem.economy.bank == bank - 9500 and not deed.impound)
 
 -- Berth takes its new basic price for the same way.
 Road.store(world, deed, "osttor")
+Ownership.tell(s.service, cem)
 local before = Transfer.quote(Garages.osttor, Lots.civic)
 s:ask("set haul.base 1500 2500", "done")
 f:action(cem, ("haul civic %d %s"):format(before, deed.plate), "changed")
@@ -103,6 +105,27 @@ assert(old ~= new and old.cents == 9000 and new.cents == 12000)
 pays("fine " .. old.id, 9000)
 pays("fine " .. new.id, 12000)
 f:action(cem, "fine " .. new.id, "settled")
+
+-- However high the amounts are, an account can hold what a notice asks for.
+local counts = {}
+for id in pairs(Offences.byID) do counts[id] = 9 end
+local usual = Offences.total(counts)
+assert(usual < Money.limit)
+for id, offence in pairs(Offences.byID) do counts[id], offence.cents = 9, offence.cents * 20 end
+assert(Offences.total(counts) == Money.limit)
+for _, offence in pairs(Offences.byID) do offence.cents = offence.cents / 20 end
+assert(Offences.total(counts) == usual)
+
+-- Only a fee of the yard sends the list of the cars again.
+local function lists(request)
+    local count = 0
+    for _, text in ipairs(s:heard(cem, function() s:ask(request, "done") end)) do
+        if text:find("^cars list") then count = count + 1 end
+    end
+    return count
+end
+assert(lists("set tow.parken 9500 9600") == 1 and lists("undo " .. #s.service.treasury.settings.log.list) == 1)
+assert(lists("set parcel 5000 5100") == 0)
 
 -- The next month of a flat costs what the city asks for now.
 local flat
