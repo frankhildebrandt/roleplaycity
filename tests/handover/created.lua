@@ -25,8 +25,15 @@ local function ask(player, message)
     sim.service:receive(player, message)
 end
 
+-- The hands of both are back from whatever they did before.
+local function rest()
+    ida.state.emote, ida.state.wave = nil, 0
+    s:run(3)
+end
+
 -- Lay one thing on the table, let both confirm and return how it ended.
 local function trade(player, place, count)
+    rest()
     ben.nextTrade = nil
     ask(ben, "trade ask " .. ida.id)
     ask(ida, "trade accept")
@@ -41,9 +48,16 @@ local function trade(player, place, count)
 end
 
 local function slip(count)
+    rest()
     ben.nextSlip, ben.state.activity = nil, nil
     ask(ben, ("slip %d %s %d %s"):format(ida.id, Kit.at(ben.economy.pocket, id), count, id))
     return s:heard(ben, "done", "slip") or s:heard(ben, "refused", "slip")
+end
+
+local function search()
+    s:surrender(ida)
+    s:run(1)
+    assert(not s:step(ben, "search " .. ida.id, 5))
 end
 
 local function rob(what) return s:step(ben, "take " .. ida.id .. " " .. what, 3) end
@@ -80,9 +94,7 @@ has(3, 9)
 named("slip", 2)
 
 -- A robbery takes the loose pieces and the bag.
-s:surrender(ida)
-s:run(1)
-assert(not s:step(ben, "search " .. ida.id, 5))
+search()
 local pack = Kit.worn(ida.economy, "back")
 assert(not rob("pocket " .. id) and s:heard(ida, "lost") == "5 × Siegelring")
 has(8, 4)
@@ -117,7 +129,8 @@ s:change(ben, function(e)
     Kit.wear(e, "back", Bags.new("pack"))
 end)
 local count = #entries
-assert(not s:step(ben, "search " .. ida.id, 5) and rob(pack.key) == "full" and Scene.content(ida) == kept and #entries == count)
+search()
+assert(rob(pack.key) == "full" and Scene.content(ida) == kept and #entries == count)
 has(8, 4)
 
 -- Nobody knows the article any more. The pieces still move, under the name that is left.
@@ -133,7 +146,8 @@ assert(result == "done" and title == "2 × Unbekannter Gegenstand", title)
 has(10, 2)
 assert(slip(1) == "Unbekannter Gegenstand")
 has(9, 3)
-assert(not s:step(ben, "search " .. ida.id, 5) and not rob("pocket " .. id))
+search()
+assert(not rob("pocket " .. id))
 has(12, 0)
 
 -- Its size comes back, and the pieces lie in each other's way now. That stops nobody from giving or getting one.
@@ -157,7 +171,8 @@ has(6, 6)
 assert(trade(ben, "worn 1", 0) == "done")
 has(4, 8)
 pack = Kit.worn(ida.economy, "back")
-assert(not s:step(ben, "search " .. ida.id, 5) and not rob("pocket " .. id) and not rob(pack.key))
+search()
+assert(not rob("pocket " .. id) and not rob(pack.key))
 has(12, 0)
 assert(Carried.count(ben.economy, "apple") == 1 and Carried.count(ida.economy, "apple") == 5)
 
