@@ -11,6 +11,7 @@ local Seating = require("games.linden.vehicles.seating")
 local Route = require("games.linden.klint.expressway.route")
 local board = require("tests.klint_buses")
 local parked = require("games.linden.klint.parked")
+local tordalk = require("games.linden.klint.motors.tordalk")
 local stops = {"kai", "kai", "markt", "autohaus", "baudi", "baudi", "krankenhaus", "motel", "kneipe", "posten"}
 local klint = {"klintwalze", "klintschlacke", "klintband", "klint"}
 
@@ -77,7 +78,7 @@ local function depart(fleet, car, player, ramp)
     elseif car.id == 5 or car.id == 6 then
         baudi(car, drive)
     end
-    if car.display or car.base then
+    if car.display or car.base or car.id > #fleet.list - #tordalk then
         local x, z = car.x, car.z
         local length = car.spec.halfLength * 2
         while (car.x-x)^2 + (car.z-z)^2 < length^2 do drive(0, true) end
@@ -116,7 +117,7 @@ return function(world)
     local original = #stops + 14
     local fixed = original + #klint
     local buses = fixed + 15
-    assert(#replica.list == buses + 1 + #parked + 2)
+    assert(#replica.list == buses + 1 + #parked + 2 + #tordalk)
     for id = 1, #replica.list do
         local ramp = klint[id-original]
         local target = stops[id] or ramp or "autohaus"
