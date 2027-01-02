@@ -2,7 +2,8 @@ local Joint = require("games.linden.vehicles.coachwork.joint")
 local curve = require("games.linden.vehicles.coachwork.curve")
 -- Panels that meet without a joint share a line but not every corner on it. A narrow strip of the same paint just
 -- below the metal keeps daylight out of the hairlines between them. The lining of the cabin has strips of its own, and
--- a body with few corners needs wider ones beside the bonnet and the tailgate.
+-- a body with few corners needs wider ones beside the bonnet and the tailgate. A "sealed" bonnet has one below the edge
+-- of its wings, where the metal bends strongly, and another along the top of the tail.
 local depth, behind, lining = 0.002, 0.031, 0x3c4549
 
 return function(body)
@@ -19,8 +20,9 @@ return function(body)
         body:skin(surface, rows, color, back)
     end
     local top = hull.top(s.rear)
+    local foot = s.stern and s.stern.apron or s.low + 0.02
     strip("wall", body:steps(9, 3), function(t, side)
-        return hull:across(1, hull.reach) - (body.near and 0.014 or 0.04)*side, s.low + 0.02 + (top-s.low-0.02)*t
+        return hull:across(1, hull.reach) - (body.near and 0.014 or 0.04)*side, foot + (top-foot)*t
     end, body.paint, false, body.near and depth or 0.012)
     if s.stern then
         local joint = body:steps(Joint.edge, 0)
@@ -52,6 +54,16 @@ return function(body)
             end, body.paint, false, 0.012)
         end
         return
+    end
+    if s.bonnet.sealed then
+        local from = hull:across(-1, s.bonnet.front)
+        local _, first = hull:rim(from)
+        strip("deck", 12, function(t, side)
+            local _, rim = hull:rim(from + (s.bonnet.rear-from)*t)
+            local inner = first[1] + (s.bonnet.side-first[1]) * (rim[3]-first[3])/(s.bonnet.rear-first[3])
+            return math.min(rim[1], inner) - 0.012*side, rim[3]
+        end, body.paint, false, 0.004)
+        strip("wall", 10, function(t, side) return hull:across(1, hull.reach*t), top - 0.006 + 0.006*side end, body.paint, true)
     end
     strip("wall", 8, function(t, side)
         return hull:across(-1, s.bonnet.front - (s.bonnet.plain and 0 or Joint.edge)) - 0.006*side, s.low + (hull.top(s.front)-s.low)*t
