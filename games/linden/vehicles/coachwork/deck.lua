@@ -118,6 +118,20 @@ local function cowl(body, gap)
     body:grid(rows, body.shape.cowl or body.shape.canopy or body.paint)
 end
 
+-- A slim dark line along the edge of a "plain" bonnet. It begins at this share of the rounded edge, such as above a
+-- lamp, and runs to the cabin over the corners that the bonnet shares with the wing.
+local function line(body, columns, from)
+    local s, hull, half = body.shape.bonnet, body.hull, 0.0035
+    local u, path, over = hull:across(-1, s.front), {}, {}
+    local _, start = hull:rim(u)
+    for i = 0, 3 do over[i+1] = {u, from + (1-from)*i/3} end
+    for i, t in ipairs(shares(body, columns)) do
+        path[i] = {start[1] + (s.side-start[1])*t, start[3] + (s.rear-start[3])*t}
+    end
+    Joint.ribbon(body, "crown", over, {half, 0})
+    Joint.ribbon(body, "deck", path, {-half, 0})
+end
+
 function Deck.build(body, flank)
     local front = middle(body, -1, body.shape.bonnet.front, body.shape.bonnet.plain and body:steps(10, body.shape.bonnet.fold and 4 or 3) or body:steps(6, 2))
     edge(body, front, true, body.stencil and 2)
@@ -129,6 +143,7 @@ function Deck.build(body, flank)
     elseif body.shape.boot then boot(body, flank, rear) end
     wing(body, flank, s.plain and 0 or body:steps(Joint.edge, 0))
     cowl(body, body:steps(Joint.edge, 0))
+    if s.line and body.near then line(body, flank, s.line) end
 end
 
 return Deck

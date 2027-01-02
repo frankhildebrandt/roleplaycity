@@ -7,15 +7,23 @@ local dark, rubber, rib = 0x0d1215, 0x171d20, 0x3d2c373d
 -- given by its four corners. Lamps on the wing leave the field above the mouth plain. All fields and the edge of the
 -- bonnet share ten steps across the nose, so no daylight shows between them where it bends.
 
-local function intake(body, s, side)
-    local m = s.mouth
-    local at = Ends.opening(body, -1, Ends.box(0, body.shape.low, side, s.cut),
-        {corners = m.corners, radius = m.round, pieces = {10,2,10,2}, far = {2,1,2,1}}, true)
+-- One opening of the apron between "from" and "to", whose field takes this many of the ten steps.
+local function intake(body, s, m, from, to, steps)
+    local at = Ends.opening(body, -1, Ends.box(from, body.shape.low, to, s.cut),
+        {corners = m.corners, radius = m.round, pieces = {steps,2,steps,2}, far = {math.ceil(steps/5),1,math.ceil(steps/5),1}}, from == 0)
     Ends.ring(body, -1, {at(0, 0), at(0.006, 0.006), at(0.012, m.depth)}, rubber)
     Ends.patch(body, -1, m.corners, m.depth, dark)
-    for _, corners in ipairs(s.strakes) do Ends.lens(body, -1, corners, -0.006, body.paint, m.depth) end
     if not body.near then return end
-    for _, y in ipairs(m.ribs) do Ends.rib(body, -1, m.reach, y, 0.004, m.depth, rib) end
+    for _, y in ipairs(m.ribs or {}) do Ends.rib(body, -1, m.reach, y, 0.004, m.depth, rib) end
+end
+
+-- The wide mouth, and a second opening on each side where the model names an "aside" one.
+local function apron(body, s, side)
+    if s.aside then
+        intake(body, s, s.mouth, 0, 0.6*side, 6)
+        intake(body, s, s.aside, 0.6*side, side, 4)
+    else intake(body, s, s.mouth, 0, side, 10) end
+    for _, corners in ipairs(s.strakes or {}) do Ends.lens(body, -1, corners, -0.006, body.paint, s.mouth.depth) end
 end
 
 -- The metal above the mouth follows the edge of the wall, which already rises towards the wings. It shares its columns
@@ -38,7 +46,7 @@ end
 return function(body, flank)
     local s, hull = body.shape.snout, body.hull
     local side, top = body.shape.bonnet.front, hull.top(body.shape.front)
-    intake(body, s, side)
+    apron(body, s, side)
     if body.shape.headlamp.wing then
         brow(body, s, side, flank)
         return Lamps.head(body)

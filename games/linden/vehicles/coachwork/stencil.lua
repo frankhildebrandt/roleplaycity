@@ -52,14 +52,15 @@ function Stencil:takes(surface, a, b, c, d)
     return true
 end
 
--- The places along the edge, counterclockwise as seen from outside.
+-- The places along the edge, counterclockwise as seen from outside. The walk uses up the edges behind it, because it
+-- passes a place twice where two fields only touch with a corner.
 function Stencil:walk()
-    local first = next(self.edges)
-    local loop, at = {}, first
+    local loop, at = {}, next(self.edges)
     repeat
         local after, edge = next(self.edges[at])
+        self.edges[at][after] = nil
         loop[#loop+1], at = edge[1], after
-    until at == first
+    until not next(self.edges[at])
     return loop
 end
 

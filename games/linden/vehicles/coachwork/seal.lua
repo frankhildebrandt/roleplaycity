@@ -17,7 +17,7 @@ return function(body)
         body:skin(surface, rows, body.paint)
     end
     local foot, corner = s.boot.window, {s.boot.side, s.boot.front}
-    strip("wing", 16, function(t, side) return hull:across(1, hull.reach*(1-t)), side end)
+    strip("wing", 16, function(t, side) return hull:across(1, (hull.reach + 0.04)*(1-t)), side end)
     strip("deck", 8, function(t, side) return foot[1]*(1-t), foot[2] + side end)
     strip("deck", 2, function(t, side)
         return foot[1] + (corner[1]-foot[1])*t - side, foot[2] + (corner[2]-foot[2])*t

@@ -59,9 +59,9 @@ local function single(body, field, s, depth, color)
 end
 
 -- A bowl of its own in a dark housing, with a chrome rim.
-local function bowl(body, unit, floor, surface)
+local function bowl(body, unit, floor, surface, pieces)
     local x, y, r = unpack(unit)
-    local function at(margin, depth) return body.sink(Outline.circle(x, y, r-margin, 16), depth) end
+    local function at(margin, depth) return body.sink(Outline.circle(x, y, r-margin, pieces or 16), depth) end
     rings(body, at, unit, {{0,floor}, {0.02,floor-0.03}, {0.12,floor-0.03}}, chrome, surface)
     rings(body, at, unit, {{0.12,floor-0.03}, {0.3,floor-0.008}, {0.62,floor-0.002}, {0.999,floor-0.001}}, mirror, surface)
 end
@@ -101,7 +101,7 @@ local function band(body, field, ground)
     ring({at(0,0), at(0.002,-0.003), at(0.006,-0.003), at(0.008,0.003)}, rim)
     ring({at(0.008,0.003), at(0.012,floor)}, black)
     fill(inset(s.corners, 0.008), floor, black)
-    for _, unit in ipairs(s.units) do bowl(body, unit, floor, surface) end
+    for _, unit in ipairs(s.units) do bowl(body, unit, floor, surface, s.facets) end
     if s.line then fill(s.line, 0.008, 0x3df4f6f8) end
     fill(s.amber, 0.011, tints.clear)
     Ends.patch(body, -1, inset(s.corners, 0.006), 0.001, Glass.clear, surface, surface and 3)

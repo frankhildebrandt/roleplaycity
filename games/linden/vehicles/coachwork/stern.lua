@@ -73,7 +73,11 @@ end
 
 function Stern.build(body)
     local s, hull = body.shape.stern, body.hull
-    recess(body, s.recess, s.bar, hull.top(body.shape.rear), hull.reach, 10)
+    local top = hull.top(body.shape.rear)
+    recess(body, s.recess, s.bar, top, s.recess.side or hull.reach, 10)
+    if s.recess.side then
+        Ends.plate(body, 1, Ends.spread(s.recess.side, hull.reach, body:steps(3, 1)), Ends.spread(s.bar, top, body:steps(2, 1)))
+    end
     recess(body, s.panel, s.low, s.bar, s.diffuser.half, 8)
     local corner, low = Ends.spread(s.diffuser.half, hull.reach, body:steps(2, 1)), body.shape.low
     if s.apron then

@@ -119,37 +119,41 @@ function Flank.columns(body)
 end
 
 -- The rows of all columns follow both edges of the channel, so those stay sharp. From afar its upper edge stands for
--- the crease as well. Where the nose is lower than the channel, one that "yields" moves its rows below the crease.
-local function banks(body, z, fold, add, from)
+-- the crease as well. Where the nose is lower than the channel, one that "yields" moves its rows below the crease. A
+-- "sparse" column lays some of its rows on others.
+local function banks(body, z, fold, add, from, sparse)
     local hull, s = body.hull, body.shape
     local low, high = hull:banks(z)
     low, high = (low-s.low) / (fold-s.low), (high-s.low) / (fold-s.low)
     local squeeze = s.scoop.yields and math.min(1, 0.92/high) or 1
     low, high = low*squeeze, high*squeeze
-    if body.near then add((from+low)/2) end
-    for _, v in ipairs(body.near and {0, 0.3*s.scoop.bed, 0.6*s.scoop.bed, s.scoop.bed, 1-s.scoop.lip, 1-0.5*s.scoop.lip, 1}
-        or {0, s.scoop.bed, 1}) do add(low + (high-low)*v, nil, v < 1) end
+    if body.near then add(sparse and low or (from+low)/2) end
+    local bed, lip = s.scoop.bed, s.scoop.lip
+    for _, v in ipairs(not body.near and {0, bed, 1} or sparse and {0, 0, bed, bed, 1-lip, 1-lip, 1}
+        or {0, 0.3*bed, 0.6*bed, bed, 1-lip, 1-0.5*lip, 1}) do add(low + (high-low)*v, nil, v < 1) end
 end
 
 -- The heights at which a column crosses the joint below the doors, the crease and the top. Neighbours keep the same
 -- heights as long as they can, those above a wheel move closer together. The last value marks the field above a height
--- as part of a channel.
+-- as part of a channel. With "sparse" arches the rows of the joint end at the rim of a wheel, so the arch gets more pieces
+-- for the same number of triangles. More rows end there where no mouth of a channel lies in front of the wheel.
 function Flank.heights(body, column)
     local hull, s, near = body.hull, body.shape, body.near
     local z = select(2, hull:plan(column.high))
     local low, high, fold = column.low[2], hull.top(z), hull.crease(z)
-    local rows = {{low}}
+    local rows, sparse = {{low}}, near and s.arch.sparse and column.wheel and low > s.sill
+    local calm = sparse and (column.wheel < 0 or column.low[1] > column.wheel)
     local function add(share, sink, channel)
         rows[#rows+1] = {math.max(s.low + share*(fold-s.low), low + 0.5*share*(fold-low)), sink, channel}
     end
     local from = (s.sill-s.low) / (fold-s.low)
     if near then
         for _, step in ipairs(Joint.full) do
-            add(from + step[1]/(fold-s.low), column.door and step[2] or 0)
+            if sparse then rows[#rows+1] = {low} else add(from + step[1]/(fold-s.low), column.door and step[2] or 0) end
         end
     end
     local last = 1 - 0.006/(fold-s.low)
-    if s.scoop then banks(body, z, fold, add, from)
+    if s.scoop then banks(body, z, fold, add, from, calm)
     elseif s.waist then
         for _, below in ipairs(Waist.rows(s.waist, near, fold - s.sill - 0.03)) do add(1 - below/(fold-s.low)) end
     else
@@ -160,7 +164,7 @@ function Flank.heights(body, column)
     if near then rows[#rows+1] = {fold + 0.006} end
     local count = body:fine(2, 1)
     from = rows[#rows][1]
-    for i = 1, count do rows[#rows+1] = {from + (high-from)*i/count} end
+    for i = 1, count do rows[#rows+1] = {from + (high-from)*(calm and i == 1 and 0 or i/count)} end
     return rows, high
 end
 
@@ -224,7 +228,7 @@ function Flank.build(body, columns)
     body:skin("wall", rows, function(i, k)
         if columns[i].cliff then return Joint.color end
         if rows[i][k].channel then return rows[i][k].channel end
-        return k < fold and liner or k < foot and body.plastic or body.paint
+        return k < fold and liner or k < foot and columns[i].low[1] > from and body.plastic or body.paint
     end)
 end
 
