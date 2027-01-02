@@ -22,6 +22,7 @@ local Stream = require("games.linden.ground.stream")
 local Police = require("games.linden.police.service")
 local Ownership = require("games.linden.ownership.service")
 local Road = require("games.linden.ownership.road")
+local Cast = require("games.linden.cast.service")
 local Gamemaster = require("games.linden.gamemaster.service")
 local Errands = require("games.linden.errands.service")
 local Parcels = require("games.linden.errands.parcels")
@@ -49,6 +50,7 @@ function Exchange.new(sim, send, database)
     }, Exchange)
     self.police = Police.new(self, database)
     self.records.police = self.police
+    self.cast = Cast.new(self, database)
     self.gamemaster = Gamemaster.new(self, database)
     if sim.game.id == "linden" then
         self.errands = Errands.new(self)
@@ -108,6 +110,7 @@ function Exchange:join(player)
     if not player.managed or player.created then connect(self, player) end
     Ink.join(self, player)
     if self.sim.game.id == "linden" then Economy.join(self, player) end
+    self.cast:join(player)
 end
 
 local function withdraw(self, sender, recipient, reason)
@@ -415,8 +418,15 @@ local function linden(self, player, data)
     return true
 end
 
+-- The profile an account starts with.
+function Exchange:lead(account)
+    return self.cast:lead(account)
+end
+
 function Exchange:receive(player, data)
     if data:sub(1, 7) == "direct " then return self.gamemaster:receive(player, data:sub(8)) end
+    if data:sub(1, 7) == "figure " then return self.cast:receive(player, data:sub(8)) end
+    if player.hidden then return end
     if #data > (data:sub(1, 5) == "file " and Records.limit or Exchange.short) then return end
     if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
     if player.economy and player.economy.rest > 0 and data ~= "aid rise" then return end
@@ -452,6 +462,7 @@ function Exchange:update()
         self.garage:update()
         self.hotline:update()
         self.jobs:update()
+        self.cast:update()
         self.gamemaster:update()
         if self.sim.world.deeds then Ownership.update(self) Sale.update(self) end
         if self.errands then self.errands:update() end

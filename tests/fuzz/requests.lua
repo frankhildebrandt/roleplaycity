@@ -40,7 +40,9 @@ local services = {
     [[direct view|direct run weather storm {small} {small}|direct run clock {small} {small} {small}|direct run notice near 50 {small} {word}	{word}
     direct run notice all 0 {small} {word}	{word}|direct run role 30 {look} {word}|direct stop role|direct stop weather|direct stop clock
     direct stop notice {small}|direct scene {word}|direct keep {small} clock {small} {small} {small}|direct cut {small} {small}
-    direct keep {small} role 30 {look} {word}|direct play {small} {small}|direct remove {small}]],
+    direct keep {small} role 30 {look} {word}|direct play {small} {small}|direct remove {small}|direct run hide
+    direct stop hide]],
+    [[figure new|figure back|figure play {small}|figure main {small}|figure play {word}|figure {word}]],
 }
 
 -- One list for each area, so that a long one does not crowd out the others.

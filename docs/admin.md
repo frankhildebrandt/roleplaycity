@@ -1,6 +1,6 @@
 # Adminmenü in Lindenholm
 
-Für Durchsagen, Wetter, Uhrzeit, Gastrollen und Szenen gibt es ein eigenes Menü, die [Werkzeuge für die Spielleitung](spielleitung.md).
+Für Durchsagen, Wetter, Uhrzeit, Gastrollen und Szenen gibt es ein eigenes Menü, die [Werkzeuge für die Spielleitung](spielleitung.md). Weitere Figuren desselben Kontos verwaltet das [Team](figuren.md).
 
 **F5** öffnet das Menü für die eigene angemeldete Figur. **F5**, **Esc** oder **Schließen** bringen dich ins Spiel zurück. Schließe vorher offene Geräte und Editoren. Die Sitzungsschalter bleiben beim Schließen des Menüs aktiv.
 

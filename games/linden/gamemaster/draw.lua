@@ -1,4 +1,3 @@
-local Pages = require("games.linden.gamemaster.pages")
 local Panel = require("games.linden.ui.panel")
 local Text = require("games.linden.social.text")
 local label = Panel.label
@@ -123,7 +122,7 @@ end
 
 return function(menu, l)
     local fonts, page = menu.hud.fonts, menu.page
-    Panel.draw(l, fonts, "Spielleitung", "Lindenholm", Pages.tabs, menu.tab)
+    Panel.draw(l, fonts, menu.title, "Lindenholm", menu.tabs, menu.tab)
     for _, cell in ipairs(l.cells) do part(fonts, page.rows[cell.at], cell, cell.at == menu.at, l.small) end
     if l.pager then
         local row = l.pager

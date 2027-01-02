@@ -50,7 +50,7 @@ local function note(self, player, car, action, before, after)
     if deeds and deeds.road[car] then deeds:note(deeds.road[car]) end
     local driver = car.driver and car.driver ~= player.id and self.sim.players[car.driver]
     self.logbook:add({
-        name = player.characterName or player.name, account = player.name, role = self:role(player), car = car.id,
+        name = player.characterName or player.name, account = player.account, role = self:role(player), car = car.id,
         kind = car.kind, driver = driver and (driver.characterName or driver.name) or "", action = action,
         before = tostring(before), after = tostring(after), plate = Registration.read(car),
     })

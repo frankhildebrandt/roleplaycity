@@ -48,7 +48,7 @@ function Server:character(id, data)
     local player = self.sim.players[id]
     if self.admissions then
         local name, reset, roles = self.admissions:name(self.host, id)
-        if name ~= (player.account or player.name) then return end
+        if name ~= player.account then return end
         player.resetGranted, player.teamRoles = reset, roles
     end
     self:profile(id, self.characters.request(self.sim, player, data))
@@ -103,7 +103,7 @@ function Server:receive(id, channel, data)
                 or data:sub(1, 6) == "reset " or data:sub(1, 6) == "agree ") then
             return self:character(id, data)
         end
-        if not self:ready(player) then return end
+        if not self:ready(player) and data:sub(1, 11) ~= "app figure " then return end
         if self.photos and data:sub(1, 6) == "photo " then
             self.photos:receive(self, player, data:sub(7), clock.now())
         elseif self.packages and data:sub(1, 7) == "deploy " then
@@ -147,7 +147,7 @@ end
 -- A Lua error while handling a message only ends the connection it came from.
 function Server:expel(id, trace, data)
     local now, player = clock.now(), self.sim.players[id]
-    local name = player and (player.account or player.name) or self.pending[id] and data and Protocol.readJoin(self.sim.game, data)
+    local name = player and player.account or self.pending[id] and data and Protocol.readJoin(self.sim.game, data)
     self.faults:report(trace, now)
     if name then self.faults:blame(name, now) end
     self.pending[id] = nil

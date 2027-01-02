@@ -62,7 +62,8 @@ line("field","hook","central","park","gilt","east","ash")
 function Routes.near(player)
     local s = player and player.state
     if not s or player.z < 11540 or player.z > 13051 or s.car or s.bed or s.sitting or s.depth
-        or s.carry or s.lift or s.ragdoll or s.climb or s.activity == 4 or (s.floor or 0) ~= 0 or player.flight then return end
+        or s.carry or s.lift or s.ragdoll or s.climb or s.activity == 4 or (s.floor or 0) ~= 0
+        or player.flight and not player.hidden then return end
     for _,p in ipairs(Routes.points) do
         local x,z = player.x-p.arrival.x,player.z-p.arrival.z
         if p==Routes.shelter and math.abs(x)<4.48 and math.abs(z)<=2.45 then return p end

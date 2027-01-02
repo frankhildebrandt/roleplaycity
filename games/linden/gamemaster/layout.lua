@@ -1,5 +1,4 @@
 -- Where the rows and buttons of a page are. A form shows all its rows, a list turns pages below its pinned rows.
-local Pages = require("games.linden.gamemaster.pages")
 local Panel = require("games.linden.ui.panel")
 local rect = Panel.rect
 local Layout = {}
@@ -56,11 +55,11 @@ local function buttons(l, page)
     l.main = page.main and areas[#areas]
 end
 
-function Layout.of(page, at)
-    local l = Panel.layout(#Pages.tabs, 6)
+function Layout.of(page, at, tabs)
+    local l = Panel.layout(tabs, 6)
     if not page.form then
         local space = l.note - (l.small and 15 or 22) - l.rows[1].y
-        l = Panel.layout(#Pages.tabs, math.max(4, math.floor(space / (l.small and 42 or 62))))
+        l = Panel.layout(tabs, math.max(4, math.floor(space / (l.small and 42 or 62))))
     end
     l.cells = {}
     if page.form then form(l, page) else list(l, page, at) end

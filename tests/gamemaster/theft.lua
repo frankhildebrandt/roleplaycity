@@ -1,4 +1,4 @@
-local Alias = require("games.linden.gamemaster.alias")
+local Alias = require("games.linden.cast.alias")
 local Bags = require("games.linden.economy.bags")
 local Condition = require("games.linden.replication.condition")
 local Game = require("games.linden")

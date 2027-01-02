@@ -6,10 +6,10 @@ function Grants.new(pipe)
     return setmetatable({pipe = pipe}, Grants)
 end
 
--- Name both players to the gateway. Only one request is open at a time, and nothing waits for the answer.
+-- Name the accounts of both players to the gateway. Only one request is open at a time, and nothing waits for the answer.
 function Grants:request(officer, guest, done)
     if self.job then return false, "busy" end
-    if not self.pipe or not self.pipe:begin(officer.name .. " " .. guest.name) then return false, "offline" end
+    if not self.pipe or not self.pipe:begin(officer.account .. " " .. guest.account) then return false, "offline" end
     self.job = {done = done, expires = clock.now() + 14}
     return true
 end

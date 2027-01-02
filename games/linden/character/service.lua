@@ -33,7 +33,7 @@ end
 -- Only the public server passes its service and asks for consent. A round among friends has no strangers' streams.
 function Characters.join(player, service)
     player.managed = true
-    player.consentDue = service and not service.consent:has(player.name) or nil
+    player.consentDue = service and not service.consent:has(player.account) or nil
     player.closet = player.closet or Closet.from(player.state.look)
 end
 
@@ -91,7 +91,7 @@ end
 function Characters.request(sim, player, data)
     if data:sub(1, 6) == "agree " then
         if data ~= "agree " .. Consent.version then return "denied" end
-        if player.consentDue then sim.service.consent:keep(player.name) end
+        if player.consentDue then sim.service.consent:keep(player.account) end
         player.consentDue = nil
         return "agreed"
     end

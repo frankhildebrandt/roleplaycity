@@ -8,7 +8,7 @@ local Admin = {}
 local function reply(server, player, status)
     local a, e = player.admin, player.economy
     server.sim.service.send(player.id, ("admin %s %d %s %d %d %d %s"):format(status,
-        a.immortal and 1 or 0, player.flight and player.flight.mode or "off", a.debug and 1 or 0,
+        a.immortal and 1 or 0, not player.hidden and player.flight and player.flight.mode or "off", a.debug and 1 or 0,
         e.revision, e.cash, server.version))
 end
 
@@ -57,7 +57,7 @@ function Admin.authorize(server, player)
     local credits = math.min(5, (a.credits or 5) + (sim.tick - (a.tick or sim.tick)) / 12)
     if credits < 1 and sim.tick < (a.notice or 0) then return end
     local name, _, roles = server.admissions:name(server.host, player.id)
-    player.teamRoles = name == player.name and roles or nil
+    player.teamRoles = name == player.account and roles or nil
     Admin.sync(server, player)
     if not player.admin then return end
     if credits < 1 then

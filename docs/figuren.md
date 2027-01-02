@@ -1,0 +1,39 @@
+# Weitere Figuren für das Team
+
+Wer die bestätigte Discord-Rolle [Team](teamrechte.md#zuordnung-im-gateway) hat, kann neben dem Hauptcharakter beliebig viele weitere Figuren anlegen und zwischen ihnen wechseln. Das Menü **Team** öffnet sich mit **F5**. Wer auch das [Adminmenü](admin.md) hat, nimmt **Umschalt + F5**. Mit der Rolle Spielleitung steht der Reiter **Figuren** im Menü [Spielleitung](spielleitung.md).
+
+Jede Figur hat ein eigenes Leben: Name, Alter, Aussehen, Kleidung, Geld, Inventar, Papiere, Autos, Job, Telefonnummer, Kontakte, Akten und Position in der Welt. Nichts davon gilt für eine andere Figur desselben Kontos. Andere Spieler sehen nicht, dass zwei Figuren zum selben Konto gehören.
+
+| Knopf | Wirkung |
+| --- | --- |
+| Anlegen | Beginnt eine neue Figur mit Name, Alter und Aussehen wie bei der ersten Anmeldung. Sie kommt am Flughafen an und hat **kein Startgeld** |
+| Wechseln | Meldet die jetzige Figur ab und die gewählte an ihrem letzten Ort an |
+| Als Hauptcharakter | Mit dieser Figur beginnt ab jetzt jede Anmeldung. Die bisherige wird zur Nebenrolle |
+
+Ein Wechsel ist wie eine Ab- und Anmeldung. Kurznachrichten der Sitzung sind danach weg, Kontakte und Anrufliste bleiben. Der Server lehnt ab, wenn die jetzige Figur verletzt ist, sitzt, fährt, etwas trägt, Handschellen hat oder noch einen Miet-, Dienst- oder Adminwagen nutzt. Während einer [Gastrolle](spielleitung.md#gastrolle) oder [unsichtbar](spielleitung.md#unsichtbar) geht es ebenfalls nicht.
+
+Keine Figur braucht eine andere. Verliert der Hauptcharakter sein Leben oder beginnt er neu, bleiben alle anderen bestehen. Solange er noch keinen neuen Namen hat, führt **Andere Figur** in der Registrierung zu einer der übrigen. Ebenso verlässt man eine angefangene neue Figur.
+
+Wer die Rolle Team verliert, spielt bis zur Abmeldung mit der jetzigen Figur weiter. Danach ist nur noch der Hauptcharakter erreichbar. Die anderen Figuren bleiben gespeichert und sind mit der Rolle wieder da.
+
+## Aufbau
+
+Der Server entscheidet mit dem Recht [`playCast`](../engine/permissions.lua). Ohne dieses Recht kommt keine Antwort.
+
+| Datei | Aufgabe |
+| --- | --- |
+| [`service.lua`](../games/linden/cast/service.lua) | Liste der Figuren je Konto, Anlegen, Wechseln und Hauptcharakter |
+| [`swap.lua`](../games/linden/cast/swap.lua) | Wechsel der Figur auf derselben Verbindung, auch für Gastrollen |
+| [`alias.lua`](../games/linden/cast/alias.lua) | Kennungen für Gäste und weitere Figuren |
+| [`schema.lua`](../games/linden/cast/schema.lua) | Tabelle `characters` |
+| [`page.lua`](../games/linden/cast/page.lua), [`inbox.lua`](../games/linden/cast/inbox.lua) | Reiter und Zustand auf dem Client |
+
+`player.account` ist das Konto aus dem Gateway, `player.name` die Kennung der Figur. Die erste Figur heißt wie das Konto, jede weitere `neben-` und zehn Zeichen. Alles, was einer Figur gehört, hängt an `player.name`, also Profil, Nummer, Job und Autos. Was für die Person gilt, hängt an `player.account`: Rollen, Zustimmung zu den Regeln und die Protokolle der Jobs, der Werkstatt und der Spielleitung. Ein Tod darf deshalb nur das Profil und die Daten zu `player.name` betreffen.
+
+Die Tabelle `characters` bekommt erst Zeilen, wenn ein Konto seine zweite Figur anlegt. Ohne [Datenbank](betrieb.md#datenbank) bleiben die Profile erhalten, aber der Server vergisst die Liste beim Neustart.
+
+## Lokal prüfen
+
+```sh
+ctest --test-dir build -R '^(server-cast|server-database|server-admissions|cast.ui)$' --output-on-failure
+```

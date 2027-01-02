@@ -19,6 +19,7 @@ local Cars = require("games.linden.ownership.inbox")
 local Stage = require("games.linden.dancing.stage")
 local Announcements = require("games.linden.social.announcements")
 local Direction = require("games.linden.gamemaster.inbox")
+local Cast = require("games.linden.cast.inbox")
 local Errands = require("games.linden.errands.inbox")
 local Inbox = {}
 Inbox.__index = Inbox
@@ -43,11 +44,12 @@ function Inbox:inherit(previous)
 end
 
 -- A guest role gets an empty phone of its own. The phone of the own figure waits behind it with its conversations and
--- events. Everything else comes anew from the server.
+-- events. Everything else comes anew from the server. Another figure of the account starts like after a login.
 function Inbox:follow(status)
-    if status ~= "guest" and not (status == "returned" and self.shelf) then return self end
+    if status ~= "guest" and status ~= "figure" and not (status == "returned" and self.shelf) then return self end
     local fresh, own = Inbox.new(), self.shelf
     fresh.world = self.world
+    if status == "figure" then return fresh end
     if status == "guest" then
         fresh.shelf = own or self
         return fresh
@@ -173,7 +175,7 @@ end
 actions.post = message
 actions.board = Feed.receive
 actions.case = Cases.receive
-for _, part in ipairs({Phonebook, Log, Files, Garage, Jobs, Nearby, Police, Cars, Stage, Errands, Announcements, Direction}) do
+for _, part in ipairs({Phonebook, Log, Files, Garage, Jobs, Nearby, Police, Cars, Stage, Errands, Announcements, Direction, Cast}) do
     for name, action in pairs(part.actions) do actions[name] = action end
 end
 

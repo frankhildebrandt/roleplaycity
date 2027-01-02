@@ -53,7 +53,7 @@ Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzei
 
 ### Datenbank
 
-Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat, und in den Tabellen mit `gamemaster` am Anfang die Szenen und das Protokoll der [Spielleitung](spielleitung.md). Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
+Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat, und in den Tabellen mit `gamemaster` am Anfang die Szenen und das Protokoll der [Spielleitung](spielleitung.md). Die Tabelle `characters` ordnet einem Konto seine [weiteren Figuren](figuren.md) zu. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
 
 ```sh
 sudo apt install postgresql
@@ -121,6 +121,13 @@ Auch das Protokoll der [Spielleitung](spielleitung.md#ende-und-protokoll) bleibt
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE gamemaster_log SET name = 'Gelöscht', account = 'Gelöscht' WHERE account = 'PSEUDONYM'"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT at, name, account, deed FROM gamemaster_log ORDER BY id DESC LIMIT 50"
+```
+
+Konten aus dem Team können [weitere Figuren](figuren.md) haben. Jede hat eine eigene Kennung und ein eigenes Profil. Der erste Befehl zeigt sie. Für jede Kennung die Schritte oben mit `KENNUNG` statt `PSEUDONYM` wiederholen, soweit sie Figuren betreffen, danach die Zuordnung löschen:
+
+```sh
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT number, key, name, main FROM characters WHERE account = 'PSEUDONYM' ORDER BY number"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM characters WHERE account = 'PSEUDONYM'"
 ```
 
 Im Protokoll, als Verfasser und in freien Texten kann der Rollenspielname weiter vorkommen. Verlangt jemand die vollständige Löschung, auch danach suchen:

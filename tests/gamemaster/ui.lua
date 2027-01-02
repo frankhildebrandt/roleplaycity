@@ -273,7 +273,7 @@ open()
 for i, row in ipairs(ui.menu.page.rows) do if row.title:find("Hinnerk") then ui:row(i) end end
 before = #ui.sent
 ui:key(key.enter)
-assert(#ui.sent == before and ui:shows("Nur wer die Rolle spielt"))
+assert(#ui.sent == before and ui:shows("Nur wer sie spielt"))
 
 -- The pad turns the tabs even on a row with a field.
 ui:tab(notice)
@@ -285,6 +285,20 @@ ui:letter("Q")
 ui:letter("Q")
 assert(ui.menu.tab == running)
 Gamepad.used = used
+
+-- Hiding starts and ends in the first tab. A hint without the menu reminds of it.
+ui:key(key.space)
+assert(f.sim.players[1].hidden and ui:shows("Ausgelöst.") and ui:shows("Unsichtbar"))
+ui:key(key.f5)
+ui:step()
+assert(ui:shows("Niemand sieht oder hört dich"))
+open()
+for i, row in ipairs(ui.menu.page.rows) do if row.id == "hide" then ui:row(i) end end
+ui:key(key.enter)
+f.sim.tick = f.sim.tick + 30
+master:update()
+ui:step()
+assert(not f.sim.players[1].hidden and not ui:shows("Niemand sieht") and ui:shows("Unsichtbar werden"))
 
 -- The menu closes with the role.
 roles({})

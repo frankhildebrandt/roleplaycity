@@ -1,6 +1,7 @@
--- The tools of the game masters: announcements, weather and time of day, guest roles and prepared scenes. Only the
+-- The tools of the game masters: announcements, weather and time of day, guest roles, hiding and prepared scenes. Only the
 -- verified Discord role opens them. Every use is logged, and every change ends by itself or at a word.
 local Announcements = require("games.linden.gamemaster.announcements")
+local Ghost = require("games.linden.gamemaster.ghost")
 local Guest = require("games.linden.gamemaster.guest")
 local Journal = require("games.linden.gamemaster.journal")
 local Orders = require("games.linden.gamemaster.orders")
@@ -15,7 +16,7 @@ function Service.new(exchange, database)
     local sim, send = exchange.sim, exchange.send
     return setmetatable({
         exchange = exchange, sim = sim, send = send, sky = Sky.new(sim), announcements = Announcements.new(sim, send),
-        scenes = Scenes.new(database), journal = Journal:new(database),
+        scenes = Scenes.new(database), journal = Journal:new(database), watching = {},
     }, Service)
 end
 
@@ -33,7 +34,7 @@ local function row(key, ticks, by, order)
     return Wire.row(key, math.max(0, math.ceil(ticks / 60)), by, Orders.write(order))
 end
 
--- Everything that is in effect right now. Only the person who plays a guest can end the role.
+-- Everything that is in effect right now. Only the person who plays a guest or hides can end that.
 local function running(self, player)
     local rows, tick = {"direct running"}, self.sim.tick
     for _, entry in ipairs(self.announcements.list) do
@@ -44,6 +45,7 @@ local function running(self, player)
         if other.guest then
             rows[#rows + 1] = row(other == player and "role" or "-", 0, author(other), Guest.order(other))
         end
+        if other.hidden then rows[#rows + 1] = row(other == player and "hide" or "-", 0, author(other), {verb = "hide"}) end
     end
     return table.concat(Wire.fit(rows), "\n")
 end
@@ -67,6 +69,7 @@ end
 -- Tell the owner whether the tools are available. A role without the permission ends, as soon as there is room again.
 local function sync(self, player)
     local open = allowed(player) or nil
+    if player.hidden and not open then Ghost.finish(self.exchange, player) end
     if player.guest and not open then
         local own = Guest.finish(self.exchange, player)
         if not own then return end
@@ -94,6 +97,12 @@ function run.role(self, player, order)
     sync(self, guest)
 end
 
+function run.hide(self, player)
+    local reason = Ghost.begin(self.exchange, player)
+    if reason then return reason end
+    self.watching[player] = true
+end
+
 -- Returns the reason if the order is refused.
 local function execute(self, player, order)
     if not order then return "invalid" end
@@ -102,6 +111,18 @@ local function execute(self, player, order)
     local title, detail = Orders.describe(order)
     note(self, self.sim.players[player.id], title .. " · " .. detail)
     return "started"
+end
+
+-- Note what ended together with a figure or without a word from the game master. The others hear of it with the next update,
+-- when the figure has left.
+local function ended(self, player, deed)
+    self.journal:note(player, deed)
+    self.stale = true
+end
+
+local function revealed(self, player)
+    self.watching[player] = nil
+    ended(self, player, "Beendet: Unsichtbar")
 end
 
 -- Requests by their first word. Each returns the status for the person who asked.
@@ -126,6 +147,12 @@ function verbs.stop(self, player, key)
         local own, reason = Guest.finish(self.exchange, player)
         if not own then return reason end
         return sync(self, own) or "ended"
+    end
+    if key == "hide" then
+        if not player.hidden then return "gone" end
+        Ghost.finish(self.exchange, player)
+        revealed(self, player)
+        return "ended"
     end
     local id = key:match("^notice (%d+)$")
     if id then order = self.announcements:drop(tonumber(id)) else order = self.sky:drop(key) end
@@ -206,14 +233,18 @@ end
 
 -- A guest leaves at the end of the role and with the connection.
 function Service:leave(player)
+    if self.watching[player] then revealed(self, player) end
     if not player.guest then return end
     Guest.unbind(self.exchange, player)
-    self.journal:note(player, "Gastrolle beendet: " .. player.characterName)
+    ended(self, player, "Gastrolle beendet: " .. player.characterName)
 end
 
 function Service:update()
-    local ended = self.announcements:update()
-    if self.sky:update() or ended then broadcast(self, running) end
+    for player in pairs(self.watching) do if not player.hidden then revealed(self, player) end end
+    if self.stale then broadcast(self, log(self)) end
+    local expired = self.announcements:update()
+    if self.sky:update() or expired or self.stale then broadcast(self, running) end
+    self.stale = nil
     for _, player in pairs(self.sim.players) do
         if player.guest then Guest.sustain(player) end
         sync(self, player)

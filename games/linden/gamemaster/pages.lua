@@ -1,10 +1,11 @@
 -- What each tab of the menu shows right now: its rows, the buttons for the chosen row and a hint. A button without an
 -- act says why it does nothing.
+local Figures = require("games.linden.cast.page")
 local Gamepad = require("games.linden.gamepad")
 local Orders = require("games.linden.gamemaster.orders")
 local Scenes = require("games.linden.gamemaster.scenes")
 local Text = require("games.linden.social.text")
-local Pages = {tabs = {"Läuft", "Durchsage", "Himmel", "Rolle", "Szenen", "Protokoll"}}
+local Pages = {}
 
 local function pick(menu)
     for _, scene in ipairs(menu.view.inbox.direction.scenes) do
@@ -52,15 +53,17 @@ local function running(menu)
     for i, entry in ipairs(list) do
         local title, detail = Orders.describe(entry.order)
         rows[i] = {id = entry.key or entry.order.name, title = title, detail = entry.by .. " · " .. detail,
-                   value = entry.order.verb ~= "role" and left(entry) or nil}
+                   value = entry.order.minutes and left(entry) or nil}
     end
     local entry, main = list[menu.at], nil
     if entry and entry.key then
         main = {label = "Beenden", act = function() menu:ask("stop " .. entry.key) end}
     elseif entry then
-        main = {label = "Beenden", why = "Nur wer die Rolle spielt, kann sie beenden."}
+        main = {label = "Beenden", why = "Nur wer sie spielt oder unsichtbar ist, kann das beenden."}
     end
-    return {rows = rows, main = main, empty = "Gerade läuft nichts.",
+    local hide = {label = "Unsichtbar werden", act = function() menu:ask("run hide") end}
+    for _, other in ipairs(list) do if other.key == "hide" then hide = nil end end
+    return {rows = rows, main = main, extra = hide, empty = "Gerade läuft nichts.",
             hint = not entry and "Tab   Reiter wechseln" or entry.order.text and Text.short(entry.order.text, 84)}
 end
 
@@ -170,15 +173,18 @@ local function log(menu)
     return {rows = rows, empty = "Noch keine Einträge.", hint = row and more(row.title) or nil}
 end
 
-local builders = {
-    running,
-    function(menu) return fill(menu, menu.sheet.forms.notice) end,
-    function(menu) return fill(menu, menu.sheet.forms.sky) end,
-    role, scenes, log,
+local direction = {
+    {"Läuft", running},
+    {"Durchsage", function(menu) return fill(menu, menu.sheet.forms.notice) end},
+    {"Himmel", function(menu) return fill(menu, menu.sheet.forms.sky) end},
+    {"Rolle", role}, {"Szenen", scenes}, {"Protokoll", log},
 }
 
-function Pages.build(menu)
-    return builders[menu.tab](menu)
+-- The tabs somebody may use, each with its title and what builds it.
+function Pages.of(inbox)
+    local list = {unpack(inbox.direction and direction or {})}
+    if inbox.cast then list[#list + 1] = {"Figuren", Figures} end
+    return list
 end
 
 return Pages

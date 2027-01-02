@@ -4,6 +4,7 @@ local Permissions = {}
 local grants = {
     adminMenu = {"leadership"},
     directScene = {"gamemaster"},
+    playCast = {"team"},
     postPhoto = {"leadership"},
     airportDoors = {"team"},
     leaveAirport = {"whitelist"},

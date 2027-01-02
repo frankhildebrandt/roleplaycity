@@ -12,7 +12,7 @@ local Lift = {doorWidth=1.6,order={3,6,5,2,1,0,4},names={
 
 function Lift.at(p)
     local s = p and p.state
-    if not s or p.flight or s.sitting or s.car or s.carry or s.bed or s.depth or s.lift or s.ragdoll or s.climb or s.activity==4 then return end
+    if not s or p.flight and not p.hidden or s.sitting or s.car or s.carry or s.bed or s.depth or s.lift or s.ragdoll or s.climb or s.activity==4 then return end
     if math.abs(p.x-Site.x)<1.36 and math.abs(p.z-Site.z-22)<1.57 then return Lift end
     return Hotels.cabin(p) or require("games.linden.klint.parking.lift").cabin(p)
         or require("games.linden.klint.homes.lift").cabin(p)

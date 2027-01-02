@@ -6,7 +6,7 @@ local Journal = require("games.linden.records.chronicle").extend({
 
 function Journal:note(player, deed)
     local own = player.guest or player
-    self:add({name = own.characterName or own.name, account = own.name, deed = deed})
+    self:add({name = own.characterName or own.name, account = player.account, deed = deed})
 end
 
 -- The latest entries for the menu, without the accounts.

@@ -79,7 +79,7 @@ function Input:step(event)
     self.event = {blur = self.event.blur}
     self.hud:present(self.view, self.time)
     self.menu = self.hud.device == "gamemaster" and self.hud.counter or nil
-    self.layout = self.menu and Layout.of(self.menu.page, self.menu.at)
+    self.layout = self.menu and Layout.of(self.menu.page, self.menu.at, #self.menu.tabs)
 end
 
 function Input:key(code) self:step({key = code}) end

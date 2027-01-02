@@ -228,6 +228,7 @@ function Hud:present(view, time)
         self.metrics = nil
     end
     self:peek()
+    require("games.linden.gamemaster.badge")(view, self.fonts)
     require("games.linden.errands.prompt").guide(view, self.fonts)
     require("games.linden.combat.crosshair")(view.me)
     local edge = require("games.linden.economy.ui.conditions")(view.inbox, self.fonts)

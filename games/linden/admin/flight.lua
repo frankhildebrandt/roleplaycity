@@ -10,8 +10,9 @@ local Flight = {}
 function Flight.land(sim, player, returnHome)
     local home = player.flight
     if not home then return "updated" end
+    if player.hidden then sim:hide(player, false) end
     local others = {}
-    for id, other in pairs(sim.players) do
+    for id, other in pairs(sim.present) do
         if other ~= player then others[id] = other end
     end
     local function stand(point, floor)
@@ -38,6 +39,7 @@ local function clear(world, player, x, y, z, radius)
 end
 
 function Flight.set(sim, player, mode)
+    if player.hidden then return "busy" end
     if mode == "off" then return Flight.land(sim, player) end
     if not sim.soloLab and Airfield.contains(player.x, player.z) then return "busy" end
     if mode ~= "fly" and mode ~= "noclip" then return "invalid" end

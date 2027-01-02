@@ -1,6 +1,6 @@
 # Werkzeuge für die Spielleitung
 
-Mit dem Menü **Spielleitung** schickst du Durchsagen, stellst Wetter und Uhrzeit, spielst vorübergehend eine zweite Figur und bereitest Szenen vor. Es öffnet sich mit **F5**. Wer auch das [Adminmenü](admin.md) hat, nimmt **Umschalt + F5**. Freigeschaltet wird es mit der eigenen Discord-Rolle [Spielleitung](teamrechte.md#zuordnung-im-gateway). Sie gibt keinen Zugriff auf Geld, Gegenstände oder das Adminmenü, und die Serverleitung bekommt das Menü nicht automatisch.
+Mit dem Menü **Spielleitung** schickst du Durchsagen, stellst Wetter und Uhrzeit, spielst vorübergehend eine zweite Figur, siehst unsichtbar nach dem Rechten und bereitest Szenen vor. Es öffnet sich mit **F5**. Wer auch das [Adminmenü](admin.md) hat, nimmt **Umschalt + F5**. Freigeschaltet wird es mit der eigenen Discord-Rolle [Spielleitung](teamrechte.md#zuordnung-im-gateway). Sie gibt keinen Zugriff auf Geld, Gegenstände oder das Adminmenü, und die Serverleitung bekommt das Menü nicht automatisch.
 
 | Reiter | Wirkung |
 | --- | --- |
@@ -10,6 +10,8 @@ Mit dem Menü **Spielleitung** schickst du Durchsagen, stellst Wetter und Uhrzei
 | Rolle | Eine zweite Figur mit eigenem Namen, Alter und Aussehen |
 | Szenen | Vorbereitete Schritte, die du einzeln auslöst |
 | Protokoll | Die letzten 60 Einträge mit Zeit und Name |
+
+Wer auch die Rolle Team hat, findet daneben den Reiter [Figuren](figuren.md).
 
 ## Durchsagen
 
@@ -38,13 +40,25 @@ Der Gast besitzt nichts:
 
 Vor dem Start muss deine Figur frei stehen. Der Server lehnt ab, wenn sie verletzt ist, sitzt, fährt, etwas trägt, Handschellen hat oder noch einen Miet-, Dienst- oder Adminwagen nutzt. Ein fremdes Stadtauto, das du gerade benutzt hast, gibst du wie beim Abmelden frei. Ist bei der Rückkehr kein Platz für deine Figur, geh ein paar Schritte weiter und beende die Rolle noch einmal.
 
+## Unsichtbar
+
+Mit **Unsichtbar werden** im Reiter **Läuft** gehst du Meldungen und Regelverstößen nach, ohne das Spiel zu stören. Niemand sieht, hört oder berührt deine Figur, auch nicht andere aus der Spielleitung. Du siehst und hörst alles um dich herum wie sonst. Ein Hinweis am oberen Rand erinnert dich daran.
+
+- Du gehst durch Türen, Fahrzeuge und Leute hindurch. Geschlossene und verschlossene Türen bleiben zu, automatische Türen und der Scanner am Flughafen reagieren nicht. Wände halten dich auf.
+- Karte, Bus, Aufzug und Fähre funktionieren. Alles andere ruht: Du kannst nichts öffnen, aufheben, anziehen oder benutzen und weder telefonieren noch Nachrichten schreiben.
+- Die Werkzeuge der Spielleitung funktionieren weiter.
+
+Am Ende steht deine Figur wieder dort, wo du unsichtbar geworden bist. Das gilt auch, wenn die Verbindung abbricht, der Server abstürzt, du die Discord-Rolle verlierst oder deine Figur vor Hunger umfällt. Vorher musst du deinen Dienst beenden und frei stehen.
+
+Beginn und Ende stehen im Protokoll. Solange du unsichtbar bist, sehen alle anderen mit der Rolle Spielleitung das unter **Läuft**.
+
 ## Szenen vorbereiten
 
 Lege unter **Szenen** eine Szene an und wähle sie aus. In den anderen Reitern hängt **In Szene merken** den eingestellten Schritt an, ohne ihn auszulösen. Im Spiel löst du jeden Schritt einzeln aus. Eine Szene hat höchstens zehn Schritte, es gibt Platz für 40 Szenen. Alle mit der Rolle Spielleitung sehen und ändern dieselben Szenen.
 
 ## Ende und Protokoll
 
-Jede Änderung endet mit ihrer Dauer oder unter **Läuft**. Nur die Gastrolle hat keine feste Dauer. Sie endet durch dich, mit der Verbindung oder mit dem Entzug der Discord-Rolle. Nach einem Neustart des Servers gelten wieder normales Wetter, normale Uhrzeit und keine Durchsage. Szenen und Protokoll bleiben erhalten.
+Jede Änderung endet mit ihrer Dauer oder unter **Läuft**. Nur die Gastrolle und die Unsichtbarkeit haben keine feste Dauer. Sie enden durch dich, mit der Verbindung oder mit dem Entzug der Discord-Rolle. Nach einem Neustart des Servers gelten wieder normales Wetter, normale Uhrzeit und keine Durchsage. Szenen und Protokoll bleiben erhalten.
 
 Jede Nutzung steht mit Zeit, Name der eigenen Figur und Konto in der Tabelle `gamemaster_log` der [Datenbank](betrieb.md#datenbank). Dort bleiben die neuesten 10.000 Einträge. Das gilt auch für alles, was du in einer Gastrolle auslöst. Ohne Datenbank gelten Szenen und Protokoll bis zum Neustart.
 
@@ -57,11 +71,14 @@ Der Server entscheidet, der Client zeigt an. Jede Anfrage prüft zuerst das Rech
 | [`orders.lua`](../games/linden/gamemaster/orders.lua) | Ein Auftrag als Textzeile. Menü, Server und Szenen nutzen dieselbe Zeile |
 | [`service.lua`](../games/linden/gamemaster/service.lua) | Anfragen, Rechte, Protokoll und Ablauf |
 | [`guest.lua`](../games/linden/gamemaster/guest.lua) | Wechsel in die Gastrolle und zurück |
+| [`ghost.lua`](../games/linden/gamemaster/ghost.lua), [`badge.lua`](../games/linden/gamemaster/badge.lua) | Unsichtbare Figur und der Hinweis darauf |
 | [`announcements.lua`](../games/linden/gamemaster/announcements.lua), [`sky.lua`](../games/linden/gamemaster/sky.lua) | Gültige Durchsagen, Wetter und Uhrzeit |
 | [`scenes.lua`](../games/linden/gamemaster/scenes.lua), [`journal.lua`](../games/linden/gamemaster/journal.lua) | Szenen und Protokoll mit Datenbank |
 | [`menu.lua`](../games/linden/gamemaster/menu.lua), [`inbox.lua`](../games/linden/gamemaster/inbox.lua) | Menü und Zustand auf dem Client |
 
-Ein Gast trägt in `player.guest` die Angaben zur eigenen Figur und in `player.account` das Konto. [`Sessions:save`](../engine/profile_sessions.lua) speichert einen Gast nie. Dadurch scheitert auch jede Buchung, die ein Profil braucht. Neue Funktionen, die Besitz außerhalb des Profils ablegen, müssen `player.guest` selbst ablehnen.
+Ein Gast trägt in `player.guest` die Angaben zur eigenen Figur. [`Sessions:save`](../engine/profile_sessions.lua) speichert einen Gast nie. Dadurch scheitert auch jede Buchung, die ein Profil braucht. Neue Funktionen, die Besitz außerhalb des Profils ablegen, müssen `player.guest` selbst ablehnen.
+
+Eine unsichtbare Figur trägt `player.hidden` und fehlt in `sim.present`. Türen, Fahrzeuge, Waffen und Aktionen bekommen nur diese Liste, `sim.players` enthält weiter alle Verbindungen. Neue Funktionen, die auf Figuren in der Nähe reagieren, nehmen ebenfalls `sim.present` oder `sim.interest`.
 
 ## Lokal prüfen
 

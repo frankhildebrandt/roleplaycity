@@ -1,11 +1,10 @@
 local Delta = require("engine.delta")
 local Views = {}
 
--- Build once per tick. The history only retains poses and the observer's visible slots.
-function Views.rows(sim, extra)
+local function frame(sim, players, extra)
     local poses = net and net.Audience and net.Audience.new()
     local lines = not poses and {}
-    for id, p in pairs(sim.players) do
+    for id, p in pairs(players) do
         local state, x, z, yaw, speed = extra(p, sim.game)
         local full = ("P %d %s %d %d %d %d %s"):format(id, p.name, x, z, yaw, speed, state)
         if poses then
@@ -17,10 +16,22 @@ function Views.rows(sim, extra)
     return {poses = poses, lines = lines, batches = {}}
 end
 
+-- Build once per tick. The history only retains poses and the observer's visible slots. Hidden players are only part of
+-- "behind", which nobody else receives.
+function Views.rows(sim, extra)
+    local open, behind = frame(sim, sim.present, extra), nil
+    for _, player in pairs(sim.players) do
+        behind = behind or player.hidden and frame(sim, sim.players, extra)
+    end
+    open.behind = behind
+    return open
+end
+
 -- Map scripts can still inspect an uncompressed snapshot under standalone LuaJIT.
 local function fullView(sim, frame, player)
     local lines = {}
     sim.interest:near(player, sim.game.visibility, function(p) lines[#lines + 1] = frame.lines[p.id] end)
+    if player.hidden then lines[#lines + 1] = frame.lines[player.id] end
     return {rows = table.concat(lines, "\n"), tail = ""}
 end
 
@@ -42,6 +53,7 @@ end
 
 -- Door distances are independent of player visibility, even for observers at the same table.
 function Views.packet(sim, player, frame, base)
+    frame = player.hidden and frame.behind or frame
     if not frame.poses then base = nil end
     local packet = encode(sim, frame, player, base)
     local doorList = {}

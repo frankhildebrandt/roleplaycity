@@ -105,10 +105,10 @@ local function shortcut(self, typing)
     if input.clicked(0) and self.frame then return self.frame:hit() end
 end
 
--- F5 opens the tools of the server team. Whoever also is a game master reaches those tools with Shift.
+-- F5 opens the tools of the server team. Whoever also has the menu of the game masters and the team opens it with Shift.
 local function tools(self, view)
-    local admin, direction = view.inbox.admin, view.inbox.direction
-    if direction and (not admin or input.down(key.shift)) then
+    local admin = view.inbox.admin
+    if (view.inbox.direction or view.inbox.cast) and (not admin or input.down(key.shift)) then
         self.device, self.app = "gamemaster", "gamemaster"
         self.counter = require("games.linden.gamemaster.menu").open(self, view)
     elseif admin then

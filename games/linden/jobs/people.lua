@@ -1,11 +1,12 @@
 -- The people of the jobs: lists, search, log, and who gets which rank.
 local Text = require("games.linden.social.text")
 local Wire = require("games.linden.records.wire")
-local Alias = require("games.linden.gamemaster.alias")
+local Alias = require("games.linden.cast.alias")
 local People = {requests = {}, changes = {}}
 local requests, changes = People.requests, People.changes
 
-local function account(figure) return figure:match("^[^:]+") end
+-- The account behind a figure. An account may have several.
+local function account(jobs, figure) return jobs.sim.service.cast:owner(figure:match("^[^:]+")) end
 
 -- Whether this person may read about a job.
 local function reads(who, job)
@@ -25,18 +26,18 @@ local function row(jobs, figure, who, here)
     local state = member and (member.state.duty and 2 or 1) or 0
     if rank and not reads(who, rank.job) then rank, state = {id = -1}, 0 end
     return Wire.row(entry and entry.number or figure, rank and rank.id or 0, state,
-        who.role == "admin" and account(figure) or "", entry and entry.name or account(figure))
+        who.role == "admin" and account(jobs, figure) or "", entry and entry.name or account(jobs, figure))
 end
 
 local function find(jobs, id, who)
     local entry = jobs.directory.numbers[id]
     if entry then return entry.figure, entry.name end
-    if who.role == "admin" and jobs.roster.list[id] then return id, account(id) end
+    if who.role == "admin" and jobs.roster.list[id] then return id, account(jobs, id) end
 end
 
 local function name(jobs, figure)
     local entry = jobs.directory.figures[figure]
-    return entry and entry.name or account(figure)
+    return entry and entry.name or account(jobs, figure)
 end
 
 local function sorted(jobs, figures, higher)

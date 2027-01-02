@@ -1,0 +1,170 @@
+-- The figures of one account. Each has a profile of its own, and with it everything a figure owns, knows and is. The main
+-- figure is the one the account starts with. The verified Discord role "Team" opens the choice. Everybody else only ever
+-- has the main figure, and nothing is kept for them here.
+local Alias = require("games.linden.cast.alias")
+local Permissions = require("engine.permissions")
+local Swap = require("games.linden.cast.swap")
+local Wire = require("games.linden.records.wire")
+-- "pause" lies between two requests of one person, in ticks. "share" is how many figures one message names.
+local Cast = {pause = 60, share = 100}
+Cast.__index = Cast
+
+function Cast.new(exchange, database)
+    local self = setmetatable({exchange = exchange, sim = exchange.sim, send = exchange.send, database = database,
+                               accounts = {}, owners = {}}, Cast)
+    for _, row in ipairs(database and database:read(
+        "SELECT account, number, key, name, main FROM characters ORDER BY account, number") or {}) do
+        local account, number, key, name, main = unpack(row)
+        local list = self.accounts[account] or {main = 1}
+        self.accounts[account], self.owners[key] = list, account
+        list[#list + 1] = {number = tonumber(number), key = key, name = name}
+        if main == "t" then list.main = #list end
+    end
+    return self
+end
+
+-- The profile an account starts with.
+function Cast:lead(account)
+    local list = self.accounts[account]
+    return list and list[list.main].key or account
+end
+
+-- The account behind a profile.
+function Cast:owner(key)
+    return self.owners[key] or key
+end
+
+local function find(list, key)
+    for i, entry in ipairs(list or {}) do
+        if entry.key == key then return i, entry end
+    end
+end
+
+local function keep(self, account, index)
+    local list, entry = self.accounts[account], self.accounts[account][index]
+    if not self.database then return end
+    self.database:write([[INSERT INTO characters (account, number, key, name, main) VALUES ($1, $2, $3, $4, $5)
+        ON CONFLICT (account, number) DO UPDATE SET name = excluded.name]],
+        account, entry.number, entry.key, entry.name, index == list.main and "t" or "f")
+end
+
+-- A figure enters the list once it has a name, and a new name replaces the old one.
+local function note(self, player)
+    local account = player.account
+    local list = self.accounts[account]
+    local index, entry = find(list, player.name)
+    if entry and entry.name == player.characterName then return end
+    if not entry then
+        index = #list + 1
+        list[index] = {number = index, key = player.name}
+        self.owners[player.name] = account
+    end
+    list[index].name = player.characterName
+    keep(self, account, index)
+end
+
+local function allowed(player)
+    return not player.consentDue and Permissions.allows(player, "playCast")
+end
+
+-- Tell the owner about all figures, or that the choice is closed.
+local function tell(self, player)
+    local open = allowed(player) or nil
+    if not open and not player.casting then return end
+    player.casting = open
+    if not open then return self.send(player.id, "figure off") end
+    local list = self.accounts[player.account] or {main = 1, {number = 1, key = player.name, name = player.characterName}}
+    self.send(player.id, "figure list")
+    for first = 1, #list, Cast.share do
+        local rows = {"figure more"}
+        for i = first, math.min(#list, first + Cast.share - 1) do
+            local entry = list[i]
+            rows[#rows + 1] = entry.name and Wire.row(entry.number, entry.name, i == list.main and 1 or 0,
+                entry.key == player.name and 1 or 0)
+        end
+        self.send(player.id, table.concat(rows, "\n"))
+    end
+end
+
+-- Go on with the figure of this profile. A new one begins without money, because an account may have any number of them.
+local function play(self, player, key)
+    local sim = self.sim
+    local reason = Swap.refusal(self.exchange, player)
+    if reason then return reason end
+    if not sim.profiles or not sim.profiles:save(player) then return "error" end
+    local fresh = sim.game.spawn(player.id, key)
+    fresh.economy.cash, fresh.economy.bank = 0, 0
+    if not sim.profiles:join(sim, fresh, player) then return "place" end
+    Swap.hand(sim, player, fresh, "figure")
+    sim.profiles:release(player.name)
+end
+
+-- Each returns the status for the person who asked, or nothing if the figure changed.
+local verbs = {}
+
+-- The new figure gets its name, age and look like the first one of every player.
+function verbs.new(self, player)
+    local account = player.account
+    if not player.created then return "denied" end
+    self.accounts[account] = self.accounts[account] or {main = 1}
+    note(self, player)
+    return play(self, player, Alias.figure(account, #self.accounts[account] + 1))
+end
+
+local function chosen(self, player, number)
+    local list = self.accounts[player.account]
+    return list and list[tonumber(number)]
+end
+
+function verbs.play(self, player, number)
+    local entry = chosen(self, player, number)
+    if not entry or entry.key == player.name then return "gone" end
+    return play(self, player, entry.key)
+end
+
+-- Leave a figure without a name for the main one or, if that is this one, for the first other.
+function verbs.back(self, player)
+    local list = self.accounts[player.account]
+    if player.created or not list then return "gone" end
+    local entry = list[list.main]
+    if entry.key == player.name then entry = list[list.main == 1 and 2 or 1] end
+    if not entry then return "gone" end
+    return play(self, player, entry.key)
+end
+
+function verbs.main(self, player, number)
+    local entry, list = chosen(self, player, number), self.accounts[player.account]
+    if not entry then return "gone" end
+    list.main = find(list, entry.key)
+    if self.database then
+        self.database:write("UPDATE characters SET main = (number = $2) WHERE account = $1", player.account, entry.number)
+    end
+    tell(self, player)
+    return "main"
+end
+
+-- Whoever has no right gets no answer at all. The pause goes along with the connection to the next figure.
+function Cast:receive(player, data)
+    if not allowed(player) then return end
+    local verb, detail = data:match("^(%l+) ?(%d*)$")
+    if not verbs[verb] then return end
+    local status = "wait"
+    if self.sim.tick >= (player.nextEdit or 0) then
+        player.nextEdit = self.sim.tick + Cast.pause
+        status = verbs[verb](self, player, detail)
+    end
+    if status then self.send(player.id, "figure note " .. status) end
+end
+
+function Cast:join(player)
+    if player.created and not player.guest and self.accounts[player.account] then note(self, player) end
+    tell(self, player)
+end
+
+function Cast:update()
+    for _, player in pairs(self.sim.players) do
+        if player.casting ~= (allowed(player) or nil) then tell(self, player) end
+    end
+end
+
+return Cast

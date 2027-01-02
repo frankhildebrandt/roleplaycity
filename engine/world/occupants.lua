@@ -5,9 +5,9 @@ local height, cellSize = 1.80, 1.5
 local shinOffset, shinRadius = 0.43, 0.20
 local empty = {}
 
--- Whoever is in a car or lies on something that moves takes no space of their own.
+-- Whoever is hidden, in a car or lies on something that moves takes no space of their own.
 local function present(player)
-    return not (player.managed and not player.created) and not player.state.car and not player.aboard
+    return not player.hidden and not (player.managed and not player.created) and not player.state.car and not player.aboard
         and not (player.flight and player.flight.mode == "noclip")
 end
 

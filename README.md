@@ -153,6 +153,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | F12 | Direkt ein PNG ohne Anzeigen speichern. Im Fotomodus gelten die gewählten Aufnahmeoptionen |
 | F5 | [Adminmenü für die eigene Figur](docs/admin.md) öffnen oder schließen, nur für die bestätigte Serverleitung |
 | F5 oder Umschalt + F5 | [Werkzeuge für die Spielleitung](docs/spielleitung.md) öffnen oder schließen, nur mit der bestätigten Rolle Spielleitung |
+| F5 oder Umschalt + F5 | [Weitere Figuren](docs/figuren.md) anlegen und wechseln, nur mit der bestätigten Rolle Team |
 | Esc | Dialog schließen, sonst das [Pausenmenü](docs/pausenmenue.md) mit Einstellungen, Karte und **Spiel beenden** öffnen |
 | Eingabe | Nach Verbindungsabbruch erneut verbinden |
 

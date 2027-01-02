@@ -26,16 +26,18 @@ local function collider(world, box)
     return (world.poses and world.poses[box]) or (not world.open[box.id] and box)
 end
 
--- Query the static grid and the local moving-object overlay through one visitor.
-function World:solids(left, back, right, front, visit)
+-- Query the static grid and the local moving-object overlay through one visitor. Somebody hidden only meets what never
+-- moves and walks through doors, which are the solids with a number that do not break.
+function World:solids(left, back, right, front, visit, hidden)
     local hit = self.grid:visit(left, back, right, front, function(cell)
         for _, solid in ipairs(cell.solids) do
-            local box = collider(self, solid)
+            local box = not (hidden and solid.id and not solid.brittle) and collider(self, solid)
             if box and visit(box) then return true end
         end
     end)
     if hit then return true end
     if self.labor and self.labor:visit(left, back, right, front, visit) then return true end
+    if hidden then return false end
     if self.dynamic and self.dynamic:visit(left, back, right, front, visit) then return true end
     if self.litters and self.litters:visit(left, back, right, front, visit) then return true end
     if self.barriers and self.barriers:visit(left, back, right, front, visit) then return true end
@@ -54,12 +56,13 @@ function World:blocked(x, z, radius, player)
         local feet, head = floor, floor + self.clearance
         if player and player.raised then feet, head = math.max(feet, player.raised), math.max(head, player.crown) end
         if box.y >= head or box.y + box.h <= feet + (box.step or 0.04) then return end
-        if player and self.props and self.props:contact(player, box, x, z) then return end
+        if player and not player.hidden and self.props and self.props:contact(player, box, x, z) then return end
         return true
-    end)
+    end, player and player.hidden)
 end
 
 local function clear(world, player, x, z, radius)
+    if player.hidden then return not world:blocked(x, z, radius, player) end
     if player.state and world.occupants and world.occupants:blocked(player, x, z) then return false end
     if not world.level and world.vehicles and world.vehicles:blocked(x, z, radius) then return false end
     if world.props and player.state and player.state.carry and not world.props:canMove(player, x, z) then return false end

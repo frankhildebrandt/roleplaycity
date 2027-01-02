@@ -34,6 +34,11 @@ function Account.agree(editor)
     editor.request, editor.pending, editor.error = "agree " .. Consent.version, true, nil
 end
 
+-- Leave the registration for another figure of the same account.
+function Account.back(editor)
+    editor.request = "app figure back"
+end
+
 function Account.confirm(editor)
     if editor.profile and editor.profile.reset then
         editor.form = Register.new(editor, true)
@@ -63,7 +68,7 @@ function Account.sync(editor, session, me)
             editor:finish()
             if profile.consentDue then Account.ask(editor)
             elseif not profile.created then Account.begin(editor, false) end
-        elseif profile.status == "agreed" then
+        elseif profile.status == "agreed" or profile.status == "figure" then
             editor:finish()
             if not profile.created then Account.begin(editor, false) end
         elseif finished[profile.status] then

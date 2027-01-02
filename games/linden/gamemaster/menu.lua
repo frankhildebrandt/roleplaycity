@@ -1,4 +1,5 @@
--- The menu of the game masters. It moves through the rows of a page and sends one request at a time to the server.
+-- The menu of the game masters and of the team, with the tabs the server allows. It moves through the rows of a page and
+-- sends one request at a time.
 local Draw = require("games.linden.gamemaster.draw")
 local Field = require("games.linden.devices.field")
 local Forms = require("games.linden.gamemaster.forms")
@@ -13,13 +14,14 @@ Menu.__index = Menu
 
 local done = {
     started = "Ausgelöst.", ended = "Beendet.", created = "Szene angelegt.", kept = "In der Szene gemerkt.",
-    removed = "Entfernt.",
+    removed = "Entfernt.", main = "Das ist jetzt dein Hauptcharakter.",
 }
 local refused = {
     gone = "Das gibt es nicht mehr.", invalid = "Diese Angaben gehen nicht.",
     full = "Hier passt nichts mehr dazu.", wait = "Warte kurz und versuche es erneut.",
     hurt = "Lass dich zuerst versorgen.", vehicle = "Gib zuerst deinen Miet-, Dienst- oder Adminwagen zurück.",
     busy = "Steh zuerst auf, steig aus und mach die Hände frei.", taken = "Diese Rolle wird schon gespielt.",
+    duty = "Beende zuerst deinen Dienst.", denied = "Lege zuerst diese Figur fertig an.",
     place = "Für deine Figur ist hier kein Platz. Geh ein Stück und versuche es erneut.",
     error = "Speichern fehlgeschlagen.",
 }
@@ -28,7 +30,8 @@ local refused = {
 function Menu.open(hud, view)
     local self = setmetatable({hud = hud, sheet = hud:sheet("gamemaster"), view = view, tab = 1, at = 1}, Menu)
     self.sheet.forms = self.sheet.forms or Forms.new()
-    hud:send("direct view")
+    self:refresh()
+    if view.inbox.direction then hud:send("direct view") end
     return self
 end
 
@@ -36,13 +39,14 @@ function Menu:say(status)
     self.note = {text = done[status] or refused[status], good = done[status] ~= nil}
 end
 
--- `after` runs once the server agrees.
-function Menu:ask(command, after)
+-- `after` runs once the server agrees. `part` names who is asked: the tools ("direction") or the figures ("cast").
+function Menu:ask(command, after, part)
     if self.pending then return end
-    local direction = self.view.inbox.direction
-    self.pending, self.note = {direction = direction, answer = direction.answer, at = clock.now(), after = after}, nil
+    part = part or "direction"
+    local state = self.view.inbox[part]
+    self.pending, self.note = {part = part, state = state, answer = state.answer, at = clock.now(), after = after}, nil
     self.sure = nil
-    self.hud:send("direct " .. command)
+    self.hud:send((part == "cast" and "figure " or "direct ") .. command)
 end
 
 -- Send an order behind a verb, unless the server would refuse it anyway.
@@ -53,28 +57,37 @@ function Menu:use(verb, order)
 end
 
 local function answer(self)
-    local direction, pending = self.view.inbox.direction, self.pending
+    local pending = self.pending
+    local state = pending and self.view.inbox[pending.part]
     if not pending then return end
-    if direction ~= pending.direction then
+    if not state then
         self.pending = nil
-    elseif direction.answer ~= pending.answer then
+    elseif state.answer ~= pending.answer then
         self.pending = nil
-        if done[direction.note] and pending.after then pending.after() end
-        self:say(direction.note)
+        if done[state.note] and pending.after then pending.after() end
+        self:say(state.note)
     elseif clock.now() - pending.at > Menu.patience then
         self.pending, self.note = nil, {text = "Keine Antwort vom Server."}
     end
 end
 
+local function build(self)
+    local inbox, titles = self.view.inbox, {}
+    local pages = Pages.of(inbox)
+    for i, page in ipairs(pages) do titles[i] = page[1] end
+    self.title, self.tabs, self.tab = inbox.direction and "Spielleitung" or "Team", titles, math.min(self.tab, #pages)
+    self.page = pages[self.tab][2](self)
+end
+
 -- The chosen row stays the same one while others come and go.
 function Menu:refresh()
     answer(self)
-    self.page = Pages.build(self)
+    build(self)
     local rows, at = self.page.rows, self.at
     for i, row in ipairs(rows) do if self.id and row.id == self.id then self.at = i end end
     self.at = math.max(1, math.min(self.at, #rows + (self.page.form and 2 or 0)))
     self.id = rows[self.at] and rows[self.at].id
-    if self.at ~= at then self.page = Pages.build(self) end
+    if self.at ~= at then build(self) end
 end
 
 function Menu:go(at)
@@ -82,7 +95,7 @@ function Menu:go(at)
 end
 
 function Menu:select(tab)
-    self.tab, self.inside = (tab - 1) % #Pages.tabs + 1, false
+    self.tab, self.inside = (tab - 1) % #self.tabs + 1, false
     self:go(1)
 end
 
@@ -157,22 +170,26 @@ local function roll(self, l, step)
     walk(self, step)
 end
 
+local function open(view)
+    return view.inbox.direction or view.inbox.cast
+end
+
 function Menu:control(view)
     self.view = view
-    if not view.inbox.direction then return self.hud:dismiss() end
+    if not open(view) then return self.hud:dismiss() end
     self:refresh()
     if not window.focused() then return end
     if input.pressed(key.f5) then return self.hud:dismiss() end
-    local l, wheel = Layout.of(self.page, self.at), input.wheel()
+    local l, wheel = Layout.of(self.page, self.at, #self.tabs), input.wheel()
     if wheel ~= 0 then return roll(self, l, wheel > 0 and -1 or 1) end
     if input.clicked(0) then return click(self, l) end
     keys(self, l)
 end
 
 function Menu:draw()
-    if not self.view.inbox.direction then return end
+    if not open(self.view) then return end
     self:refresh()
-    Draw(self, Layout.of(self.page, self.at))
+    Draw(self, Layout.of(self.page, self.at, #self.tabs))
 end
 
 return Menu

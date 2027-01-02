@@ -32,7 +32,7 @@ local Roles = require("games.linden.editor.roles")
 local Motifs = require("games.linden.closet.motifs")
 local ZoneRows = require("games.linden.editor.zone_rows")
 local edit = require("games.linden.editor.input")
-local Editor = {beginCreation = Account.begin, confirmReset = Account.confirm, agree = Account.agree}
+local Editor = {beginCreation = Account.begin, confirmReset = Account.confirm, agree = Account.agree, turnBack = Account.back}
 Editor.__index = Editor
 
 -- Hex keeps case-sensitive player names distinct on case-insensitive file systems.
@@ -434,6 +434,7 @@ function Editor:sync(session)
     if self.sheet and me and self.sheet.duty ~= require("games.linden.duty.ranks").uniform(me.state.duty) then self:finish() end
     if session.managed then
         self.closet = session.inbox and session.inbox.closet
+        self.cast = session.inbox and session.inbox.cast
         self.guest = session.inbox and session.inbox.shelf ~= nil
         self.wage = session.inbox and session.inbox.job and session.inbox.job.pay or 0
         if self.form and self.form.sync then self.form:sync(session) end

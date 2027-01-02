@@ -56,9 +56,13 @@ function readers.role(data)
     return {age = age, look = look, name = name}
 end
 
+function readers.hide(data)
+    return data == "" and {} or nil
+end
+
 function Orders.read(line)
     if #line > Orders.limit then return end
-    local verb, data = line:match("^(%l+) (.+)$")
+    local verb, data = line:match("^(%l+) ?(.*)$")
     local order = readers[verb] and readers[verb](data)
     if order then order.verb = verb end
     return order
@@ -69,6 +73,7 @@ local writers = {
     weather = function(o) return ("%s %d %d"):format(o.sky, o.fade, o.minutes) end,
     clock = function(o) return ("%d %d %d"):format(o.time, o.fade, o.minutes) end,
     role = function(o) return ("%d %s %s"):format(o.age, o.look, o.name) end,
+    hide = function() return "" end,
 }
 
 function Orders.write(order)
@@ -97,6 +102,7 @@ local titles = {
     weather = function(o) return "Wetter · " .. skies[o.sky], course(o) end,
     clock = function(o) return "Uhrzeit · " .. Orders.time(o.time), course(o) end,
     role = function(o) return "Gastrolle · " .. o.name, o.age .. " Jahre" end,
+    hide = function() return "Unsichtbar", "Niemand sieht oder hört die Figur" end,
 }
 
 -- A title and a line of detail for the menu and the log.

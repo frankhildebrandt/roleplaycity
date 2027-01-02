@@ -88,7 +88,7 @@ function Jobs:receive(player, data)
     local reason = "rights"
     if who then
         reason = handler(self, {player = player, role = who, rank = player.rank,
-                                by = {name = player.characterName or player.name, account = player.name}}, detail)
+                                by = {name = player.characterName or player.name, account = player.account}}, detail)
     end
     if reason then self.send(player.id, "jobs refused " .. reason)
     elseif changes[verb] then self.send(player.id, "jobs done") end
@@ -96,7 +96,7 @@ end
 
 -- Whoever starts over with a new figure leaves the job of the old one.
 function Jobs:retire(player)
-    self.roster:assign(player.name .. ":0", nil, player.name, {name = "Neuanfang der Figur", account = player.name})
+    self.roster:assign(player.name .. ":0", nil, player.name, {name = "Neuanfang der Figur", account = player.account})
 end
 
 return Jobs

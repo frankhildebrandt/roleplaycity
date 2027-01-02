@@ -72,13 +72,27 @@ local function secured(self, name, data)
     return not label or not self.store.keep or self.store:keep(name, label, data)
 end
 
--- Reserve one session per exact pseudonym, including on an explicitly enabled local server.
-function Sessions:join(sim, player)
+-- Run `act` as if a figure had already left the world. It gets everybody else.
+local function without(sim, figure, act)
+    local others, crowd = {}, sim.world.occupants
+    for id, other in pairs(sim.present) do
+        if other ~= figure then others[id] = other end
+    end
+    if crowd and figure then crowd:remove(figure) end
+    local done = act(others)
+    if crowd and figure then crowd:update(figure) end
+    return done
+end
+
+-- Reserve one session per exact pseudonym, including on an explicitly enabled local server. `previous` is the figure this
+-- one follows on the same connection.
+function Sessions:join(sim, player, previous)
     local name = player.name
     if self.saved[name] then return false end
     local data, err = self.pending[name]
     if not data then data, err = self.store:read(name) end
-    if err or (data and not self.codec.restore(sim.world, player, sim.players, data, sim.game.radius))
+    local function restore(others) return self.codec.restore(sim.world, player, others, data, sim.game.radius) end
+    if err or (data and not without(sim, previous, restore))
         or (self.codec.attach and not self.codec.attach(player, self.store)) or not secured(self, name, data) then
         io.stderr:write("Could not load character profile\n")
         return false
@@ -95,22 +109,19 @@ end
 
 -- Bring back the saved figure of somebody who has been playing a guest. The guest itself is not in its way.
 function Sessions:recall(sim, guest)
-    local fresh, others, crowd = sim.game.spawn(guest.id, guest.account), {}, sim.world.occupants
-    for id, other in pairs(sim.players) do
-        if other ~= guest then others[id] = other end
-    end
-    if crowd then crowd:remove(guest) end
-    local restored = self.codec.restore(sim.world, fresh, others, self.saved[guest.account], sim.game.radius)
-        and (not self.codec.attach or self.codec.attach(fresh, self.store))
-    if crowd then crowd:update(guest) end
-    if not restored then return end
+    local own = guest.guest.name
+    local fresh = sim.game.spawn(guest.id, own)
+    local restored = without(sim, guest, function(others)
+        return self.codec.restore(sim.world, fresh, others, self.saved[own], sim.game.radius)
+    end)
+    if not restored or self.codec.attach and not self.codec.attach(fresh, self.store) then return end
     fresh.restored = true
     return fresh
 end
 
 -- Retain just the serialized character if the disk is unavailable during disconnect.
 function Sessions:leave(player)
-    if player.guest then return self:release(player.account) end
+    if player.guest then return self:release(player.guest.name) end
     local _, unsaved = self:save(player)
     self.pending[player.name], self.saved[player.name] = unsaved, nil
 end

@@ -33,7 +33,7 @@ end
 -- The gateway knows the account, no matter which figure is played.
 function Scene:grant(id, roles)
     local player = self.sim.players[id]
-    self.server.admissions.records[id] = {name = player.account or player.name, roles = roles}
+    self.server.admissions.records[id] = {name = player.account, roles = roles}
     player.teamRoles = roles
     self:wait(1)
 end

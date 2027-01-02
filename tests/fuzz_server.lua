@@ -11,7 +11,7 @@ local changes = {
     function(player) shift(player, random(15)) end,
     function(player) shift(player) end,
     function(player) player.state.cuffs = not player.state.cuffs and 1 or nil end,
-    function(player) player.teamRoles = {gamemaster = true} end,
+    function(player) player.teamRoles = {gamemaster = true, team = random(2) == 1} end,
     function(player) player.economy.bank, player.economy.cash = 90000000, 9000000 end,
 }
 
