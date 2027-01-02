@@ -40,7 +40,11 @@ function Fields.read(data)
         if not item[key]:match("^%d%d?%d?%d?%d?$") then return end
         item[key] = tonumber(item[key])
     end
-    for _, key in ipairs({"name", "text", "note"}) do item[key] = Text.trim(item[key]) end
+    for _, key in ipairs({"name", "text", "note"}) do
+        -- Trimming a long text takes long. A letter of the allowed ones has at most two bytes.
+        if #item[key] > 2 * Fields[key] then return end
+        item[key] = Text.trim(item[key])
+    end
     if item.stack ~= "0" and item.stack ~= "1" then return end
     item.stack = item.stack == "1"
     return valid(item) and item or nil

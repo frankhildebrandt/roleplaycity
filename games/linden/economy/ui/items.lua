@@ -10,7 +10,7 @@ local function kilos(grams)
 end
 
 function Items.describe(good)
-    if good.created then return good.text or "Keine Angaben vorhanden" end
+    if good.created then return good.text == "" and "Ohne Beschreibung" or good.text or "Keine Angaben vorhanden" end
     if good.sealed then return "Zugeklebt" end
     if good.rank then return ("%d Felder · trägt %s kg"):format(good.columns * good.rows, kilos(good.load)) end
     if good.seconds then

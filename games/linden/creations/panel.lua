@@ -14,20 +14,24 @@ local done = {created = true, edited = true, withdrawn = true, restored = true, 
 local steps = {grams = 10, w = 1, h = 1}
 
 local function state(ui, view)
-    ui.articles = ui.articles or {page = "list", search = Field.new(Fields.name), index = 1, serial = 0, before = 0}
+    ui.articles = ui.articles or {page = "list", search = Field.new(Fields.name), index = 1, before = 0}
     ui.articles.inbox = view.inbox
     return ui.articles
 end
 
--- Questions go past the menu, which would otherwise lock the keys until the answer arrives.
-local function ask(ui, self, kind, detail)
-    self.serial = self.serial + 1
-    self.question = {kind = kind, detail = detail, serial = self.serial, at = clock.now()}
-    ui.hud:send(("admin goods %s %d %s"):format(kind, self.serial, detail))
+-- Questions go past the menu, which would otherwise lock the keys until the answer arrives. The inbox counts them, so that
+-- a menu that has just been opened does not take an answer to the last one for its own.
+local function ask(ui, self, kind, detail, single)
+    local serial = (self.inbox.asked or 0) + 1
+    self.inbox.asked = serial
+    self.question = {kind = kind, detail = detail, single = single, serial = serial, at = clock.now()}
+    ui.hud:send(("admin goods %s %d %s"):format(kind, serial, detail))
 end
 
+-- Ask for what the page shows: the article that is open, or the list.
 local function look(ui, self)
     self.due = nil
+    if self.item then return ask(ui, self, "list", "0 " .. Numbers.id(self.item.index), true) end
     ask(ui, self, "list", self.before .. " " .. Text.trim(self.search.value))
 end
 
@@ -47,10 +51,8 @@ local function renew(self, rows)
                 if field.value == Draw.value(key, item) then field.value = Draw.value(key, row) end
             end
             self.item = row
-            return
         end
     end
-    self.page, self.item, self.form, self.index = "list", nil, nil, 1
 end
 
 -- Take the answer to the last question. An unanswered one is asked again.
@@ -59,21 +61,22 @@ local function listen(ui, self)
     if not question then return end
     local answer = self.inbox.creations and self.inbox.creations[question.kind]
     if answer and answer.request == question.serial then
-        self.question, self[question.kind] = nil, answer
+        self.question = nil
+        if not question.single then self[question.kind] = answer end
         if question.kind == "list" then renew(self, answer.rows) end
     elseif clock.now() - question.at > Articles.patience then
-        ask(ui, self, question.kind, question.detail)
+        ask(ui, self, question.kind, question.detail, question.single)
     end
 end
 
--- The menu has shown the answer to an order. Then the list is out of date.
+-- The menu has shown the answer to an order. Then the list is out of date. Somebody may have left the form meanwhile.
 local function settle(ui, self)
     if not self.order or ui.pending then return end
     local status = self.inbox.admin.status
     self.order, self.success = nil, done[status]
-    if status == "created" then
-        self.page, self.form, self.index, self.before, self.search.value = "list", nil, 1, 0, ""
-    elseif status == "edited" then
+    if status == "created" and self.form then
+        self.page, self.item, self.form, self.index, self.before, self.search.value = "list", nil, nil, 1, 0, ""
+    elseif status == "edited" and self.form then
         self.page, self.form, self.index = "item", nil, 1
     end
     look(ui, self)
@@ -90,17 +93,16 @@ local function back(ui, self)
     if self.confirm then self.confirm = nil return true end
     if self.page == "log" then
         self.page, self.index, self.log = self.behind, 1, nil
-        if self.question and self.question.kind == "log" then self.question = nil end
     elseif self.page == "form" then
         self.page, self.form, self.index = self.item and "item" or "list", nil, 1
     elseif self.page == "item" then
         self.page, self.item, self.index = "list", nil, 1
     elseif self.before > 0 then
         self.before, self.index = 0, 1
-        look(ui, self)
     else
         return false
     end
+    look(ui, self)
     return true
 end
 
@@ -146,7 +148,8 @@ function pages.list(ui, self, l, hit)
     end
     if not enter and not hit(l.next) then return end
     if self.due then return look(ui, self) end
-    local entry = entries[self.index]
+    -- The latest answer may have been shorter than the one before.
+    local entry = entries[math.min(self.index, #entries)]
     if entry.kind == "item" then self.page, self.item, self.index, ui.note = "item", entry.item, 1, nil
     elseif entry.kind == "older" then
         self.before, self.index = entry.before, 1

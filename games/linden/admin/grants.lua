@@ -13,19 +13,25 @@ local function cash(e, text)
     return "paid"
 end
 
+-- Why this article cannot be issued right now, or nothing. The laboratory has no service and no articles of its own.
+local function refuse(sim, id)
+    if not Numbers.index(id) then return end
+    if not sim.service then return "offline" end
+    return sim.service.creations:refuse(id)
+end
+
 -- Accept one catalogue article or one bounded credit, with no recipient on the wire.
 function Grants.apply(sim, player, action)
     local verb, revision, value = action:match("^(%a+) (%d+) ([%w_]+)$")
     if verb ~= "item" and verb ~= "cash" then return "invalid" end
     if revision ~= tostring(player.economy.revision) then return "changed" end
-    local creations = sim.service.creations
-    local refusal = verb == "item" and creations:refuse(value)
+    local refusal = refuse(sim, value)
     if refusal then return refusal end
     local draft = Record.copy(player.economy)
     local status = verb == "item" and Cart.grant(draft, value) or cash(draft, value)
     if status ~= "added" and status ~= "paid" then return status end
     if not Economy.commit(sim, player, draft) then return "error" end
-    if Numbers.index(value) then creations:issued(player, value) end
+    if Numbers.index(value) then sim.service.creations:issued(player, value) end
     return status
 end
 

@@ -118,8 +118,8 @@ function actions.bags(inbox, lines)
     for i = 3, #lines do
         local bag, good, count, serials, place, depth = unpack(Wire.split(lines[i], "\t"))
         if depth and Goods[good] then
-            bags.rows[#bags.rows + 1] = {bag = bag, good = good, name = Goods[good].name, count = tonumber(count), serials = serials,
-                                         place = place, depth = tonumber(depth)}
+            bags.rows[#bags.rows + 1] = {bag = bag, good = good, count = tonumber(count), serials = serials, place = place,
+                                         depth = tonumber(depth)}
         end
     end
     inbox.police.bags = bags

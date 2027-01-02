@@ -1,6 +1,7 @@
 -- A created article passes through the hands of the police and the evidence room like everything else.
 local Exhibits = require("games.linden.police.exhibits")
 local Fields = require("games.linden.creations.fields")
+local Goods = require("games.linden.economy.goods")
 local Kit = require("tests.luggage")
 local Record = require("games.linden.economy.record")
 local Scene = require("tests.police.scene")
@@ -27,7 +28,7 @@ local list = table.concat(s:answer(officer, "bags"), "\n")
 assert(list:find("neuaaa\t3\t\tpocket", 1, true) and list:find("neuaaa\t2\t\tshopping", 1, true))
 local rows = s.f.inbox[officer.id].police.bags.rows
 local named = 0
-for _, row in ipairs(rows) do if row.name == "Siegelring" then named = named + 1 end end
+for _, row in ipairs(rows) do if Goods[row.good].name == "Siegelring" then named = named + 1 end end
 assert(named == 2)
 s:accepted(officer, "seize " .. ben.id .. " pocket neuaaa")
 s:accepted(officer, "seize " .. ben.id .. " " .. Kit.worn(ben.economy, "left").key)

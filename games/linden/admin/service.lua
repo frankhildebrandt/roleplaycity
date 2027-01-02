@@ -47,7 +47,10 @@ function Admin.execute(sim, player, data)
     if mode then return Flight.set(sim, player, mode) end
     local model = data:match("^vehicle ([1-9]%d?)$")
     if model then return Vehicles.spawn(sim, player, tonumber(model)) end
-    if data:sub(1, 6) == "goods " then return sim.service.creations:receive(player, data:sub(7)) end
+    if data:sub(1, 6) == "goods " then
+        if not sim.service then return "offline" end
+        return sim.service.creations:receive(player, data:sub(7))
+    end
     return Grants.apply(sim, player, data)
 end
 

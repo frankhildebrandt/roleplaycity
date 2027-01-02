@@ -239,6 +239,95 @@ for _, size in ipairs({{560, 420}, {1280, 800}}) do
     assert(not ui.menu)
 end
 
+-- Slow answers. What the client has asked last arrives only after this.
+local function deliver() ui.hold = false ui.f:admin(ui.me, ui.last:sub(11)) ui:step() ui:step() end
+local function open()
+    ui:key(key.f5)
+    ui:tab(7)
+    ui:step()
+    ui:step()
+end
+-- The search finds less than what was chosen meanwhile.
+open()
+ui:type("xyz")
+ui:key(key.up)
+wait(0.4)
+assert(#articles().list.rows == 0)
+ui:key(key.enter)
+assert(articles().page == "log")
+ui:key(key.f5)
+
+-- Somebody leaves the form before the server has saved it.
+open()
+ui:key(key.enter)
+down(1)
+ui:key(key.enter)
+ui:type("!")
+ui.hold = true
+ui:key(key.enter)
+ui:key(key.escape)
+ui:key(key.escape)
+assert(articles().page == "list")
+local late = register.list[#register.list]
+ui.f:admin(ui.me, ("goods edit %d %d %s"):format(late.index, late.revision, Fields.write(late)), "edited")
+ui.hold = false
+ui:step()
+ui:step()
+assert(articles().page == "list")
+
+-- Somebody else renames what the search has found. The text in the form stays.
+local one = register:create({name = "Tasse", text = "", grams = 1, w = 1, h = 1, stack = false, sign = "can", color = "blue", state = "open",
+    note = ""}, {author = "Mira", account = "Mira"})
+ui:type("tasse")
+wait(0.4)
+for i, entry in ipairs(Draw.entries(articles())) do if entry.item and entry.item.index == one.index then down(i - 1) break end end
+ui:key(key.enter)
+assert(articles().item.index == one.index)
+down(1)
+ui:key(key.enter)
+ui:key(key.up)
+ui:type("Lang bedacht")
+local renamed = {}
+for _, name in ipairs(Fields.order) do renamed[name] = one[name] end
+renamed.name = "Becher"
+register:change(one, renamed, {author = "Mira", account = "Mira"})
+ui:key(key.enter)
+see("Bestand aktualisiert")
+assert(articles().page == "form" and articles().form.note.value == "Lang bedacht" and articles().form.name.value == "Becher")
+ui:key(key.enter)
+see("Gespeichert.")
+assert(one.note == "Lang bedacht" and one.name == "Becher")
+-- Back in the list the search counts again, also after a quick look at the log.
+down(3)
+ui:key(key.enter)
+ui:key(key.escape)
+ui:key(key.escape)
+ui:step()
+ui:step()
+for _, row in ipairs(articles().list.rows) do assert(row.name:lower():find("tasse")) end
+ui:key(key.f5)
+
+-- A new menu does not take the old answers for its own.
+ui:key(key.f5)
+ui:step()
+ui.hold = true
+ui:tab(7)
+ui:step()
+ui:step()
+assert(not articles().list and articles().question)
+deliver()
+assert(#articles().list.rows == math.min(20, #register.list) and not articles().question)
+
+-- New articles do not change what is chosen in the inventory tab.
+ui:tab(2)
+ui:key(key.down)
+ui:key(key.down)
+local chosen = ui.menu.list[ui.menu.index].id
+ui.f:admin(ui.me, "goods new " .. Fields.write(renamed), "created")
+ui:step()
+assert(ui.menu.list[ui.menu.index].id == chosen and ui.menu.index == 4)
+ui:key(key.f5)
+
 -- More articles than one answer holds.
 for i = 1, 30 do
     register:create({name = "Ware " .. i, text = "", grams = 1, w = 1, h = 1, stack = false, sign = Signs.list[i % 15 + 1].id,
@@ -253,7 +342,7 @@ see("Ältere anzeigen")
 ui:key(key.enter)
 ui:step()
 ui:step()
-assert(articles().before == 2048 + 14 and articles().list.rows[1].index == 2048 + 13)
+assert(articles().before == #register.list + 2048 - 20 and articles().list.rows[1].index == #register.list + 2047 - 20)
 ui:key(key.escape)
 ui:step()
 ui:step()

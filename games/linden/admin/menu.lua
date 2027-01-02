@@ -41,6 +41,14 @@ function Menu:send(view, command)
     self.hud:send("admin " .. command)
 end
 
+-- New articles move the list. What somebody has chosen stays chosen.
+local function follow(self, chosen)
+    if not (chosen and chosen.id) or self.list[self.index] == chosen then return end
+    for i, entry in ipairs(self.list) do
+        if entry.id == chosen.id then self.index = i return end
+    end
+end
+
 -- Don't retry a grant on timeout. A fresh view fetches the committed balance and revision.
 function Menu:sync(view)
     local a = view.inbox.admin
@@ -51,8 +59,10 @@ function Menu:sync(view)
         self.pending, self.clipboard = nil, nil
     end
     if self.pending and clock.now() - self.started > 4 then self.note = "Keine Antwort. Menü erneut öffnen." end
+    local chosen = self.tab == 2 and self.list and self.list[self.index]
     self.list = self.tab == 1 and Catalog.session(a) or self.tab == 2 and Catalog.inventory(view.inbox)
         or self.tab == 3 and Catalog.presets or Catalog.garage(view)
+    follow(self, chosen)
     if self.tab ~= 3 then self.index = math.min(self.index, math.max(1, #self.list)) end
 end
 

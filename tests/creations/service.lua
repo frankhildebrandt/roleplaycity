@@ -31,6 +31,13 @@ local function ask(kind, detail, player)
     assert(not answer or answer[kind].request == 7)
     return answer and answer[kind]
 end
+-- A long text with a long gap is refused before anybody trims it.
+local started = clock.now()
+for _ = 1, 20 do create({name = "x" .. (" "):rep(7000) .. "x"}, "invalid") end
+assert(clock.now() - started < 1)
+-- The laboratory has neither a service nor articles of its own, but it grants the others and money.
+assert(require("games.linden.admin.service").execute({players = {}}, p, "goods list 1 0 ") == "offline")
+assert(require("games.linden.admin.grants").apply({players = {}}, p, ("item %d neuaaa"):format(p.economy.revision)) == "offline")
 local function issue(status, id) return f:admin(p, ("item %d %s"):format(p.economy.revision, id or "neuaaa"), status) end
 
 -- Everybody learns the article at once, but not who created it or what shall become of it.

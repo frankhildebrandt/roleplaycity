@@ -43,12 +43,12 @@ Ist die Datenbank nicht erreichbar, lässt sich nichts anlegen, ändern oder aus
 Diese Schritte gehen nur im Code. Sie wirken auf alle Stücke, die es schon gibt, und brauchen ein Release für Server und Client. Umwandeln musst du nichts.
 
 1. Lies die Kennung in der Liste ab, zum Beispiel `neuaab`.
-2. **Funktion:** Trage sie in [`extras.lua`](../games/linden/creations/extras.lua) ein. Die Felder sind dieselben wie in der [Artikelliste](../games/linden/economy/goods.lua), zum Beispiel `return {neuaab = {food = 20, use = "Aufessen"}}`. Sie gehen den Angaben aus dem Spiel vor.
+2. **Funktion:** Trage sie in [`extras.lua`](../games/linden/creations/extras.lua) ein. Die Felder sind dieselben wie in der [Artikelliste](../games/linden/economy/goods.lua), zum Beispiel `return {neuaab = {food = 20, use = "Aufessen"}}`. Sie gehen den Angaben aus dem Spiel vor. Trage alles, was sich verbrauchen lässt, auch in [`kinds.lua`](../games/linden/consume/kinds.lua) und [`servings.lua`](../games/linden/consume/servings.lua) ein, sonst nimmt die Figur es [wie eine Tablette](konsum.md) ein. Zu `seconds` gehört immer `speed`. Ein eigener [Gang oder eine eigene Sicht](rausch.md) gehört nicht dazu.
 3. **Modell in der Hand:** Ergänze einen Eintrag in [`gear/goods.lua`](../games/linden/gear/goods.lua), zum Beispiel `neuaab = object("flugblatt", {grip = "upright", at = {0, 0.04, 0}, round = 0.03})`. Das Modell liegt dann unter `assets/objects/flugblatt/model.glb`.
 4. **Eigenes Bild:** Zeichne es als `art.neuaab()` in [`icons.lua`](../games/linden/economy/ui/icons.lua). Ohne Eintrag bleibt das gewählte Zeichen.
-5. Führe `creations`, `economy` und `gear` aus. Setze danach im Spiel den Stand auf **Umgesetzt**.
+5. Führe `creations`, `economy`, `consume` und `gear` aus. Setze danach im Spiel den Stand auf **Umgesetzt**.
 
-Ändere dort keine Größe, kein Gewicht und kein `stack`, wenn schon Stücke im Umlauf sind. Ein `price` macht den Gegenstand beim Pfandleiher zu Geld. Nimm ein Feld `seconds` nicht wieder heraus, solange jemand unter der Wirkung stehen kann. Eine Tasche kann aus einem eigenen Gegenstand nicht werden.
+Ändere dort keine Größe, kein Gewicht und kein `stack`, wenn schon Stücke im Umlauf sind. Ein `price` macht den Gegenstand beim Pfandleiher zu Geld. Nimm ein Feld `seconds` nicht wieder heraus und verkürze es nicht. Wer unter der Wirkung abgemeldet ist, behält die Restzeit im Spielstand und käme sonst nicht mehr ins Spiel. Eine Tasche kann aus einem eigenen Gegenstand nicht werden.
 
 ## Nummern und Spielstände
 
