@@ -1,53 +1,19 @@
-local Ceiling = require("games.linden.klint.homes.dressing.ceiling")
 local Finish = require("games.linden.klint.homes.finish")
-local Floor = require("games.linden.klint.homes.dressing.things.floor")
-local Floors = require("games.linden.klint.homes.dressing.floors")
 local Flight = require("games.linden.klint.homes.flight")
-local Hung = require("games.linden.klint.homes.dressing.hung")
 local M = require("games.linden.scenery.materials")
 local Stairs = require("games.linden.klint.homes.stairs")
 local Walls = require("games.linden.klint.homes.walls")
+local Hallway = require("games.linden.klint.homes.dressing.things.hallway")
+local Hung = require("games.linden.klint.homes.dressing.things.wall")
+local Floor = require("games.linden.klint.homes.dressing.things.floor")
+local Lodge = require("games.linden.klint.homes.dressing.things.lodge")
+local Scraps = require("games.linden.klint.homes.dressing.things.scraps")
 local Commons = {}
 local spine,rail,iron = 0.045,M.planks+0x6b4429,M.iron+0x2f3637
-local carpets = {reich=M.wool+0x5d2f2d,gehoben=M.wool+0x35504c,mittel=M.wool+0x6a4a3a}
-
--- Equipment of the house, the same in all price levels. Poor houses also carry marks of their visitors.
-function Commons.room(places,class,dice)
-    local kind = places.space.kind
-    if kind=="entrance" then
-        Hung.one(places,dice,"board")
-        Hung.one(places,dice,"meters")
-    elseif kind=="corridor" then
-        Hung.one(places,dice,"extinguisher")
-        if carpets[class] then Floors.runner(places,1,carpets[class]) end
-    end
-    if class=="slum" and (kind=="entrance" or kind=="corridor") then
-        for _=1,2 do Hung.one(places,dice,"tag") end
-    end
-end
-
-function Commons.ceiling(k,places,class,dice)
-    if class~="arm" and class~="slum" then return end
-    Ceiling.pipes(k,places.level,places.space,dice)
-    Ceiling.stains(k,places.level,places.space,dice)
-end
-
--- A mat in front of every flat on this storey that somebody lives in, some with shoes beside it.
-function Commons.mats(places,dice)
-    local level,space = places.level,places.space
-    for _,d in ipairs(level.plan.doors) do
-        if d.style=="flat" and d.wall and d.unit and d.unit.furnished then
-            local e = d.wall
-            local side = e.a==space and -1 or e.b==space and 1
-            if side and Walls.indoor(space) then
-                local face = e.at+(side<0 and e.near or e.far)
-                local out,along = face+side*0.26,d.upright and d.z or d.x
-                local yaw = (d.upright and math.pi/2 or 0)+(side<0 and math.pi or 0)
-                Floor.mat(places:frame(d.upright and out or along,d.upright and along or out,yaw,0.008),dice)
-            end
-        end
-    end
-end
+-- What hangs beside the steps and what stands in the corners of the half landing.
+local climbing = {hotel={Lodge.porthole},reich={Hung.print},gehoben={Hung.print},mittel={Hung.print,Scraps.notice},arm={Scraps.notice,Scraps.crack},slum={Hung.tag,Scraps.bare}}
+local corners = {hotel={Hallway.planter},reich={Hallway.planter},gehoben={Hallway.planter},mittel={Hallway.planter,Hallway.broom},arm={Hallway.broom,Floor.empties},
+    slum={Hallway.rubbish,Floor.empties}}
 
 -- A sloping band on one side of the spine.
 local function slab(k,x,low,high,z,far,rise,color,face)
@@ -76,8 +42,15 @@ local function lantern(k,y)
     k:post(0,y+0.09,z-0.13,0.095,0.025,iron,0.06,10)
 end
 
+-- Two things on the wall beside a lane, each at eye level above its own step.
+local function wayside(k,wall,lane,from,rise,class,dice)
+    for _,t in ipairs({0.28,0.74}) do
+        if dice:chance(70) then dice:pick(climbing[class])(k:at(lane*wall,from+t*rise,-t*Stairs.run,-lane*90),dice) end
+    end
+end
+
 -- The dado climbs along both sides of each lane and goes on beside the half landing. A handrail follows the spine.
-function Commons.flight(places,f)
+function Commons.flight(places,f,class,dice)
     local b = places.level.building
     local low,half = b.heights[f.lower],(b.heights[f.upper]-b.heights[f.lower])/2
     local k = places:frame(f.x,f.z,f.side>0 and 0 or math.pi,low-places.level.y)
@@ -95,6 +68,8 @@ function Commons.flight(places,f)
             slab(k,outer-lane*0.004,from+1.2,from+1.235,0,-Stairs.run,rise,trim,-lane)
             slab(k,outer,half+0.02,half+1.2,-Stairs.run,-f.length,0,dado or wall,-lane)
             slab(k,outer-lane*0.004,half+1.2,half+1.235,-Stairs.run,-f.length,0,trim,-lane)
+            wayside(k,wide-0.01,lane,from,rise,class,dice)
+            if wide>1.2 and dice:chance(55) then dice:pick(corners[class])(k:at(lane*(wide-0.34),half,-f.length+0.02),dice) end
         end
         k:rod(hold,from+0.96,-0.02,hold,from+0.96+rise,-Stairs.run+0.02,0.024,rail,8)
         for i=0,3 do

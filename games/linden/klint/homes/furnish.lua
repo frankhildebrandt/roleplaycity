@@ -41,23 +41,6 @@ local function picture(ctx,id)
     end
 end
 
--- Hang the letter boxes near the entrance and keep the floor in front clear of planters.
-local function mailbox(ctx,id)
-    local room,bounds = ctx.room,shape(ctx.objects,id).bounds
-    local half = bounds.w/2+0.05
-    for i=0,math.floor((room.z2-room.z1-1.9-half)/0.2) do
-        for turn=0,1 do
-            local side = room.sides[(ctx.seed+turn)%2+3]
-            local z = room.z2-1.9-i*0.2
-            if room:clear(side,z-half,z+half,true) and hang(ctx,id,side,z,half,1) then
-                local depth = bounds.d+0.8
-                room.rects[#room.rects+1] = {x=room[side.name]+side.nx*depth/2,z=z,w=depth,d=2*half,gate=true}
-                return
-            end
-        end
-    end
-end
-
 local function run(ctx,list)
     for i,entry in ipairs(list or {}) do
         ctx.seed = ctx.base+i*5
@@ -65,7 +48,6 @@ local function run(ctx,list)
         if id~="-" then
             local way,placed = entry[2]
             if way=="picture" then picture(ctx,id)
-            elseif way=="mailbox" then mailbox(ctx,id)
             elseif way=="free" then placed = Placing.float(ctx,id)
             else
                 local options = {reach=0.35,use=entry.use}

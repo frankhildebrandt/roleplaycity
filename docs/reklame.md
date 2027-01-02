@@ -392,8 +392,9 @@ denselben Streifen an den Bussen. Die Liniennummer steht immer vor dem Ziel.
 
 Gegenüber vom Terminal liegen drei Betriebe an der [Approach Road](../games/linden/klint/gateway).
 Bei **The Layover** steht die Heckflosse neben dem Namen auf der Dachkante, das Petrol kehrt in den
-Fluren wieder. Der Burger von **Hopper's** leuchtet auf einem Mast neben der Terrasse. Tabletts, Becher
-und Pommestüten greifen das Rot auf. Das Zeichen von **Bulkhead Freight** steht ohne Namen auf der
+Fluren wieder. Innen liegt das Zeichen ohne Namen im Boden der Lobby. Bronzelinien, runde Kabinenfenster,
+ein Propeller und eine Karte der Flugrouten führen das Thema bis in die Suiten. Der Burger von **Hopper's**
+leuchtet auf einem Mast neben der Terrasse. Tabletts, Becher und Pommestüten greifen das Rot auf. Das Zeichen von **Bulkhead Freight** steht ohne Namen auf der
 Stele an der Hofeinfahrt, einer der beiden Lkw ist weinrot lackiert.
 
 | Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |

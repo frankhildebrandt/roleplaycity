@@ -26,11 +26,21 @@ function Places.new(mesh,level,space,extents)
 end
 
 function Places:frame(x,z,yaw,lift)
-    return Frame.new(self.mesh,{x=0,z=0},{x=x,y=self.level.y+(lift or 0),z=z,yaw=yaw})
+    return Frame.new(self.mesh,{x=0,z=0},{x=x,y=self.level.y+(lift or 0),z=z,yaw=yaw},0)
 end
 
+-- The frame of a piece of furniture, in whatever room or on whatever terrace it stands.
+function Places.standing(mesh,level,item)
+    local b = level.building
+    local x,z = b:locate(item.x,item.z)
+    return Frame.new(mesh,{x=0,z=0},{x=x,y=item.y-b.y,z=z,yaw=item.yaw-b.yaw},0)
+end
+
+function Places:model(item) return Places.standing(self.mesh,self.level,item) end
+
+-- A box that belongs to a piece of furniture does not mind that piece.
 local function clear(list,box)
-    for _,e in ipairs(list) do if touches(e,box) then return false end end
+    for _,e in ipairs(list) do if touches(e,box) and not (e.item and e.item==box.item) then return false end end
     return true
 end
 
@@ -67,12 +77,13 @@ function Places:wall(side,along,half,low,high,deep)
     return self:frame(upright and face or along,upright and along or face,side.yaw)
 end
 
--- Somewhere on the four walls, a bit beside the middle so that things do not line up.
-function Places:hang(dice,half,low,high,deep)
+-- Somewhere on the four walls, a bit beside the middle so that things do not line up, or as close to a corner as possible.
+function Places:hang(dice,half,low,high,deep,corner)
     local first = dice:roll(4)
     for turn=0,3 do
         local side = self.room.sides[(first+turn)%4+1]
         local middle = (side.low+side.high)/2+dice:between(-0.15,0.15)*(side.high-side.low)
+        if corner then middle = dice:chance(50) and side.low+half+casing or side.high-half-casing end
         for i=0,math.ceil((side.high-side.low)/step) do
             local k = self:wall(side,middle+(i%2==0 and 1 or -1)*math.ceil(i/2)*step,half,low,high,deep)
             if k then return k end
