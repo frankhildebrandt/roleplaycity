@@ -22,12 +22,15 @@ local finishes = {
     quay = {M.salt+0x733e34, brick+0x775142, stone+0x786f62, M.salt+0x9b6343},
 }
 local Masonry = require("games.linden.klint.houses.masonry")
+local Walls = require("games.linden.klint.houses.front.walls")
 local slate = M.iron+0x303638
 
 -- Only the horizon replaces the street front by a row of windows. The side keeps its small barred ones.
-local function ground(face, b, side)
+-- The front towards the street brings its own paint, band and recessed entrances.
+local function ground(face, b, side, street)
     local upper = face.color
     face.bottom, face.color = -0.5, Masonry.scheme(b).base
+    if street then Walls.street(face, b) end
     if face.kit.detail > 2 then
         local w = face.half*2
         local count = side and math.floor(b.d/3.2) or math.max(3, math.floor(w/5))
@@ -49,7 +52,7 @@ local function tier(k, b, scale, low, high, color)
         if low == 0 then
             if b.club and s == 1 and k.detail < 3 then front.bottom = 4.12
             elseif b.store and s == 1 and k.detail < 3 then Retail.opening(front)
-            else ground(front, b) end
+            else ground(front, b, false, s == 1 and not b.club) end
             ground(side, b, true)
         end
         windows(front, b, low == 0 and 4.12 or low, high-cap)

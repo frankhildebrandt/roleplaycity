@@ -3,6 +3,8 @@ local M = require("games.linden.scenery.materials")
 local Openings = require("games.linden.klint.homes.openings")
 local Pictures = require("games.linden.klint.homes.pictures")
 local Rooms = require("games.linden.klint.window_rooms")
+local Paints = require("games.linden.klint.houses.front.paints")
+local curtain = require("games.linden.klint.houses.front.curtain")
 local Skin = {}
 local shops = Rooms.plan({style="quay"})
 local iron = M.iron+0x343b3c
@@ -92,6 +94,14 @@ local function pane(k,b,level,face,o,index)
     put(k,face,o.from,o.to,o.high-0.62,o.high-0.57,iron,0.02)
 end
 
+-- Three in five shops below ordinary flats have closed for the day, with its rollers down or halfway.
+local function closing(k,b,face,o,index)
+    local seed = b.seed+index*23
+    if k.detail>2 or face.at<0 or b.shared or b.style=="luxury" or seed%5<2 then return end
+    local low = seed%5==2 and o.low+1.05 or o.low
+    curtain(k,{seed=seed,curtain=Paints.curtain[b.seed%#Paints.curtain+1]},(o.from+o.to)/2,face.at+0.01,low,o.high,o.to-o.from,0)
+end
+
 -- A strip of wall around the openings that the floor plan has on this face.
 -- Close by a doorway is a real hole, from afar it is a painted door.
 function Skin.face(k,b,level,face,low,high,colors,shop)
@@ -102,7 +112,9 @@ function Skin.face(k,b,level,face,low,high,colors,shop)
         blind(k,b,face,at,o.from,colors)
         put(k,face,o.from,o.to,low,math.max(low,o.low),wall)
         put(k,face,o.from,o.to,o.high,high,wall)
-        if not o.door then pane(k,b,level,face,o,level*13+i)
+        if not o.door then
+            pane(k,b,level,face,o,level*13+i)
+            if o.display then closing(k,b,face,o,i) end
         elseif k.detail>1 then put(k,face,o.from,o.to,math.max(low,o.low),o.high,o.door.style=="terrace" and M.glass+0x3a474c or iron) end
         frame(k,face,o,colors.trim)
         at = o.to

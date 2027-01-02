@@ -1,12 +1,6 @@
 local Frame = require("games.linden.scenery.city.frame")
 local Far = require("games.linden.klint.quarters.far")
-local fronts = {}
-for _,name in ipairs({"china","italy","ireland","mexico","east","moscow"}) do
-    for address,draw in pairs(require("games.linden.klint.quarters."..name)) do
-        assert(not fronts[address],address)
-        fronts[address] = draw
-    end
-end
+local fronts = require("games.linden.klint.quarters.fronts")
 
 local function decorate(g,cell,detail,houses)
     if not houses then return end
