@@ -1,11 +1,13 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 
 	d "github.com/bwmarrin/discordgo"
@@ -51,11 +53,21 @@ func (b *bot) serve() error {
 			log.Print("Antwort konnte nicht übermittelt werden")
 		}
 	})
+	keep, err := retention()
+	if err != nil {
+		return err
+	}
 	if err := b.Open(); err != nil {
 		return errors.New("Gateway-Verbindung fehlgeschlagen")
 	}
 	defer b.Close()
-	closeSockets, err := b.listen()
+	book := newLogbook(b)
+	ctx, cancel := context.WithCancel(context.Background())
+	var logging sync.WaitGroup
+	logging.Go(func() { book.run(ctx, keep) })
+	defer logging.Wait()
+	defer cancel()
+	closeSockets, err := b.listen(book)
 	if err != nil {
 		return err
 	}

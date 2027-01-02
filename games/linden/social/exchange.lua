@@ -22,6 +22,7 @@ local Stream = require("games.linden.ground.stream")
 local Police = require("games.linden.police.service")
 local Ownership = require("games.linden.ownership.service")
 local Road = require("games.linden.ownership.road")
+local Reports = require("games.linden.reports")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
 Exchange.__index = Exchange
@@ -45,6 +46,7 @@ function Exchange.new(sim, send, database)
     }, Exchange)
     self.police = Police.new(self, database)
     self.records.police = self.police
+    self.reports = Reports.new(self)
     if sim.game.id == "linden" then
         sim.world.exchange, self.ground = self, Ground.new(sim.profiles)
     end
@@ -427,6 +429,7 @@ end
 
 -- The last look at the private cars on the road before the server ends.
 function Exchange:flush()
+    self.reports:flush()
     if self.sim.world.deeds then Road.watch(self.sim.world) end
 end
 
@@ -443,6 +446,7 @@ function Exchange:update()
     self.turn = (self.turn + 1) % Exchange.shares
     if self.ground then self:look(self.turn) end
     self.police:update()
+    self.reports:update()
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end

@@ -11,12 +11,13 @@ import (
 	"time"
 )
 
-// systemd hands over the pictures socket of the game service and the roles socket of the gateway.
+// systemd hands over the pictures socket of the game service and the roles and journal sockets of the gateway.
 // Each has a single worker. It bounds decoding memory, and an approval lives for one connection only.
-func (b *bot) listen() (func(), error) {
+func (b *bot) listen(l *logbook) (func(), error) {
 	workers := map[string]func(net.Conn){
 		"pictures": func(conn net.Conn) { servePicture(conn, b.sendPhoto) },
 		"roles":    func(conn net.Conn) { serveWhitelist(conn, b.grantWhitelist) },
+		"journal":  l.serve,
 	}
 	var open []net.Listener
 	closeAll := func() {

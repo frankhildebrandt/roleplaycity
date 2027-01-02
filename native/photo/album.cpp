@@ -1,5 +1,6 @@
 #include "darkroom.hpp"
 #include "samples.hpp"
+#include "snapshot.hpp"
 
 #include <sol/sol.hpp>
 
@@ -95,6 +96,7 @@ void bind(sol::state& lua) {
     });
     archive.set_function("attachment", [busy] { return busy() ? std::string{} : darkroom::attachment(); });
     darkroom::bind(archive);
+    snapshot::bind(archive);
 }
 
 void close() {
@@ -102,5 +104,6 @@ void close() {
     if (work.valid()) work = {};
     last = {};
     darkroom::empty();
+    snapshot::empty();
 }
 } // namespace rpc::photo

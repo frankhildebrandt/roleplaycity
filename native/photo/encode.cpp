@@ -92,17 +92,6 @@ Frame readPng(const std::string& path) {
     return frame;
 }
 
-// The canvas may contain non-opaque alpha from light passes. Only SDR color belongs on disk.
-void toRGB(Frame& frame) {
-    auto* out = frame.pixels.data();
-    for (size_t i = 0; i < frame.pixels.size(); i += 4) {
-        *out++ = frame.pixels[i];
-        *out++ = frame.pixels[i + 1];
-        *out++ = frame.pixels[i + 2];
-    }
-    frame.pixels.resize(size_t(frame.width) * frame.height * 3);
-}
-
 std::string encodeJpeg(const Frame& frame) {
     auto append = [](void* buffer, void* data, int length) {
         static_cast<std::string*>(buffer)->append(static_cast<const char*>(data), length);
@@ -117,6 +106,17 @@ std::string encodeJpeg(const Frame& frame) {
     return {};
 }
 } // namespace
+
+// The canvas may contain non-opaque alpha from light passes. Only SDR color belongs on disk.
+void rpc::photo::toRGB(Frame& frame) {
+    auto* out = frame.pixels.data();
+    for (size_t i = 0; i < frame.pixels.size(); i += 4) {
+        *out++ = frame.pixels[i];
+        *out++ = frame.pixels[i + 1];
+        *out++ = frame.pixels[i + 2];
+    }
+    frame.pixels.resize(size_t(frame.width) * frame.height * 3);
+}
 
 // The finder uses a centre crop on the OpenGL reference path. Metal and Vulkan already provide the exact
 // frame.

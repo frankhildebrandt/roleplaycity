@@ -1,4 +1,11 @@
-# Weniger Flimmern in Klint und mehr Leben in den Häusern
+# Support-Ticket mit F9 und weniger Flimmern in Klint
+
+**Hilfe vom Team**
+• **F9** öffnet ein Support-Ticket. Das Spiel nimmt dabei ein Bild eurer Ansicht auf und merkt sich Ort, Zeit und wer in der Nähe war. Auf manchen Macs haltet ihr dazu **fn** gedrückt.
+• Ihr seht das Bild vor dem Absenden, könnt etwas dazuschreiben oder abbrechen. Erst **Ans Team senden** verschickt das Ticket. Das geht auch bewusstlos.
+• Steckt eure Figur fest, drückt nach dem Absenden innerhalb von 30 Sekunden noch einmal **F9**. Sie geht dann ein Stück auf ihrem eigenen Weg zurück. Nach einem Kampf ist das fünf Minuten lang gesperrt.
+• Das nächste Ticket könnt ihr nach zwei Minuten schicken.
+• Damit das Team Streitfälle klären kann, hält der Server wichtige Ereignisse wie Anmeldungen, Angriffe und Todesfälle fest. Was genau und wie lange, steht in der Datenschutzerklärung.
 
 **Klint**
 • An Häusern, Läden, Clubs, Straßen und Villen flimmern deutlich weniger Flächen, wenn ihr daran vorbeigeht.

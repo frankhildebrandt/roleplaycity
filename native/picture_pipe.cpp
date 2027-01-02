@@ -94,6 +94,11 @@ void rpc::bindPicturePipe(sol::state& lua) {
     net.set_function("grants", [] {
         return std::make_unique<LocalPipe>("RPC_GRANT_SOCKET", "/run/roleplaycity-sessions/grant.sock", 64);
     });
+    // Events for the team. The gateway adds the accounts and hands them to the bot.
+    net.set_function("journal", [] {
+        return std::make_unique<LocalPipe>("RPC_JOURNAL_SOCKET", "/run/roleplaycity-sessions/journal.sock",
+                                           (1536 + 64) * 1024);
+    });
 }
 #else
 void rpc::bindPicturePipe(sol::state&) {}

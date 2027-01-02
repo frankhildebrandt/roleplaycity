@@ -130,7 +130,7 @@ local function strike(fleet, car, hit)
     local closing = car.vx * hit.nx + car.vz * hit.nz
     if closing <= 0 then return end
     local mass = car.setup and car.setup.mass or Power.mass(car)
-    local down = Gravity.strike(fleet.world, hit.person, hit.nx * closing, hit.nz * closing)
+    local down = Gravity.strike(fleet.world, hit.person, hit.nx * closing, hit.nz * closing, car)
     local loss = down and closing * 80 / (80 + mass) or closing
     car.vx, car.vz = car.vx - loss * hit.nx, car.vz - loss * hit.nz
     if down then hit.gap = 0 end

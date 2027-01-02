@@ -150,6 +150,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | F8 | Wiedergabe anderer Stimmen an- oder ausschalten |
 | H oder F1 | Handbuch auf dem Tablet |
 | F6 | [Fotomodus](docs/fotomodus.md) bis 8K und 400 % öffnen. WASD bewegt die Kamera, Q und E rollen sie, R setzt sie zurück |
+| F9 | [Support-Ticket](docs/serverlogs.md#ticket-im-spiel) mit Bild und Ort ans Team senden, auch bewusstlos |
 | F12 | Direkt ein PNG ohne Anzeigen speichern. Im Fotomodus gelten die gewählten Aufnahmeoptionen |
 | F5 | [Adminmenü für die eigene Figur](docs/admin.md) öffnen oder schließen, nur für die bestätigte Serverleitung |
 | Esc | Dialog schließen, sonst das [Pausenmenü](docs/pausenmenue.md) mit Einstellungen, Karte und **Spiel beenden** öffnen |
