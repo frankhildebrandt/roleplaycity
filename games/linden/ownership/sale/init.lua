@@ -12,7 +12,7 @@ local Condition = require("games.linden.replication.condition")
 local Doors = require("games.linden.vehicles.doors")
 local Wire = require("games.linden.records.wire")
 local nearby = require("games.linden.social.nearby")
-local Sale = {patience = 60 * 60, leak = 20}
+local Sale = {patience = 60 * 60, leak = 20, nudge = 5}
 
 -- Finish what a crash left halfway. Everything else was read from the database by now.
 function Sale.start(exchange, database)
@@ -42,6 +42,32 @@ local function altered(offer, deed)
         or math.abs(energy(before) - energy(now)) > Sale.leak
 end
 
+-- Where the buyer sees the car: in this garage, or on the road.
+local function place(deed)
+    return deed.car and "" or deed.garage
+end
+
+-- Whether the car left the place of the offer. On the road a bump of a few metres does not matter.
+local function moved(offer, deed)
+    local car = deed.car
+    return place(deed) ~= offer.place or car ~= nil and (car.x - offer.x)^2 + (car.z - offer.z)^2 > Sale.nudge^2
+end
+
+-- The person behind a number that the seller has in the contacts, unless one of the two blocked the other.
+local function partner(exchange, seller, number)
+    local contact = seller.phone.contacts[number]
+    return contact and not contact.blocked and exchange:reach(seller, number)
+end
+
+-- Why an open offer no longer counts, whatever the buyer wants.
+local function ended(exchange, offer)
+    local seller, buyer, deed = offer.seller, offer.buyer, offer.deed
+    if exchange.sim.tick >= offer.expires then return "timeout" end
+    if seller.state.cuffs or buyer.state.cuffs or partner(exchange, seller, buyer.number) ~= buyer then return "offline" end
+    if deed.owner ~= Roster.figure(seller) or moved(offer, deed) then return "changed" end
+end
+
+-- The real name is only for the register of the police. The other side gets the number.
 local function called(player)
     return player.characterName or player.name
 end
@@ -71,7 +97,7 @@ function verbs.offer(exchange, player, data)
     if deed.owner ~= Roster.figure(player) then return "rights" end
     local reason = Sale.obstacle(deed)
     if reason then return reason end
-    local peer = player.phone.contacts[number] and exchange:reach(player, number)
+    local peer = partner(exchange, player, number)
     if not peer then return "contact" end
     if not nearby(world, player, peer) then return "near" end
     if peer.economy.rest > 0 then return "busy" end
@@ -79,12 +105,13 @@ function verbs.offer(exchange, player, data)
     if Register.pending(deed) then return "wait" end
     if deed.car then world.deeds:note(deed) end
     exchange.offers = (exchange.offers or 0) + 1
-    local offer = {id = exchange.offers, seller = player, buyer = peer, deed = deed, cents = cents, code = deed.code, condition = deed.condition,
-                   doors = Doors.broken(deed), expires = exchange.sim.tick + Sale.patience}
+    local offer = {id = exchange.offers, seller = player, buyer = peer, deed = deed, cents = cents, place = place(deed),
+                   x = deed.car and deed.car.x, z = deed.car and deed.car.z,
+                   code = deed.code, condition = deed.condition, doors = Doors.broken(deed), expires = exchange.sim.tick + Sale.patience}
     player.deal, peer.bid = offer, offer
-    exchange.send(player.id, "deal open " .. Wire.row(cents, number, player.phone.contacts[number].name, plate))
-    exchange.send(peer.id, "deal bid " .. Wire.row(offer.id, cents, player.number, called(player), plate, deed.kind,
-        deed.car and "" or deed.garage, deed.condition, offer.doors, deed.code))
+    exchange.send(player.id, "deal open " .. Wire.row(cents, number, plate))
+    exchange.send(peer.id, "deal bid " .. Wire.row(offer.id, cents, player.number, plate, deed.kind, offer.place, deed.condition,
+        offer.doors, deed.code))
 end
 
 function verbs.cancel(exchange, player)
@@ -135,15 +162,12 @@ function Sale.accept(exchange, player, action, draft, commit)
     local offer = player.bid
     if not offer or action ~= "deal " .. offer.id then return "gone" end
     local seller, deed, plate = offer.seller, offer.deed, offer.deed.plate
-    if seller.state.cuffs then
-        withdraw(exchange, offer, "offline")
+    local reason = ended(exchange, offer)
+    if reason then
+        withdraw(exchange, offer, reason)
         return "gone"
     end
-    if deed.owner ~= Roster.figure(seller) then
-        withdraw(exchange, offer, "changed")
-        return "gone"
-    end
-    local reason = Sale.obstacle(deed)
+    reason = Sale.obstacle(deed)
     if reason then return reason end
     if not nearby(exchange.sim.world, player, seller) then return "near" end
     if deed.car then exchange.sim.world.deeds:note(deed) end
@@ -158,7 +182,7 @@ function Sale.accept(exchange, player, action, draft, commit)
     finish(offer)
     if offer.cents > 0 then exchange.send(seller.id, ("econ credit bank %d %s"):format(offer.cents, player.number)) end
     Economy.keys(exchange, seller)
-    exchange.send(seller.id, "deal sold " .. Wire.row(plate, called(player)))
+    exchange.send(seller.id, "deal sold " .. Wire.row(plate, player.number))
     exchange.send(player.id, "deal bought " .. plate)
     exchange.police:refresh()
     return status
@@ -170,13 +194,12 @@ function Sale.interrupt(exchange, player)
     if player.bid then withdraw(exchange, player.bid, "offline") end
 end
 
--- An offer ends after a while, and when the police cuffs one of the two.
+-- End the offers that no longer count, also if nobody answers.
 function Sale.update(exchange)
     exchange.slips:update()
     for _, player in pairs(exchange.sim.players) do
-        local offer = player.deal
-        if offer and exchange.sim.tick >= offer.expires then withdraw(exchange, offer, "timeout")
-        elseif offer and (player.state.cuffs or offer.buyer.state.cuffs) then withdraw(exchange, offer, "offline") end
+        local reason = player.deal and ended(exchange, player.deal)
+        if reason then withdraw(exchange, player.deal, reason) end
     end
 end
 

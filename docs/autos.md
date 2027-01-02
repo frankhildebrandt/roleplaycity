@@ -93,9 +93,10 @@ Dein eigenes Auto kannst du an einen Kontakt in deiner Nähe verkaufen oder vers
 
 ![Ein Angebot prüfen](autohaus/verkauf.png)
 
+- **Name:** Ihr seht voneinander nur den Namen aus dem eigenen Kontaktbuch, sonst die Nummer.
 - **Schlüssel:** Alle bisherigen Schlüssel werden ungültig, auch deiner und die verliehenen.
 - **Was bleibt:** Kennzeichen, Umbauten, Tank, Schaden und der Verlauf der Werkstatt gehören zum Wagen.
-- **Frist:** Das Angebot gilt eine Minute. Bis dahin kannst du es zurückziehen. Es endet auch, wenn jemand von euch geht oder Handschellen bekommt, oder wenn sich der Wagen verändert.
+- **Frist:** Das Angebot gilt eine Minute. Bis dahin kannst du es zurückziehen. Es endet auch, wenn jemand von euch geht, Handschellen bekommt oder den Kontakt blockiert, oder wenn sich der Wagen verändert oder woanders steht.
 - **Ein Angebot auf einmal:** Jede Person kann nur ein Auto gleichzeitig anbieten und nur ein Angebot bekommen.
 - **Nicht möglich:** Abgeschleppte Autos, Wagen in der Überführung und Autos, in denen jemand sitzt, lassen sich nicht verkaufen.
 - **Kein Geld verloren:** Reicht das Konto nicht oder passt der Betrag nicht auf das andere Konto, ändert sich nichts.

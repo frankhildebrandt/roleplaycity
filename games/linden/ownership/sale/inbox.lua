@@ -15,19 +15,25 @@ local function price(cents)
     return cents == 0 and "geschenkt" or Money.format(cents)
 end
 
-function actions.open(cars, detail)
-    local cents, number, name, plate = unpack(Wire.split(detail, "\t"))
-    cars.sale = {cents = tonumber(cents), number = number, name = name, plate = plate}
+-- The server only tells the number. The name comes from the own contacts.
+local function called(inbox, number)
+    local contact = inbox.contacts[number]
+    return contact and contact.name or number
+end
+
+function actions.open(cars, detail, inbox)
+    local cents, number, plate = unpack(Wire.split(detail, "\t"))
+    cars.sale = {cents = tonumber(cents), name = called(inbox, number), plate = plate}
 end
 
 function actions.bid(cars, detail, inbox)
-    local id, cents, number, name, plate, kind, garage, condition, doors, code = unpack(Wire.split(detail, "\t"))
+    local id, cents, number, plate, kind, garage, condition, doors, code = unpack(Wire.split(detail, "\t"))
     local value = Condition.read(condition, 1)
-    cars.bid = {id = id, cents = tonumber(cents), number = number, name = name, plate = plate, kind = tonumber(kind),
+    cars.bid = {id = id, cents = tonumber(cents), name = called(inbox, number), plate = plate, kind = tonumber(kind),
                 spec = models[tonumber(kind)], garage = garage ~= "" and garage or nil, code = code, doors = tonumber(doors),
                 state = {}}
     Condition.apply(cars.bid.state, value)
-    inbox:notify(name, ("Bietet dir %s an · %s"):format(plate, price(cars.bid.cents)), "cars")
+    inbox:notify(cars.bid.name, ("Bietet dir %s an · %s"):format(plate, price(cars.bid.cents)), "cars")
 end
 
 -- `side` is "sale" or "bid", since one person may have both at once.
@@ -39,9 +45,9 @@ function actions.over(cars, detail, inbox)
 end
 
 function actions.sold(cars, detail, inbox)
-    local plate, name = unpack(Wire.split(detail, "\t"))
+    local plate, number = unpack(Wire.split(detail, "\t"))
     cars.sale = nil
-    inbox:notify("Wagen übergeben", ("%s gehört jetzt %s"):format(plate, name), "cars")
+    inbox:notify("Wagen übergeben", ("%s gehört jetzt %s"):format(plate, called(inbox, number)), "cars")
 end
 
 -- A car on the road shows the way like one from the dealer. The list with the new car came first.

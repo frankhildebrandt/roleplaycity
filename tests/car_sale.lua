@@ -119,11 +119,12 @@ game:send(anna, "deal cancel")
 Tuning.apply(car, code)
 offer(anna, ben, cents)
 
--- The seller sees the name from the own contacts, not one that somebody never told.
-anna.phone.contacts[ben.phone.number].name = "Nachbar"
+-- Both sides see the name from their own contacts, and a number without a name.
 game:send(anna, "deal cancel")
+game:send(anna, ("save %s Nachbar"):format(ben.phone.number))
+game:send(ben, "forget " .. anna.phone.number)
 offer(anna, ben, cents)
-assert(annas.cars.sale.name == "Nachbar")
+assert(annas.cars.sale.name == "Nachbar" and bens.cars.bid.name == anna.number and bens.alert.title == anna.number)
 
 -- Withdrawn, declined, run out, gone or unconscious: both sides hear why, and the old offer no longer counts.
 local function ended(reason, act)
@@ -152,6 +153,37 @@ ended("cuffs at the payment", function()
     accept(ben, "gone")
     anna.state.cuffs = nil
 end)
+-- The offer is over in time even if nobody has looked at it since. The contact still has to be there as well.
+ended("late", function()
+    sim.tick = anna.deal.expires - 30
+    accept(ben, "gone")
+end)
+ended("contact deleted", function()
+    game:send(anna, "forget " .. ben.phone.number)
+    accept(ben, "gone")
+end)
+offer(anna, ben, cents, "contact")
+game:send(anna, ("save %s Nachbar"):format(ben.phone.number))
+for _, pair in ipairs({{anna, ben}, {ben, anna}}) do
+    local blocker, other = pair[1], pair[2].phone.number
+    ended("contact blocked", function()
+        game:send(blocker, ("block %s 1"):format(other))
+        accept(ben, "gone")
+    end)
+    offer(anna, ben, cents, "contact")
+    game:send(blocker, ("block %s 0"):format(other))
+end
+game:send(ben, "forget " .. anna.phone.number)
+-- Somebody drives the car away. A bump on the spot does not count.
+offer(anna, ben, cents)
+car.x = car.x + Sale.nudge - 1
+sim.service:update()
+assert(ben.bid and bens.cars.bid)
+ended("driven away", function()
+    car.x = car.x + 2
+    accept(ben, "gone")
+end)
+car.x = car.x - Sale.nudge - 1
 ended("damage", function()
     car.damage = 0.3
     accept(ben, "gone")
@@ -237,9 +269,36 @@ deeds:grant(deed, "Anna:0")
 befriend(game, carla, ben)
 ben.economy.bank = 0
 Road.store(world, deed, "suedhafen")
+-- Whoever has a key takes the car out or parks it elsewhere: it no longer stands where Ben saw it.
+for _, act in ipairs({
+    function() Road.bring(world, deed, assert(Road.room(world, Garages.suedhafen, 2))) end,
+    function() Road.store(world, deed, "suedhafen") end,
+    function() deeds:move(deed, "westhafen") end,
+}) do
+    offer(carla, ben, "0")
+    act()
+    accept(ben, "gone")
+    assert(not carla.deal and not ben.bid and deed.owner == "Carla:0" and bens.alert.detail:find("wie gezeigt"))
+end
+deeds:move(deed, "suedhafen")
+
+-- From here on only the police may hear the real names.
+game:send(carla, ("save %s Bruder"):format(ben.phone.number))
+game:send(ben, ("save %s Schwester"):format(carla.phone.number))
+game.sent = {}
 offer(carla, ben, "0")
+assert(bens.cars.bid.name == "Schwester" and bens.alert.title == "Schwester")
 assert(bens.cars.bid.cents == 0 and bens.cars.bid.garage == "suedhafen" and bens.alert.detail:find("geschenkt"))
 accept(ben, "paid")
+local heard = 0
+for _, entry in ipairs(game.sent) do
+    local other = entry[1] == ben.id and carla or entry[1] == carla.id and ben
+    if other then
+        heard = heard + 1
+        assert(not entry[2]:find(other.characterName, 1, true) and not entry[2]:find(other.name, 1, true), entry[2])
+    end
+end
+assert(heard >= 4 and carlas.alert.detail == plate .. " gehört jetzt Bruder")
 assert(ben.economy.bank == 0 and carla.economy.bank == cents and deed.owner == "Ben:0" and not next(deed.keys))
 assert(bens.cars:find(plate).garage == "suedhafen" and deed.garage == "suedhafen")
 
