@@ -11,7 +11,7 @@ local function snap(b,at,middle,span)
     return b.style=="luxury" and span/2-math.abs(at-middle)<0.4 and middle+side*span/2 or at
 end
 
--- Read the first triangle of each assigned pane exactly as room_sets.glsl does. Painted frames have tags of their own.
+-- Read the first triangle of each assigned pane exactly as room_sets.glsl does. Painted sashes have tags of their own.
 function mesh:triangle(x,y,z,_,_,_,_,_,_,color)
     local tag = math.floor(color/0x1000000)
     if tag==0x0a or tag==0x0b then tag = tag+0x0f end

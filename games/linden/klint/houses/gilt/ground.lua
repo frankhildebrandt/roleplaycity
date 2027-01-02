@@ -1,7 +1,7 @@
 -- The ground floor: channelled stone, framed windows and, in a house without a shop, a portal below the middle axis.
 local M = require("games.linden.scenery.materials")
 local Axes = require("games.linden.klint.houses.gilt.axes")
-local Design = require("games.linden.klint.houses.gilt.design")
+local Masonry = require("games.linden.klint.houses.masonry")
 local Panes = require("games.linden.klint.houses.gilt.panes")
 local Rooms = require("games.linden.klint.window_rooms")
 local Surface = require("games.linden.klint.houses.gilt.surface")
@@ -12,7 +12,7 @@ local street,lobby,yard = {low=0.98,high=3.12},{low=0.62,high=3.2},{low=1.62,hig
 
 -- One wall from below the pavement to the first course. The door takes the place of the middle group.
 function Ground.wall(face,b,side)
-    local p,front = Design.of(b),not side and face.offset>0
+    local p,front = Masonry.scheme(b),not side and face.offset>0
     local rear = not side and not front
     local s = Surface.new(face)
     local axes = Axes.of(p,face.half*2,not side)
@@ -26,7 +26,7 @@ end
 
 -- Goods and bins use a plain steel door in the yard.
 function Ground.yard(k,b)
-    local z,trim = -b.d/2,Design.of(b).trim
+    local z,trim = -b.d/2,Masonry.scheme(b).trim
     k:box(0,1.3,z+0.09,1.9,2.6,0.12,iron)
     k:box(0,2.72,z+0.02,2.4,0.24,0.34,trim)
 end
@@ -62,7 +62,7 @@ local function portal(k,b,p)
 end
 
 function Ground.draw(k,b)
-    local p = Design.of(b)
+    local p = Masonry.scheme(b)
     k:box(0,0.2,0,b.w-0.16,0.57,b.d-0.16,p.base)
     Ground.yard(k,b)
     portal(k,b,p)

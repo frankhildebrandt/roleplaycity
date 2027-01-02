@@ -1,9 +1,9 @@
--- How the houses of Gilt Terrace end at the sky: a deep cornice, or one or two storeys that step back behind a parapet
--- with raised piers. The outline is the same from every distance. Nobody lives behind the panes above real homes.
+-- How the high houses of Gilt Terrace end at the sky: one or two storeys that step back behind a parapet with raised
+-- piers. The outline is the same from every distance. Nobody lives behind the panes above real homes.
 local M = require("games.linden.scenery.materials")
 local Axes = require("games.linden.klint.houses.gilt.axes")
-local Design = require("games.linden.klint.houses.gilt.design")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
+local Masonry = require("games.linden.klint.houses.masonry")
 local Panes = require("games.linden.klint.houses.gilt.panes")
 local Surface = require("games.linden.klint.houses.gilt.surface")
 local Wall = require("games.linden.scenery.buildings.wall")
@@ -11,10 +11,8 @@ local Zone = require("games.linden.klint.houses.gilt.zone")
 local Crown = {}
 local felt,louvres = M.iron+0x3a4144,M.iron+0x3b4246
 
--- A parapet with its coping and a step in the middle of the street front.
-local function parapet(ring,k,b,p,color)
-    ring(k,b.w-0.08,b.d-0.08,b.h,0.85,0.4,color)
-    ring(k,b.w+0.14,b.d+0.14,b.h+0.85,0.2,0.54,p.trim)
+-- The raised middle of the parapet on the street front.
+local function gable(k,b,p,color)
     local w,z = b.w*(0.22+b.seed%3*0.06),b.d/2-0.26
     k:box(0,b.h+1.55,z,w,1,0.44,color)
     k:box(0,b.h+2.13,z,w+0.3,0.18,0.62,p.trim)
@@ -41,16 +39,10 @@ local function storey(k,b,p,color,inset,y)
 end
 
 -- Gives the height on which the lift house and the tanks stand.
-function Crown.draw(ring,k,b,color)
-    local p = Design.of(b)
-    if b.h<=34 or b.w<20 or b.d<17 then
-        local reach = b.w<18 and 0.14 or 1.1
-        ring(k,b.w+reach,b.d+1.1,b.h-0.34,0.58,1.2,p.trim)
-        ring(k,b.w-0.08,b.d-0.08,b.h+0.24,0.55,0.4,color)
-        ring(k,b.w+0.14,b.d+0.14,b.h+0.79,0.2,0.54,p.trim)
-        return b.h
-    end
-    parapet(ring,k,b,p,color)
+function Crown.draw(parapet,k,b,color)
+    local p = Masonry.scheme(b)
+    parapet(k,b,color,p.trim,b.h,0.85)
+    gable(k,b,p,color)
     local y = storey(k,b,p,color,2.7,b.h)
     return b.h>42 and b.w>=34 and b.d>=26 and storey(k,b,p,color,5.4,y) or y
 end

@@ -59,18 +59,23 @@ local function stones(s,a,row,z,rich)
     if z.lintel then s:panel(a.from-0.1,a.to+0.1,row.high,row.high+0.25,z.trim,0.03) end
 end
 
--- Rows run from the lowest to the highest. The fill between two of them may have a colour of its own.
-function Zone.draw(s,axes,z)
+-- A row of one group and the wall below it. The fill between two rows may have a colour of its own.
+local function storey(s,a,row,z,y)
     local detail = s.k.detail
+    local rich = row.low<(detail==0 and not z.plain and 40 or detail<2 and 16 or 0)
+    s:panel(a.from,a.to,y,row.low,y>z.low and z.fill and z.accent:find(a.letter,1,true) and z.fill or z.color)
+    window(s,a,row,z,rich)
+    if detail<2 or detail==2 and not z.plain and row.low<32 then stones(s,a,row,z,rich) end
+end
+
+-- Rows run from the lowest to the highest.
+function Zone.draw(s,axes,z)
     piers(s,axes,z)
-    if z.joint and detail<2 then joints(s,axes,z) end
+    if z.joint and s.k.detail<2 then joints(s,axes,z) end
     for _,a in ipairs(axes) do
         local y = z.low
-        for i,row in ipairs(z.rows) do
-            local rich = row.low<(detail==0 and not z.plain and 40 or detail<2 and 16 or 0)
-            s:panel(a.from,a.to,y,row.low,i>1 and z.fill and z.accent:find(a.letter,1,true) and z.fill or z.color)
-            window(s,a,row,z,rich)
-            if detail<2 or detail==2 and not z.plain and row.low<32 then stones(s,a,row,z,rich) end
+        for _,row in ipairs(z.rows) do
+            storey(s,a,row,z,y)
             y = row.high
         end
         s:panel(a.from,a.to,y,z.high,z.color)

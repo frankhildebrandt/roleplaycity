@@ -156,7 +156,7 @@ local function watch(kind, x, z, seats, prepare)
     assert(view:use(p, players) and not p.state.car)
     return slides, run({sx, sz}, {p.x, p.z})
 end
-for _, kind in ipairs({1, 2, 3, 5, 6, 7, 8, 10, 11, 16}) do
+for _, kind in ipairs({1, 2, 3, 5, 6, 7, 8, 10, 11, 16, 18, 19, 20}) do
     local left = -models[kind].halfWidth - 0.7
     local slides, back = watch(kind, left, models[kind].seatZ + 0.3, 1)
     assert(not slides and not back)

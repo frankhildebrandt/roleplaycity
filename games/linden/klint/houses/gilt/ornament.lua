@@ -1,22 +1,15 @@
 -- What stands out of the walls: hoods over the first storey above the base, balconies, toothed corner stones and a few
 -- air conditioners.
 local M = require("games.linden.scenery.materials")
+local Heads = require("games.linden.klint.houses.heads")
 local Ornament = {}
 local iron,zinc,shade = M.iron+0x24292a,M.iron+0xa9a79c,M.concrete+0x7a715f
 
-local function hood(s,a,y,p,gable)
-    local w = a.to-a.from+0.5
-    s:box(a.x,y+0.1,0.11,w,0.2,0.3,p.trim)
-    if not gable then return end
-    local z,top = s:at(0.2),y+0.2+w*0.19
-    local l,r = a.x-w/2,a.x+w/2
-    if s.s<0 then l,r = r,l end
-    s.k:tri(l,y+0.2,z,r,y+0.2,z,a.x,top,z,p.trim)
-    local back = s:at(0)
-    s.k:tri(r,y+0.2,z,r,y+0.2,back,a.x,top,back,p.trim)
-    s.k:tri(r,y+0.2,z,a.x,top,back,a.x,top,z,p.trim)
-    s.k:tri(l,y+0.2,back,l,y+0.2,z,a.x,top,z,p.trim)
-    s.k:tri(l,y+0.2,back,a.x,top,z,a.x,top,back,p.trim)
+-- A stone above the group. Every other one carries a gable.
+local function hood(s,a,y,p,i)
+    local z,w = s:at(0),a.to-a.from
+    Heads.draw(s.k,"cap",a.x,y,z,w,p.trim,i)
+    if p.hood=="gable" then Heads.draw(s.k,"gable",a.x,y,z,w,p.trim,i) end
 end
 
 -- A slab with either a stone balustrade or an iron rail.
@@ -84,7 +77,7 @@ function Ornament.draw(s,b,p,axes,m)
     local low = m.low+m.base*m.step
     if p.corner then teeth(s,low+0.3,m.low+(m.count-m.attic)*m.step,p.corner) end
     for i,a in ipairs(axes) do
-        if p.hood then hood(s,a,low+m.step*0.87,p,p.hood=="gable" and i%2==1) end
+        if p.hood then hood(s,a,low+m.step*0.87,p,i) end
         for floor=m.base+1,m.count do
             local key = b.seed+floor*37+i*101+math.floor(s.face.offset)*7
             if (key*key)%41==1 then cooler(s,a,m.low+(floor-0.52-0.305)*m.step) end

@@ -1,6 +1,5 @@
 -- The walls above the ground floor: a base of stone, the shaft and one or two storeys below the roof.
 local Axes = require("games.linden.klint.houses.gilt.axes")
-local Design = require("games.linden.klint.houses.gilt.design")
 local Masonry = require("games.linden.klint.houses.masonry")
 local Ornament = require("games.linden.klint.houses.gilt.ornament")
 local Panes = require("games.linden.klint.houses.gilt.panes")
@@ -25,7 +24,7 @@ local function rows(low,step,first,last)
 end
 
 return function(face,b,low,top,side)
-    local k,p = face.kit,Design.of(b)
+    local k,p = face.kit,Masonry.scheme(b)
     local whole,rear = k.detail<3 or b.fine,not side and face.offset<0
     local s = Surface.new(face)
     local axes = Axes.of(p,face.half*2,not side,not whole or rear and k.detail==3)
