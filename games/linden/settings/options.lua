@@ -18,6 +18,8 @@ Options.pages = {
         {"limit", "Bildrate", {"30", "60", "90", "120", "144", "165", "180", "240", "Unbegrenzt"}, 2, "Maximale Bilder pro Sekunde"},
         {"driving", "Grafik am Steuer", Driving.names, 2, "Performance senkt Auflösung und Effekte, solange du fährst"},
         {"scale", "Renderauflösung", {"67 %", "77 %", "100 %", "150 %"}, 3, "Weniger ist schneller, am besten mit TAA"},
+        {"bareTorso", "Oberkörper ohne Kleidung", {"Stilisiert", "Standard", "Natürlich"}, 2,
+            "Ohne Oberteil oder BH: Standard zeigt Typ A natürlich und Typ B abgedeckt"},
     }, {
         {"antialias", "Kantenglättung", {"Aus", "FXAA", "SMAA", "TAA"}, 2, "SMAA hält Kanten am schärfsten, TAA steht am ruhigsten"},
         {"rays", "Kontaktschatten", {"Aus", "Normal", "Fein", "Ultra"}, 2, "Feine Schatten an Kanten und Füßen"},
@@ -95,7 +97,7 @@ local saved = {
     "mirrors", "skyline", "steam", "iris", "billows",
     "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
     "nearVolume", "callVolume", "fronts", "chipped", "moods", "penumbra", "windows",
-    "grime", "rainbow", "milkyway", "raindrops", "drift", "heat", "daylight", "folds", "wakes", "runoff", "driving", "rumble", "casts",
+    "grime", "rainbow", "milkyway", "raindrops", "drift", "heat", "daylight", "folds", "wakes", "runoff", "driving", "rumble", "casts", "bareTorso",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so

@@ -1,6 +1,7 @@
 local Presets = require("games.linden.settings.presets")
 local Options = require("games.linden.settings.options")
 local Driving = require("games.linden.settings.driving")
+local Underwear = require("games.linden.character.underwear")
 local Gamepad = require("games.linden.gamepad")
 local Panel = require("games.linden.ui.panel")
 local sectionSize = 8
@@ -66,6 +67,7 @@ function Settings:apply(client)
         client.scene:configure(graphics)
         if self.persist then window.limit(graphics.limit) end
         self.graphics = graphics
+        Underwear.bareMode = preset.bareTorso
         if client.sound then client.sound:configure(preset) end
         if client.voice then
             client.voice.headphones = preset.spatial == 1

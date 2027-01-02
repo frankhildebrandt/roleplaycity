@@ -35,5 +35,6 @@
 • In den Erdgeschossen der Wohnblöcke wohnt jetzt jemand, und die Kaihäuser haben auch hinten Türen und Fenster.
 
 **Außerdem**
+• Neue Grafikeinstellung „Oberkörper ohne Kleidung“ mit drei Stufen.
 • Die Kamera springt auf Treppen, vor Wänden und beim Fliegen nicht mehr.
 • Viele kleine Korrekturen und ein stabilerer Server.

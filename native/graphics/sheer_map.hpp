@@ -8,7 +8,7 @@ namespace rpc {
 // Bind-pose triangles of one layer below a thin garment. A raised trim marks elastic and seams.
 struct Silhouette {
     // The share of the arm joints in every vertex sets sleeves apart from the trunk.
-    std::vector<float> positions, relief, arm;
+    std::vector<float> positions, base, relief, arm;
     std::vector<unsigned short> indices;
 };
 
@@ -31,7 +31,7 @@ class SheerMap {
     };
     struct Mask {
         int kind = 0;
-        float ax = 0, ay = 0, minY = 0, height = 1;
+        float ax = 0, ay = 0, axR = 0, ayR = 0, minY = 0, height = 1;
         bool inside(float wx, float wy, int view) const;
     };
     static Mask measure(const Silhouette& layer, const char* shape);

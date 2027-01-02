@@ -19,7 +19,7 @@ class FigureField {
           hips(scale(shape.hipWidth, 0.47f)), seat(scale(shape.glutes, 0.41f)),
           thigh(scale(shape.thighSize, 0.43f)), arm(scale(shape.armSize, 0.50f)),
           gap(scale(shape.thighGap, 0.30f)), calf(scale(shape.calfSize, 0.42f)),
-          neutral(mass == 0 && belly == 0 && hips == 0 && seat == 0 && thigh == 0 && arm == 0 && calf == 0) {}
+          neutral(!second && mass == 0 && belly == 0 && hips == 0 && seat == 0 && thigh == 0 && arm == 0 && calf == 0) {}
 
     Offset at(const Offset& p) const {
         if (p.y < 0.23f || p.y > 1.704f) return {};
@@ -83,8 +83,15 @@ class FigureField {
         const float forward = 1 - fade(-0.140f, -0.029f, z);
         const float rear = fade(-0.035f, 0.065f, z);
         const float front = volume + 0.026f * upper + (0.075f * belly + 0.025f * mass) * abdomen;
-        const float back = volume * 0.70f + 0.024f * upper + seat * 0.043f * pelvis;
-        return Offset{dx, 0, (back * rear - front * forward) * edge * reach} + lowerLeg(x, h, z);
+        // Shape two rounded glute cheeks with a recessed central cleft and soft under-glute fold.
+        const float gluteH = bulge(h, 0.78f, 0.89f, 1.095f);
+        const float cheek = fade(0.005f, 0.052f, x) * (1 - fade(0.145f, 0.230f, x));
+        const float gluteAmp = (second ? 0.024f : 0.0f) + seat * 0.056f;
+        const float cleft = (1 - fade(0.0f, 0.032f, x)) * bulge(h, 0.78f, 0.88f, 1.03f);
+        const float glute = gluteAmp * gluteH * cheek - std::max(0.0f, gluteAmp) * 0.18f * cleft;
+        const float back = volume * 0.70f + 0.024f * upper + glute;
+        const float hang = -std::max(0.0f, gluteAmp) * 0.14f * bulge(h, 0.77f, 0.83f, 0.92f) * cheek * rear * edge * reach;
+        return Offset{dx, hang, (back * rear - front * forward) * edge * reach} + lowerLeg(x, h, z);
     }
 
     // Expand across the axis of the upper arm, tapering into the shoulder and mid-forearm.

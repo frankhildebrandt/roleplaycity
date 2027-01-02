@@ -106,6 +106,13 @@ class Rig : public std::enable_shared_from_this<Rig> {
         return cut(named(name), name, weights, animated, true);
     }
 
+    // The positions of a part before any morph.
+    std::vector<float> base(const std::string& name) const {
+        const auto mesh = named(name);
+        const auto* positions = cgltf_find_accessor(&mesh->primitives[0], cgltf_attribute_type_position, 0);
+        return rpc::unpack(positions, positions->count, cgltf_type_vec3);
+    }
+
     Mesh sew(const std::string& name, const sol::table& weights, const sol::table& animated,
              std::shared_ptr<rpc::cloth::Job> job) const {
         return finished(cut(sewn(name, std::move(job)), name, weights, animated)());
@@ -252,18 +259,25 @@ LiningJob::Work lining(const sol::table& layers, const sol::table& weights, cons
         unsigned dye;
         bool cloth, front;
         sol::optional<std::string> shape;
+        std::vector<float> base;
     };
     std::vector<Layer> list;
     for (std::size_t i = 1, count = layers.size(); i <= count; ++i) {
         const sol::table layer = layers[i];
-        list.push_back({layer.get<Rig&>("rig").layer(layer.get<std::string>("name"), weights, animated),
-                        layer.get<unsigned>("dye"), layer.get<bool>("cloth"), layer.get_or("front", false),
-                        layer.get<sol::optional<std::string>>("shape")});
+        const auto& rig = layer.get<Rig&>("rig");
+        const auto name = layer.get<std::string>("name");
+        const auto shape = layer.get<sol::optional<std::string>>("shape");
+        list.push_back({rig.layer(name, weights, animated), layer.get<unsigned>("dye"), layer.get<bool>("cloth"),
+                        layer.get_or("front", false), shape,
+                        shape == "bandeau" ? rig.base(name) : std::vector<float>{}});
     }
     return [list = std::move(list)] {
         rpc::SheerMap map;
-        for (const auto& [fit, dye, cloth, front, shape] : list)
-            map.add(fit()->silhouette(), dye, cloth, front, shape ? shape->c_str() : nullptr);
+        for (const auto& [fit, dye, cloth, front, shape, base] : list) {
+            auto silhouette = fit()->silhouette();
+            silhouette.base = base;
+            map.add(silhouette, dye, cloth, front, shape ? shape->c_str() : nullptr);
+        }
         return std::make_shared<rpc::MeshImage>(map.image());
     };
 }
