@@ -97,6 +97,7 @@ Am petrolfarbenen Automaten des Platzes zeigt **E** alle deine Autos. **Holen** 
 | Klint | 4 Beacon Drive und 2 East Cut Avenue | je 16 |
 | Klint | 30 East Cut Avenue und 28 Blackwater Boulevard | je 14 |
 | Klint | 22 Terminal Avenue und Belmont Drive | 12 und 8 |
+| Klint | Saltlight am Net Loft Road | 20 |
 
 - **App:** **Berth** zeigt unter **Wagen**, wo deine Autos stehen, und unter **Parkplätze** alle Plätze der Insel nach Entfernung. Ein Tipp auf den Platz öffnet die Karte.
 - **Neustart:** Autos, die auf der Straße standen, warten danach in der zuletzt benutzten Garage.
