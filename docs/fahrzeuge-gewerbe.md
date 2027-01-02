@@ -6,7 +6,7 @@ Der **Dünensprung 86** fährt mit der Anzeige **7 WESTHAFEN**. Sie ist vorn und
 
 Beide Fahrzeuge nutzen den Fahrersitz der [gemeinsamen Fahrzeugsteuerung](autos.md). Beifahrer- und Fahrgastsitze, Kartenleser, Anzeigen und Türen gehören zur festen Ausstattung. Die Linie 7 hat keinen Fahrplan.
 
-Auf dem Fahrgestell des Frachters steht auch der **Boddengut 72 R**, der [Rettungswagen](erste-hilfe.md#rettungswagen) der Klinik. Fahrerhaus und Rahmen kommen aus [tractor.lua](../games/linden/vehicles/transit/tractor.lua) und [freight.lua](../games/linden/vehicles/transit/freight.lua), der Krankenraum aus [ward.lua](../games/linden/vehicles/transit/ambulance/ward.lua). Länge und Breite gleichen dem Frachter.
+Der **Boddengut 72 R** ist der [Rettungswagen](erste-hilfe.md#rettungswagen) der Klinik: ein Transporter mit kurzer, steiler Haube und einem Kofferaufbau. Länge, Breite, Radstand und Fahrwerte gleichen dem Frachter. Der Aufbau ragt als Haube über das Fahrerhaus, an ihren Ecken sitzen die Blaulichter. Schürzen verdecken den Rahmen, die Trittstufe am Heck ist zugleich Stoßfänger.
 
 ## Klint Transit
 
@@ -33,6 +33,22 @@ Die [Karosserien](../games/linden/vehicles/transit/init.lua) entstehen in Lua au
 
 Die Flotte ergänzt Räder, Kennzeichen, Lenkrad, Zifferblätter, Zeiger und aktive Lampen. Die Karosserie enthält die festen Leuchten und die Lenksäule. Die Fenster sind in den beiden näheren Stufen offen. Aus der Ferne schließen getönte Flächen die Kabine. Die Radkästen bleiben in allen drei Stufen ausgeschnitten.
 
+## Fahrerhaus und Aufbau
+
+Der Rettungswagen nutzt die Bausteine des [Karosseriebaus](karosserie.md): Haut, Fugen, Fenster, Lampen, Grill, Armaturenbrett und Sitze. Seine Form steht als Kurven in [shape.lua](../games/linden/vehicles/transit/ambulance/shape.lua), getrennt für Fahrerhaus, Koffer, Haube und den Lampenträger über den Hecktüren.
+
+| Datei | Aufgabe |
+| --- | --- |
+| [hull.lua](../games/linden/vehicles/transit/hull.lua) | Außenfläche eines aufrechten Aufbaus. Breite, Front und Heck folgen der Höhe, die Ecken sind rund. Die Fläche heißt wie beim Pkw `wall`, darum passen dessen Teile darauf |
+| [cabin](../games/linden/vehicles/transit/cabin/init.lua) | Front, Türseite mit Trittstufe, Fenster, Innenraum und Spiegel des Fahrerhauses |
+| [arch.lua](../games/linden/vehicles/transit/arch.lua), [roof.lua](../games/linden/vehicles/transit/roof.lua) | Radläufe und Dach für Fahrerhaus und Koffer |
+| [box.lua](../games/linden/vehicles/transit/ambulance/box.lua) | Koffer von außen: Schürzen, Fenster, Schiebetür, Heck und Klimagerät |
+| [crest.lua](../games/linden/vehicles/transit/ambulance/crest.lua) | Haube über dem Fahrerhaus und Lampenträger am Heck mit den Blaulichtern |
+| [ward.lua](../games/linden/vehicles/transit/ambulance/ward.lua) | Krankenraum mit Schränken, Geräten und Sitzen |
+| [fittings.lua](../games/linden/vehicles/transit/ambulance/fittings.lua) | Was sich bewegt oder blinkt: Hecktüren, Trage und Blaulicht |
+
+Ein Fahrzeug trägt die Form seines Fahrerhauses im Feld `cab`. Daraus schneidet [shapes.lua](../games/linden/vehicles/doors/shapes.lua) die Türen, und die Scheinwerfer leuchten an der Stelle, an der das Blech sie hat. Die fertige Form bleibt je Detailstufe im Speicher, ein neuer Lack tauscht nur die Farben.
+
 ## Rundungen
 
 Am Bus laufen die Rundungen der Stoßfänger bis in die Seitenwände. Die Frontscheibe sitzt in der Rundung der A-Säulen, damit der Fahrer seitlich am Spiegel vorbeisehen kann. Das Dach wölbt sich über die Ecken. Beim Lkw bleiben der Koffer, der Kühlergrill und die rechteckigen Leuchten kantig. Fahrerhaus, Stoßfängerenden und Windabweiser folgen weicheren Profilen.
@@ -41,10 +57,10 @@ Die Radläufe haben im Nahbereich 24 Segmente und eine gewölbte Einfassung. In 
 
 ## Prüfen
 
-`luajit tests/transit.lua` baut alle drei Karosserien mit Standardfarben und mit einer zweiten Lackierung. Der Test prüft Geometriegrenzen, freie Sicht, Radkästen, Montageflächen und Dreieckszahlen. An den Dachbögen und Stoßfängern misst er die Abweichung vom elliptischen Profil und die Winkel zwischen benachbarten Flächennormalen. Die Werte gelten für die Karosserie ohne die gemeinsam gezeichneten Teile.
+`test transit_hull` tastet die Haut des Rettungswagens auf Löcher und verkehrt herum liegende Flächen ab und prüft Türschnitte und die Schwenkrichtung der Hecktüren. `luajit tests/transit.lua` baut alle drei Karosserien mit Standardfarben und mit einer zweiten Lackierung. Der Test prüft Geometriegrenzen, freie Sicht, Radkästen, Montageflächen und Dreieckszahlen. An den Dachbögen und Stoßfängern von Lkw und Bus misst er die Abweichung vom elliptischen Profil und die Winkel zwischen benachbarten Flächennormalen. Die Werte gelten für die Karosserie ohne die gemeinsam gezeichneten Teile.
 
 | Modell | Nah | Mittel und Schatten | Fern |
 | --- | ---: | ---: | ---: |
 | Boddengut 72 | 5 318 | 1 898 | 348 |
-| Boddengut 72 R | 5 092 | 1 844 | 290 |
+| Boddengut 72 R | 19 696 | 2 532 | 428 |
 | Dünensprung 86 | 7 842 | 2 278 | 312 |

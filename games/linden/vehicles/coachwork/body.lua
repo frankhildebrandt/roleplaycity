@@ -8,9 +8,9 @@ local hulls = setmetatable({}, {__mode = "k"})
 local Body = setmetatable({}, {__index = Sheet})
 Body.__index = Body
 
--- Every mesh of a model follows the same hull.
+-- Every mesh of a model follows the same hull. A cab or a box brings a "hull" of its own kind.
 function Body.hull(spec)
-    hulls[spec] = hulls[spec] or Hull.new(spec)
+    hulls[spec] = hulls[spec] or (spec.hull or Hull).new(spec)
     return hulls[spec]
 end
 

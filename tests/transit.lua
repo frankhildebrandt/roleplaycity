@@ -1,5 +1,6 @@
 package.path = "./?.lua;./?/init.lua;" .. package.path
 
+local Body = require("games.linden.vehicles.coachwork.body")
 local transit = require("games.linden.vehicles.transit")
 local Mesh = require("tests.transit_mesh")
 local curves = require("tests.transit_curves")
@@ -43,10 +44,20 @@ local function panel(g, side, x, y, z, w, h)
     end
 end
 
+-- The light of a lamp behind curved glass starts at the metal around it.
+local function lamp(t)
+    local hull = Body.hull(t.cab)
+    for _, place in ipairs({{t.lightX,t.lightY,t.lightZ}, t.indicators[1]}) do
+        local x, y, z = unpack(place)
+        assert(math.abs(hull:wall(hull:across(-1, x), y)[3] - z) < 0.03, t.name .. " shines beside its lamps")
+    end
+end
+
 local function mounts(g, t)
+    if t.cab then lamp(t) end
     for s = -1, 1, 2 do
         panel(g, s, 0,t.plateY,s < 0 and t.frontZ or t.rearZ, 0.52,0.116)
-        panel(g, -1, s*t.lightX,t.lightY,t.lightZ, 0.18,0.052)
+        if not t.cab then panel(g, -1, s*t.lightX,t.lightY,t.lightZ, 0.18,0.052) end
         panel(g, 1, s*t.tailX,t.tailY,t.tailZ, 0.16,0.06)
         for i = -4, 4 do
             for _, h in ipairs({-0.06, 0, 0.06}) do
@@ -78,7 +89,7 @@ local function check(spec, budgets)
         local g = Mesh.new(spec, level)
         clearance(g, spec, level)
         if level < 2 then
-            curves(g, level)
+            if not spec.cab then curves(g, level) end
             windows(g, spec)
             mounts(g, spec)
         end
@@ -94,7 +105,7 @@ local function check(spec, budgets)
 end
 
 check(transit.truck, {5500, 1950, 350})
-check(transit.ambulance, {5500, 1950, 350})
+check(transit.ambulance, {20500, 2700, 440})
 check(transit.bus, {8000, 2350, 350})
 -- Every destination must fit the bus at all viewing distances, including the longer return route.
 local checked = {}

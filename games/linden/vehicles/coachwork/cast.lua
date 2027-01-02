@@ -14,6 +14,18 @@ function Cast:triangle(ax,ay,az, bx,by,bz, cx,cy,cz, color)
     list[n+6], list[n+7], list[n+8], list[n+9], list[n+10] = bz, cx, cy, cz, color
 end
 
+-- Let "shape" build each level of a model once. Returns a function that draws a level in two colours.
+function Cast.keep(shape)
+    local casts = {}
+    return function(g, level, paint, roof)
+        if not casts[level] then
+            casts[level] = Cast.new()
+            shape(casts[level], level)
+        end
+        casts[level]:pour(g, paint, roof)
+    end
+end
+
 -- The colour stands at another place in each call of these.
 for name, place in pairs({box = 7, tube = 10, oval = 8}) do
     Cast[name] = function(self, ...)

@@ -76,7 +76,7 @@ end
 -- the outer end and one clear cover over everything.
 local function band(body, field)
     local s, floor = body.shape.headlamp, 0.05
-    local at = Ends.opening(body, -1, field, {corners = s.corners, radius = s.round, pieces = s.pieces})
+    local at = Ends.opening(body, -1, field, {corners = s.corners, radius = s.round, pieces = s.pieces, far = s.far})
     local rim = s.dark and rubber or chrome
     local function fill(corners, depth, color) Ends.patch(body, -1, corners, depth, color) end
     if not body.near then

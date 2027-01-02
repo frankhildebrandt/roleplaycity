@@ -101,16 +101,21 @@ local function footwell(body)
     body:grid(rows, dark, true)
 end
 
-function Cockpit.build(body)
+-- The dashboard alone, with the instruments, the column of the steering wheel and the console beside the driver.
+function Cockpit.panel(body)
     local spec, g = body.spec, body.g
     local x, y, z = spec.seatX, spec.seatY, spec.seatZ
     dashboard(body)
-    footwell(body)
     if not body.near then return end
     hood(body)
     console(body)
-    mirror(body)
     g:tube(x,y+0.86,z-0.69, x,y+0.955,z-0.45, 0.055,0.042,12,dark)
+end
+
+function Cockpit.build(body)
+    Cockpit.panel(body)
+    footwell(body)
+    if body.near then mirror(body) end
 end
 
 return Cockpit

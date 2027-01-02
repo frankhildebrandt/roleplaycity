@@ -61,9 +61,18 @@ local function lorry()
         pane({-3.2, -3.03}, {-1.83, -1.83}, belt, 2.47, 0.93, 0.87))}
 end
 
--- The cab of the truck and the sliding door to the sick bay on the right.
-local function ambulance()
-    local list = lorry()
+-- The door of a cab, whose joints are drawn by transit/cab. Its window leans back at the front.
+local function cab(spec)
+    local s = spec.cab.coach
+    local d = s.door
+    local front, rear, belt = {d.front, d.corner}, {d.rear, d.rear}, {d.belt, d.belt}
+    return hinged(front, rear, 1.03, panel(front, rear, d.sill, belt, 0.965),
+        pane({d.corner, d.head}, rear, belt, d.top, 0.95, 0.865, true))
+end
+
+-- The doors of the cab and the sliding door to the sick bay on the right.
+local function ambulance(spec)
+    local list = {cab(spec)}
     list[2] = door("slide", 1.02, -1.0, -0.06, 1.05, {panel({-1.0, -1.0}, {-0.06, -0.06}, 1.075, {2.78, 2.78}, 1.03)})
     list[2].only = 1
     return list
