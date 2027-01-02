@@ -1,6 +1,6 @@
 # Teamrollen im Spiel
 
-**Nur die Serverleitung kann das [Adminmenü](admin.md) für die eigene Figur öffnen und alle [Jobs](jobs.md) verwalten.** Eine Rolle vererbt keine anderen Rollen. Die [einmalige Charakterzurücksetzung](betrieb.md#anmeldung-und-spielbetrieb) bleibt an `RPC_DISCORD_RESET_ROLE` gebunden. Die Ränge der Jobs im Spiel geben umgekehrt keine Teamrechte.
+**Nur die Serverleitung kann das [Adminmenü](admin.md) für die eigene Figur öffnen und alle [Jobs](jobs.md) verwalten.** Wo eine Anleitung von der Projektleitung spricht, ist dasselbe Recht gemeint. Eine Rolle vererbt keine anderen Rollen. Die [einmalige Charakterzurücksetzung](betrieb.md#anmeldung-und-spielbetrieb) bleibt an `RPC_DISCORD_RESET_ROLE` gebunden. Die Ränge der Jobs im Spiel geben umgekehrt keine Teamrechte.
 
 ## Zuordnung im Gateway
 

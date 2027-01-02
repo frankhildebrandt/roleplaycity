@@ -1,6 +1,6 @@
 # Eigene Gegenstände der Projektleitung
 
-Die Projektleitung legt im Spiel neue Gegenstände an. Sie gelten sofort für alle auf dem Server und bleiben nach einem Neustart erhalten. Ob es dafür ein Modell oder eine Funktion gibt, entscheidet sich später.
+Die Projektleitung legt im Spiel neue Gegenstände an. Das Recht dazu gibt die Rolle [Serverleitung](teamrechte.md). Sie gelten sofort für alle auf dem Server und bleiben nach einem Neustart erhalten. Ob es dafür ein Modell oder eine Funktion gibt, entscheidet sich später.
 
 ## Anlegen und ausgeben
 
