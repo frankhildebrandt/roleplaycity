@@ -30,6 +30,8 @@ einziges großes Plakat für einen Betrieb aus der Nachbarschaft hängen.
   Büros außerhalb der Polizei nutzen `klint_laptop`, `klint_files` und `klint_form`.
   `klint_laptop` steht auch in den Wohnungen und am Empfang von The Layover.
   Fußmatte und Gästebuch kommen aus [examples/motel/english.py](../examples/motel/english.py).
+  Das East Cut Medical Center druckt sein Kreuz auf Bildschirme und Formulare, in den Wartezonen
+  liegt der Ledger aus ([examples/krankenhaus/english.py](../examples/krankenhaus/english.py)).
 
 ## Ladenfarben und Zeichen
 

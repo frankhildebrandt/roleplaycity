@@ -5,7 +5,7 @@ from math import cos, pi, sin
 from wheels import star
 
 
-def monitor(m):
+def monitor(m, artwork="werte"):
     m.smooth_rounds = True
     if m.lod == 2:
         m.box("porcelain", (0, 0, .175), (.472, .192, .35))
@@ -15,11 +15,11 @@ def monitor(m):
     if m.lod:
         m.box("porcelain", (0, 0, .204), (.481, .182, .324))
         m.box("ink", (0, -.097, .205), (.436, .024, .269))
-        m.print("werte", (-.016, -.113, .205), .376, .219)
+        m.print(artwork, (-.016, -.113, .205), .376, .219)
         return
     m.rounded("emaille", (0, 0, .204), (.486, .197, .333), .034, .018, True)
     m.rounded("ink", (-.025, -.104, .217), (.405, .029, .265), .019, upright=True)
-    m.print("werte", (-.025, -.121, .217), .382, .223)
+    m.print(artwork, (-.025, -.121, .217), .382, .223)
     for i, colour in enumerate(("aqua", "sky", "gold")):
         m.disc(colour, (.205, -.105, .302 - i * .05), .017, .026, 14, 1)
     m.disc("slate", (.205, -.105, .133), .028, .028, 20, 1)
