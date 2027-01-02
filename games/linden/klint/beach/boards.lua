@@ -2,7 +2,16 @@ local Path = require("games.linden.klint.beach.path")
 local Planks = require("games.linden.klint.beach.planks")
 local Boards = {}
 local teak,thick = Planks.teak,Planks.thick
-local lines = {Planks.stations(Path.walk),Planks.stations(Path.ramp)}
+
+-- Walk and ramp run on below the sun deck. Their ends sink a little, so only its own boards show there.
+local function approach(points)
+    local d,list = Path.deck,Planks.stations(points)
+    for _,p in ipairs(list) do
+        if math.abs(p.x-d.x)<d.w/2 and math.abs(p.z-d.z)<d.d/2 then p.y = p.y-0.005 end
+    end
+    return list
+end
+local lines = {approach(Path.walk),approach(Path.ramp)}
 
 -- The sun deck stands on a closed skirt, so nobody looks through below the boards.
 local function deck(k)
