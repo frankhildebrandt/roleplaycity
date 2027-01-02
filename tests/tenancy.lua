@@ -191,6 +191,15 @@ ask(ben, "homes lend " .. anna.phone.number, "over")
 ask(anna, "homes lend " .. number)
 assert(bens.homes.keys[flat.id] and not bens.homes.own and not bens.homes.keys[flat.id].ends)
 assert(annas.homes.own.holders[1] == number and bens.alert.app == "homes")
+-- What a restart would forget is refused while the database is away. Locking goes on.
+world.leases.database = {failed = true, write = function() end}
+ask(anna, "homes recall " .. number, "offline")
+ask(anna, "homes lend " .. number, "offline")
+ask(anna, "homes quit", "offline")
+assert(lease.keys["Ben:0"] and world.leases.units[flat.id] == lease)
+at(ben, door)
+assert(lock(ben) and not lease.locked and lock(ben) and lease.locked)
+world.leases.database = nil
 at(anna, door, 9)
 at(ben, door)
 assert(lock(ben) and not lease.locked and lock(ben) and lease.locked)
@@ -305,6 +314,21 @@ assert(slotOf(ben.economy.pocket, "salve") and not slotOf(anna.economy.pocket, "
 state = game:action(ben, "view cupboard", "ready")
 game:action(ben, ("drop pocket %d %s 0"):format(slotOf(ben.economy.pocket, "salve"), key), "moved", full(state))
 game:action(ben, "lift " .. key .. " worn 0", "gone")
+
+-- A weapon keeps its number in the cupboard, even if the figure that put it there starts over.
+local arms = sim.service.police.firearms
+stock(ben, "pistol")
+state = game:action(ben, "view cupboard", "ready")
+game:action(ben, ("drop pocket %d %s 0"):format(slotOf(ben.economy.pocket, "pistol"), key), "moved", full(state))
+local weapon = arms.list[#arms.list]
+assert(weapon.bag == key and weapon.owner == ben.number)
+sim.service.police:purge(ben.number)
+state = game:action(anna, "view cupboard", "ready")
+game:action(anna, ("drop %s %d pocket 0"):format(key, slotOf(state.ground, "pistol")), "moved", full(state))
+assert(#arms:of(anna.number) == 1 and arms:of(anna.number)[1].serial == weapon.serial)
+local unarmed = Record.copy(anna.economy)
+unarmed.pocket.slots[slotOf(unarmed.pocket, "pistol")] = nil
+anna.economy = unarmed
 world.leases:revoke(lease, "Ben:0")
 state = game:action(ben, "view", "ready")
 game:action(ben, "view " .. key, "gone")

@@ -113,9 +113,17 @@ local function list(ui, l, x, y)
     end
 end
 
+-- A menu or a drag still names the old field once somebody else has changed the open bag, so both end.
+local function follow(ui)
+    local ground = ui.state and ui.state.ground
+    local seen = ground and ground.key .. "." .. tostring(ui.state.groundRevision)
+    if seen ~= ui.seen then ui.drag, ui.menu, ui.seen = nil, nil, seen end
+end
+
 function Inventory:control()
     local pressed, click = input.pressed, input.clicked(0)
     local x, y = input.position()
+    follow(self)
     if pressed(key.tab) then return self.editor:cancel() end
     if pressed(string.byte("P")) then self.editor.inventory = nil return end
     if not self.pending and not self.request and self.page.kind == "amount" then Bank.type(self) end

@@ -260,9 +260,13 @@ end
 function verbs.admit(self, player, ticket) return self.bell:admit(player, ticket) end
 function verbs.decline(self, player, ticket) return self.bell:decline(player, ticket) end
 
+-- What has to outlast a restart is refused while the database cannot remember it. The bell and the lock go on.
+local lasting = {lend = true, recall = true, quit = true}
+
 function Tenancy:receive(player, data)
     local verb, detail = data:match("^(%l+) ?(%d*)$")
     if not verbs[verb] then return "invalid" end
+    if lasting[verb] and self.leases:offline() then return "offline" end
     local reason = verbs[verb](self, player, detail)
     if not reason then self.exchange.send(player.id, "homes done " .. verb) end
     return reason
