@@ -5,9 +5,10 @@ local Old = require("games.linden.klint.oldtown")
 local function ignore() end
 local mesh = {box=ignore,tube=ignore,oval=ignore,plant=ignore,still=ignore,grass=ignore,wallUV=ignore,vertexCount=ignore,hem=ignore,sheet=ignore,flag=ignore,joint=ignore}
 
--- Read the first triangle of each assigned pane exactly as room_sets.glsl does.
+-- Read the first triangle of each assigned pane exactly as room_sets.glsl does. Painted sashes have tags of their own.
 function mesh:triangle(x,y,z,_,_,_,_,_,_,color)
     local tag = math.floor(color/0x1000000)
+    if tag==0x0a or tag==0x0b then tag = tag+0x0f end
     if tag~=0x19 and tag~=0x1a then return end
     assert(not self.b.interior)
     local r,g = math.floor(color/65536)%256,math.floor(color/256)%256

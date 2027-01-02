@@ -10,9 +10,19 @@ local function recorder(list)
         vertexCount=function() return 0 end},{__index=function() return ignore end})
 end
 
+-- The open sheets of a cornice count as the blocks around each of their triangles.
+local function sheets(list)
+    local g = recorder(list)
+    function g.triangle(_,x,y,z,u,v,w,a,b,c)
+        local x1,x2,y1,y2,z1,z2 = math.min(x,u,a),math.max(x,u,a),math.min(y,v,b),math.max(y,v,b),math.min(z,w,c),math.max(z,w,c)
+        list[#list+1] = {x=(x1+x2)/2,y=(y1+y2)/2,z=(z1+z2)/2,w=x2-x1,h=y2-y1,d=z2-z1}
+    end
+    return g
+end
+
 local function outline(b,detail)
     local list,text,reach,high = {},{},0,b.h
-    local base = Eaves.draw(Kit.new(recorder(list),b,detail),b,0)
+    local base = Eaves.draw(Kit.new(sheets(list),b,detail),b,0)
     for i,p in ipairs(list) do
         text[i] = ("%.3f %.3f %.3f %.3f %.3f %.3f"):format(p.x,p.y,p.z,p.w,p.h,p.d)
         reach,high = math.max(reach,math.abs(p.x)+p.w/2),math.max(high,p.y+p.h/2)
@@ -33,7 +43,7 @@ for _,style in ipairs({"tenement","estate","loft","quay","luxury"}) do
         end
     end
 end
-assert(kinds==14,kinds.." roof lines")
+assert(kinds==46,kinds.." roof lines")
 
 local checked
 local world = require("engine.world").new(require("games.linden").layout)

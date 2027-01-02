@@ -3,6 +3,7 @@ local plaque = require("games.linden.vehicles.makers.plaque")
 local Makers = {
     "lindenkai", "reetwerft", "sielwerk", "sielwerk", "kliffwerk", "riffwerft", "sielwerk", "boddengut", "duenensprung",
     "sielwerk", "reetwerft", [16] = "kliffwerk", [17] = "boddengut",
+    [18] = "tordalk", [19] = "tordalk", [20] = "tordalk",
 }
 
 -- Put the sign on the body at each of the places in "signs": x, y, z, half its width and how far it leans back.

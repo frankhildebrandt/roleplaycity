@@ -80,4 +80,4 @@ for kind, spec in ipairs(models) do
 end
 Geometry = GeometryAPI
 print(("Wipers: %d windscreens, one sweep in %.1f s"):format(fitted, Wipers.period))
-assert(fitted == 13)
+assert(fitted == 16)
