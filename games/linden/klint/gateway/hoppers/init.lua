@@ -89,7 +89,7 @@ end
 
 local function forecourt(k)
     k:box(0,0.005,4.2,24,0.03,8.4,M.pavers+0x8b8375)
-    k:box(0,0.012,4.2,3,0.03,8.4,M.pavers+0xa79d8a)
+    k:box(0,0.012,4.2,3,0.03,8.39,M.pavers+0xa79d8a)
 end
 
 function Hoppers.draw(k)

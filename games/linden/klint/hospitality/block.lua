@@ -74,7 +74,7 @@ local function base(k,b,center,scheme)
                 k:box(bay,1.9,b.d/2+0.109,w/n-0.8,2.29,0.035,M.glass+0x33474b)
                 k:box(bay,2.46,b.d/2+0.14,w/n-0.73,0.08,0.081,iron)
                 k:box(bay,1.9,b.d/2+0.14,0.08,2.33,0.081,iron)
-                k:box(bay,0.58,b.d/2+0.11,w/n-0.59,0.13,0.27,scheme.trim)
+                k:box(bay,0.58,b.d/2+0.11,w/n-0.55,0.13,0.27,scheme.trim)
             end
         end
     end
