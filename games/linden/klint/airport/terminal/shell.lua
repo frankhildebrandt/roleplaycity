@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local finishes = require("games.linden.klint.airport.terminal.finishes")
+local folds = require("games.linden.klint.airport.terminal.folds")
 local works = require("games.linden.klint.rooftops.works")
 local concrete,iron = M.exterior(M.concrete)+0xa29d90, M.iron+0x3e4544
 local buff,slate = M.concrete+0xb7b29f, M.concrete+0x53595a
@@ -130,7 +131,7 @@ end
 local function plant(k)
     k:bevel(0,7.88,0,6.3,1.91,3.6,slate,0.042)
     k:bevel(0,8.85,0,6.44,0.16,3.74,iron,0.035)
-    if k.detail > 2 then return end
+    if k.detail > 1 then return end
     for s = -1,1,2 do
         k:post(s*1.52,8.92,0,1.17,0.18,iron,nil,12)
         for i = -3,3 do k:box(0,7.93+0.17*i,s*1.81,5.4,0.089,0.11,iron) end
@@ -175,6 +176,10 @@ return function(site)
             site.solid(x,z,24,24,0.7,6.25)
             site.part(works,x,z,0,23.6,23.6,6.95,x+z,x~=84 and {{x=(x-84)/6,z=0,w=7.4,d=4.8}})
         end
+    end
+    for _,x in ipairs({60,84,108}) do
+        site.part(folds,x,0,180,x)
+        site.part(folds,x,48,0,x+5)
     end
     for _, x in ipairs({56,112}) do
         for _, z in ipairs({12,36}) do site.part(plant,x,z,0) end
