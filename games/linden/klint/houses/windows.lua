@@ -6,6 +6,7 @@ local Masonry = require("games.linden.klint.houses.masonry")
 local Bays = require("games.linden.klint.houses.bays")
 local Openings = require("games.linden.klint.houses.openings")
 local Facade = require("games.linden.klint.towers.facade")
+local Works = require("games.linden.klint.houses.industrial.works")
 local Stacks = require("games.linden.klint.houses.stacks")
 local iron = M.iron+0x2d3132
 local shades = {0x344656, 0x3e4e53, 0x42545b, 0x26373e, 0x495658, 0x373f42}
@@ -29,7 +30,8 @@ return function(face, b, low, top, side)
     local near, whole = k.detail < 2, k.detail < 3 or b.fine
     local bays = Bays(b, width, top-low, not whole)
     local cuts = near and b.cuts and b.cuts[side and "side" or face.offset > 0 and "front" or "rear"]
-    if whole then Masonry.relief(face,top,bays,scheme,side) end
+    if scheme.works then bays = Works.bays(b,face,side,bays,not whole)
+    elseif whole then Masonry.relief(face,top,bays,scheme,side) end
     local plan = whole and Rooms.plan(b)
     local seed = b.seed+math.floor(face.offset*19)+math.floor(low)
     local rooms = {}
@@ -41,6 +43,7 @@ return function(face, b, low, top, side)
         local lit = (key*3+floor*floor)%13 < 3
         return (lit and M.lit or M.glass) + shades[key%#shades+1]
     end
+    if scheme.works then return Works.wall(face,b,low,top,side,bays,pane,cuts) end
     Openings[scheme.field and "slots" or "rows"](face,bays,low,pane,scheme,cuts)
     for floor = 1, bays.floors do
         local y = low+(floor-0.5)*bays.step
