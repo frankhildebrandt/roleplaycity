@@ -77,6 +77,37 @@ assert(not Carried.fault(stranger))
 -- From here on the usual rules hold again.
 act("drop pocket 5 pocket 2", "full")
 
+-- A piece that has grown hides nothing: two things of the fixed list never share a field below it.
+define(2048)
+local hidden = Record.new()
+hidden.pocket.slots = {[4] = Bags.article("apple"), [5] = Bags.article("neuaaa"), [6] = Bags.article("bat"), [13] = Bags.article("apple"),
+                       [20] = Bags.article("bread")}
+hidden = copy(hidden)
+define(2048, {w = 2, h = 2})
+hidden = copy(hidden)
+assert(Carried.fault(hidden) == "full")
+assert(Actions.apply(copy(hidden), "-", "drop pocket 20 pocket 13") == "full")
+assert(Actions.apply(hidden, "-", "drop pocket 5 pocket 23") == "moved")
+copy(hidden)
+-- Whatever can be saved can be read again, in any order of the things.
+math.randomseed(171)
+local ids, saved = {"apple", "bread", "bat", "crowbar", "neuaaa", "neuaab"}, 0
+define(2049, {w = 3, h = 1, grams = 1})
+for _ = 1, 4000 do
+    local slots = {}
+    for _ = 1, math.random(2, 7) do slots[math.random(32)] = Bags.article(ids[math.random(#ids)]) end
+    hidden.pocket.slots = slots
+    local saves = Record.encode(hidden)
+    if saves then saved = saved + 1 assert(Record.decode(saves), "The profile is locked") end
+end
+assert(saved > 500)
+-- A bag from the ground goes into an empty hand, also with a stack of something unknown inside.
+reset()
+local lifter, sack = Record.new(), Bags.new("shopping")
+sack.slots[1] = Bags.article("neuaaa", 3)
+assert(require("games.linden.economy.moves").lift(lifter, sack, lifter.worn, 3) == "lifted")
+copy(lifter)
+
 -- The fixed list stays as strict as before, also beside a created article.
 local strict = Record.new()
 strict.pocket.slots = {[1] = Bags.article("bread"), [2] = Bags.article("apple"), [20] = Bags.article("neuaaa")}

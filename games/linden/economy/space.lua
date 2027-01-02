@@ -23,33 +23,42 @@ local function cells(bag, slot, good)
     return list, x + w <= kind.columns and y + h <= kind.rows
 end
 
--- Name the slot that owns each occupied field. Things that overlap or stick out have no map. Only an article of the
--- project leadership may do so, because its size can become known after it got its place. The map is crowded then, and
--- every thing keeps at least its own corner.
-function Space.map(bag)
-    local map, crowded = {}, false
-    for slot in pairs(bag.slots) do
-        if slot > Space.count(bag) then return end
-        map[slot] = slot
+-- Lay the articles of the project leadership over the others. Returns whether one of them overlaps something or sticks out.
+local function crowd(bag, map, created)
+    local crowded = false
+    for slot in pairs(created) do crowded, map[slot] = crowded or map[slot] ~= nil, slot end
+    for slot, good in pairs(created) do
+        local list, inside = cells(bag, slot, good)
+        crowded = crowded or not inside
+        for _, cell in ipairs(list) do
+            crowded = crowded or (map[cell] or slot) ~= slot
+            map[cell] = map[cell] or slot
+        end
     end
+    return crowded
+end
+
+-- Name the slot that owns each occupied field. Things of the fixed list that overlap or stick out have no map. An article
+-- of the project leadership may do so, because its size can become known after it got its place. The map is crowded then,
+-- and every thing keeps at least its own corner.
+function Space.map(bag)
+    local map, count, created = {}, Space.count(bag), nil
     for slot, thing in pairs(bag.slots) do
         local good = Goods[thing.id]
-        local list, inside = cells(bag, slot, good)
-        if not inside then
-            if not good.created then return end
-            crowded = true
-        end
-        for _, cell in ipairs(list) do
-            local other = map[cell] and map[cell] ~= slot and bag.slots[map[cell]]
-            if other then
-                if not good.created and not Goods[other.id].created then return end
-                crowded = true
-            else
+        if slot > count then return end
+        if good.created then
+            created = created or {}
+            created[slot] = good
+        else
+            local list, inside = cells(bag, slot, good)
+            if not inside then return end
+            for _, cell in ipairs(list) do
+                if map[cell] then return end
                 map[cell] = slot
             end
         end
     end
-    return map, crowded
+    return map, created ~= nil and crowd(bag, map, created)
 end
 
 function Space.fits(bag, slot, id, map)

@@ -45,7 +45,7 @@ end
 function Moves.lift(e, bag, target, b)
     if target.id == "worn" and b == 0 then return Carried.wear(e, bag) and "lifted" or "hands" end
     if b > Space.count(target) then return "invalid" end
-    local before = Carried.fault(e)
+    local before = Carried.fault(e) or Bags.fault(bag)
     local outside = {id = "worn", slots = {}}
     local failure = place(outside, Luggage.places.right, target, b, bag)
     return failure or next(outside.slots) and "full" or fault(e, before) or "lifted"
