@@ -6,11 +6,12 @@ local Rows = require("games.linden.devices.jobs.rows")
 local Stack = require("games.linden.devices.stack")
 local Form = {confirm = {drop = true}}
 
--- Fill the fields once. A new revision of somebody else does not touch what was typed.
+-- Fill the fields once. A change of somebody else does not touch what was typed, but the page keeps the revision that it shows,
+-- so an old form never undoes that change.
 local function prepare(c)
     local page, job = c.page, c.page.job and Rows.job(c, c.page.job)
     if page.title or page.job and not job then return page.title ~= nil, job end
-    page.title, page.base = Field.new(32), job and job.base or 0
+    page.title, page.base, page.revision = Field.new(32), job and job.base or 0, job and job.revision
     page.title.value = job and job.name or ""
     page.focus = page.title
     return true, job
@@ -49,7 +50,7 @@ function Form.submit(c)
     local page = c.page
     if not page.title or not Text.valid(page.title.value, 32) then return end
     local job, name = page.job and Rows.job(c, page.job), Text.trim(page.title.value)
-    c.hud:send(job and ("jobs rename %d %d %d %s"):format(job.id, job.revision, page.base, name)
+    c.hud:send(job and ("jobs rename %d %d %d %s"):format(job.id, page.revision, page.base, name)
         or ("jobs create %d %s"):format(page.base, name))
     Stack.back(c)
 end
@@ -60,7 +61,7 @@ function Form.press(verb, value, c)
     elseif verb == "save" then Form.submit(c)
     elseif verb == "drop" then
         local job = Rows.job(c, c.page.job)
-        c.hud:send(("jobs drop %d %d"):format(job.id, job.revision))
+        c.hud:send(("jobs drop %d %d"):format(job.id, c.page.revision))
         Stack.back(c)
         Stack.back(c)
     end

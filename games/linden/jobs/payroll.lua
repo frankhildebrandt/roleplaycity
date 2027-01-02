@@ -1,20 +1,27 @@
+local Accounts = require("games.linden.accounts")
 local City = require("games.linden.treasury.city")
 local Record = require("games.linden.accounts.record")
 local Tax = require("games.linden.treasury.tax")
 -- The wage of a shift. Every second on duty counts for the job somebody works in, and the sum waits in an account until the
 -- next pay day. So it survives a logout, a change of jobs, a dismissal and starting over, but not the death of the figure.
--- The city pays from its till. If that is empty, everybody still gets the minimum, and the rest stays due.
+-- A business pays its own people, see business/wages.lua, and the city everybody else. If its till is empty, everybody still
+-- gets the minimum, and the rest stays due.
 local Payroll = {city = City.key}
 
--- A second on duty.
-function Payroll.second(accounts, player)
-    local rank = player.state.duty and player.rank
-    if rank and rank.pay > 0 then
-        accounts:earn(Payroll.city, player.name, player.characterName or player.name, rank.pay)
-    end
+-- The account that pays a job, or nothing while nobody can read it.
+local function payer(accounts, job)
+    local account = accounts:open(Accounts.key(job))
+    return account and (account.company and Accounts.key(job) or Payroll.city)
 end
 
--- What has come together so far, in whole cents.
+-- A second on duty. The account only learns the number of the person.
+function Payroll.second(accounts, player)
+    local rank = player.state.duty and player.rank
+    local key = rank and rank.pay > 0 and payer(accounts, rank.job)
+    if key then accounts:earn(key, player.name, player.phone.number, rank.pay) end
+end
+
+-- What the city owes somebody so far, in whole cents.
 function Payroll.due(accounts, player)
     local account = accounts:open(Payroll.city)
     return account and Record.due(account, player.name) or 0
@@ -44,7 +51,7 @@ function Payroll.owed(account)
     return sum
 end
 
--- Nobody gets the open wage of the dead.
+-- Nobody gets what the city still owed the dead.
 function Payroll.forfeit(accounts, player)
     accounts:forfeit(Payroll.city, player.name)
 end

@@ -1,12 +1,12 @@
 # Geldkreislauf
 
-Geld kommt über Gehalt, Aufträge und Verkäufe beim Pfandleiher ins Spiel und verschwindet beim Einkaufen. Bußgelder, Gebühren und Mieten gehen an die **Stadtkasse**. Aus ihr bezahlt die Stadt ihre Löhne. Die Projektleitung sieht den ganzen Kreislauf im [Adminmenü](admin.md) unter **Wirtschaft** und stellt dort die Beträge ein.
+Geld kommt über Gehalt, Aufträge und Verkäufe beim Pfandleiher ins Spiel und verschwindet beim Einkaufen. In einem Laden, den ein [Betrieb](betriebe.md) von Spielern führt, geht es an diesen Betrieb. Bußgelder, Gebühren, Mieten und die Abgabe der Betriebe gehen an die **Stadtkasse**. Aus ihr bezahlt die Stadt ihre Löhne. Die Projektleitung sieht den ganzen Kreislauf im [Adminmenü](admin.md) unter **Wirtschaft** und stellt dort die Beträge ein.
 
 ## Was Spieler davon merken
 
 - Alle bekommen je halbe Stunde Onlinezeit das [Grundgehalt](wirtschaft.md#geld-und-zahlungen), auch ohne Arbeit.
 - Wer im Dienst ist, verdient dazu den [Lohn seines Rangs](jobs.md#gehalt). Auf einem neuen Server sind das bei Polizei, Klinik und Werkstatt 150 € je halbe Stunde.
-- Der Lohn kommt aus der Stadtkasse. Reicht sie nicht, gibt es am Zahltag trotzdem einen Mindestlohn von 100 €, höchstens aber den verdienten Betrag. Der Rest bleibt offen. An jedem weiteren Zahltag kommt davon wieder mindestens der Mindestlohn, auch wenn die Kasse leer ist und du seitdem nicht im Dienst warst. Ist genug Geld da, kommt alles auf einmal. Bruchteile eines Cents verfallen.
+- Der Lohn kommt aus der Stadtkasse, in einem [Betrieb](betriebe.md#löhne) ohne Mindestlohn vom Firmenkonto. Reicht die Stadtkasse nicht, gibt es am Zahltag trotzdem einen Mindestlohn von 100 €, höchstens aber den verdienten Betrag. Der Rest bleibt offen. An jedem weiteren Zahltag kommt davon wieder mindestens der Mindestlohn, auch wenn die Kasse leer ist und du seitdem nicht im Dienst warst. Ist genug Geld da, kommt alles auf einmal. Bruchteile eines Cents verfallen.
 - Ändert die Projektleitung einen Betrag, gilt er sofort. Menüs und Aushänge zeigen immer den Wert des Servers.
 
 ## Die Seite Wirtschaft
@@ -31,11 +31,13 @@ Geld kommt über Gehalt, Aufträge und Verkäufe beim Pfandleiher ins Spiel und 
 
 Zum **Zurücknehmen** unter **Protokoll** die Änderung wählen und die Rückfrage bestätigen. Das geht für die letzte noch gültige Änderung dieses Betrags, danach für die davor. Eine Rücknahme selbst lässt sich nicht zurücknehmen, dafür den Betrag neu eingeben. Auch Rücknahmen stehen im Protokoll.
 
-Den Lohn eines Rangs stellst du weiterhin in der App [Jobs](jobs.md#gehalt) ein. Die Abgabe auf Verkäufe von Betrieben ist vorbereitet und wirkt, sobald es Betriebe von Spielern gibt.
+Den Lohn eines Rangs stellst du weiterhin in der App [Jobs](jobs.md#gehalt) ein. Die **Abgabe** ist der Prozentsatz, den ein [Betrieb](betriebe.md#abgabe-an-die-stadt) von jedem Verkauf und jeder bezahlten Rechnung an die Stadt zahlt.
 
 ### Stadtkasse
 
-Auf dieses Konto gehen Bußgelder, Überführungen, Auslösungen am Abschlepphof und Mieten. Daraus kommen alle Löhne von Jobs ohne eigenes Konto, auch die der Werkstatt und selbst angelegter Jobs. Einkäufe, Autos vom Händler, Kleidung, Tanken und Mietwagen sind Verkäufe. Ihr Geld verschwindet. Auch das Geld einer [toten Figur](charaktertod.md) verschwindet als **Nachlass**, sobald die nächste beginnt.
+Auf dieses Konto gehen Bußgelder, Überführungen, Auslösungen am Abschlepphof, Mieten und die Abgabe der Betriebe. Daraus kommen alle Löhne von Jobs ohne eigenes Konto, auch die der Werkstatt und selbst angelegter Jobs. Im Kassenbuch steht bei einer Abgabe der Name des Betriebs, nicht der Kundschaft. Schließt ein Betrieb, übernimmt die Stadt seine offenen Löhne samt dem Geld dafür.
+
+Einkäufe in Läden ohne Betrieb, Autos vom Händler, Kleidung, Tanken und Mietwagen sind Verkäufe. Ihr Geld verschwindet. Bestellt ein Betrieb Ware, verschwindet das Geld unter **Großhandel der Betriebe**. Gibt er Ware zurück, kommt es dort wieder herein. Auch das Geld einer [toten Figur](charaktertod.md) verschwindet als **Nachlass**, sobald die nächste beginnt.
 
 Ein Betrag und **Zuschuss** geben der Stadt neues Geld, mit einem Minus davor nimmt **Entnahme** welches heraus. Beides geht bis 100.000 € je Buchung, erscheint im Kassenbuch und zählt unter **Zuschuss an die Stadt**.
 
@@ -55,7 +57,7 @@ Alle Startwerte stehen in der Liste [rates.lua](../games/linden/treasury/rates.l
 
 ## Technik
 
-- **Quellen:** Geld entsteht und verschwindet nur über [`Flows.change`](../games/linden/treasury/flows.lua) mit einer Quelle aus der Liste dort. Wechselt es nur den Besitzer, auch zwischen Figur und Organisation, braucht es keine. `test treasury.sources` durchsucht den Code und schlägt an, wenn jemand eine Buchung ohne Quelle einbaut.
+- **Quellen:** Geld entsteht und verschwindet nur über `Flows.change` oder `Flows.during` in [flows.lua](../games/linden/treasury/flows.lua) mit einer Quelle aus der Liste dort. Wechselt es nur den Besitzer, auch zwischen Figur und Organisation, braucht es keine. `test treasury.sources` durchsucht den Code und schlägt an, wenn jemand eine Buchung ohne Quelle einbaut.
 - **Bücher:** [ledger.lua](../games/linden/treasury/ledger.lua) liegt um den Profilspeicher. Ändert ein Schreibvorgang Geld, kommen die Bücher `account-flows.txt` in derselben Buchung auf die Platte, notfalls über `profile-pair.txn`. Was keine Quelle erklärt, zählt als **Ohne Quelle**.
 - **Abgleich:** Beim Start zählt der Server alle Profile und Konten, auch die abgemeldeter Figuren, und vergleicht die Summe mit den Büchern. Beim allerersten Start übernimmt er den Bestand. Kann er eine Datei nicht lesen, zeigt die Übersicht beim Abgleich **Offen**, bis auch diese gelesen ist. Im Betrieb liest er jede halbe Sekunde einen Datensatz nach.
 - **Beträge:** Jeder Eintrag nennt Tabelle und Feld, aus denen das Spiel ihn ohnehin liest. Der Server schickt alle Werte beim Beitritt und nach jeder Änderung. In der Datenbank stehen sie in `economy_rates`, das Protokoll in `economy_log`. Ohne Datenbank gelten Änderungen bis zum Neustart. Ist sie gerade nicht erreichbar, lehnt der Server Änderungen ab.

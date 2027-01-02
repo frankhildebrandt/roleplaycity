@@ -21,7 +21,9 @@ local Locksmith = require("games.linden.police.locksmith")
 local Lots = require("games.linden.berth.lots")
 local Money = require("games.linden.economy.money")
 local Pawn = require("games.linden.economy.pawn")
+local Rights = require("games.linden.jobs.rights")
 local Scene = require("tests.police.scene")
+local Shops = require("games.linden.business.shops")
 local Stock = require("games.linden.klint.homes.stock")
 local Storeys = require("games.linden.klint.homes.storeys")
 local Tariff = require("games.linden.klint.rental.tariff")
@@ -51,7 +53,25 @@ local allowed = {
         ["accounts/record.lua Record.copy"] = "{balance}",
         ["accounts/record.lua Record.decode"] = "account.balance",
         ["accounts/record.lua kinds.entry"] = "{balance}",
-        ["accounts/record.lua Record.sound"] = "{balance}",
+    },
+    ["a deal with a business, which books both sides in one step"] = {
+        ["economy/cart.lua purchase"] = "e[payment]",
+        ["business/init.lua Companies:sell"] = "Record.post Record.post Record.post",
+        ["business/bills.lua Bills.pay"] = "draft[source]",
+        ["business/wages.lua Wages.collect"] = "draft.bank Record.post",
+        ["business/closing.lua Closing.close"] = "Record.post",
+        ["business/closing.lua empty"] = "account.balance",
+        ["jobs/funds.lua move"] = "draft.bank Record.post",
+        ["jobs/funds.lua person"] = "draft.bank Record.post",
+        ["jobs/funds.lua changes.transfer"] = "Record.post Record.post",
+        ["jobs/company.lua changes.order"] = "Flows.during Record.post",
+    },
+    ["a line in the cash book without money"] = {
+        ["accounts/init.lua Accounts:forfeit"] = "Record.post",
+        ["business/bills.lua Bills.issue"] = "Record.post",
+        ["business/bills.lua Bills.revoke"] = "Record.post",
+        ["business/wages.lua Wages.promise"] = "Record.post",
+        ["jobs/funds.lua changes.waive"] = "Record.post",
     },
     ["only counts money"] = {
         ["economy/booking.lua sources"] = "notes[source]",
@@ -325,7 +345,12 @@ local function state(f)
     assert(sum.cash + sum.bank + sum.till == Book.net(book.all), "The books differ from the money")
     local data = store:read(City.key)
     local account = data and assert(Accounts.decode(data)) or Accounts.new()
-    assert(account.balance == sum.till)
+    local firms = 0
+    for _, job in pairs(f.sim.world.jobs.list) do
+        local firm = f.sim.service.companies:of(job)
+        firms = firms + (firm and firm.balance or 0)
+    end
+    assert(account.balance + firms == sum.till)
     return {flows = Book.copy(book).all, account = account, last = Accounts.last(account), sum = Book.net(book.all)}
 end
 
@@ -495,6 +520,30 @@ for _, store in ipairs({Boxes[1].units[1], Containers[1].units[1]}) do
 end
 ben.state.floor = 0
 
+-- A business of players. Only the wholesaler makes money appear and disappear, and the city gets its share of each sale.
+local author = {name = "Ada", account = "Ada"}
+local firm = world.jobs:create("Kaffeekontor", 0, author)
+local boss = world.jobs:saveRank(firm, nil, {title = "Chef", pay = 0, grade = 1,
+    rights = Rights.read("duty,deposit,withdraw,transfer,stock,bill", 0)}, author)
+assert(not sim.service.companies:book(firm, function(account) account.company, account.shops.cafe = true, true end))
+sim.service.jobs:assign("Ben:0", boss, "Ben", author)
+local function manage(name, message, ...)
+    check(f, name, function() f:send(ben, ("jobs " .. message):format(firm.id)) end, ...)
+    assert(f.inbox[ben.id].jobs.reply.done, name)
+end
+manage("deposit", "deposit %d 5000", {})
+manage("order", "order %d coffee 3", {wholesale = -3 * Shops.wholesale("coffee")})
+manage("return", "order %d coffee -1", {wholesale = Shops.wholesale("coffee")})
+manage("pay out", "withdraw %d 100", {})
+manage("reward", "reward %d 200\t" .. ben.number .. "\tFahrt", {})
+manage("transfer", "transfer %d 300\t" .. ida.number .. "\tBlumen", {})
+manage("bill", "bill %d 4999\t" .. ida.number .. "\tTorte", {})
+assert(require("games.linden.duty").toggle(world, ben, "duty:" .. firm.id))
+f:visit(ida, "cafe")
+ask(ida, "cart cafe bank 630 020", {}, 63, "Abgabe auf einen Verkauf")
+ask(ida, ("invoice %d %d bank"):format(firm.id, sim.service.companies:of(firm).bills[1].id), {}, 499, "Abgabe auf einen Verkauf")
+assert(require("games.linden.duty").toggle(world, ben, "duty:" .. firm.id))
+
 -- Ten seconds of work for a wage in cents. The next second is the pay day of this person only.
 local chief = s.chief
 local function payday(name, scene, player, wage, ...)
@@ -540,15 +589,15 @@ check(admin, "cash", function()
     admin:admin(lead, grant, "paid")
     admin:admin(lead, grant, "changed")
 end, {admin = 4200})
-manage("grant", ("money grant %d 5000"):format(till().revision), {grant = 5000}, 5000, "Zuschuss")
-manage("withdrawal", ("money grant %d -2000"):format(till().revision), {grant = -2000}, -2000, "Entnahme")
-manage("overdraft", ("money grant %d -3001"):format(till().revision), {})
+manage("grant", ("money grant %d 5000"):format(City.mark(till())), {grant = 5000}, 5000, "Zuschuss")
+manage("withdrawal", ("money grant %d -2000"):format(City.mark(till())), {grant = -2000}, -2000, "Entnahme")
+manage("overdraft", ("money grant %d -3001"):format(City.mark(till())), {})
 
 -- The city has less than the minimum, so the rest of that comes into being. Then it has nothing, and then it pays the rest.
 Scene.shift(lead, 5)
 payday("minimum", admin, lead, 25000, {basic = Money.salary, minimum = Tax.minimum - 3000}, -3000, "Lohn")
 payday("empty", admin, lead, 0, {basic = Money.salary, minimum = Tax.minimum})
-manage("refill", ("money grant %d 90000"):format(till().revision), {grant = 90000}, 90000, "Zuschuss")
+manage("refill", ("money grant %d 90000"):format(City.mark(till())), {grant = 90000}, 90000, "Zuschuss")
 payday("rest", admin, lead, 0, {basic = Money.salary}, -5000, "Lohn")
 
 -- Only these two never came up: the count of an older server, see treasury.ledger, and what nobody can explain.

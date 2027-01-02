@@ -28,7 +28,7 @@ Nimmt die Projektleitung das Flag zurück, gelten sofort wieder die normalen Reg
 
 - **Akten:** In den [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) steht die Figur als verstorben. Einträge, Bescheide, Spuren, Asservate und Waffennummern bleiben erhalten.
 - **Der Körper** bleibt in seiner Kleidung liegen, solange du nicht weitergehst. Die Klinik kann ihn auf die Trage legen, die Polizei ihn durchsuchen. Steht die Trage danach zehn Minuten lang herum, liegt er wieder daneben.
-- **Eigentum:** Geld und Sachen bleiben bei der toten Figur. Ihre Autos lassen sich nicht mehr öffnen oder abholen, verliehene und geliehene Schlüssel gelten nicht mehr. Ihre Jobs ist sie los, und noch nicht ausgezahlter [Lohn](jobs.md#gehalt) verfällt.
+- **Eigentum:** Geld und Sachen bleiben bei der toten Figur. Ihre Autos lassen sich nicht mehr öffnen oder abholen, verliehene und geliehene Schlüssel gelten nicht mehr. Ihre Jobs ist sie los, und noch nicht ausgezahlter [Lohn](jobs.md#gehalt) verfällt. Was das für einen Betrieb heißt, steht unter [Betriebe führen](betriebe.md#wenn-eine-figur-stirbt).
 - **Wohnung, Garage und Container:** Alle ihre [Mietverträge](klint-wohnen.md#wohnung-mieten) enden sofort. Alles fällt an die Stadt zurück, und kein Schlüssel passt mehr. Ein Auto in einer gemieteten [Garage](lager.md#garage) stellt Berth auf seinen nächsten Parkplatz, es gehört weiter der toten Figur. Die Sachen in den Schränken und Regalen bekommt niemand, auch nicht am Schalter der City Hall.
 - **Deine nächste Figur** legst du mit **Neue Figur anlegen** gleich im Spiel an. Sie beginnt am Flughafen mit eigener Nummer, leerem Telefon und dem normalen Startgeld. Sie erbt nichts.
 

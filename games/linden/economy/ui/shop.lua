@@ -14,7 +14,22 @@ function Shop.active(ui)
     return ui.page.kind == "locality" and site and #site.stock > 0 and not (ui.here == "motel" and ui.state.locker)
 end
 
+-- The counter of a shop that a business runs, as the server last described it.
+local function till(ui)
+    return ui.inbox and ui.inbox.tills[ui.here]
+end
+
+-- How many pieces are left, if the shop has a store.
+local function left(ui, id)
+    return till(ui) and till(ui).left[id]
+end
+
 function Shop.add(ui, id)
+    if till(ui) and not till(ui).open then ui.note = "Hier bedient gerade niemand." return end
+    if left(ui, id) and (ui.cart[id] or 0) >= left(ui, id) then
+        ui.note = left(ui, id) == 0 and "Ausverkauft." or "Mehr ist nicht mehr da."
+        return
+    end
     if id == "locker" and ui.state.locker then ui.note = "Gehört dir bereits." return end
     local count = ui.cart[id] or 0
     if count >= (Goods[id] and Luggage.stack or 1) then ui.note = "Höchstmenge im Korb erreicht." return end
@@ -63,6 +78,7 @@ local function stock(ui, l, site)
         local r = Layout.box(x, y, width, height-g)
         r.kind, r.id, r.count, r.owned = "stock", id, 1, id == "locker" and ui.state.locker ~= nil
         r.name, r.description, r.price = Market.offer(id)
+        r.left, r.closed = left(ui, id), till(ui) ~= nil and not till(ui).open
         l.stock[i] = l:add(r)
     end
     if site.bank then
@@ -82,6 +98,7 @@ function Shop.layout(ui, l)
     l.reviewing = ui.page.kind == "checkout"
     ui.title = l.reviewing and "Einkauf prüfen" or site.name
     ui.hint = l.reviewing and "Erst die Wahl der Zahlungsart schließt den Kauf ab."
+        or till(ui) and not till(ui).open and "Gerade ist niemand vom Betrieb im Dienst."
         or "In den Korb ziehen oder anklicken · Rechtsklick im Korb entfernt die Zeile"
     l.total, l.units = Cart.total(ui.cart)
     if l.reviewing then review(ui, l) else stock(ui, l, site) end

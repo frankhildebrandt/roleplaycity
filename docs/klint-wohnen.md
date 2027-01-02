@@ -148,7 +148,7 @@ Wer sich in einer Wohnung abmeldet, die inzwischen jemand anderes gemietet hat, 
 
 - [`leases.lua`](../games/linden/klint/homes/leases.lua) führt die Verträge und schreibt sie in die Tabellen `rentals` und `rental_keys`. Ein Vertrag nennt die Wohnung mit ihrer Kennung aus Haus und Lage, etwa `slate-mason-6/2a`. Neue Häuser und andere Hausnummern ändern daran nichts. Die Kennung eines Hauses darf deshalb nie wechseln.
 - [`rent.lua`](../games/linden/tenancy/rent.lua) rechnet die Miete aus Kategorie und Fläche. Neue Wohnungen sind ohne weiteren Eintrag mietbar. Eine unbekannte Kategorie kostet so viel wie Mittelstand.
-- [`access.lua`](../games/linden/klint/homes/access.lua) entscheidet über jede Wohnungstür, [`service.lua`](../games/linden/tenancy/service.lua) über Miete, Schlüssel und Ablauf, [`bell.lua`](../games/linden/tenancy/bell.lua) über die Klingel. In `charge` steht die Stelle, an der später die Stadtkasse die Miete bekommt.
+- [`access.lua`](../games/linden/klint/homes/access.lua) entscheidet über jede Wohnungstür, [`service.lua`](../games/linden/tenancy/service.lua) über Miete, Schlüssel und Ablauf, [`bell.lua`](../games/linden/tenancy/bell.lua) über die Klingel. `charge` bucht die Miete vom Konto der Figur in die [Stadtkasse](geldkreislauf.md#stadtkasse).
 - [`cupboard.lua`](../games/linden/tenancy/cupboard.lua) benennt jeden Schrank nach Raumart und laufender Nummer im Grundriss, etwa `bed2`. Neue Möbel ändern daran nichts. Wird ein Raum umgewidmet, wartet sein Inhalt an der City Hall. [`cupboards.lua`](../games/linden/tenancy/cupboards.lua) bewahrt den Inhalt auf.
 - Polizei und Brecheisen öffnen keine Wohnungstür. Der Einbruch folgt später.
 

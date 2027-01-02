@@ -76,7 +76,7 @@ function Till.header(fonts, area, view, small)
     local city = view and view.city
     if not city then return area end
     return Overview.tiles(fonts, area, {
-        {title = "Guthaben", value = Style.euros(city.balance), detail = "Bußgelder, Gebühren, Mieten"},
+        {title = "Guthaben", value = Style.euros(city.balance), detail = "Bußgelder, Gebühren, Abgaben"},
         {title = "Offene Löhne", value = Style.euros(city.owed), detail = "seit dem letzten Zahltag"},
         {title = "Fehlbetrag", value = Style.euros(city.missing), warning = city.missing > 0,
          detail = city.missing > 0 and "nur Mindestlohn möglich" or "Alle Löhne sind gedeckt"},
@@ -94,7 +94,7 @@ function Till.action(page, _, view)
     if not cents or cents == 0 or cents > most then return "Zuschuss", nil, "Erlaubt sind Beträge bis " .. Style.euros(most) .. "." end
     if sign == "-" and cents > city.balance then return "Entnahme", nil, "So viel liegt nicht in der Stadtkasse." end
     local after = city.balance + (sign == "-" and -cents or cents)
-    return sign == "-" and "Entnahme" or "Zuschuss", ("grant %d %s%d"):format(city.revision, sign, cents),
+    return sign == "-" and "Entnahme" or "Zuschuss", ("grant %d %s%d"):format(city.mark, sign, cents),
         "Danach liegen " .. Style.euros(after) .. " in der Stadtkasse.", true
 end
 

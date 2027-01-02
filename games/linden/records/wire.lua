@@ -43,6 +43,11 @@ function Wire.fold(text)
     return (text:lower():gsub("\195[\132\150\156]", capitals))
 end
 
+-- Whether a field that should hold a number has a whole one within these limits.
+function Wire.whole(number, least, most)
+    return number ~= nil and number % 1 == 0 and number >= least and number <= most
+end
+
 function Wire.optional(text, limit)
     return text == "" or Text.valid(text, limit)
 end
