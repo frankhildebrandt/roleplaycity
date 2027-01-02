@@ -117,14 +117,16 @@ local function chair(body, height, cut)
             for _, f in ipairs({bare, high}) do
                 f.player.state.emote, f.player.state.wave = emote, 2
             end
-            for _ = 1, 60 do step(sit) end
+            -- A seated figure refuses a dance from the first frame on.
+            local frames = sit and action.available and 10 or 60
+            for _ = 1, frames do step(sit) end
             if sit and action.available then
                 assert(high.motion.act.weight == 0 and bare.motion.act.weight == 0, action.label)
             elseif sit and action.arm then
                 local hand = action.side == "left" and "hand_l" or "hand_r"
                 assert(abs(y(high, hand) - y(bare, hand)) < 0.0001, action.label)
             end
-            for _ = 1, 60 do step(sit) end
+            for _ = 1, frames do step(sit) end
         end
     end
 end

@@ -130,7 +130,7 @@ end
 
 local function choreography()
     for _, sample in ipairs(Choreo.samples) do assert(Choreo.write(Choreo.read(sample.code)) == sample.code) end
-    for _, bad in ipairs({"", "20", "20x0", "20x9", "20x1.", "41x1", "38x1", "12x1", "99x1", ("20x1."):rep(16) .. "20x1", "20x1;x"}) do
+    for _, bad in ipairs({"", "20", "20x0", "20x9", "20x1.", "41x1", "38x1", "12x1", "255x1", "020x1", "99999x1", ("20x1."):rep(16) .. "20x1", "20x1;x"}) do
         assert(not Choreo.read(bad), bad)
     end
     local floor, p = open(50.4, {0, 0})
@@ -236,5 +236,8 @@ travel()
 pair()
 together()
 interrupt()
-if ... then require("tests.dancing_keys")(open) end
+if ... then
+    require("tests.dancing_keys")(open)
+    require("tests.dancing_meanwhile")
+end
 print("PASS dancing | links, beat, tempo, choreographies, ways, partners, followers and keys")

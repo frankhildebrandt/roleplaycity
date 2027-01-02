@@ -1,48 +1,8 @@
 local Figure = require("tests.animation_figure")
 local Emotes = require("games.linden.character.animation.emotes")
+local Ways = require("tests.arm_ways")
 local sin, cos, min, max, abs, sqrt = math.sin, math.cos, math.min, math.max, math.abs, math.sqrt
-local arms = {"upperarm_l", "lowerarm_l", "hand_l", "middle_03_l", "upperarm_r", "lowerarm_r", "hand_r", "middle_03_r"}
-
-local function begin(figure, emote)
-    figure.player.state.wave, figure.player.state.emote = 2, emote
-    return figure
-end
-
-local function spots(figure, joints)
-    local list = {}
-    for i, joint in ipairs(joints) do list[i] = {figure:near(joint)} end
-    return list
-end
-
--- Largest distance between two lists of joint positions.
-local function apart(a, b)
-    local worst = 0
-    for i = 1, #a do
-        worst = max(worst, sqrt((a[i][1] - b[i][1])^2 + (a[i][2] - b[i][2])^2 + (a[i][3] - b[i][3])^2))
-    end
-    return worst
-end
-
--- Largest way of an arm joint between two frames.
-local function pace(figure, seconds)
-    local before, worst = spots(figure, arms), 0
-    for _ = 1, seconds * 60 do
-        local now = spots(figure:run(1 / 60), arms)
-        worst, before = max(worst, apart(now, before)), now
-    end
-    return worst
-end
-
--- Another choice at any time continues from the pose it interrupts, even in quick succession.
-local function switches(body)
-    for first in ipairs(Emotes) do
-        for second in ipairs(Emotes) do
-            local figure = begin(Figure.new(body):run(0.5), first):run(0.15 * (1 + (first + second) % 5))
-            assert(pace(begin(figure, second), 0.1) < 0.16, "A gesture jumped")
-            assert(pace(begin(figure, first), 0.5) < 0.16, "A gesture jumped")
-        end
-    end
-end
+local arms, begin, spots, apart, pace = Ways.arms, Ways.begin, Ways.spots, Ways.apart, Ways.pace
 
 -- A handset keeps its hand and moves one-handed gestures to the other side. A tablet leaves only the head free.
 local function devices(body)
@@ -179,7 +139,6 @@ local function rewrites(body)
 end
 
 for body = 1, 2 do
-    switches(body)
     devices(body)
     carries(body)
     spans(body)

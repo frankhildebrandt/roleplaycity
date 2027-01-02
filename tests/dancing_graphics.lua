@@ -1,3 +1,5 @@
+if arg[3] == "ruby" then return require("tests.dancing_club_graphics") end
+
 local Game = require("games.linden")
 local Bar = require("games.linden.dancing.bar")
 local Dancing = require("games.linden.dancing")
@@ -70,8 +72,8 @@ capture("zu_zweit")
 assert(act(1, "dance:perform:20x2.22x1.25x1"))
 wait(1)
 local stage = inbox.dance
-stage.page = 9
+stage:turn(me, 20)
 capture("choreografie")
 stage.draft = {{id = 20, loops = 2}, {id = 22, loops = 1}, {id = 24, loops = 1}, {id = 25, loops = 2}}
-stage.page = 4
+stage:turn(me, 54)
 capture("bauen")

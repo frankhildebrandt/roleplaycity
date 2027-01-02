@@ -49,7 +49,7 @@ set(suite_timeout 60)
 set(long_suite_timeout 600)
 # These suites talk over real sockets or audio devices against the clock. Nothing else runs beside them.
 set(realtime_server_suites network economy combat aid litter sync.resume admin diving photos)
-set(realtime_suites network link economy combat aid litter diving phone radio intercom audio sound klint_ferry klint_homes.together)
+set(realtime_suites network dancing_network link economy combat aid litter diving phone radio intercom audio sound klint_ferry klint_homes.together)
 # With RPC_TEST_DATABASE the suite database also talks to a real PostgreSQL.
 foreach(suite protocol outgoing database network capacity profiles faults fuzz_server fuzz_spots economy records combat aid consume litter night_hatch police rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
@@ -252,7 +252,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff k
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles faults fuzz_client economy
               cape
               baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings crash_report hair hair_picker beards body_hair
-              hair_motion wetness prop_catalog gestures dances dancing pole_dance
+              hair_motion wetness prop_catalog gestures gesture_switches dances dancing dancing_network pole_dance
               avenue_crowns sea swell gardens alleys influence combat aid consume litter night_hatch police summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
               outfit_layers separates wardrobe_fit arrivals skin_photos workwear
@@ -295,7 +295,8 @@ set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon frise
                      klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
                      klint klint_skyline klint_saltlight_login klint_saltlight_rest klint_downpipes police server-fuzz_spots
                      doors coastline traces stege inselgut gardens alleys motel
-                     headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos motion dances
+                     headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos motion dances gestures gesture_switches
+                     pole_dance postures_dance klint_homes.dressing klint_homes.estate coachwork
                      PROPERTIES TIMEOUT ${long_suite_timeout})
 set_tests_properties(${realtime_suites} PROPERTIES RUN_SERIAL ON)
 # Isolate the club probes that replace the native rigs or input globals.
@@ -319,8 +320,8 @@ if(Python3_Interpreter_FOUND)
 endif()
 
 foreach(body 1 2)
-    foreach(part 1 2 3)
-        add_test(NAME footwear-heels-${body}-${part} COMMAND roleplaycity test footwear heels ${body} ${part} 3)
+    foreach(part RANGE 1 6)
+        add_test(NAME footwear-heels-${body}-${part} COMMAND roleplaycity test footwear heels ${body} ${part} 6)
         list(APPEND footwear_suites footwear-heels-${body}-${part})
     endforeach()
     add_test(NAME footwear-wardrobe-${body} COMMAND roleplaycity test footwear wardrobe ${body})

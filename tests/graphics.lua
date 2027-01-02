@@ -267,6 +267,7 @@ if arg[2] == "taschenwelt" then return require("tests.gear_world")(client, Game)
 if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
 if arg[2] == "konsum-welt" then return require("tests.consume_scene")(client, Game) end
 if arg[2] == "konsum-kosten" then return require("tests.consume_cost")(client, Game) end
+if arg[2] == "tanz-kosten" then return require("tests.dance_cost")(client, Game) end
 if arg[2] == "erste-hilfe" then return require("tests.aid_graphics")(client, Game) end
 if arg[2] == "polizeiarbeit" then return require("tests.police.graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end
