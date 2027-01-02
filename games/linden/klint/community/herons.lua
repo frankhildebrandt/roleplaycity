@@ -52,7 +52,7 @@ function Herons.fit(b)
         b:prop(i%2==0 and "kneipe_roter_priel" or "kneipe_kaigold",t[1]+0.19,t[2]+0.1,i*70,1.12)
         b:prop("kneipe_wasserglas_benutzt",t[1]-0.17,t[2]+0.12,i*50,1.12)
     end
-    b:prop("ganghof_seekarte",7.34,-12.2,-90,1.45)
+    b:prop("klint_bild_nacht",7.34,-12.2,-90,1.3)
     b:prop("lotsen_buecher",-7.18,-11.4,90)
 end
 

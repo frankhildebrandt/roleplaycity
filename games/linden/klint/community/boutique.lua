@@ -42,7 +42,7 @@ function Boutique.fit(b)
     end
     b:prop("klint_ladentheke",b.half-2.9,-8.5)
     b:prop("mode_salon_kartenleser",b.half-2.4,-8.26,-9,1.032)
-    b:prop("autohaus_terminal",b.half-3.4,-8.47,0,1.032)
+    b:prop("klint_kasse",b.half-3.4,-8.47,0,1.032)
 end
 
 return Boutique

@@ -7,12 +7,12 @@ local layouts = {}
 -- Keep the door axis open. The register is on the inner half of the two modules.
 local function checkout(site,till)
     local side = till/3
-    site:place("shop_fussmatte",{z=-0.75,lift=0.011})
+    site:place("lindwurm_matte",{z=-0.75,lift=0.011})
     site:place("shop_korbstation",{x=-side*1.85,z=-0.83,lift=0.01})
     site:place("shop_warenkorb",{x=-side*1.85,z=-0.83,lift=0.57})
     site:row("shop_kassenmodul",{x=side*2.43,z=-3,lift=0.01,count=2,dx=side*2.22})
-    site:place("autohaus_terminal",{x=till,z=-3.105,lift=0.94})
-    site:place("shop_kartenleser",{x=till+0.09,z=-2.766,lift=0.94,yaw=-12})
+    site:place("klint_kasse",{x=till,z=-3.105,lift=0.94})
+    site:place("mode_salon_kartenleser",{x=till+0.09,z=-2.766,lift=0.94,yaw=-12})
     site:place("shop_papiertuete",{x=side*2.19,z=-3.1,lift=0.94,yaw=8})
 end
 
@@ -38,7 +38,6 @@ function layouts.rookmist(site)
     site:place("baudi_markt_brotregal",{x=3.89,z=-11.43,lift=0.01})
     site:place("baudi_markt_brottheke",{x=6.17,z=-7,yaw=-90,lift=0.01})
     site:row("baudi_haus_kartons",{x=-5.87,z=-11,yaw=90,lift=0.01,count=3,dx=0.89})
-    site:place("shop_lieferschein",{x=-4.09,z=-11,lift=1.214,yaw=13})
     site:row("baudi_markt_baguettekorb",{x=-4.61,z=-6.4,lift=0.01,count=2,dx=0.77})
 end
 

@@ -44,7 +44,7 @@ local function reception(b)
     b:part(Boards.cork,5.2,0,7.38,180,{w=2.2,seed=8})
     b:prop("krankenhaus_gruenpflanze",-7.66,14.43)
     b:prop("krankenhaus_wasserspender",-8.22,5.8,90)
-    b:prop("motel_fussmatte",0,15)
+    b:prop("lindwurm_matte",0,15)
     b:along(1.8,-11.65,-6,-8.84,"Showers","privacy")
     b:across(-11.65,1.8,8.7)
     for i=0,2 do
@@ -94,7 +94,7 @@ return function(b)
         b:along(1.8,0,6,3,"Night desk")
         R.desk(b,5.18,2.73)
         F.lamp(b,5,3)
-        b:prop("polizei_wanduhr",5.1,0.14,0,2.16)
+        b:prop("kcpd_clock",5.1,0.14,0,2.16)
     end
     for _,z in ipairs({-11,-3,4,12}) do F.lamp(b,0,z) end
     if b.floor>0 then b:part(Boards.cork,-8.63,0,3,90,{w=2,seed=6}) end

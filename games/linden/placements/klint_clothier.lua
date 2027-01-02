@@ -32,7 +32,7 @@ end
 local function checkout(place)
     local top = 1.032
     place("klint_ladentheke", 3, -3)
-    place("autohaus_terminal", 2.45, -2.97, 0, top)
+    place("klint_kasse", 2.45, -2.97, 0, top)
     place("mode_salon_kartenleser", 3, -2.76, -9, top)
     place("restaurant_klingel", 1.9, -2.93, 0, top)
     place("zweitfaden_stapel", 4.01, -3.04, -8, top)

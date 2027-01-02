@@ -15,7 +15,7 @@ local function bench(b,x,z)
     b:box(x,2.95,z,4.62,0.12,0.32,steel)
     b:box(x,2.88,z,4.49,0.04,0.25,0x01e3faff)
     b:prop("krankenhaus_schale",x+0.07,z+0.23,0,0.99)
-    b:prop("krankenhaus_klemmbrett",x-1.08,z+0.22,-8,0.99)
+    b:prop("kcpd_report",x-1.08,z+0.22,-8,0.99)
     b:prop("krankenhaus_hocker",x-1.15,z+1.23,180)
     b:prop("krankenhaus_rollwagen",x+3.84,z,90)
 end
@@ -33,8 +33,7 @@ local function laboratory(b)
     for _,z in ipairs({9.35,16.75}) do
         bench(b,-9.6,z)
         microscope(b,-11.75,z+0.1)
-        b:prop("krankenhaus_bildschirm",-7.8,z-0.23,0,0.99)
-        b:prop("krankenhaus_tastatur",-7.8,z+0.18,0,0.99)
+        b:prop("kcpd_laptop",-7.8,z,0,0.99)
     end
     for i=0,3 do b:prop("krankenhaus_schrank",-12.8+i*1.25,21.56,180) end
     b:prop("krankenhaus_waschplatz",-7.45,21.56,180)

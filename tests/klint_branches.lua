@@ -55,7 +55,7 @@ return function(world,player,walk,site,counter)
         use("close",model)
         walk(0,z)
     end
-    visit(-1,"shop_buerotuer","polizei_drehstuhl")
-    visit(1,"shop_wctuer","polizei_wc")
+    visit(-1,"klintshop_buerotuer","polizei_drehstuhl")
+    visit(1,"klintshop_wctuer","polizei_wc")
     walk(0,-9)
 end
