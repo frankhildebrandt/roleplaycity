@@ -83,6 +83,8 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DEL
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM phones WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 ```
 
+Die Datenbank sperrt jede gelöschte Nummer von selbst, auch beim Löschen von Hand. In `retired_numbers` steht nur die Nummer, ohne Figur und Konto. Andere haben sie vielleicht noch im Kontaktbuch oder in einer Unterhaltung, deshalb bekommt sie niemand ein zweites Mal. Die Tabelle nicht leeren. Nur ein Stand von vor dieser Tabelle kennt die Sperre nicht. Nach einer Rückkehr dorthin kann er eine alte Nummer noch einmal vergeben.
+
 Bei den Gesprächspartnern bleiben deren Kopien der Nachrichten und Mails stehen, und die Mailadresse bleibt ohne Besitzer vergeben. Soll auch das weg, diese Befehle **vor** dem Löschen aus `phones` ausführen. Danach ist die Nummer nicht mehr zuzuordnen.
 
 ```sh
@@ -92,7 +94,7 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DEL
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM mail_accounts WHERE number IN (SELECT number FROM phones WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1'))"
 ```
 
-Nach einem Neuanfang kennt die Datenbank die alte Nummer und Mailadresse nicht mehr. Wer dann noch Kopien bei anderen löschen lassen möchte, muss beides nennen:
+Nach einem Neuanfang ordnet die Datenbank die alte Nummer und Mailadresse niemandem mehr zu. Wer dann noch Kopien bei anderen löschen lassen möchte, muss beides nennen:
 
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM messages WHERE peer = ALTE_NUMMER"

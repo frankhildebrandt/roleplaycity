@@ -15,12 +15,13 @@ local function put(book, number, name, blocked)
 end
 
 function Directory.new(database)
-    local self = setmetatable({database = database, figures = {}, numbers = {}}, Directory)
+    local self = setmetatable({database = database, figures = {}, numbers = {}, retired = {}}, Directory)
     if database then
         for _, row in ipairs(database:read("SELECT figure, number, name FROM phones")) do phone(self, row[1], row[2], row[3]) end
         for _, row in ipairs(database:read("SELECT owner, number, name, blocked FROM contacts")) do
             put(self.numbers[row[1]], row[2], row[3], row[4] == "t")
         end
+        for _, row in ipairs(database:read("SELECT number FROM retired_numbers")) do self.retired[row[1]] = true end
     end
     return self
 end
@@ -29,19 +30,21 @@ function Directory:write(sql, ...)
     if self.database then self.database:write(sql, ...) end
 end
 
--- Six digits that say nothing about the next free number.
+-- Six digits that say nothing about the next free number. The number of a figure that is gone stays free of a new owner,
+-- since others still have it in their contacts and conversations.
 local function free(self)
     local number
-    repeat number = tostring(math.random(100000, 999999)) until not self.numbers[number]
+    repeat number = tostring(math.random(100000, 999999)) until not (self.numbers[number] or self.retired[number])
     return number
 end
 
 -- A new figure after a reset gets a new number. Its predecessor's number and contacts are deleted. The database would
--- delete all of its firearms along with the number, so those in a bag or a cupboard are released first.
+-- delete all of its firearms along with the number, so those in a bag or a cupboard are released first. It also remembers
+-- by itself that nobody may get the number again.
 local function retire(self, figure)
     local old = self.figures[figure]
     if not old then return end
-    self.figures[figure], self.numbers[old.number] = nil, nil
+    self.figures[figure], self.numbers[old.number], self.retired[old.number] = nil, nil, true
     self:write("UPDATE firearms SET owner = NULL WHERE owner = $1 AND bag <> ''", old.number)
     self:write("DELETE FROM phones WHERE number = $1", old.number)
     return old.number

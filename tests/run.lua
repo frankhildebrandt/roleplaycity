@@ -4,7 +4,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "venues", "environment", "winter", "fronts", "moods", "night", "station", "autohaus", "kneipe", "kneipe_tresen", "kneipe_pils",
                 "krankenhaus", "motel",
                 "polizei", "restaurant", "shop",
-                "protocol", "outgoing", "numbers", "rigid", "controls", "identity", "face", "editor", "motion", "stairs_walk", "steering", "animation_turns", "gait_shoes", "idle", "playback", "audio", "sound", "footsteps", "network", "link", "database", "contacts", "airshare", "messages", "mail", "boards", "records", "loudspeaker", "phone", "capacity",
+                "protocol", "outgoing", "numbers", "rigid", "controls", "identity", "face", "editor", "motion", "stairs_walk", "steering", "animation_turns", "gait_shoes", "idle", "playback", "audio", "sound", "footsteps", "network", "link", "database", "contacts", "launch", "airshare", "messages", "mail", "boards", "records", "loudspeaker", "phone", "capacity",
                 "look", "lookout", "activation", "corners", "nature", "lawn", "forest_floor", "drift", "marks", "wake", "trample", "wading", "heat", "fountains", "runoff", "materials", "facades", "visibility", "glazing", "accessories", "jewellery",
                 "cosmetics",
                 "cape",

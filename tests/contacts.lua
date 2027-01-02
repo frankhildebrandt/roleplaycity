@@ -160,3 +160,19 @@ assert(not one.contacts[d.number])
 d = join(6, "Di")
 send(d, "text " .. a.number .. " Ich bin es wieder")
 assert(one.contacts[d.number].history[1].text == "Ich bin es wieder" and one.contacts[d.number].slot == 6)
+
+-- The number of a figure that is gone never belongs to somebody else, not even if chance picks it again.
+local former, random, drawn = d.number, math.random, {}
+sim:leave(6)
+math.random = function(...)
+    drawn[#drawn + 1] = #drawn < 2 and tonumber(former) or random(...)
+    return drawn[#drawn]
+end
+d = sim:join(6, "Di")
+d.resetUsed = true
+inbox[6] = Game.inbox.new()
+service:join(d)
+math.random = random
+assert(#drawn > 2 and d.number ~= former and not service.directory.numbers[former])
+send(a, "text " .. former .. " Bist du es?")
+assert(one.alert.detail == "Kontakt nicht erreichbar")
