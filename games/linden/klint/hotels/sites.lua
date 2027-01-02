@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local render,metal = M.exterior(M.plaster),M.iron
--- The coat holds the colours of the facade above the canopy and may raise its sills.
+-- The coat holds the colours of the facade above the canopy and may raise its sills. A fascia carries the name this far
+-- in front of the wall, clear of the ribs.
 local Sites = {
     {name="Porter Inn", address="20 Pilot Avenue", x=571,z=12290,w=36,d=30,h=90,
         decor={wall=0xefe6d2,ceiling=0xf0ebdf,crown=0xf4efe2,panel=0x7a4a34,raised=0x8a5740,base=0x4a2c20,floor=0xbfa985,tile=0x9a7656},
@@ -12,7 +13,7 @@ local Sites = {
         coat={wall=metal+0x3c6a6c,spandrel=M.glass+0x1f4c50,bars=0x7ba3a1,trim=metal+0x638184}},
     {name="Hotel Vesper", address="10 Pilot Avenue", x=283,z=12291,w=35,d=32,h=137,
         decor={wall=0xd2c9cb,ceiling=0xddd3d6,crown=0xe6dfe1,panel=0x46304a,raised=0x553b59,base=0x241728,floor=0x8e8288,tile=0x443a47},
-        rooms=8, podium=4.12, rows=41, first=36, tint=0x38243c, trim=0xf5cc81, face=0x474351, wood=0x543529, serif=true,
+        rooms=8, podium=4.12, rows=41, first=36, tint=0x38243c, trim=0xf5cc81, face=0x474351, wood=0x543529, serif=true, fascia=0.62,
         coat={wall=metal+0x3d3040,spandrel=0x33253a,bars=0x8d7246,trim=metal+0x51434f,sill=0.42}},
 }
 
