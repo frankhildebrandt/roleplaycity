@@ -35,12 +35,14 @@ function Treasury:join(player)
     self.exchange.send(player.id, amounts())
 end
 
--- Everybody gets a new amount at once. The list of the own cars shows what the yard takes.
+-- Everybody gets a new amount at once. The list of the own cars shows what the yard takes, so a fee of the yard sends it
+-- again.
 local function spread(self)
-    local text = amounts()
+    local text, log = amounts(), self.settings.log.list
+    local yard = log[#log].rate:find("^tow%.")
     for _, player in pairs(self.exchange.sim.players) do
         self.exchange.send(player.id, text)
-        if player.phone and self.exchange.sim.world.deeds then Ownership.tell(self.exchange, player) end
+        if yard and player.phone and self.exchange.sim.world.deeds then Ownership.tell(self.exchange, player) end
     end
 end
 
@@ -90,11 +92,12 @@ end
 local function overview(self)
     local store, now = ledger(self), clock.unix()
     if not store or not store:books() then return end
-    local book, sum, calendar = store:books(), store:circulation(), Book.calendar(now, 30)
+    local book, calendar = store:books(), Book.calendar(now, 30)
+    local sum, complete = store:circulation()
     local account, owed = city(self)
     local difference = sum.cash + sum.bank + sum.till - Book.net(book.all)
     local rows = {Wire.row("now", calendar[1], whole(sum.cash), whole(sum.bank), whole(sum.till),
-        store.counted and whole(difference) or "open")}
+        complete and whole(difference) or "open")}
     if account then rows[2] = Wire.row("city", account.revision, whole(account.balance), whole(owed)) end
     for _, alert in ipairs(Alerts.list(book, now, account and math.max(0, owed - account.balance) or 0)) do
         if alert.kind == "unknown" then rows[#rows + 1] = Wire.row("alert", "unknown", alert.day, whole(alert.came), whole(alert.went))

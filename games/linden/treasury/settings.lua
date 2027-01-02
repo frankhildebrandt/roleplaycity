@@ -5,6 +5,7 @@ local Rates = require("games.linden.treasury.rates")
 local Log = Chronicle.extend({
     table = "economy_log", most = 5000, size = 50, numbers = {before = true, after = true, reverts = true},
     columns = {"name", "account", "rate", "before", "after", "reverts"},
+    along = "INSERT INTO economy_rates (id, value) VALUES ($5, $7) ON CONFLICT (id) DO UPDATE SET value = excluded.value",
 })
 local Settings = {Log = Log}
 Settings.__index = Settings
@@ -26,10 +27,6 @@ end
 local function store(self, by, rate, value, reverts)
     self.log:add({name = by.name, account = by.account, rate = rate.id, before = Rates.value(rate), after = value, reverts = reverts})
     Rates.apply(rate.id, value)
-    if self.database then
-        self.database:write([[INSERT INTO economy_rates (id, value) VALUES ($1, $2)
-            ON CONFLICT (id) DO UPDATE SET value = excluded.value]], rate.id, ("%.0f"):format(value))
-    end
 end
 
 local function offline(self)

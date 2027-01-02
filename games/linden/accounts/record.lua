@@ -3,8 +3,8 @@ local Money = require("games.linden.economy.money")
 local Text = require("games.linden.social.text")
 local Wire = require("games.linden.records.wire")
 -- The account of an organisation as one text record: the balance in cents, the wages that people have earned but not
--- received yet, and the latest entries of the cash book. Wages count in cents times seconds of a whole pay interval, so a
--- second of work needs no rounding. They belong to a pseudonym, so they go on for a figure that starts over.
+-- received yet, and the latest entries of the cash book. Wages count in cents times seconds of a whole pay interval, so
+-- only a pay day rounds. They belong to a pseudonym, so they go on for a figure that starts over.
 local Record = {balance = 999999999999, entries = 1000, wages = 1e15, text = 160}
 local header = "^account1 (%d+) (%d+)\n()"
 
@@ -55,11 +55,11 @@ function Record.due(account, owner)
     return wage and math.floor(wage.sum / Money.interval) or 0
 end
 
--- Strike a wage that is paid. The fraction of a cent stays.
+-- Strike a wage that is paid. Less than a cent lapses, or everybody who ever worked would keep a line.
 function Record.settle(account, owner, cents)
     local wage = account.wages[owner]
     wage.sum = wage.sum - cents * Money.interval
-    if wage.sum == 0 then account.wages[owner] = nil end
+    if wage.sum < Money.interval then account.wages[owner] = nil end
 end
 
 local function wages(lines, account)

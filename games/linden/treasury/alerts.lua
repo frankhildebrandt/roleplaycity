@@ -12,18 +12,21 @@ local function unknown(list, book)
     end
 end
 
--- The mean per day before today. Days without any money count as well.
+-- The mean per day before today.
 local function usual(past, source, side)
     local sum = 0
     for _, entry in ipairs(past) do sum = sum + (entry.flows[source] and entry.flows[source][side] or 0) end
     return sum / #past
 end
 
-local function jumps(list, book, today)
-    local now, past = nil, {}
-    for i = #book.days, 1, -1 do
-        local entry = book.days[i]
-        if entry.day == today then now = entry elseif #past < Alerts.week then past[#past + 1] = entry end
+-- A day on which nothing moved is not in the books, but it counts for what is usual since they began.
+local function jumps(list, book, unix)
+    local entries, past = {}, {}
+    for _, entry in ipairs(book.days) do entries[entry.day] = entry end
+    local calendar = Book.calendar(unix, Alerts.week + 1)
+    local now = entries[calendar[1]]
+    for i = 2, #calendar do
+        if book.days[1] and calendar[i] >= book.days[1].day then past[#past + 1] = entries[calendar[i]] or {flows = {}} end
     end
     if not now or #past < Alerts.days then return end
     for source, flow in pairs(now.flows) do
@@ -41,7 +44,7 @@ function Alerts.list(book, unix, missing)
     local list, found = {}, {}
     unknown(list, book)
     if missing > 0 then list[#list + 1] = {kind = "city", cents = missing} end
-    jumps(found, book, Book.day(unix))
+    jumps(found, book, unix)
     table.sort(found, function(a, b)
         if a.cents ~= b.cents then return a.cents > b.cents end
         return a.source .. a.kind < b.source .. b.kind

@@ -218,11 +218,13 @@ local function grounded()
     end
 end
 
--- No deal leaves money behind that the books do not know. The scene itself hands out some without a source.
+-- No deal leaves money behind that the books do not know. The scene itself hands out some without a source. After an error
+-- the audit has to read again what was about to be written.
 local function booked()
     local ledger = sim.profiles.store
-    local sum = ledger:circulation()
-    assert(sum.cash + sum.bank + sum.till == Book.net(ledger:books().all), "The books differ from the money")
+    for _ = 1, #ledger.names do ledger:audit() end
+    local sum, complete = ledger:circulation()
+    assert(complete and sum.cash + sum.bank + sum.till == Book.net(ledger:books().all), "The books differ from the money")
     return ledger:books().all.unknown or {0, 0}
 end
 

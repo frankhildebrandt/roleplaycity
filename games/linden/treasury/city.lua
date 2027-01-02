@@ -28,13 +28,18 @@ function City.change(exchange, player, cents)
 end
 
 -- A crash right after a payment can leave its bill open in the database. Numbers of deleted bills come back, so the time
--- has to fit as well. This writes to the database, so everything has to be read by then.
+-- and the sum have to fit as well. This writes to the database, so everything has to be read by then. Returns whether it
+-- is done. As long as the cash book cannot be read, nobody knows which bills are paid, and no fine may be taken.
 function City.recall(exchange)
+    if exchange.recalled then return true end
     local account, tickets = exchange.accounts:open(City.key), exchange.records.tickets
-    for _, entry in ipairs(account and account.entries or {}) do
+    if not account then return false end
+    for _, entry in ipairs(account.entries) do
         local ticket = tickets.byID[tonumber(entry.purpose:match("^Bußgeld (%d+)$"))]
-        if ticket and not ticket.paid and entry.time >= ticket.at - 1 then tickets:pay(ticket) end
+        if ticket and not ticket.paid and entry.cents == ticket.cents and entry.time >= ticket.at - 1 then tickets:pay(ticket) end
     end
+    exchange.recalled = true
+    return true
 end
 
 return City

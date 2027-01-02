@@ -126,8 +126,10 @@ function Scene.database()
     local tables = {economy_rates = {}, economy_log = {}, tickets = {}, phones = {}}
     local self = {tables = tables, migrate = function() end}
     local apply = {
-        ["INSERT INTO economy_rates"] = function(id, value) tables.economy_rates[id] = {id, value} end,
-        ["INSERT INTO economy_log"] = function(...) tables.economy_log[tonumber((...))] = {...} end,
+        ["WITH along AS (INSERT INTO economy_rates"] = function(...)
+            local id, _, _, _, rate, _, value = ...
+            tables.economy_rates[rate], tables.economy_log[tonumber(id)] = {rate, value}, {...}
+        end,
         ["INSERT INTO phones"] = function(number, figure, name) tables.phones[figure] = {figure, number, name} end,
         ["INSERT INTO tickets"] = function(...) tables.tickets[tonumber((...))] = {...} end,
         ["UPDATE tickets SET paid"] = function(id) tables.tickets[tonumber(id)][9] = "t" end,
