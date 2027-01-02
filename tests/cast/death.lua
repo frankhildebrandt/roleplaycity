@@ -77,6 +77,23 @@ assert(s:player(1).name == second.name and s:figure("play 1") == nil)
 assert(not s:player(1).created and s:player(1).economy.cash == Money.cash and s:player(1).line == 2)
 heir = s:register("Lotte Kruse", 31)
 
+-- Two dead figures in a row do not hide the third one.
+assert(s:figure("main 1") == "main")
+s:create("Ove Brandt", 63)
+for _, number in ipairs({2, 1}) do
+    assert(s:figure("play " .. number) == nil)
+    if not s:player(1).created then s:register("Mila Sand", 41) end
+    collapse()
+    consent()
+    sim.tick = sim.tick + 61
+    s.server:receive(1, 0, "depart")
+end
+assert(not s:player(1).created and s:figure("back") == nil)
+assert(not s:player(1).created and s:player(1).name == second.name and s:figure("back") == nil)
+assert(s:player(1).characterName == "Ove Brandt" and s:figure("back") == "gone")
+assert(s:figure("play 1") == nil)
+heir = s:register("Lotte Kruse", 32)
+
 -- The project leadership finds every figure by the account. A guest role can neither be marked nor die.
 s:grant(1, {gamemaster = true})
 s:direct("run role 30 " .. Holdings.basic(s:player(2).state.look) .. " Jonte Ahlers", "started")

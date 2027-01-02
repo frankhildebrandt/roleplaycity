@@ -29,7 +29,7 @@ Die Uhr springt nicht. Sie läuft auf dem kürzeren Weg zur gewählten Stunde, a
 
 Eine Gastrolle hat einen eigenen Namen, ein eigenes Aussehen und eine eigene Telefonnummer. Die Nummer gehört zum Namen der Rolle. Dieselbe Rolle ist also auch am nächsten Abend unter derselben Nummer erreichbar. Sie beginnt dort, wo du stehst. Mit **K** änderst du überall Körper, Gesicht, Haare und Kleidung ohne Kauf. Mit **In Szene merken** hebst du Name, Alter und Aussehen für später auf.
 
-Der Server speichert deine eigene Figur, bevor die Rolle beginnt. Sie verlässt die Welt wie beim Abmelden und kommt aus genau diesem Stand zurück. Position, Besitz, Kontakte, Dienst, Leitstelle und Funkstatus bleiben gleich. Endet die Verbindung, stürzt der Server ab oder verlierst du die Discord-Rolle, bist du danach ebenfalls wieder du selbst.
+Der Server speichert deine eigene Figur, bevor die Rolle beginnt. Sie verlässt die Welt wie beim Abmelden und kommt aus genau diesem Stand zurück. Position, Besitz, Kontakte und Dienst bleiben gleich. Beendest du die Rolle, bist du auch wieder in der Leitstelle angemeldet und hast deinen Funkstatus zurück. Endet die Verbindung oder stürzt der Server ab, bist du nach der Anmeldung ebenfalls wieder du selbst. Leitstelle und Funkstatus wählst du dann neu, wie nach jeder Anmeldung.
 
 Der Gast besitzt nichts:
 
@@ -39,7 +39,7 @@ Der Gast besitzt nichts:
 - Er kann nicht sterben und bekommt kein [Permadeath-Flag](charaktertod.md).
 - Seine Kontakte, Nachrichten und Mails siehst du nur während der Rolle. Sie gehören zu ihr und sind beim nächsten Mal wieder da, auch wenn jemand anderes aus der Spielleitung sie spielt.
 
-Vor dem Start muss deine Figur frei stehen. Der Server lehnt ab, wenn sie verletzt ist, sitzt, fährt, etwas trägt, Handschellen hat oder noch einen Miet-, Dienst- oder Adminwagen nutzt. Ein fremdes Stadtauto, das du gerade benutzt hast, gibst du wie beim Abmelden frei. Steht bei der Rückkehr jemand am letzten Ort deiner Figur, spielst du den Gast weiter. Beende die Rolle dann gleich noch einmal.
+Vor dem Start muss deine Figur frei stehen. Der Server lehnt ab, wenn sie verletzt ist, sitzt, fährt, etwas trägt, Handschellen hat oder noch einen Miet-, Dienst- oder Adminwagen nutzt. Ein fremdes Stadtauto, das du gerade benutzt hast, gibst du wie beim Abmelden frei. Steht bei der Rückkehr jemand am letzten Ort deiner Figur, kommt sie direkt daneben an. Nur wenn auch dort alles besetzt ist, spielst du den Gast weiter. Beende die Rolle dann gleich noch einmal.
 
 ## Unsichtbar
 

@@ -500,8 +500,9 @@ function Exchange:look(turn)
     end
 end
 
--- Save the work done so far and take a last look at the private cars on the road before the server ends.
+-- Save the work done so far, note what ends with the server and take a last look at the private cars on the road.
 function Exchange:flush()
+    self.gamemaster:flush()
     local saved = not self.accounts or self.accounts:flush()
     if self.sim.world.deeds then Road.watch(self.sim.world) end
     return saved

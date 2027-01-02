@@ -20,19 +20,19 @@ function Shift:span(goal, duration, seconds)
     return math.max(duration, math.abs(goal - self:read(seconds)) / Shift.fastest)
 end
 
--- Run to this offset and return how long that takes.
+-- Run to this offset and return how long that takes. An offset of more than a day moves back by one together with the
+-- way there, so it cannot grow for ever. That changes the date, but neither the hour nor the way.
 function Shift:set(goal, duration, seconds)
     duration = self:span(goal, duration, seconds)
-    self.from, self.goal, self.start, self.duration = self:read(seconds), goal, seconds, duration
+    local excess = math.abs(goal) > Shift.day and (goal > 0 and Shift.day or -Shift.day) or 0
+    self.from, self.goal, self.start, self.duration = self:read(seconds) - excess, goal - excess, seconds, duration
     return duration
 end
 
--- The nearest offset at which the calendar shows this second of the day, at most one day away from the calendar.
+-- The nearest offset at which the calendar shows this second of the day.
 function Shift.nearest(calendar, second, offset)
     local day = Shift.day
-    local goal = offset + (second - calendar - offset + day / 2) % day - day / 2
-    if math.abs(goal) > day then goal = goal - (goal > 0 and day or -day) end
-    return goal
+    return offset + (second - calendar - offset + day / 2) % day - day / 2
 end
 
 return Shift

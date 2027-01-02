@@ -10,7 +10,7 @@ function Simulation.new(game, profiles)
     local self = setmetatable({
         game = game, world = World.new(game.layout), interest = Interest.new(game.layout.size),
         profiles = ProfileSessions.new(game, profiles, Simulation.dt),
-        players = {}, present = {}, count = 0, tick = 0, arrivals = 0,
+        players = {}, present = {}, unseen = {}, count = 0, tick = 0, arrivals = 0,
     }, Simulation)
     if game.prepare then game.prepare(self.world, self.present, game.radius) end
     return self
@@ -27,7 +27,7 @@ local function number(self, player)
     player.arrival = self.arrivals
 end
 
--- "players" holds a figure for each connection, "present" only those who stand in the world. Doors, vehicles and everybody
+-- "players" holds a figure for each connection, "present" only those who stand in the world and "unseen" the hidden ones. Doors, vehicles and everybody
 -- else react to these alone.
 function Simulation:join(id, name)
     if self.players[id] or self.count >= self.game.capacity then return end
@@ -66,7 +66,7 @@ end
 -- hidden, who still sees and hears everybody else.
 function Simulation:hide(player, hidden)
     player.hidden = hidden or nil
-    self.present[player.id] = not hidden and player or nil
+    self.present[player.id], self.unseen[player.id] = not hidden and player or nil, hidden and player or nil
     self.interest:update(player)
     if self.world.occupants then self.world.occupants:update(player) end
 end
@@ -79,7 +79,7 @@ function Simulation:leave(id)
     if self.profiles then self.profiles:leave(player) end
     if self.service then self.service:leave(player) end
     self.interest:remove(player)
-    self.players[id], self.present[id] = nil, nil
+    self.players[id], self.present[id], self.unseen[id] = nil, nil, nil
     self.count = self.count - 1
 end
 
@@ -96,7 +96,7 @@ function Simulation:expel(id, name)
     if self.profiles then pcall(self.profiles.leave, self.profiles, player) end
     if self.service then pcall(self.service.leave, self.service, player) end
     pcall(self.interest.remove, self.interest, player)
-    self.players[id], self.present[id], self.count = nil, nil, self.count - 1
+    self.players[id], self.present[id], self.unseen[id], self.count = nil, nil, nil, self.count - 1
 end
 
 function Simulation:flush()
@@ -162,7 +162,7 @@ function Simulation:around(source, range, except, loudness, hear)
         if gain > 0 then hear(listener.id, math.min(255, gain)) end
     end
     self.interest:near(source, range, reach)
-    for _, listener in pairs(self.players) do if listener.hidden then reach(listener) end end
+    for _, listener in pairs(self.unseen) do reach(listener) end
 end
 
 function Simulation:aloud(carrier, speaker, packet, deliver, sequence)

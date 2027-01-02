@@ -34,19 +34,22 @@ local function row(key, ticks, by, order)
     return Wire.row(key, math.max(0, math.ceil(ticks / 60)), by, Orders.write(order))
 end
 
--- Everything that is in effect right now. Only the person who plays a guest or hides can end that.
+-- Whether somebody plays a guest or hides. Only that person can end it.
+local function states(rows, player, other)
+    if other.guest then rows[#rows + 1] = row(other == player and "role" or "-", 0, author(other), Guest.order(other)) end
+    if other.hidden then rows[#rows + 1] = row(other == player and "hide" or "-", 0, author(other), {verb = "hide"}) end
+end
+
+-- Everything that is in effect right now. Whatever this person has to end comes before the many guests of others, as a
+-- long list loses its end.
 local function running(self, player)
     local rows, tick = {"direct running"}, self.sim.tick
     for _, entry in ipairs(self.announcements.list) do
         rows[#rows + 1] = row("notice " .. entry.id, entry.stop - tick, entry.by, entry.order)
     end
     for verb, entry in pairs(self.sky.active) do rows[#rows + 1] = row(verb, entry.stop - tick, entry.by, entry.order) end
-    for _, other in pairs(self.sim.players) do
-        if other.guest then
-            rows[#rows + 1] = row(other == player and "role" or "-", 0, author(other), Guest.order(other))
-        end
-        if other.hidden then rows[#rows + 1] = row(other == player and "hide" or "-", 0, author(other), {verb = "hide"}) end
-    end
+    states(rows, player, player)
+    for _, other in pairs(self.sim.players) do if other ~= player then states(rows, player, other) end end
     return table.concat(Wire.fit(rows), "\n")
 end
 
@@ -248,6 +251,11 @@ function Service:leave(player)
     if not player.guest then return end
     Guest.unbind(self.exchange, player)
     ended(self, player, "Gastrolle beendet: " .. player.characterName)
+end
+
+-- The server ends, and with it every role and every hidden figure.
+function Service:flush()
+    for _, player in pairs(self.sim.players) do self:leave(player) end
 end
 
 function Service:update()

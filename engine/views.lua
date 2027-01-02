@@ -7,35 +7,33 @@ local function label(p)
     return p.managed and "Figur-" .. p.arrival or p.name
 end
 
-local function frame(sim, players, extra)
+-- One figure as the audience takes it: slot, place, the numbers of the pose, name, state and the full line.
+local function describe(sim, p, extra)
+    local state, x, z, yaw, speed = extra(p, sim.game)
+    local name = label(p)
+    return {p.id, p.x, p.z, x, z, yaw, speed, name, state, ("P %d %s %d %d %d %d %s"):format(p.id, name, x, z, yaw, speed, state)}
+end
+
+local function frame(rows, own)
     local poses = net and net.Audience and net.Audience.new()
     local lines = not poses and {}
-    for id, p in pairs(players) do
-        local state, x, z, yaw, speed = extra(p, sim.game)
-        local full = ("P %d %s %d %d %d %d %s"):format(id, label(p), x, z, yaw, speed, state)
-        if poses then
-            poses:add(id, p.x, p.z, x, z, yaw, speed, label(p), state, full)
-        else
-            lines[id] = full
-        end
+    local function add(row)
+        if poses then poses:add(unpack(row)) else lines[row[1]] = row[10] end
     end
+    for _, row in ipairs(rows) do add(row) end
+    if own then add(own) end
     return {poses = poses, lines = lines, batches = {}}
 end
 
--- Everybody in sight and a hidden player, for that player alone.
-local function behind(sim, player, extra)
-    local players = {[player.id] = player}
-    for id, other in pairs(sim.present) do players[id] = other end
-    return frame(sim, players, extra)
-end
-
 -- Build once per tick. The history only retains poses and the observer's visible slots. Each hidden player gets a frame of
--- its own in "behind", so two of them do not see each other either.
+-- its own in "behind" with everybody in sight and that player, so two of them do not see each other either.
 function Views.rows(sim, extra)
-    local open = frame(sim, sim.present, extra)
+    local rows = {}
+    for _, player in pairs(sim.present) do rows[#rows + 1] = describe(sim, player, extra) end
+    local open = frame(rows)
     open.behind = {}
     for _, player in pairs(sim.players) do
-        if player.hidden then open.behind[player] = behind(sim, player, extra) end
+        if player.hidden then open.behind[player] = frame(rows, describe(sim, player, extra)) end
     end
     return open
 end

@@ -89,8 +89,19 @@ for hour = 0, 23 do
     for ahead = -86400, 86400, 7200 do
         local goal = Shift.nearest(5000, hour * 3600, ahead)
         close((5000 + goal) % 86400, hour * 3600)
-        assert(math.abs(goal) <= 86400)
+        assert(math.abs(goal - ahead) <= 43200)
     end
+end
+
+-- The way stays the short one when the offset grows beyond a day, in both directions. Only the date moves.
+for _, ahead in ipairs({23 * 3600, -23 * 3600}) do
+    local way = ahead > 0 and 2 * 3600 or -2 * 3600
+    local far = Shift.new()
+    far:set(ahead, 60, 0)
+    far:set(Shift.nearest(0, (ahead + way) % 86400, ahead), 60, 200)
+    close((far:read(200) - ahead) % 86400, 0)
+    close(far:read(260) - far:read(200), way)
+    assert(math.abs(far:read(260)) <= 86400)
 end
 local real, moment = clock.now, clock.now()
 clock.now = function() return moment end

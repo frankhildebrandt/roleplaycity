@@ -134,13 +134,16 @@ function verbs.play(self, player, number)
     return play(self, player, entry.key)
 end
 
--- Leave a figure without a name for the main one or, if that is this one, for the first other.
+-- Leave a figure without a name. A new one goes back to the main figure. The successor of a dead one goes on to the next
+-- of the list, so several of them in a row lead to every other.
 function verbs.back(self, player)
     local list = self.accounts[player.account]
     if player.created or not list then return "gone" end
     local entry = list.main
-    if entry.key == player.name then entry = list[1] == entry and list[2] or list[1] end
-    if not entry then return "gone" end
+    for i, own in ipairs(list) do
+        if own.key == player.name then entry = list[i % #list + 1] end
+    end
+    if entry.key == player.name then return "gone" end
     return play(self, player, entry.key)
 end
 
