@@ -23,8 +23,10 @@ local function rows(low,step,first,last)
     return list
 end
 
+-- A shop on the ground floor has colours of its own, which end below the first storey.
 return function(face,b,low,top,side)
     local k,p = face.kit,Masonry.scheme(b)
+    local wall = Masonry.finish(b,p.walls)
     local whole,rear = k.detail<3 or b.fine,not side and face.offset<0
     local s = Surface.new(face)
     local axes = Axes.of(p,face.half*2,not side,not whole or rear and k.detail==3)
@@ -39,8 +41,8 @@ return function(face,b,low,top,side)
         Zone.draw(s,axes,more)
     end
     zone(1,base,{color=p.base,joint=not rear and p.joint})
-    zone(base+1,count-attic,{color=face.color,corner=p.corner,fill=p.fill,accent=p.accent,lintel=p.lintel})
-    zone(count-attic+1,count,{color=p.corner and p.trim or face.color,fill=p.fill,accent=p.accent,lintel=p.lintel and not p.corner})
+    zone(base+1,count-attic,{color=wall,corner=p.corner,fill=p.fill,accent=p.accent,lintel=p.lintel})
+    zone(count-attic+1,count,{color=p.corner and p.trim or wall,fill=p.fill,accent=p.accent,lintel=p.lintel and not p.corner})
     if whole then
         if base>0 then Masonry.band(face,side,low+base*step-0.05,0.4,0.11,0.3,0.14,p.trim) end
         if attic>0 then Masonry.band(face,side,low+(count-attic)*step,0.3,0.11,0.24,0.14,p.trim) end

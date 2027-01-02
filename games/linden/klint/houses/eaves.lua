@@ -114,7 +114,7 @@ function Eaves.draw(k,b,color)
     local kind = pick(b)
     if not kind then return b.h end
     local tall = (b.style=="luxury" or b.style=="estate") and b.h>34 and b.w>=20 and b.d>=17
-    if tall and b.style=="luxury" then return Crown.draw(Eaves.parapet,k,b,color) end
+    if tall and b.style=="luxury" then return Crown.draw(Eaves.parapet,k,b) end
     if b.frontage and b.frontage.kind=="art deco apartments" then kind = "parapet" end
     local trim = Masonry.scheme(b).trim
     if not tall and crests[kind] then return crested(k,b,color,trim,kind) or b.h end

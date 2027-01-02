@@ -12,6 +12,12 @@ function Masonry.scheme(b)
     return list[math.floor(b.seed/23)%#list+1]
 end
 
+-- Picks one of several wall colours. The houses of one frontage share theirs.
+function Masonry.finish(b, palette)
+    local finish = b.frontage and b.frontage.seed or b.seed+math.floor(b.seed/31)
+    return palette[finish%#palette+1]
+end
+
 -- The same material, lighter or darker.
 function Masonry.shade(color, share)
     local function part(unit) return math.min(255,math.floor(math.floor(color/unit)%256*share+0.5))*unit end

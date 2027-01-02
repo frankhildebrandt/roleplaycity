@@ -39,8 +39,9 @@ local function storey(k,b,p,color,inset,y)
 end
 
 -- Gives the height on which the lift house and the tanks stand.
-function Crown.draw(parapet,k,b,color)
+function Crown.draw(parapet,k,b)
     local p = Masonry.scheme(b)
+    local color = Masonry.finish(b,p.walls)
     parapet(k,b,color,p.trim,b.h,0.85)
     gable(k,b,p,color)
     local y = storey(k,b,p,color,2.7,b.h)
