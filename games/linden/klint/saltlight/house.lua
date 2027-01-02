@@ -84,7 +84,7 @@ end
 local function ceiling(b)
     for s=-1,1,2 do
         local v1,v2 = math.min(s*mid,s*h.v2),math.max(s*mid,s*h.v2)
-        b:box(h.u1+t,h.u2,v1+0.1,v2-0.1,top-0.04,top,F.wood)
+        b:box(h.u1+t,h.u2-0.01,v1+0.1,v2-0.1,top-0.04,top,F.wood)
         b:draw(6,(v1+v2)/2,0,function(k)
             for i=0,6 do k:box(1.2+i*1.6,top-0.14,(v1+v2)/2,0.12,0.2,v2-v1-0.7,F.dark) end
         end)
@@ -96,7 +96,7 @@ local function reception(b)
     local u1,u2,v1,v2 = 2.4,4.9,-2.95,-2.3
     b:wall(u1,u2,v1,v2,floor,floor+1,F.timber)
     b:box(u1-0.06,u2+0.06,v1-0.06,v2+0.06,floor+1,floor+1.06,F.stone)
-    b:box(u1,u2,v2-0.01,v2+0.012,floor+0.06,floor+0.1,F.glow,1)
+    b:box(u1+0.01,u2-0.01,v2-0.01,v2+0.012,floor+0.06,floor+0.1,F.glow,1)
     b:draw((u1+u2)/2,v2,1,function(k) Brand.signet(k:at((u1+u2)/2,floor+0.52,v2+0.02),0,0,0,0.62,F.brass) end)
     b:light(3.6,floor+2.3,-2,4,F.warm,0.9,true)
 end

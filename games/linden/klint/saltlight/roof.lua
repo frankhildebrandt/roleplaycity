@@ -79,9 +79,9 @@ end
 
 -- The closed southern roof is a meadow of stonecrop in a frame of pebbles. A slatted screen hides the plant room.
 local function meadow(b)
-    b:box(h.u1+0.24,h.u2,mid,h.v2,y-0.02,y+0.03,F.gravel)
+    b:box(h.u1+0.24,h.u2-0.01,mid+0.01,h.v2-0.01,y-0.02,y+0.03,F.gravel)
     for _,r in ipairs({{h.u1+0.24,h.u2,mid,mid+0.24},{h.u1+0.24,h.u2,h.v2-0.24,h.v2},{h.u2-0.24,h.u2,mid,h.v2}}) do
-        b:box(r[1],r[2],r[3],r[4],y,y+0.4,F.coping)
+        b:box(r[1],r[2],r[3],r[4],y-0.02,y+0.4,F.coping)
     end
     b:draw(6,12,3,function(k)
         Sedum(k,1,11.3,4.4,20.2,y+0.02)

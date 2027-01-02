@@ -28,16 +28,16 @@ local function drive(k,d)
     k:tri(a,low,d.v1,b,low,d.v2,c.u1,low,d.v2,F.court)
 end
 
--- Bands of dark stone divide the paving every three metres, in step with the bays.
+-- Bands of dark stone divide the paving every three metres, in step with the bays. It meets the deck inside the house wall.
 local function paving(k)
-    local top = Site.levels.deck
+    local top,last = Site.levels.deck,c.u2+0.01
     sheet(k,c.u1,low,-c.v,c.v,c.flat,top,-c.v,c.v,F.court)
-    k:box((c.flat+c.u2)/2,top-0.1,0,c.u2-c.flat,0.2,2*c.v,F.court)
+    k:box((c.flat+last)/2,top-0.1,0,last-c.flat,0.2,2*c.v,F.court)
     for s=-1,1,2 do k:box((c.u1+c.u2)/2,low-0.25,s*(c.v+0.12),c.u2-c.u1,0.5,0.24,F.coping) end
     if k.detail>1 then return end
     for v=-15,15,3 do
         sheet(k,c.u1,low+0.006,v-0.07,v+0.07,c.flat,top+0.006,v-0.07,v+0.07,F.plinth)
-        k:box((c.flat+c.u2)/2,top+0.002,v,c.u2-c.flat,0.008,0.14,F.plinth)
+        k:box((c.flat+last)/2,top+0.002,v,last-c.flat,0.008,0.14,F.plinth)
     end
 end
 

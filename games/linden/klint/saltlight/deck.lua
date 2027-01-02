@@ -8,9 +8,10 @@ local pool,far = Site.pools[1],Site.deck.u2
 -- Highest step onto a slab in metres. Whoever stands in a pool has to use its steps.
 local riser = 0.35
 
--- The slabs leave out the pool and the gap behind its far edge. West of the sea front they end at the house.
+-- The slabs leave out the pool and the gap behind its far edge. West of the sea front they end at the house, just behind
+-- the faces of its walls.
 local slabs = {
-    {0,stairs.top-0.14,house.v1,house.v2},{stairs.top-0.14,house.u2,-23,house.v2},{house.u2,pool.u1,-23,22},{pool.u1,pool.u2,-23,pool.v1},{pool.u1,pool.u2,pool.v2,22},
+    {0.01,stairs.top-0.13,house.v1+0.01,house.v2-0.01},{stairs.top-0.13,house.u2,-23,house.v2-0.01},{house.u2,pool.u1,-23,22},{pool.u1,pool.u2,-23,pool.v1},{pool.u1,pool.u2,pool.v2,22},
     {pool.u2,far,-23,pool.v1-0.4},{pool.u2,far,pool.v2+0.4,22},
     {12,17,22,36.5},{17,33,22,28},{33,far,22,36.5},
 }
@@ -37,13 +38,13 @@ local function terrace(b)
     for i=1,s.count do
         local v,top = quiet.v2-(i-1)*s.tread,Plan.surface(Site.point(20,quiet.v2-(i-0.5)*s.tread))
         b:box(s.u1,quiet.u2,v-s.tread,v,y-0.1,top,F.coping)
-        b:box(s.u1,quiet.u2,v-0.02,v+0.006,top-0.05,top-0.03,F.glow,0)
+        b:box(s.u1,quiet.u2-0.01,v-0.02,v+0.006,top-0.05,top-0.03,F.glow,0)
     end
 end
 
--- Low planters with sea grass close the edges towards the beach. The stairs to the sand stay open.
+-- Low planters with sea grass stand on the edges towards the beach. The stairs to the sand stay open.
 local function planter(b,u1,u2,v1,v2,base)
-    b:wall(u1,u2,v1,v2,base-0.1,base+0.42,F.lime)
+    b:wall(u1,u2,v1,v2,base,base+0.42,F.lime)
     b:box(u1+0.08,u2-0.08,v1+0.08,v2-0.08,base+0.42,base+0.43,F.soil)
     local u,v,wide = (u1+u2)/2,(v1+v2)/2,u2-u1>v2-v1
     b:draw(u,v,1,function(k)
