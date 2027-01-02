@@ -22,6 +22,7 @@ local Stream = require("games.linden.ground.stream")
 local Police = require("games.linden.police.service")
 local Ownership = require("games.linden.ownership.service")
 local Road = require("games.linden.ownership.road")
+local Sale = require("games.linden.ownership.sale")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
 Exchange.__index = Exchange
@@ -49,6 +50,7 @@ function Exchange.new(sim, send, database)
         sim.world.exchange, self.ground = self, Ground.new(sim.profiles)
     end
     if database then sim.world.roster:adopt() end
+    Sale.start(self, database)
     return self
 end
 
@@ -112,6 +114,7 @@ function Exchange:interrupt(player)
     self.calls:finish(player, "offline")
     if player.offer then withdraw(self, player, player.offer, "offline") end
     if player.invite then withdraw(self, player.invite, player, "offline") end
+    Sale.interrupt(self, player)
 end
 
 function Exchange:leave(player)
@@ -337,6 +340,7 @@ end
 
 function verbs.garage(self, player, data) self.garage:receive(player, data) end
 function verbs.cars(self, player, data) return Ownership.receive(self, player, data) end
+function verbs.deal(self, player, data) return Sale.receive(self, player, data) end
 function verbs.jobs(self, player, data) self.jobs:receive(player, data) end
 function verbs.file(self, player, data) self.records:receive(player, data) end
 function verbs.police(self, player, data) self.police:receive(player, data) end
@@ -356,7 +360,7 @@ end
 -- Failed texts name their recipient, so the draft stays in the right conversation. The files show their own notes.
 local function refuse(self, player, verb, detail, reason)
     if verb == "file" then return self.send(player.id, "file refused\n" .. reason) end
-    if verb == "garage" or verb == "jobs" or verb == "police" or verb == "cars" then
+    if verb == "garage" or verb == "jobs" or verb == "police" or verb == "cars" or verb == "deal" then
         return self.send(player.id, verb .. " refused " .. reason)
     end
     local number = verb == "text" and detail:match("^%d+")
@@ -437,7 +441,7 @@ function Exchange:update()
         self.garage:update()
         self.hotline:update()
         self.jobs:update()
-        if self.sim.world.deeds then Ownership.update(self) end
+        if self.sim.world.deeds then Ownership.update(self) Sale.update(self) end
     end
     if self.sim.tick % 600 == 0 and self.sim.world.deeds then Road.watch(self.sim.world) end
     self.turn = (self.turn + 1) % Exchange.shares

@@ -56,7 +56,7 @@ local car = sim.world.vehicles.list[3]
 police.impound:tow(car, "Mira")
 car.holder = ben
 cars = ask(officer, "cars ")
-assert(cars[3] == Registration.of(3) .. "\t0\t" .. ben.number .. "\tkey\tHof am Autohaus\t" .. car.spec.name .. "\t" .. ben.characterName, cars[3])
+assert(cars[3] == Registration.of(3) .. "\t0\t" .. ben.number .. "\tkey\tHof am Autohaus\t" .. car.spec.name .. "\t" .. ben.characterName .. "\t0", cars[3])
 assert(#ask(officer, "cars " .. Registration.of(3):lower()) == 3)
 
 -- Label, give back and destroy.

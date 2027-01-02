@@ -55,6 +55,11 @@ function Phonebook.find(inbox, number)
     return {number = number, name = "Hotline"}
 end
 
+-- Who a number is to this phone: the saved contact, or only the number. The server never tells the real name.
+function Phonebook.person(inbox, number)
+    return inbox.contacts[number] or {number = number, name = number}
+end
+
 -- Nobody knows whether a stranger is online before trying.
 function Phonebook.reachable(known)
     return not known.blocked and (known.slot ~= nil or known.stranger == true)

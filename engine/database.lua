@@ -16,11 +16,13 @@ function Database.configured()
     return Database.new(net.database(address))
 end
 
+-- Returns the job. It is `done` once the database has the change, and never if it refused the statement.
 function Database:write(sql, ...)
     local values = {...}
     for i = 1, #values do values[i] = tostring(values[i]) end
     self.last = self.last + 1
     self.queue[self.last] = {sql = sql, values = values}
+    return self.queue[self.last]
 end
 
 function Database:waiting()
@@ -52,7 +54,8 @@ local function advance(self, now)
     local status = self.link:poll()
     if status == "offline" then return offline(self, now) end
     if status == "pending" then return end
-    if status == "refused" then io.stderr:write("Database refused a change: " .. self.link:error() .. "\n") end
+    if status == "refused" then io.stderr:write("Database refused a change: " .. self.link:error() .. "\n")
+    else self.queue[self.first].done = true end
     finish(self)
     return true
 end
