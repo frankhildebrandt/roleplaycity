@@ -8,7 +8,7 @@ Lane.loop = 14+Lane.centre
 Lane.nose = (Lane.loop-Lane.edge)*math.tan(math.pi/8)
 Lane.wharf = 40+Lane.ramp-Lane.centre
 local Aged = require("games.linden.klint.expressway.retaining.paint")
-local road,stone,base = M.road+0x333536,M.concrete+0x79776d,Aged.soffits[1]
+local road,stone,base = M.road+0x4f4e4c,M.concrete+0x79776d,Aged.soffits[1]
 local paint = M.chalk+0xc9c4b4
 
 -- The harbour link climbs after the fork and reaches the plateau after 84 metres.

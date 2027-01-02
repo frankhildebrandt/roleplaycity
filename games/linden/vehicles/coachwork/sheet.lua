@@ -37,16 +37,26 @@ function Sheet:quad(a, b, c, d, color, only)
     self:triangle(a, c, d, color, only)
 end
 
+-- The same with the diagonal that lies further out, so a field on a bulge gets a ridge and no fold.
+function Sheet:bulge(a, b, c, d, color, only)
+    local ux, uy, uz = c[1]-a[1], c[2]-a[2], c[3]-a[3]
+    local vx, vy, vz = d[1]-b[1], d[2]-b[2], d[3]-b[3]
+    local x, y, z = a[1]+c[1]-b[1]-d[1], a[2]+c[2]-b[2]-d[2], a[3]+c[3]-b[3]-d[3]
+    if x*(uy*vz-uz*vy) + y*(uz*vx-ux*vz) + z*(ux*vy-uy*vx) < 0 then a, b, c, d = b, c, d, a end
+    self:quad(a, b, c, d, color, only)
+end
+
 -- Skin over rows of places. Rows follow each other from the nose to the tail or along a loop, the places within a row
 -- lead upwards or inwards. A function may choose the colour of each field, nothing leaves it open. "back" shows the
--- skin from the other side.
+-- skin from the other side, "convex" rows belong to a bulge.
 function Sheet:grid(rows, color, back, only)
+    local quad = rows.convex and self.bulge or self.quad
     for i = 1, #rows-1 do
         local a, b = rows[i], rows[i+1]
         for k = 1, #a-1 do
             local tint = type(color) == "function" and color(i, k) or type(color) ~= "function" and color
-            if tint and back then self:quad(a[k], b[k], b[k+1], a[k+1], tint, only)
-            elseif tint then self:quad(a[k], a[k+1], b[k+1], b[k], tint, only) end
+            if tint and back then quad(self, a[k], b[k], b[k+1], a[k+1], tint, only)
+            elseif tint then quad(self, a[k], a[k+1], b[k+1], b[k], tint, only) end
         end
     end
 end

@@ -11,6 +11,7 @@ local sin, cos, sqrt, pi = math.sin, math.cos, math.sqrt, math.pi
 -- house   around the cabin from 0 at the windscreen over 2 to 3 at the side to 5 at the rear window, and 0 to 1 upwards
 -- brow    the same way around the cabin, and 0 to 1 over the rounded edge of the roof
 -- roof    X and Z
+-- wing    along the plan, and the metres from the upper edge of the wall: down the wall or, above 0, over the crown
 local Hull = {}
 Hull.__index = Hull
 
@@ -151,14 +152,15 @@ function Hull:rim(u)
 end
 
 -- Leave the lower edge in its own direction and arrive level from outside, without swelling over a narrow ledge. A
--- "deck" gives the height to arrive from instead.
-local function roll(from, to, ux, uy, uz, nx, nz, t, deck)
+-- "slope" gives the height to arrive from instead, and "low" keeps the curve from rising above its end.
+local function roll(from, to, ux, uy, uz, nx, nz, t, slope, low)
     local across, rise = (to[1]-from[1])^2 + (to[3]-from[3])^2, to[2]-from[2]
     local reach = 0.55 * sqrt(across + rise*rise)
     local level = math.min(reach, 0.7*sqrt(across))
+    if low then reach = math.min(reach, 0.9 * math.max(0.01, rise) / math.max(0.1, uy)) end
     local b = {from[1] + ux*reach, from[2] + uy*reach, from[3] + uz*reach}
     local c = {to[1] + nx*level, to[2], to[3] + nz*level}
-    if deck then c[2] = deck:deck(c[1], c[3])[2] end
+    if slope then c[2] = slope(c[1], c[3]) end
     local p, q = between(from, b, t), between(b, c, t)
     return between(between(p, q, t), between(q, between(c, to, t), t), t)
 end
@@ -167,7 +169,14 @@ function Hull:crown(u, t)
     local low, high, nx, nz = self:rim(u)
     local below = self:wall(u, low[2] - 0.004)
     local x, y, z = unit(low[1]-below[1], low[2]-below[2], low[3]-below[3])
-    return roll(low, high, x, y, z, nx, nz, t, self.shape.dense and self)
+    return roll(low, high, x, y, z, nx, nz, t, self.shape.dense and function(a, b) return self:deck(a, b)[2] end)
+end
+
+-- The upper part of the wall and its rounded edge as one surface, for lamps that lie on both.
+function Hull:wing(u, h)
+    local _, z = self:plan(u)
+    if h <= 0 then return self:wall(u, self.top(z) + h) end
+    return self:crown(u, math.min(1, h / self.ledge(z)))
 end
 
 -- The bonnet and the boot are crowned across the car. A "dome" says how much of the crown each place along the car gets.
@@ -232,12 +241,14 @@ function Hull:head(v)
     return {x, self.eaves(z), z}, nx, nz
 end
 
--- The side and the tail of the cabin bulge a little, the windscreen stays flat for its wipers.
+-- The side and the tail of the cabin bulge a little, the windscreen stays flat for its wipers. An "arc" lifts the
+-- middle of the rear window, so the roof runs out into the tail in one bow.
 function Hull:house(v, t)
     local low, high, nx, nz = self:foot(v), self:head(v)
     local p, bulge = between(low, high, t), 4 * self.shape.cabin.bulge * t * (1-t)
     local share = nz < 0 and nx*nx or 1 - nz*nz/2
-    return {p[1] + bulge*share*nx, p[2], p[3] + bulge*share*nz}
+    local rise = 4 * (self.shape.cabin.arc or 0) * math.max(0, nz) * t * (1-t)
+    return {p[1] + bulge*share*nx, p[2] + rise, p[3] + bulge*share*nz}
 end
 
 -- The upper edge of the doors. With a "rail" it keeps this distance below the edge of the roof.
@@ -283,7 +294,7 @@ function Hull:roof(x, z)
     return {x, s.height - self.camber(z) - s.crown*(x/self.shape.cabin.width)^2, z}
 end
 
--- The edge at which the level part of the roof begins.
+-- The edge at which the level part of the roof begins. A "flush" roof arrives there with its own slope.
 function Hull:lid(v)
     local edge, nx, nz = self:head(v)
     local rim = self.shape.roof.rim
@@ -294,7 +305,8 @@ function Hull:brow(v, t)
     local low, nx, nz = self:head(v)
     local below = self:house(v, 0.99)
     local x, y, z = unit(low[1]-below[1], low[2]-below[2], low[3]-below[3])
-    return roll(low, self:lid(v), x, y, z, nx, nz, t)
+    local flush = self.shape.roof.flush
+    return roll(low, self:lid(v), x, y, z, nx, nz, t, flush and function(a, b) return self:roof(a, b)[2] end, flush)
 end
 
 return Hull

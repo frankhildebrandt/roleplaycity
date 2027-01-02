@@ -17,8 +17,18 @@ local function slits(k,b,places,seed)
     end
 end
 
+local Flank = {}
+
+-- Two tall windows divide the closed block beside a gable. Far off it stays plain.
+function Flank.block(k,b,m)
+    if k.detail>1 then return end
+    local s = m.x<0 and -1 or 1
+    local own = k:at(m.x+s*m.w/2,0,m.z,s*90)
+    slits(own,b,{{-m.d*0.24,5.1,0.02},{m.d*0.24,5.1,0.02}},b.seed+s*7)
+end
+
 -- The closed sides of the framed villas carry a timber field upstairs and narrow windows on both floors.
-return function(k,b)
+function Flank.sides(k,b)
     local depth,upper = b.d-0.32,low+storey/2
     local w = depth*0.56
     for s=-1,1,2 do
@@ -30,3 +40,5 @@ return function(k,b)
         slits(own,b,{{s*depth*0.3,1.5,0.02},{s*depth*0.08,1.5,0.02}},b.seed+s*3)
     end
 end
+
+return Flank

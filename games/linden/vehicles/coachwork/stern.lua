@@ -4,7 +4,8 @@ local dark, carbon, rubber, rib, satin, soot = 0x0d1215, 0x3d1b2227, 0x171d20, 0
 local red, amber, white, smoke = 0xa81f19, 0xe58420, 0xdcdad2, 0x4a1512
 -- The open tail of a sports car from top to bottom: a dark recess with lamps like blades in front of it, a painted bar,
 -- a dark panel for the plate and the tailpipes, and a diffuser between both corners, whose lower part is dark up to an
--- "apron". The fields share ten steps across the tail, of which eight belong to the diffuser.
+-- "apron". The fields share ten steps across the tail, of which eight belong to the diffuser. The "panel" of the lamps
+-- is the dark ground at the ends of their band.
 local Stern = {}
 
 -- A dark field with a rubber edge below the metal. "lower" and "upper" bound the field around it, "side" ends it after
@@ -21,6 +22,7 @@ end
 -- A "lid" carries the red light on to the middle of the car.
 local function lamps(body, depth)
     local s = body.shape.taillamp
+    if s.panel then Ends.lens(body, 1, s.panel, 0.002, rubber) end
     for _, lens in ipairs({{s.red, red}, {s.amber, s.smoked and smoke or amber}, {s.white, white}, s.lid and {s.lid, red}}) do
         Ends.lens(body, 1, lens[1], 0.006, lens[2], depth, s.lid and 0.08)
     end
@@ -71,7 +73,11 @@ end
 
 function Stern.build(body)
     local s, hull = body.shape.stern, body.hull
-    recess(body, s.recess, s.bar, hull.top(body.shape.rear), hull.reach, 10)
+    local top = hull.top(body.shape.rear)
+    recess(body, s.recess, s.bar, top, s.recess.side or hull.reach, 10)
+    if s.recess.side then
+        Ends.plate(body, 1, Ends.spread(s.recess.side, hull.reach, body:steps(3, 1)), Ends.spread(s.bar, top, body:steps(2, 1)))
+    end
     recess(body, s.panel, s.low, s.bar, s.diffuser.half, 8)
     local corner, low = Ends.spread(s.diffuser.half, hull.reach, body:steps(2, 1)), body.shape.low
     if s.apron then

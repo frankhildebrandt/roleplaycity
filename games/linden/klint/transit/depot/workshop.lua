@@ -2,8 +2,11 @@ local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Garage = require("games.linden.scenery.traces.models.garage")
 local Spill = require("games.linden.scenery.traces.models.spills")
+local Order = require("games.linden.klint.civic.order")
+local Weather = require("games.linden.klint.civic.weather")
 local iron, zinc = M.iron+0x323837, M.iron+0x777e79
 local brick, stone = M.exterior(M.brick)+0x854735, M.concrete+0x706d63
+local coping = M.exterior(M.concrete)+0xb3a994
 local glass, ochre = M.glass+0x37484a, M.iron+0xc28b2f
 local bollard = 3.83
 
@@ -115,6 +118,8 @@ local function stall(k,bay)
     floor(k,bay)
     rear(k)
     k:box(0,6.56,11.25,12,2.54,0.5,brick)
+    Order.rake(k,-6,7.98,0,10.18,11.7,12.1,0.36,coping)
+    Order.rake(k,0,10.18,6,7.98,11.7,12.1,0.36,coping)
     k:box(0,6.57,11.51,9.91,1.48,0.18,glass)
     for s = -1,1,2 do
         k:box(5.18*s,2.64,11.25,1.64,5.31,0.5,brick)
@@ -126,6 +131,13 @@ local function stall(k,bay)
     k:box(0,5.54,11.63,9.21,0.3,0.33,iron)
     if k.detail == 3 then return end
     bench(k,bay)
+    if k.detail<2 then
+        k:rod(0,8.72,11.9,0,8.72,12.02,0.62,coping,20)
+        k:rod(0,8.72,12,0,8.72,12.06,0.42,iron,20)
+        for s=-1,1,2 do Weather.wash(k,s*5.5,1.3,11.512,1,-2.6-(bay+s)%3*0.5,M.exterior(M.brick)+0x2e2422,brick) end
+        Weather.wash(k,0,5.28,11.512,12,-0.55,M.exterior(M.brick)+0x2e2422,brick)
+        Weather.runs(k,0,7.8,11.514,12,7,1.1,bay*3,M.exterior(M.brick)+0xa58d7c,brick)
+    end
     for i = -1,1 do
         k:box(0,7.34,8*i,12,0.27,0.24,iron)
         k:box(0,6.86,8*i,4.37,0.09,0.31,0x18e8f4eb)
