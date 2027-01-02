@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Rooms = require("games.linden.klint.houses.rook_rooms")
 local Sites = require("games.linden.klint.hospitality.sites")
+local report = require("games.linden.klint.lamp")
 local Interior = {}
 local designs = require("games.linden.klint.hospitality.rooms")
 local walls = {
@@ -46,14 +47,8 @@ end
 function Interior.lamp(renderer,p,seam)
     return function(u,y,v,r,color,level)
         local x,z = Sites.point(p,u,v)
-        if not seam or v>0 then return renderer:light(x,y,z,r,color,level,true) end
-        if v< -seam then
-            -- Offset room bounce and reach the edges of the WC before its shadow map is ready.
-            r,level = r*1.12,level/1.6
-        else
-            level = level*(v> -5 and 0.76 or 0.71)
-        end
-        renderer:light(x,y,z,r,color,level,false)
+        if not seam or v>0 or v< -seam then return report(renderer,x,y,z,r,color,level,v>0) end
+        renderer:light(x,y,z,r,color,level*(v> -5 and 0.76 or 0.71),false)
     end
 end
 

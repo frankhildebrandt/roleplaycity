@@ -1,4 +1,5 @@
 local Washrooms = require("games.linden.klint.houses.washrooms")
+local report = require("games.linden.klint.lamp")
 local M = require("games.linden.scenery.materials")
 local brick,oak = M.brick+0x895244,M.planks+0x704734
 local ivory,steel,teal = M.plaster+0xd6cbb7,M.iron+0x313a39,M.plaster+0x265050
@@ -96,7 +97,7 @@ function Morrow.label(fonts,x,z)
 end
 
 function Morrow.lights(renderer,x,z)
-    for _,l in ipairs(lights) do renderer:light(x+l.x,3.29,z+l.z,4.1,l.color,0.92,true) end
+    for _,l in ipairs(lights) do report(renderer,x+l.x,3.29,z+l.z,4.1,l.color,0.92,false) end
 end
 
 return Morrow

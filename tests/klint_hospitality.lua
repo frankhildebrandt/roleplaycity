@@ -9,7 +9,7 @@ local seats = {
     moon={-1.93,-2.23,"kneipe_barhocker"},
 }
 
--- Lowell shares its lighting cells with Ruby Rooms. Keep the other six circuits unchanged.
+-- Only the lamp under the canopy counts as a street lamp.
 local function lighting(p)
     for power=0,1 do
         local lamps,inside,outside = {},0,0
@@ -19,7 +19,7 @@ local function lighting(p)
                 assert(open and color==p.light and level==1.5,p.name)
                 outside=outside+1
             else
-                assert(open==(p.id~="lowell"),p.name)
+                assert(not open,p.name)
                 inside=inside+1
             end
         end

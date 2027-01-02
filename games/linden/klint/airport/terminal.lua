@@ -2,6 +2,7 @@ local Frame = require("games.linden.scenery.city.frame")
 local Buckets = require("engine.world.buckets")
 local Leaf = require("games.linden.doors.leaf")
 local Entrances = require("games.linden.placements.haustueren")
+local report = require("games.linden.klint.lamp")
 local extent = require("games.linden.island.atlas").extent
 local first = 15 * (2 * extent + 1)^2
 local Terminal = {pads={}}
@@ -29,8 +30,9 @@ function site.solid(x,z,w,d,h,y)
     solids:add(b,x+24-w/2,z+24-d/2,x+24+w/2,z+24+d/2)
 end
 
+-- Only the lamps of both forecourts count as street lamps.
 function site.light(x,y,z,r,color,power)
-    add(bucket(x,z).lights,{x,y,z+base,r,color,power,true})
+    add(bucket(x,z).lights,{x,y,z+base,r,color,power,z<0 or z>48})
 end
 
 function site.sign(text,x,y,z,degrees,size,ink,font)
@@ -125,7 +127,7 @@ end
 
 function Terminal.lights(renderer,cell)
     if not cell.airportHall then return end
-    for _, light in ipairs(cell.airportHall.lights) do renderer:light(unpack(light)) end
+    for _, light in ipairs(cell.airportHall.lights) do report(renderer,unpack(light)) end
 end
 
 return Terminal

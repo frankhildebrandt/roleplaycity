@@ -6,6 +6,7 @@ local mark = require("games.linden.klint.houses.marks")
 local stores = require("games.linden.klint.stores")
 local groceries = require("games.linden.klint.houses.market")
 local Outfitter = require("games.linden.klint.houses.outfitter")
+local report = require("games.linden.klint.lamp")
 local Retail = {}
 local iron, brass = M.iron+0x282d2e, 0xb18a54
 
@@ -163,7 +164,7 @@ function Retail.lights(renderer,cell)
     local x,z = site.origin.x,site.origin.z
     for s = -1,1,2 do
         for _,v in ipairs({-2.6,-8.7}) do
-            renderer:light(x+3.45*s,3.19,z+v,6.9,site.light,1.38,true)
+            report(renderer,x+3.45*s,3.19,z+v,6.9,site.light,1.38,false)
         end
     end
     if site.mark=="fork" then Morrow.lights(renderer,x,z) end

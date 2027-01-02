@@ -97,7 +97,7 @@ function style.scenery.lights(renderer, tiles, climate)
 end
 ```
 
-Die Werte sind Position, Radius in Metern, Farbe und Stärke. Das letzte Argument kennzeichnet Lampen im Freien. Sie reichen weiter und bleiben auf große Entfernung sichtbar. Regen und Nebel **an der Lampe** verbreitern ihren [Lichthof](../shaders/glow.vs). Eine Nebelbank auf dem Weg dorthin dämpft das Licht. Ist [Wetter in der Ferne](#wetter-in-der-ferne) ausgeschaltet, gilt für alle Lampen das Wetter am Ort der Kamera.
+Die Werte sind Position, Radius in Metern, Farbe und Stärke. Das letzte Argument kennzeichnet Lampen im Freien. Sie reichen weiter und bleiben auf große Entfernung sichtbar. In Klint melden Gebäude ihre Lampen über [klint/lamp.lua](../games/linden/klint/lamp.lua), und nur Lampen vor der Tür gelten dort als Lampen im Freien, was [klint_room_lamps.lua](../tests/klint_room_lamps.lua) prüft. Regen und Nebel **an der Lampe** verbreitern ihren [Lichthof](../shaders/glow.vs). Eine Nebelbank auf dem Weg dorthin dämpft das Licht. Ist [Wetter in der Ferne](#wetter-in-der-ferne) ausgeschaltet, gilt für alle Lampen das Wetter am Ort der Kamera.
 
 - Gleichzeitig leuchten bis zu 223 feste und 32 bewegte Lampen, die nächsten zuerst. In jeder Zelle von 4 m Kantenlänge, weiter außen von 16 m, wirken bis zu 16 davon. Das Zellraster steht fest in der Welt. Drehen und Gehen verändern die Auswahl nicht sprunghaft.
 - Die 144 nächsten Lampen haben ab Detailstufe 2 einen Tiefenwürfel ihrer Umgebung. Ihr Licht endet an Wänden und erreicht dafür fast den doppelten Radius. Pro Bild entsteht höchstens ein Würfel, nach acht Sekunden wird er erneuert.

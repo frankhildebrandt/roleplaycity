@@ -158,8 +158,8 @@ return function(site)
         end
         site.solid(1018.29,z,0.62,8.51,5.5-(i==1 and 0 or 4.86),i==1 and 0 or 4.86)
         site.sign("0"..i,1018.88,5.2,z,90,0.5,0xffd686)
-        site.light(1014.8,6.43,z,12,0xd7e9f1,1.49)
-        site.light(997.35,2.47,z,6,0xffdea6,1.08)
+        site.light(1014.8,6.43,z,12,0xd7e9f1,1.49,true)
+        site.light(997.35,2.47,z,6,0xffdea6,1.08,true)
     end
     for _,z in ipairs({12096.25,12143.75}) do
         site.part(endwall,1007,z,0)
