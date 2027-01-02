@@ -22,6 +22,7 @@ local finishes = {
     quay = {M.salt+0x733e34, brick+0x775142, stone+0x786f62, M.salt+0x9b6343},
 }
 local Masonry = require("games.linden.klint.houses.masonry")
+local Looks = require("games.linden.klint.quarters.looks")
 local slate = M.iron+0x303638
 
 -- Only the horizon replaces the street front by a row of windows. The side keeps its small barred ones.
@@ -59,6 +60,7 @@ local function tier(k, b, scale, low, high, color)
 end
 
 function Houses.color(b)
+    if Looks[b.address] then return Looks[b.address].wall end
     local palette = finishes[b.style]
     local finish = b.frontage and b.frontage.seed or b.seed+math.floor(b.seed/31)
     return palette[finish%#palette+1]

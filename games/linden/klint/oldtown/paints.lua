@@ -29,7 +29,7 @@ Paints.finishes = {
     },
     smoke={
         {wall=brick+0x77777a, trim=stone+0x9a988f, frame=white, base=stone+0x54575a, paint=oxblood},
-        {wall=brick+0x5f7080, trim=white, frame=white, base=brick+0x5f7080, paint=navy},
+        {wall=brick+0x5f7080, trim=stone+0xb3afa3, frame=white, base=brick+0x5f7080, paint=navy},
         {wall=stone+0x6d6d6a, trim=stone+0x8d8a80, frame=black, base=bluestone, paint=iron+0x7a6332},
     },
     port={

@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Drain = require("games.linden.klint.houses.drain")
+local Looks = require("games.linden.klint.quarters.looks")
 local Masonry = {}
 local iron, bronze = M.iron+0x353c3e, M.iron+0x806444
 local stone, render, brick = M.exterior(M.concrete), M.exterior(M.plaster), M.exterior(M.brick)
@@ -47,6 +48,7 @@ local schemes = {
 }
 
 function Masonry.scheme(b)
+    if Looks[b.address] then return Looks[b.address] end
     local list = schemes[b.style]
     return list[math.floor(b.seed/23)%#list+1]
 end

@@ -1,6 +1,7 @@
 local Bay = require("games.linden.klint.oldtown.bay")
 local cornice = require("games.linden.klint.oldtown.cornice")
 local dressing = require("games.linden.klint.oldtown.dressing")
+local eaves = require("games.linden.klint.oldtown.eaves")
 local ivy = require("games.linden.klint.oldtown.ivy")
 local planting = require("games.linden.klint.oldtown.planting")
 local residence = require("games.linden.klint.breakers.residence")
@@ -25,7 +26,7 @@ return function(k,b)
         if k.detail<3 then portals(face,b,p,w,z,i) end
     end
     Details.roof(k,b,p.roof=="ridge" and p.party or color,p)
-    if p.cornice and p.roof=="flat" then cornice(k,b,p) end
+    if p.cornice and p.roof=="flat" then (p.cornice=="tiled" and eaves or cornice)(k,b,p) end
     if k.detail<3 then k:box(0,3.91,0,b.w+0.34,0.24,b.d+0.34,p.belt) end
     if b.wharf then Details.berth(k,b) end
     if k.detail > 2 then return end
