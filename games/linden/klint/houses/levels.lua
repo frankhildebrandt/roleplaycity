@@ -49,11 +49,12 @@ return function(face, b, floor, floors, y, step, count, gap, w, h, side, scheme,
     local k, z = face.kit, face.offset
     local loft = b.style == "loft" or b.style == "mill"
     local stairs = Landings.axis(face,b,floor,side,scheme)
+    local barred = (b.residents or not scheme.painted) and (y < high or k.detail == 0)
     if y < high or scheme.walls then
         for i = 1, count do
             local x = (i-(count+1)/2)*gap
             if not (skip and skip(floor,i)) then
-                if not (scheme.painted and not b.residents or y > high and k.detail > 0) then bars(k,x,y,z,w,h,b.seed+floor*83+i*3+math.floor(z)) end
+                if barred then bars(k,x,y,z,w,h,b.seed+floor*83+i*3+math.floor(z)) end
                 if y < high then trim(k,x,y,z,w,h,b.seed+floor+i,loft,scheme) end
                 local kind,key = Units.at(b,floor,i,z)
                 if key then fixture(k,x,y,z,w,h,kind,key,stairs,scheme.field or face.color) end

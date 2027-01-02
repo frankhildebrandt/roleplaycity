@@ -13,17 +13,17 @@ local function measure(b)
     return home and {x=home.x,z=home.z,w=home.w+0.24,d=home.d+0.24,h=home.y+home.h} or b
 end
 
--- Notes for every house of a cell which side stands at the alley and which one a neighbour covers. The stretch runs along
--- the side wall, whose first axis points to the rear of the house.
+-- Notes for every house of a cell which side stands at the alley and which one a neighbour covers. A house
+-- under construction hides nothing. The stretch runs along the side wall, whose first axis points to the rear of the house.
 function Flanks.assign(cell)
     for _,b in ipairs(cell.houses) do
-        local own,target = measure(b),b.homes or b
-        target.flanks = {[-cell.sx*b.facing]={}}
+        local own = measure(b)
+        b.flanks = {[-cell.sx*b.facing]={}}
         for _,o in ipairs(cell.houses) do
             local other = measure(o)
-            if o~=b and (not o.rebuilt or o.homes) and math.abs(math.abs(own.x-other.x)-(own.w+other.w)/2)<0.6 then
+            if o~=b and not o.levels and (not o.rebuilt or o.homes) and math.abs(math.abs(own.x-other.x)-(own.w+other.w)/2)<0.6 then
                 local middle = b.facing*(own.z-other.z)
-                target.flanks[(other.x>own.x and 1 or -1)*b.facing] = {from=middle-other.d/2,to=middle+other.d/2,high=other.h}
+                b.flanks[(other.x>own.x and 1 or -1)*b.facing] = {from=middle-other.d/2,to=middle+other.d/2,high=other.h}
             end
         end
     end
@@ -45,9 +45,9 @@ Flank.__index = Flank
 
 -- Gives nothing for a wall with ordinary windows. Behind the ones of a walkable home lie real rooms, so it keeps them all.
 function Flanks.of(face,b,side,scheme)
-    if not side then return end
+    if not side or b.residents then return end
     local party = b.flanks and b.flanks[face.offset>0 and 1 or -1]
-    local own = b.style=="tenement" and not b.residents
+    local own = b.style=="tenement"
     if not party and (not own or scheme.field) then return end
     local key = b.seed+(face.offset>0 and 17 or 0)
     local blind = own and party
