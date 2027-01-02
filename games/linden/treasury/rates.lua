@@ -28,8 +28,8 @@ add("Stadt", "haul.base", "Überführung, Grundpreis", Transfer.fee, "base", 0, 
 add("Stadt", "haul.far", "Überführung, je Kilometer", Transfer.fee, "kilometre", 0, 50000)
 add("Stadt", "haul.ferry", "Überführung, Fähre", Transfer.fee, "ferry", 0, 100000)
 add("Miete für 30 Tage", "rent.basic", "Grundbetrag je Wohnung", Rent, "basic", 0, 100000)
-for _, entry in ipairs({{"slum", "sehr einfach"}, {"arm", "einfach"}, {"mittel", "mittel"}, {"gehoben", "gehoben"}, {"reich", "luxuriös"}}) do
-    add("Miete für 30 Tage", "rent." .. entry[1], "Je Quadratmeter, " .. entry[2], Rent, entry[1], 0, 10000)
+for _, entry in ipairs({{"slum", "Einfachst"}, {"arm", "Einfach"}, {"mittel", "Solide"}, {"gehoben", "Gehoben"}, {"reich", "Luxus"}}) do
+    add("Miete für 30 Tage", "rent." .. entry[1], entry[2] .. ", je Quadratmeter", Rent, entry[1], 0, 10000)
 end
 for _, reason in ipairs(Impound.reasons) do
     add("Abschlepphof", "tow." .. reason.id, reason.name, reason, "fee", 0, 200000)
