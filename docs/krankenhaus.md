@@ -19,7 +19,7 @@ Der [Empfang](../examples/krankenhaus/desk.py) steht bei Z −3,40 m auf dem 12 
 | `krankenhaus_kartenhalter` | 110 × 61 × 63 | Eschenplatte, 1,095 m |
 | `krankenhaus_tuchbox` | 222 × 114 × 159 mit Tuch | Schreibfläche, 0,817 m |
 
-Die [zwölf Schalter in Klint](../games/linden/klint/hospital/support.lua) verwenden dasselbe Möbel direkt auf dem jeweiligen Etagenboden. Bildschirm, Tastatur und Klemmbrett liegen dort 0,805 m über dem Boden. Die Klingel und die Vase stehen 1,083 m hoch. Das Klemmbrett ist von der Gangseite rechts neben dem Aufsatz erreichbar.
+Die [zwölf Schalter in Klint](../games/linden/klint/hospital/support.lua) verwenden dasselbe Möbel direkt auf dem jeweiligen Etagenboden. Bildschirm, Tastatur und Klemmbrett liegen dort 0,805 m über dem Boden. Die Klingel und die Vase stehen 1,083 m hoch. Das Klemmbrett ist von der Gangseite rechts neben dem Aufsatz erreichbar. Sechs Modelle mit der Endung `_en` tragen dort den [englischen Druck](../examples/krankenhaus/english.py) des East Cut Medical Center: Bildschirm, Tastatur, Klemmbrett, Aufnahmemappe, Monitor und Zeitschrift.
 
 ## Büro und Besucher-WC
 
@@ -72,7 +72,7 @@ platz:place("krankenhaus_wartestuhl", {x = 1.4})
 
 ## Quellen und Export
 
-Die [ID-Liste](../examples/krankenhaus/recipes.py) ordnet jedem Modell sein Rezept zu. Jede ID hat [eine gepackte Blender-Datei](../examples/krankenhaus/quellen/) und in `assets/objects/<id>/` eine `model.glb` und eine `manifest.lua`. Bei der [Liege](../examples/krankenhaus/quellen/krankenhaus_liege.blend) gehören etwa [GLB](../assets/objects/krankenhaus_liege/model.glb) und [Manifest](../assets/objects/krankenhaus_liege/manifest.lua) zusammen. LOD1, LOD2 und COL-Boxen sind im Outliner ausgeblendet. Manuelle Änderungen mit dem [RoleplayCity-Add-on](bauen.md#direkt-exportieren) exportieren. **F5** aktualisiert die Einzelmodelle im Baukatalog.
+Die [ID-Liste](../examples/krankenhaus/recipes.py) ordnet jedem Modell sein Rezept zu. Jede ID der Klinik hat [eine gepackte Blender-Datei](../examples/krankenhaus/quellen/) und in `assets/objects/<id>/` eine `model.glb` und eine `manifest.lua`. Bei der [Liege](../examples/krankenhaus/quellen/krankenhaus_liege.blend) gehören etwa [GLB](../assets/objects/krankenhaus_liege/model.glb) und [Manifest](../assets/objects/krankenhaus_liege/manifest.lua) zusammen. LOD1, LOD2 und COL-Boxen sind im Outliner ausgeblendet. Manuelle Änderungen mit dem [RoleplayCity-Add-on](bauen.md#direkt-exportieren) exportieren. **F5** aktualisiert die Einzelmodelle im Baukatalog.
 
 Für den [Rezeptbau](../examples/krankenhaus/build.py) brauchst du Python, Pillow ab 10.1 und Blender. Mit **Blender 5.2.4 LTS** lassen sich alle 54 gepackten Quellen bytegenau exportieren. Blender 4.5.18 erzeugt bei der neuen Fassade des Haupthauses ein abweichendes Manifest. Die Beispiele setzen `blender` im Suchpfad voraus. Der Rezeptbau akzeptiert auch `--blender PFAD`. Die Schrift kann je nach System variieren.
 
@@ -83,7 +83,7 @@ python3 examples/krankenhaus/build.py empfang kartenhalter tuchbox --blends exam
 
 Der erste Aufruf erzeugt eine Probe der Anmeldung. Der zweite ersetzt die drei Laufzeitmodelle und ihre gepackten Quellen. Manuelle Blender-Änderungen vorher sichern. Ohne `--blends` bleiben die mitgelieferten Quelldateien erhalten. Roh-GLBs, Texturen und Cache liegen standardmäßig in `build/krankenhaus/`.
 
-Ohne IDs baut das Skript alle 54 Rezepte. Dafür zuerst mit `--output build/krankenhaus/probe` vergleichen. Bei Blumenkasten, Haupthaus und Ostflügel kann der Rezeptbau von den gepackten Quellen abweichen.
+Ohne IDs baut das Skript alle 54 Rezepte der Klinik und die sechs englischen Fassungen. Die `_en`-Modelle entstehen nur aus dem Rezept und haben keine eigene Blender-Datei. Dafür zuerst mit `--output build/krankenhaus/probe` vergleichen. Bei Blumenkasten, Haupthaus und Ostflügel kann der Rezeptbau von den gepackten Quellen abweichen.
 
 ## Prüfungen und Grenzen
 
@@ -97,7 +97,7 @@ blender -b --factory-startup --python-exit-code 1 -P examples/krankenhaus/render
 
 - Der [Wegtest](../tests/krankenhaus.lua) prüft beide Ebenen der Anmeldung und die Auflagen an allen zwölf Schaltern in Klint. An vier Klinikstandorten prüft er Wände, Möbel, Türstürze und alle 20 Sitzplätze mit dem echten Spielerradius. Hauptzugang, Seitenausgang und die Durchgänge zu Untersuchung und Patientenzimmer sind 2,68 m, 2,08 m und je 2,02 m breit.
 - Der [Ostflügeltest](../tests/krankenhaus_ostfluegel.lua) prüft beide 1,20 m breiten Türen, den Schließschutz und die Wege zum Drehstuhl und zum WC bei allen 360 ganzzahligen Drehwinkeln. Der Wegtest prüft außerdem die Übertragung des Türzustands in eine zweite Welt.
-- Der [Modelltest](../tests/krankenhaus_assets.py) prüft IDs, drei absteigende LODs, Dreiecke, Normalen, Indizes und eingebettete Texturen. An der Anmeldung prüft er zusätzlich beide Auflagehöhen, Materialgruppen und die Texturen für Rauheit und Metallanteil. Nach einem vollständigen Rezeptbau vergleicht `--sources build/krankenhaus` zusätzlich die importierten Dateien. Der [Blender-Test](../tests/krankenhaus_blender.py) exportiert jede gepackte Quelle über das Add-on in ein temporäres Projekt.
+- Der [Modelltest](../tests/krankenhaus_assets.py) prüft IDs, drei absteigende LODs, Dreiecke, Normalen, Indizes und eingebettete Texturen. An der Anmeldung prüft er zusätzlich beide Auflagehöhen, Materialgruppen und die Texturen für Rauheit und Metallanteil. Nach einem vollständigen Rezeptbau vergleicht `--sources build/krankenhaus` zusätzlich die importierten Dateien. Die englischen Fassungen müssen dasselbe Manifest haben wie ihr Vorbild. Der [Blender-Test](../tests/krankenhaus_blender.py) exportiert jede gepackte Quelle über das Add-on in ein temporäres Projekt.
 - `--screens` benötigt eine Grafiksitzung. Die Demo zeichnet 16 PNGs in einem versteckten Fenster auf, darunter die Nahansicht `anmeldung.png`. Sie prüft Instanzen, LOD-Wechsel, Türen, Bewegung, Sitzen und F3. Die [Studioansichten](../examples/krankenhaus/render.py) entstehen aus den Spiel-GLBs und den Lua-Positionen unter `build/krankenhaus/renders/`. Für die Renderings und den Modelltest muss `luajit` im Suchpfad liegen.
 
 Nur Büro und WC haben bedienbare Türen. Sie lassen sich schließen, aber nicht abschließen. Der Sprachchat bleibt in Reichweite hörbar. Die übrigen Durchgänge stehen offen. Durch die Fenster siehst du hinein und hinaus. An Umkleide, Untersuchung und Patientenzimmern verdeckt Milchglasfolie die untere Hälfte. Aus der Ferne sind die Scheiben gemalt. Der [Spiegel](grafik.md#spiegel-an-der-wand) zeigt den Raum. Die Wanduhren folgen der [Spielzeit](wetter.md). Armaturen, Scherenmechanik, Rollen und Monitoranzeigen sind statisch. Die 98 Kollisionsboxen vereinfachen die Umrisse. Kleine Deko, Wandschilder und Auflagen blockieren die Figur nicht.

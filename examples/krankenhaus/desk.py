@@ -40,7 +40,7 @@ def empfang(m):
             m.box("marine", (x, .413, .232 + i * .203), (.126, .025, .02))
 
 
-def bildschirm(m):
+def bildschirm(m, artwork="anmeldung"):
     m.smooth_rounds = True
     if m.lod == 2:
         m.box("ink", (0, 0, .293), (.563, .067, .372))
@@ -54,7 +54,7 @@ def bildschirm(m):
     else:
         m.rounded("edelstahl", (0, .019, .011), (.246, .182, .022), .035, .006)
         m.rounded("ink", (0, 0, .311), (.583, .056, .351), .023, .008, True)
-        m.print("anmeldung", (0, -.029, .314), .551, .31)
+        m.print(artwork, (0, -.029, .314), .551, .31)
         m.rounded("gunmetal", (0, .029, .298), (.363, .033, .254), .026, .009, True)
         m.disc("aqua", (.25, -.03, .144), .0045, .006, 8, 1)
         for i in range(-7, 8):
@@ -62,12 +62,12 @@ def bildschirm(m):
         m.rod("black", (.105, .043, .193), (.078, .094, .023), .006)
 
 
-def tastatur(m):
+def tastatur(m, artwork="tasten"):
     m.smooth_rounds = True
     if not m.lod:
         m.rounded("gunmetal", (0, 0, .012), (.405, .147, .024), .017, .005)
         m.rounded("rubber", (0, 0, .026), (.389, .133, .011), .008, .003)
-        m.print("tasten", (0, 0, .032), .376, .124, pitch=-pi / 2)
+        m.print(artwork, (0, 0, .032), .376, .124, pitch=-pi / 2)
         return
     m.box("gunmetal", (0, 0, .012), (.405, .147, .024))
     if m.lod == 2:
@@ -96,7 +96,7 @@ def klingel(m):
                           (104.5, 16.9, 8), (107, 12.5, 4)], 12)
 
 
-def aufnahmemappe(m):
+def aufnahmemappe(m, artwork="aufnahme"):
     """One folder with a blank intake form and a clip, stackable at a 34 mm pitch."""
     m.smooth_rounds = True
     depth = .032 if m.lod == 2 else .026
@@ -111,11 +111,11 @@ def aufnahmemappe(m):
     m.box("gold", (.065, .172, .027), (.07, .023, .004))
     if not m.lod:
         m.box("petrol", (-.111, 0, .031), (.015, .331, .004))
-        m.print("aufnahme", (.007, 0, .033), .196, .282, pitch=-pi / 2)
+        m.print(artwork, (.007, 0, .033), .196, .282, pitch=-pi / 2)
         m.box("steel", (-.099, .11, .0325), (.012, .051, .002))
 
 
-def klemmbrett(m):
+def klemmbrett(m, artwork="kurve"):
     m.smooth_rounds = True
     if m.lod:
         m.box("petrol", (0, 0, .008), (.243, .341, .016))
@@ -125,7 +125,7 @@ def klemmbrett(m):
         return
     m.box("snow", (0, -.006, .019), (.211, .294, .008))
     if not m.lod:
-        m.print("kurve", (0, -.006, .0235), .204, .288, pitch=-pi / 2)
+        m.print(artwork, (0, -.006, .0235), .204, .288, pitch=-pi / 2)
         m.rounded("steel", (0, .131, .028), (.102, .042, .014), .01, .003)
         for x in (-.036, .036):
             m.disc("gunmetal", (x, .136, .035), .0045, .003, 8)
