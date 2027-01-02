@@ -324,6 +324,16 @@ das Hausschild mit Mondsichel und Segel aus dem Westhafen.
 | Side B | 20 East Cut Avenue, Hinterhof | Schallplatte mit Tonarm | #292039 | #e79772 | Grotesk |
 | Blue Hour | 5 Crown Street, Hotelbar | Sonne über zwei Wellen | #162d4d | #efc678 | Antiqua |
 
+Das Tonstudio [**Foghorn Sound**](../games/linden/klint/homes/studio/foghorn) in Crown Point
+trägt seinen Namen einmal, auf dem kupfergrünen Vordach. Das Nebelhorn mit drei Schallbögen sitzt ohne
+Namen auf der Ziegelwand über den zugemauerten Fenstern der Aufnahmeräume. Dunkles Holz, Kupferlampen und
+Stoffbahnen in Ochsenblut, Ocker und Moos führen die Hausfarben bis in die Regie. Die drei leeren Läden im
+Erdgeschoss tragen nur „Zu vermieten“.
+
+| Betrieb | Adresse | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- | --- |
+| Foghorn Sound | 10 Ravenmere Drive | Nebelhorn mit drei Schallbögen | #6a9a86 | #f6e6c4 | Antiqua |
+
 Der Ausrüster **Thornvane** in 17 Chain Street verkauft Werkzeug, Sportgerät und
 [Waffen](waffen.md). Sein Signet ist ein Windpfeil auf einem Ständer. Er sitzt links auf der Blende
 und an der Messervitrine. Schläger und Brechstangen tragen zwei schmale Ringe in Ocker und Creme.

@@ -149,7 +149,8 @@ end
 -- 13000 for the fins, louvres and planters of the airport hotel, 1000 for the paving of its terrace, 1500 for the slats
 -- before its stores, 5000 for the walled-up windows of the blocks and 3000 for the lintels, sills and eaves shared with
 -- the other houses of Klint. 62000 stand on the 23 shared roofs and the flat houses with galleries: beds, loungers,
--- washing, a bar and machines.
-assert(nearFaces<484552 and plants>25 and switches>60 and linen>0)
+-- washing, a bar and machines. 75000 belong to the two towers
+-- with music studios.
+assert(nearFaces<559552 and plants>25 and switches>60 and linen>0)
 print(("Klint housing · %d triangles, %d planted sills, %d bells and intercoms, %d towels")
     :format(nearFaces,plants,switches,linen))

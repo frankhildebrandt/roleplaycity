@@ -34,7 +34,7 @@ local function picture(mesh,o,at,line,y,w,h,tint)
 end
 
 -- Villas and lobbies stand there with their real rooms long before anybody could recognise a painted one.
-local function glasshouse(b,n) return b.outline~=nil or b.glazed and n==0 end
+local function glasshouse(b,n) return b.outline~=nil or b.glazed and (n==0 or b.site.bright and b.site.bright[n]) end
 
 local function door(mesh,b,n,d)
     local y,w,h = b.heights[n],d.wide or d.width,d.height or 2.12
@@ -54,7 +54,7 @@ local function panes(mesh,b,n)
     local out = {}
     for _,f in ipairs(Openings.faces(b,n)) do out[f.name] = f.out or (f.at<0 and -1 or 1) end
     for _,o in ipairs(b.plans[n].openings) do
-        panel(mesh,{upright=o.upright,out=out[o.face]},o.at,o.line,o.low,o.width,o.high-o.low,0.02,glow(b))
+        if o.face then panel(mesh,{upright=o.upright,out=out[o.face]},o.at,o.line,o.low,o.width,o.high-o.low,0.02,glow(b)) end
     end
 end
 

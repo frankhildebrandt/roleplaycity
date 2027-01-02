@@ -1,6 +1,7 @@
 local Facade = require("games.linden.klint.homes.facade")
 local Pictures = require("games.linden.klint.homes.pictures")
 local Plan = require("games.linden.klint.homes.plan")
+local Shell = require("games.linden.klint.homes.studio.shell")
 local Stairs = require("games.linden.klint.homes.stairs")
 local Stock = require("games.linden.klint.homes.stock")
 local Stoop = require("games.linden.klint.homes.stoop")
@@ -65,6 +66,7 @@ local function envelope(cell,b)
         cell.solids[#cell.solids+1] = {x=x,y=b.y+y,z=z,w=w,d=d,h=h,cos=b.cos,sin=b.sin,volume=true}
     end
     if b.outline then return recessed(b,put) end
+    if b.masses then return Shell.envelope(b,put) end
     local y,thick = b.heights[1],0.24
     for side=-1,1,2 do
         put(0,side*(b.d-thick)/2,b.w,thick,y,b.h-y)

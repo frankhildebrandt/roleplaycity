@@ -35,7 +35,7 @@ Am Eingang zum Hinterhof von **20 East Cut Avenue** geht es zur Musikbar Side B.
 
 ## Wohnungen
 
-In 96 Häusern sind 928 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
+In 97 Häusern sind 933 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
 
 ## Geschäfte und Werkstätten
 
@@ -48,6 +48,10 @@ In 96 Häusern sind 928 Wohnungen begehbar, vom Mobilheim in Ironhook über den 
 - Am **Blackwater Boulevard** liegen Abschlepphof und Schrottplatz in Haus 1 und 2, die Werkstatt Grant Tire in Haus 10 und das Autohaus Lindenholm in Haus 20. Tiefgang 12 in 23 Pilot Avenue ist auf Tuning ausgelegt. Am Ravenmere Drive liegt Highside Cycles in Haus 5 mit Werkbank, Prüfstand, Helmwand und Sitzecke. Die beiden Hebebühnen hebst und senkst du mit **E** am Bedienpult daneben. In Haus 17 stehen Klassiker bei Halcyon Motors. Die Fahrzeuge auf den Höfen sind fahrbar.
 - Zwei **Motorradclubs** haben ihr Klubhaus am Blackwater Boulevard: die Rustjaws MC in Haus 5 und die Night Herons MC in Haus 19.
 - Die Rook-Märkte haben je nach Viertel unterschiedliche Waren. Die [Tankstellen](tankstellen.md) bieten auch Ladeplätze. Unter dem Crosscut Expressway öffnen die Verkaufsstände zur Fahrgasse.
+
+## Tonstudios
+
+**Foghorn Sound** in 10 Ravenmere Drive steht auf der Karte unter Gebäude. Hinter dem Empfang wählst du im Aufzug zwischen Studio, Ateliers und Penthouse. Die drei Studioetagen verbindet eine eigene Treppe. Unten liegt der große, zwei Etagen hohe Aufnahmeraum mit Flügel, Schlagzeug und Orchesterstühlen, daneben Regie, Gesangskabine und Lounge. Darüber folgen Produktionsräume, Mastering und Sprecherstudio, ganz oben Proberaum und Büros. Alle Sitzplätze lassen sich benutzen. Instrumente und Technik sind Einrichtung, Aufnahmen macht hier niemand.
 
 ## Öffentliche Gebäude
 
