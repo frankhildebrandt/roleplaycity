@@ -88,8 +88,8 @@ struct Draw
     float side;
 };
 
-constant spvUnsafeArray<float, 16> _3096 = spvUnsafeArray<float, 16>({ 0.550000011920928955078125, 0.5, 0.800000011920928955078125, 0.3300000131130218505859375, 0.2800000011920928955078125, 0.62000000476837158203125, 0.4199999868869781494140625, 0.5, 0.5, 0.4199999868869781494140625, 0.62000000476837158203125, 0.699999988079071044921875, 0.449999988079071044921875, 0.550000011920928955078125, 0.12999999523162841796875, 0.800000011920928955078125 });
-constant spvUnsafeArray<float, 16> _3098 = spvUnsafeArray<float, 16>({ 0.0, 0.01200000010430812835693359375, 0.02999999932944774627685546875, 0.0, 0.039999999105930328369140625, 0.0, 0.0, 0.0, 0.01200000010430812835693359375, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 });
+constant spvUnsafeArray<float, 16> _3104 = spvUnsafeArray<float, 16>({ 0.550000011920928955078125, 0.5, 0.800000011920928955078125, 0.3300000131130218505859375, 0.2800000011920928955078125, 0.62000000476837158203125, 0.4199999868869781494140625, 0.5, 0.5, 0.4199999868869781494140625, 0.62000000476837158203125, 0.699999988079071044921875, 0.449999988079071044921875, 0.550000011920928955078125, 0.12999999523162841796875, 0.800000011920928955078125 });
+constant spvUnsafeArray<float, 16> _3106 = spvUnsafeArray<float, 16>({ 0.0, 0.01200000010430812835693359375, 0.02999999932944774627685546875, 0.0, 0.039999999105930328369140625, 0.0, 0.0, 0.0, 0.01200000010430812835693359375, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 });
 
 struct rpc_main_out
 {
@@ -801,12 +801,12 @@ static inline __attribute__((always_inline))
 Sample bark(thread const float2& uv)
 {
     float2 param = uv;
-    int2 param_1 = int2(7, 4);
+    int2 param_1 = int2(9, 5);
     int param_2 = 0;
     float2 param_3 = uv;
     int param_4 = 25;
     int param_5 = 1;
-    float x = (uv.x + (0.041000001132488250732421875 * field(param, param_1, param_2))) + (0.01200000010430812835693359375 * _noise(param_3, param_4, param_5));
+    float x = (uv.x + (0.02999999932944774627685546875 * field(param, param_1, param_2))) + (0.00999999977648258209228515625 * _noise(param_3, param_4, param_5));
     float2 param_6 = uv;
     int param_7 = 30;
     int param_8 = 11;
@@ -814,16 +814,19 @@ Sample bark(thread const float2& uv)
     float param_10 = 0.699999988079071044921875;
     float rough = fbm(param_6, param_7, param_8, param_9, param_10);
     float2 param_11 = float2(x, uv.y);
-    int2 param_12 = int2(150, 17);
+    int2 param_12 = int2(190, 23);
     int param_13 = 3;
     float grain = field(param_11, param_12, param_13);
-    float2 param_14 = float2(x + (0.00999999977648258209228515625 * rough), uv.y + (0.02999999932944774627685546875 * rough));
-    int2 param_15 = int2(16, 4);
-    int param_16 = 2;
-    Cell scale = cells(param_14, param_15, param_16);
-    float plate = smoothstep(0.0, 0.3400000035762786865234375, scale.boundary);
-    float tone = (((0.1599999964237213134765625 + (0.100000001490116119384765625 * scale.id)) + (0.3400000035762786865234375 * plate)) + (0.2599999904632568359375 * grain)) + (0.4000000059604644775390625 * (rough - 0.4000000059604644775390625));
-    return Sample{ mix(float3(0.1500000059604644775390625, 0.100000001490116119384765625, 0.07999999821186065673828125), float3(0.7799999713897705078125, 0.660000026226043701171875, 0.540000021457672119140625), float3(fast::clamp(tone, 0.0, 1.0))), ((0.20000000298023223876953125 * grain) + (0.25 * rough)) + (plate * (0.3499999940395355224609375 + (0.2599999904632568359375 * scale.id))), 0.949999988079071044921875, 0.3499999940395355224609375 + (0.64999997615814208984375 * plate), 0.02999999932944774627685546875 };
+    float2 param_14 = uv;
+    int2 param_15 = int2(29, 3);
+    int param_16 = 4;
+    float2 param_17 = float2(x + (0.00999999977648258209228515625 * rough), (uv.y + (0.0500000007450580596923828125 * rough)) + (0.2199999988079071044921875 * field(param_14, param_15, param_16)));
+    int2 param_18 = int2(34, 6);
+    int param_19 = 2;
+    Cell scale = cells(param_17, param_18, param_19);
+    float plate = smoothstep(0.0, 0.4199999868869781494140625, scale.boundary);
+    float tone = (((0.2599999904632568359375 + (0.119999997317790985107421875 * scale.id)) + (0.20000000298023223876953125 * plate)) + (0.23999999463558197021484375 * grain)) + (0.5 * (rough - 0.4000000059604644775390625));
+    return Sample{ mix(float3(0.20000000298023223876953125, 0.1599999964237213134765625, 0.12999999523162841796875), float3(0.7400000095367431640625, 0.660000026226043701171875, 0.560000002384185791015625), float3(fast::clamp(tone, 0.0, 1.0))), ((0.20000000298023223876953125 * grain) + (0.25 * rough)) + (plate * (0.3499999940395355224609375 + (0.2599999904632568359375 * scale.id))), 0.949999988079071044921875, 0.5 + (0.5 * plate), 0.01600000075995922088623046875 };
 }
 
 static inline __attribute__((always_inline))
@@ -917,9 +920,9 @@ Sample plaster(thread const float2& uv)
 }
 
 static inline __attribute__((always_inline))
-Sample recipe(thread const float2& uv, constant Draw& _2898)
+Sample recipe(thread const float2& uv, constant Draw& _2906)
 {
-    switch (_2898.layer)
+    switch (_2906.layer)
     {
         case 0:
         {
@@ -1002,11 +1005,11 @@ Sample recipe(thread const float2& uv, constant Draw& _2898)
 }
 
 static inline __attribute__((always_inline))
-float fall(thread const float2& uv, thread const float2& texel, constant Draw& _2898)
+float fall(thread const float2& uv, thread const float2& texel, constant Draw& _2906)
 {
     float2 param = uv - texel;
     float2 param_1 = uv + texel;
-    return recipe(param, _2898).height - recipe(param_1, _2898).height;
+    return recipe(param, _2906).height - recipe(param_1, _2906).height;
 }
 
 static inline __attribute__((always_inline))
@@ -1015,17 +1018,17 @@ float3 bakeColor(thread const float3& color)
     return select(powr((color + float3(0.054999999701976776123046875)) / float3(1.05499994754791259765625), float3(2.400000095367431640625)), color / float3(12.9200000762939453125), color <= float3(0.040449999272823333740234375));
 }
 
-fragment rpc_main_out rpc_main(constant Draw& _2898 [[buffer(0)]], float4 gl_FragCoord [[position]])
+fragment rpc_main_out rpc_main(constant Draw& _2906 [[buffer(0)]], float4 gl_FragCoord [[position]])
 {
     rpc_main_out out = {};
-    float2 uv = gl_FragCoord.xy / float2(_2898.side);
+    float2 uv = gl_FragCoord.xy / float2(_2906.side);
     float2 param = uv;
-    Sample here = recipe(param, _2898);
+    Sample here = recipe(param, _2906);
     float2 param_1 = uv;
-    float2 param_2 = float2(1.0 / _2898.side, 0.0);
+    float2 param_2 = float2(1.0 / _2906.side, 0.0);
     float2 param_3 = uv;
-    float2 param_4 = float2(0.0, 1.0 / _2898.side);
-    float2 slope = ((float2(fall(param_1, param_2, _2898), fall(param_3, param_4, _2898)) * here.depth) * _2898.side) * 0.5;
+    float2 param_4 = float2(0.0, 1.0 / _2906.side);
+    float2 slope = ((float2(fall(param_1, param_2, _2906), fall(param_3, param_4, _2906)) * here.depth) * _2906.side) * 0.5;
     float3 param_5 = fast::clamp(here.color, float3(0.0), float3(1.0));
     out.colorMap = float4(bakeColor(param_5), fast::clamp(here.height, 0.0, 1.0));
     out.reliefMap = fast::clamp(float4(float2(0.5) + (slope * 0.5), here.roughness, here.open), float4(0.0), float4(1.0));

@@ -254,7 +254,8 @@ void main() {
 #endif
     else if (tagged(CARD)) thick = portrait(normal, uv, secondary.x, v, base, finish);
 #ifdef RPC_CUTOUT
-    else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);
+    else if (leaf && secondary.y < -4.001) canopy(layer, dist, v, base, finish);
+    else if (leaf && secondary.y < -3.5) crown(layer, dist, base, finish);
 #endif
     else if (coated && layer >= GRASS && layer <= NEEDLES) coat(layer, bent || layer == BARK, base, finish);
     else if (pavingStone) {
