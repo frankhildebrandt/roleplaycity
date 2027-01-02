@@ -19,14 +19,16 @@ local function product(fonts, l, r, selected)
     overlay.rect(x, y, w, h, 11, selected and mint or 0x45646a)
     overlay.rect(x+edge, y+edge, w-2*edge, h-2*edge, 10, selected and 0x254a4c or 0x1e3942)
     local good = Goods[r.id]
-    local price = r.owned and "Im Besitz" or (good and good.script and "Rezept · " or "") .. Money.format(r.price)
+    local blocked = r.owned or r.closed or r.left == 0
+    local price = r.owned and "Im Besitz" or r.left == 0 and "Ausverkauft" or (good and good.script and "Rezept · " or "") .. Money.format(r.price)
+    if r.left and r.left > 0 and r.left < Luggage.stack then price = price .. " · noch " .. r.left end
     -- Many goods in a small window: the picture moves beside the price and the footprint is left out.
     local compact = h < px*4.4
     if compact then
         local side = h*.46
         icon(r.id, x+5+side/2, y+h-5-side/2, side)
         label(fonts.bold, r.name, x+8, y+px*.9, px-2, paper, w-px*2-6)
-        label(fonts.bold, price, x+w-8, y+h-px*.95, px-2, r.owned and soft or mint, w-side-20, "right")
+        label(fonts.bold, price, x+w-8, y+h-px*.95, px-2, blocked and soft or mint, w-side-20, "right")
     else
         icon(r.id, r.cx, (y+top)/2+2, size)
     end
@@ -37,8 +39,8 @@ local function product(fonts, l, r, selected)
     end
     if not compact then label(fonts.bold, r.name, r.cx, top+px*.45, px, paper, w-12, "center") end
     if detail then label(fonts.body, r.description, r.cx, top+px*1.52, px-3, soft, w-14, "center") end
-    if not compact then label(fonts.bold, price, r.cx, y+h-px, px, r.owned and soft or mint, w-10, "center") end
-    if not r.owned then
+    if not compact then label(fonts.bold, price, r.cx, y+h-px, px, blocked and soft or mint, w-10, "center") end
+    if not blocked then
         local cx, cy = x+w-px, y+px
         overlay.circle(cx, cy, px*.68, selected and mint or 0x335960)
         local color = selected and ink or paper
@@ -96,7 +98,7 @@ local function receipt(ui, l, focus, drop)
         button(l.clear, "Leeren")
         button(l.review, "Zur Kasse", true)
     else
-        label(fonts.body, "Noch keine Ware gewählt", s.cx, s.y+s.h-l.bar/2-g, px-1, slate, s.w-4*g, "center")
+        label(fonts.body, l.stock[1].closed and "Hier bedient gerade niemand" or "Noch keine Ware gewählt", s.cx, s.y+s.h-l.bar/2-g, px-1, slate, s.w-4*g, "center")
     end
 end
 

@@ -1,3 +1,4 @@
+local Business = require("games.linden.business.inbox")
 local Conditions = require("games.linden.economy.conditions")
 local Ledger = require("games.linden.economy.ledger")
 local Money = require("games.linden.economy.money")
@@ -89,6 +90,7 @@ return function(inbox, data)
         Ledger.credit(inbox, "Lohn für den Dienst", wage)
         return inbox:notify("Gehalt", ("%s aufs Konto, davon %s für den Dienst"):format(Money.format(basic + wage), Money.format(wage)), "bank")
     end
+    if Business.till(inbox, data) or Business.paid(inbox, data) then return end
     local key = data:match("^note (%a+)$")
     if key then Conditions.note(inbox, key) end
     if warnings[key] then

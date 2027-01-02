@@ -1,3 +1,4 @@
+local Business = require("tests.fuzz.business")
 local Collector = require("tests.fuzz.collector")
 local Crowd = require("tests.fuzz.crowd")
 local Hand = require("tests.fuzz.hand")
@@ -10,6 +11,7 @@ local Spots = require("tests.fuzz.spots")
 local collector = Collector.new(tonumber(arg[3]) or 2)
 local crowd, random = Crowd.new(collector), math.random
 local sim, screen, seen = crowd.sim, Screen.new(crowd), {}
+Business(sim)
 local hand = Hand.new(screen)
 
 for _ = 1, tonumber(arg[4]) or 6000 do

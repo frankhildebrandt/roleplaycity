@@ -3,7 +3,7 @@
 local Flows = require("games.linden.treasury.flows")
 local Record = require("games.linden.accounts.record")
 local Roster = require("games.linden.jobs.roster")
-local City = {key = "$city", fine = "Bußgeld %d", grant = 10000000}
+local City = {key = "$city", fine = "Bußgeld %d", grant = 10000000, added = "Zuschuss", taken = "Entnahme"}
 
 -- How the cash book names somebody.
 function City.by(player)
@@ -18,11 +18,21 @@ function City.charge(exchange, player, draft, cents, purpose)
     end, player, draft)
 end
 
+-- The number of the last entry with which the project lead changed the till, or 0. Unlike the revision of the account it
+-- stays the same while businesses sell and people get their wages.
+function City.mark(account)
+    for i = #account.entries, 1, -1 do
+        local entry = account.entries[i]
+        if entry.purpose == City.added or entry.purpose == City.taken then return entry.id end
+    end
+    return 0
+end
+
 -- The project lead adds money to the till or, with a negative sum, takes some out. Returns why that did not happen.
 function City.change(exchange, player, cents)
     return Flows.during({grant = cents}, function()
         return exchange.accounts:book(City.key, function(account)
-            return Record.post(account, cents, City.by(player), cents > 0 and "Zuschuss" or "Entnahme")
+            return Record.post(account, cents, City.by(player), cents > 0 and City.added or City.taken)
         end)
     end)
 end

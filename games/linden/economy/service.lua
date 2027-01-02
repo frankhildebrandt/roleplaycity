@@ -7,6 +7,7 @@ local Consume = require("games.linden.consume")
 local City = require("games.linden.treasury.city")
 local Conditions = require("games.linden.economy.conditions")
 local Actions = require("games.linden.economy.actions")
+local Bills = require("games.linden.business.bills")
 local Assistance = require("games.linden.vehicles.assistance")
 local book = require("games.linden.economy.booking")
 local Flows = require("games.linden.treasury.flows")
@@ -20,6 +21,8 @@ local Places = require("games.linden.economy.places")
 local Purchase = require("games.linden.closet.purchase")
 local Record = require("games.linden.economy.record")
 local Recovery = require("games.linden.economy.recovery")
+local Till = require("games.linden.business.till")
+local Wages = require("games.linden.business.wages")
 local Wounds = require("games.linden.combat.wounds")
 local nearby = require("games.linden.social.nearby")
 -- A tailored piece names its content and up to 48 letters, which leaves room below the packet limit.
@@ -173,16 +176,17 @@ function Service.swallow(exchange, player, meal)
 end
 
 -- Everything that moves, uses up, buys or sells things, including those in an open bag on the ground. Using something up
--- only begins here, see Service.swallow for its end.
+-- only begins here, see Service.swallow for its end. A business saves what it sells together with the customer.
 local function handle(exchange, player, draft, here, action, revision)
     local entry, arms = Handling.attach(exchange, player, draft)
     local status = Handling.request(exchange, player, draft, here, action)
     if status then return status end
-    local good, bag, slot
-    status, good, bag, slot = Actions.apply(draft, here, action)
+    local till, good, bag, slot = Till.at(exchange, player, here)
+    status, good, bag, slot = Actions.apply(draft, here, action, till)
     if good then return refuse(player, good) or Consume.begin(player, good.id, bag, slot, status == "danger") end
     if changed[status] then
-        return Handling.settle(exchange, player, draft, entry, revision, commit, arms) or status
+        local save = till and till.cart and function() return till:sell(player, draft) end or commit
+        return Handling.settle(exchange, player, draft, entry, revision, save, arms) or status
     end
     return Handling.stale(entry, revision) and "changed" or status
 end
@@ -202,6 +206,10 @@ local function request(exchange, player, here, data)
     if verb == "wire" then return transfer(exchange, player, draft, verb, number, amount) end
     local bill = action:match("^fine (%d+)$")
     if bill then return fine(exchange, player, draft, bill) end
+    local job, id, source = action:match("^invoice (%d+) (%d+) (%l+)$")
+    if source == "bank" or source == "cash" then
+        return Bills.pay(exchange, player, draft, tonumber(job), tonumber(id), source)
+    end
     if action:sub(1, 5) == "haul " then
         return require("games.linden.ownership.service").haul(exchange, player, action, draft)
     end
@@ -268,11 +276,13 @@ function Service.receive(exchange, player, data)
     if data == "conway" or data:match("^%d+ rent ") then
         exchange.send(player.id, ("conway %d %d"):format(player.rental and player.rental.id or 0, clock.unix()))
     end
+    Till.tell(exchange, player, here)
     exchange.send(player.id, prefix .. report(exchange, player, status, here))
 end
 
 -- Everybody gets the basic pay, and on top of it the wage for the time on duty. Keep both due if the basic pay does not fit
 -- on the account any more or the profile cannot be written. What does not fit or what the city cannot pay stays due.
+-- Businesses pay their own people right after that.
 local function salary(exchange, player)
     local e = player.economy
     local room = Money.limit - e.bank - Money.salary
@@ -287,6 +297,7 @@ local function salary(exchange, player)
     Flows.change(draft, "bank", relief, "minimum")
     if wage > 0 and Payroll.settle(exchange.accounts, player, draft, wage, relief) or wage == 0 and commit(exchange.sim, player, draft) then
         exchange.send(player.id, ("econ salary %d %d"):format(Money.salary, wage))
+        Wages.payday(exchange, player)
         keys(exchange, player)
     end
 end

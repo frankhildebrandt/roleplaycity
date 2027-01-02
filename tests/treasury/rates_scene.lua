@@ -88,7 +88,7 @@ end
 
 -- Add money to the till of the city or take some out.
 function Scene:grant(cents, expected)
-    self:ask(("grant %d %.0f"):format(self:city().revision, cents), expected or "done")
+    self:ask(("grant %d %.0f"):format(City.mark(self:city()), cents), expected or "done")
 end
 
 -- Put somebody on duty with a rank that may pay something.

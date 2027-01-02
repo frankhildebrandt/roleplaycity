@@ -1,4 +1,5 @@
 -- The own job: begin the duty, sign on to the hotline and take a car from the pool.
+local Money = require("games.linden.economy.money")
 local Rooms = require("games.linden.duty.rooms")
 local Rights = require("games.linden.jobs.rights")
 local models = require("games.linden.vehicles.catalog")
@@ -47,9 +48,19 @@ end
 local function rights(ui, c, x, y, w)
     Parts.title(ui, "Das darf dein Rang", x, y + 8, w)
     local chips = {}
-    for _, right in ipairs(Rights) do if c.job.rights[right.key] then chips[#chips + 1] = {label = right.title} end end
+    for _, right in ipairs(Rights) do if c.job.rights[right.key] and Rights.shown(right, c.job) then chips[#chips + 1] = {label = right.title} end end
     if #chips == 0 then chips[1] = {label = "Nichts Besonderes"} end
     return Parts.chips(ui, chips, x, y + 24, w)
+end
+
+-- What a business still owes this figure.
+local function wage(ui, c, x, y, w)
+    local answer = c.job.business and Stack.fetch(c, "wage " .. c.job.id)
+    local cents = answer and tonumber(answer.head[2]) or 0
+    if cents == 0 then return y end
+    Parts.title(ui, "Dein offener Lohn", x, y + 8, w)
+    ui:text(Money.format(cents), x, y + 36, 22, ui.theme.ink, w, nil, "bold")
+    return Parts.wrapped(ui, "Kommt alle 30 Minuten aufs Konto, soweit das Geld des Betriebs reicht.", x, y + 52, w, 15) + 8
 end
 
 -- All own jobs, to look at another one.
@@ -93,6 +104,7 @@ function Mine.draw(ui, area, c)
     local left = Rows.head(ui, {x = a.x, y = a.y, w = a.w - side - 30, h = a.h}, job.name, rank)
     Parts.scroll(ui, left, c, function(y)
         y = hotline(ui, c, left.x, duty(ui, c, left.x, y + 4, left.w), left.w)
+        y = wage(ui, c, left.x, y, left.w)
         y = rights(ui, c, left.x, y, left.w) + 8
         Parts.confirm(ui, c, "quit " .. job.id, "Austreten", left.x, y, left.w, 38)
         return y + 46
