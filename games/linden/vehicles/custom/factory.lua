@@ -40,6 +40,11 @@ local function split(w, a)
     end
 end
 
+local function feathered(w, a)
+    arm(w, a, {0.14,0.032,0,0.19}, {0.40,0.017,0.012,0.243}, {w.tip,0.022,0.062,0.288}, "cut", w.bright, w.paint, 0.07, 4)
+    arm(w, a, {0.33,0.012,0.004,0.226}, {0.53,0.012,-0.052,0.262}, {w.tip,0.018,-0.108,0.288}, "cut", w.bright, w.paint, 0.05, 3)
+end
+
 -- The wheel each model leaves the factory with, in garage order without the cycles. See rims.lua for the fields,
 -- "tone" is the colour of the metal and "caliper" that of the brake. "cap" gives depth and size of the maker's sign.
 local wheels = {
@@ -58,7 +63,7 @@ local wheels = {
     [17] = {bore = 0.60, count = 10, cap = {0.218, 0.075}, draw = Pressed.rim({at = 0.475, high = 0.034, wide = 0.05}, Pressed.bolted), tone = 0xb4babb},
     [18] = {bore = 0.735, count = 5, cap = {0.254, 0.062}, draw = split, lock = {0.20,0.20}, tone = 0x9aa2a7, caliper = 0xf2b632},
     [19] = {bore = 0.735, count = 5, cap = {0.254, 0.062}, draw = split, lock = {0.20,0.20}, tone = 0x9aa2a7, caliper = 0xf2b632},
-    [20] = {bore = 0.735, count = 5, cap = {0.254, 0.062}, draw = split, lock = {0.20,0.20}, tone = 0x9aa2a7, caliper = 0xf2b632},
+    [20] = {bore = 0.75, count = 9, cap = {0.254, 0.062}, draw = feathered, lock = {0.20,0.20}, tone = 0x3a4147, caliper = 0xf2b632},
 }
 for kind, rim in pairs(wheels) do rim.kind = kind end
 

@@ -4,6 +4,7 @@ local Mounts = require("games.linden.vehicles.custom.mounts")
 local Parts = require("games.linden.vehicles.tuning.parts")
 local Range = require("tests.driving_range")
 local Tuning = require("games.linden.vehicles.tuning")
+local factorywing = require("games.linden.vehicles.custom.factorywing")
 local Underglow = require("games.linden.vehicles.custom.underglow")
 local models = require("games.linden.vehicles.catalog")
 
@@ -31,6 +32,18 @@ for kind, spec in ipairs(models) do
     assert((Mounts[kind] ~= nil) == Tuning.takes(spec, "spoiler"), spec.name)
 end
 assert(seen > 80)
+
+-- A wing from the factory gives way to any spoiler of the workshop, and only some cars have one.
+local winged = 0
+for kind, spec in ipairs(models) do
+    local function wing(level, spoiler) return triangles(factorywing, spec, level, Range.car(kind, 0, {spoiler = spoiler}).fit, 0x224466) end
+    if spec.coach and spec.coach.wing then
+        assert(wing(0, 0) < 2500 and wing(2, 0) > 0 and wing(2, 0) < 120, spec.name)
+        for choice = 1, #Parts.spoiler - 1 do assert(wing(0, choice) == 0, spec.name .. " wears two wings") end
+        winged = winged + 1
+    else assert(wing(0, 0) == 0, spec.name) end
+end
+assert(winged > 0)
 
 -- The light below the car: off, steady, breathing and running, from four lamps hidden under the floor.
 local lamps

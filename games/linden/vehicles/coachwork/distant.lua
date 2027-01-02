@@ -55,7 +55,8 @@ local function arches(body)
     end
 end
 
--- The dark places of a sports car: its open tail and the mouth behind the door.
+-- The dark places of a sports car: its open tail and the mouth behind the door. A pale channel and a band between the
+-- lamps are its marks from afar.
 local function openings(body)
     local s, hull = body.shape, body.hull
     local m, half = s.scoop, s.stern.diffuser.half
@@ -64,6 +65,8 @@ local function openings(body)
     Ends.patch(body, 1, Ends.box(0, s.low, half, s.stern.low), -0.003, dark)
     local function at(z, y) return hull:at("wall", z, y, -0.02) end
     body:quad(at(m.mouth - 0.1, m.low), at(m.mouth - 0.06, m.high), at(m.mouth, m.high), at(m.mouth, m.low), dark)
+    if m.accent then body:quad(at(m.from, m.start[1]), at(m.from, m.start[2]), at(m.mouth - 0.06, m.high), at(m.mouth - 0.1, m.low), body.accent) end
+    if s.taillamp.lid then Ends.patch(body, 1, s.taillamp.lid, -0.008, 0xa81f19) end
 end
 
 -- The outline of the car for the far distance: the same hull with few corners and tinted windows.

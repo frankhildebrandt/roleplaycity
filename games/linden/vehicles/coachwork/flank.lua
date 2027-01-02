@@ -56,10 +56,15 @@ local function gap(list, s, near, from)
     return s.boot.front + 0.03
 end
 
--- Two columns at the mouth of a channel lie behind each other. Between them one looks into the dark.
+-- Two columns where a channel starts or ends lie behind each other. Between them one looks into the dark.
+local function cliff(list, s, z)
+    for _, place in ipairs({z, z + 1e-7}) do list[#list+1] = seam(s, {place, place}, 0, 0) end
+    list[#list-1].cliff = true
+end
+
 local function mouth(list, s, from)
-    for _, z in ipairs({from, s.scoop.mouth, s.scoop.mouth + 1e-7}) do list[#list+1] = seam(s, {z, z}, 0, 0) end
-    list[#list-1].mouth = true
+    list[#list+1] = seam(s, {from, from}, 0, 0)
+    cliff(list, s, s.scoop.mouth)
     return s.scoop.mouth + 0.02
 end
 
@@ -69,9 +74,11 @@ function Flank.columns(body)
     local first, pieces = list[#list].high, body:steps(5, 2)
     for i = 1, pieces do list[#list+1] = upright(s, first + (hull.fore-first)*i/pieces) end
     list[#list+1] = halfway(hull, -1, hull.fore)
-    arch(list, hull, -1, hull.fore + 0.09, s.doors[1].front[2] - 0.03, body:steps(15, 8))
+    local step = s.scoop and s.scoop.step
+    arch(list, hull, -1, hull.fore + 0.09, step and s.scoop.from - 0.006 or s.doors[1].front[2] - 0.03, body:steps(15, s.arch.far or 8))
     snap(list, s.bonnet.rear)
     snap(list, s.cabin.cowl + s.cabin.post)
+    if step then cliff(list, s, s.scoop.from) end
     for i, door in ipairs(s.doors) do
         if i == 1 then
             Joint.insert(list, 0, near, function(x, sink) return seam(s, door.front, x, sink) end)
@@ -90,7 +97,7 @@ function Flank.columns(body)
     local from = s.doors[#s.doors].rear[2] + 0.03
     if s.bed then from = gap(list, s, near, from) end
     if s.scoop then from = mouth(list, s, from) end
-    arch(list, hull, 1, from, hull.aft - 0.1, body:steps(15, 8))
+    arch(list, hull, 1, from, hull.aft - 0.1, body:steps(15, s.arch.far or 8))
     if s.boot and not s.bed then
         snap(list, s.boot.heel)
         snap(list, s.boot.front - body:steps(Joint.edge, 0))
@@ -101,26 +108,28 @@ function Flank.columns(body)
     return list
 end
 
--- The rows of all columns follow both edges of the channel, so those stay sharp. From afar its upper edge stands for
--- the crease as well.
+-- The rows of all columns follow both edges of the channel, so those stay sharp. Where the crease drops below a
+-- channel with a "step", they move together under it. From afar the upper edge stands for the crease as well.
 local function banks(body, z, fold, add, from)
     local hull, s = body.hull, body.shape
     local low, high = hull:banks(z)
-    low, high = (low-s.low) / (fold-s.low), (high-s.low) / (fold-s.low)
+    local squeeze = (s.scoop.step and math.min(1, 0.98*(fold-s.low) / (high-s.low)) or 1) / (fold-s.low)
+    low, high = (low-s.low) * squeeze, (high-s.low) * squeeze
     if body.near then add((from+low)/2) end
     for _, v in ipairs(body.near and {0, 0.3*s.scoop.bed, 0.6*s.scoop.bed, s.scoop.bed, 1-s.scoop.lip, 1-0.5*s.scoop.lip, 1}
-        or {0, s.scoop.bed, 1}) do add(low + (high-low)*v) end
+        or {0, s.scoop.bed, 1}) do add(low + (high-low)*v, nil, v <= s.scoop.bed) end
 end
 
 -- The heights at which a column crosses the joint below the doors, the crease and the top. Neighbours keep the same
--- heights as long as they can, those above a wheel move closer together.
+-- heights as long as they can, those above a wheel move closer together. The last value marks the field above a height
+-- as part of a channel.
 local function heights(body, column)
     local hull, s, near = body.hull, body.shape, body.near
     local z = select(2, hull:plan(column.high))
     local low, high, fold = column.low[2], hull.top(z), hull.crease(z)
     local rows = {{low}}
-    local function add(share, sink)
-        rows[#rows+1] = {math.max(s.low + share*(fold-s.low), low + 0.5*share*(fold-low)), sink}
+    local function add(share, sink, channel)
+        rows[#rows+1] = {math.max(s.low + share*(fold-s.low), low + 0.5*share*(fold-low)), sink, channel}
     end
     local from = (s.sill-s.low) / (fold-s.low)
     if near then
@@ -182,23 +191,26 @@ local function hem(body, column)
 end
 
 -- Columns above a wheel leave its rim upright and lean later, so they never cross. Below cladding the folded edge is
--- dark as well.
+-- dark as well. A channel may wear the accent colour.
 function Flank.build(body, columns)
-    local rows, fold = {}, body.shape.cladding and body:steps(3, 2) or 0
+    local rows, fold, scoop = {}, body.shape.cladding and body:steps(3, 2) or 0, body.shape.scoop
+    local pale = scoop and scoop.accent and body.accent
     for i, column in ipairs(columns) do
         local row = hem(body, column)
         local list, high = heights(body, column)
+        local channel = pale and not column.wheel and column.high > scoop.from and column.high < scoop.mouth
         for _, step in ipairs(list) do
             local t = (step[1]-column.low[2]) / (high-column.low[2])
             local way = column.wheel and (t + t*t)/2 or t
             row[#row+1] = {column.low[1] + (column.high-column.low[1])*way, step[1],
-                           sink = math.max(column.sink, step[2] or 0)}
+                           sink = math.max(column.sink, step[2] or 0), pale = channel and step[3]}
         end
         rows[i] = row
     end
     local foot = body.shape.rocker and 3 + body:steps(#Joint.full, 0) or fold
     body:skin("wall", rows, function(i, k)
-        if columns[i].mouth then return Joint.color end
+        if columns[i].cliff then return Joint.color end
+        if rows[i][k].pale then return pale end
         return k < fold and liner or k < foot and body.plastic or body.paint
     end)
 end

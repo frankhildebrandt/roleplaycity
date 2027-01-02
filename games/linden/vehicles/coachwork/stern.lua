@@ -20,8 +20,8 @@ end
 
 local function lamps(body, depth)
     local s = body.shape.taillamp
-    for _, lens in ipairs({{s.red, red}, {s.amber, amber}, {s.white, white}}) do
-        Ends.lens(body, 1, lens[1], 0.006, lens[2], depth)
+    for _, lens in ipairs({{s.red, red}, {s.amber, amber}, {s.white, white}, s.lid and {s.lid, red}}) do
+        Ends.lens(body, 1, lens[1], 0.006, lens[2], depth, s.lid and 0.08)
     end
 end
 
@@ -64,11 +64,23 @@ local function pipes(body)
     end
 end
 
+-- The corners beside the diffuser. A "skirt" carries the dark sill of the sides on around them.
+local function corners(body)
+    local s, hull, shape = body.shape.stern, body.hull, body.shape
+    local lines, color = Ends.spread(shape.low, s.bar, body:steps(5, 1)), nil
+    if s.skirt then
+        lines = Ends.spread(shape.sill, s.bar, body:steps(4, 1))
+        table.insert(lines, 1, shape.low)
+        color = function(_, k) return k == 1 and body.plastic or body.paint end
+    end
+    Ends.plate(body, 1, Ends.spread(s.diffuser.half, hull.reach, body:steps(2, 1)), lines, color)
+end
+
 function Stern.build(body)
     local s, hull = body.shape.stern, body.hull
     recess(body, s.recess, s.bar, hull.top(body.shape.rear), hull.reach, 10)
     recess(body, s.panel, s.low, s.bar, s.diffuser.half, 8)
-    Ends.plate(body, 1, Ends.spread(s.diffuser.half, hull.reach, body:steps(2, 1)), Ends.spread(body.shape.low, s.bar, body:steps(5, 1)))
+    corners(body)
     lamps(body, s.recess.depth)
     diffuser(body)
     if body.near then pipes(body) end

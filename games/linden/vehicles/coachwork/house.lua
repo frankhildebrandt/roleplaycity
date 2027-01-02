@@ -173,7 +173,7 @@ local function quarter(body)
     for k, loop in ipairs(loops) do share(body, loop, 4, {line[3],line[4]}, Joint.half[k][1]) end
     if q.blind then return blind(body, loops) end
     window(body, loops,
-        smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place, nil, {bright = s.bright})
+        smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place, nil, {color = s.sail, bright = s.bright})
 end
 
 -- Loops between both edges of the rear pillar. Most of them lie on the bend between the side and the tail, evenly
@@ -223,9 +223,9 @@ function House.tail(body)
     local loops = {outer}
     for _, loop in ipairs(around(outer, two(outside[#outside]), body:steps(6, 2))) do loops[#loops+1] = loop end
     for k = #outside, 1, -1 do loops[#loops+1] = two(outside[k]) end
-    body:ring("house", loops, body.paint)
+    body:ring("house", loops, s.sail or body.paint)
     body:ring("house", {body.sink(outer, 0.034), body.sink(loops[#loops], 0.034)}, lining, true)
-    window(body, joint, smaller(body, shape, g.margins, g.round, pieces, true), rear, 5)
+    window(body, joint, smaller(body, shape, g.margins, g.round, pieces, true), rear, 5, {color = s.sail})
 end
 
 -- The metal between the doors and the gutter. Fabric has no joint to the windows.

@@ -15,6 +15,7 @@ local slope = require("games.linden.vehicles.slope")
 local Registration = require("games.linden.vehicles.registration")
 local Parts = require("games.linden.vehicles.articulation")
 local Aero = require("games.linden.vehicles.custom.aero")
+local factorywing = require("games.linden.vehicles.custom.factorywing")
 local Custom = require("games.linden.vehicles.custom")
 local Flames = require("games.linden.vehicles.custom.flames")
 local Makers = require("games.linden.vehicles.makers")
@@ -68,6 +69,7 @@ local function shell(g, car, level, fit, paint, accent, trim, separate, saloon)
     if level == 0 and spec ~= Chassis then Interior.dials(g, spec) end
     if level == 0 then Wipers.fit(g) end
     Aero.build(g, spec, car.kind, level, fit, paint or lacquer(Chassis.paints[car.model]))
+    factorywing(g, spec, level, fit, accent)
     Custom.finish(g, spec, level, fit.wrap+1, fit.service+1, trim or 0xe7dcb7)
 end
 

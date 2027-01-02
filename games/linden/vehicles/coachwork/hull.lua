@@ -97,15 +97,16 @@ function Hull:banks(z)
 end
 
 -- This channel leads the air to the mouth behind the door. It deepens up to there and ends at once. Its bed rises
--- slowly and ends below a sharp upper edge.
+-- slowly and ends below a sharp upper edge. With a "step" it starts at this share of its depth, so the front wing ends
+-- in an edge of its own.
 function Hull:channel(z, y)
     local s = self.shape.scoop
     if not s or z <= s.from or z > s.mouth then return 0 end
     local low, high, t = self:banks(z)
     local v = (y-low) / (high-low)
     if v <= 0 or v >= 1 then return 0 end
-    local edge = math.min(1, v/s.bed, (1-v)/s.lip)
-    return s.depth * t * edge*(2 - edge)
+    local edge, step = math.min(1, v/s.bed, (1-v)/s.lip), s.step or 0
+    return s.depth * (step + (1-step)*t) * edge*(2 - edge)
 end
 
 function Hull:wall(u, y)
@@ -166,13 +167,14 @@ function Hull:deck(x, z)
 end
 
 -- The foot of the rear pillar and the rear window in front of a boot. The pillar leaves the edge of the wall in a bend.
+-- "draw" above 1 pulls this bend in, so a slim cabin runs out between wide wings.
 local function notch(self, v)
-    local foot = self.shape.boot.window
+    local foot, draw = self.shape.boot.window, self.shape.boot.draw or 1
     local x, z = (5-v)*foot[1], foot[2]
     if v < 4 then
         local _, side = self:rim(self.heel)
         local a = (v-3) * pi/2
-        x, z = lerp(foot[1], side[1], cos(a)), lerp(self.heel, z, sin(a))
+        x, z = lerp(foot[1], side[1], cos(a)^draw), lerp(self.heel, z, sin(a))
     end
     return self:deck(x, z)
 end
