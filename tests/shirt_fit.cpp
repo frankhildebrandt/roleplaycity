@@ -186,6 +186,60 @@ void vestSleeve(int body, const rpc::shirt::Arm& arm) {
     check(std::hypot(cloth[0] - skin[0], cloth[1] - skin[1]) > .0005f);
 }
 
+// The jacket presses the shirt and its skin onto one section. The skin ends inside the cloth, the bare arm stays.
+void skin(int body, const rpc::shirt::Arm& arm) {
+    const float waist = arm.shoulder.y - .30f, blades = arm.shoulder.y - .10f;
+    const std::vector<float> trunk{.19f, waist, -.03f, -.19f, waist, -.03f, .03f, blades, .12f,
+                                   arm.elbow.x, arm.elbow.y, arm.elbow.z + .04f};
+    for (float sleeve : {-1.f, 1.32f, 1.86f}) {
+        auto cloth = trunk, bare = trunk;
+        rpc::tuckShirt(cloth, body, {.sleeve = sleeve, .shirt = true});
+        rpc::tuckShirt(bare, body, {.sleeve = sleeve, .shirt = true, .skin = true});
+        check(bare[0] < cloth[0] - .002f && bare[0] > cloth[0] - .006f && bare[0] == -bare[3]);
+        check(bare[8] < cloth[8] - .002f && bare[8] > cloth[8] - .006f);
+        check(std::equal(bare.begin() + 9, bare.end(), trunk.begin() + 9));
+    }
+}
+
+// Inside a short jacket sleeve an undershirt is drawn in. Past the cuff it keeps clear of the bare forearm.
+void cuff(int body, const rpc::shirt::Arm& arm) {
+    const auto at = [&](float t, float radius) {
+        const auto p = arm.shoulder + (arm.elbow - arm.shoulder) * t;
+        std::vector<float> cloth{p.x, p.y, p.z - radius};
+        rpc::tuckShirt(cloth, body, {.sleeve = .68f});
+        return p.z - cloth[2];
+    };
+    check(at(.50f, .055f) < .035f);
+    check(std::abs(at(.72f, .055f) - .055f) < 1e-5f);
+    check(at(.72f, .080f) < .075f && at(.72f, .080f) > .059f);
+}
+
+// The side of a hood lies down under a jacket collar. A plain shoulder and the neck keep their height.
+// A hood worn over the head keeps its sides.
+void hood(int body, const rpc::shirt::Arm& arm) {
+    const float y = arm.shoulder.y, slope = body == 2 ? .070f : .082f;
+    std::vector<float> cloth{.12f, y + slope + .025f, .03f, .12f, y + slope, .03f, .05f, y + .10f, .03f};
+    const auto loose = cloth;
+    rpc::tuckShirt(cloth, body, {.sleeve = 1.86f, .shirt = true});
+    check(cloth[1] < y + slope + .006f && cloth[1] >= cloth[4]);
+    check(std::abs(cloth[4] - loose[4] + .008f) < .0021f && cloth[7] == loose[7]);
+    auto worn = loose;
+    worn.insert(worn.end(), {0, y + .35f, .03f});
+    rpc::tuckShirt(worn, body, {.sleeve = 1.86f, .shirt = true});
+    check(worn[1] > loose[1] - .009f);
+}
+
+// The skin of a loose top ends behind the flattened waistband, but the trunk above it and the wrists keep their shape.
+void waistSkin(int body, const rpc::shirt::Arm& arm) {
+    const std::vector<float> point{.20f, arm.hip + .05f, -.026f, .20f, arm.hip + .15f, -.026f,
+                                   .43f, arm.hip + .05f, -.15f};
+    auto band = point, skin = point;
+    rpc::flattenWaist(band, body);
+    rpc::flattenWaist(skin, body, rpc::shirt::inset);
+    check(skin[0] < band[0] - .003f && skin[0] > band[0] - .008f);
+    check(std::equal(skin.begin() + 3, skin.end(), point.begin() + 3));
+}
+
 // Build an upright ring of cloth around the hips, closed or open in front like a jacket.
 rpc::HipRoom ring(int body, float hip, float radius, bool lining, std::vector<float>& points,
                   bool skirt = false) {
@@ -440,6 +494,13 @@ int main() {
     hem(2, rpc::shirt::female.hip);
     vestSleeve(1, rpc::shirt::male);
     vestSleeve(2, rpc::shirt::female);
+    for (const int body : {1, 2}) {
+        const auto& arm = body == 2 ? rpc::shirt::female : rpc::shirt::male;
+        skin(body, arm);
+        cuff(body, arm);
+        hood(body, arm);
+        waistSkin(body, arm);
+    }
     trousers(1, rpc::shirt::male.hip);
     trousers(2, rpc::shirt::female.hip);
     skirts(1, rpc::shirt::male.hip);

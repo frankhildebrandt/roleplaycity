@@ -10,7 +10,7 @@ namespace rpc {
 // Press the gathers, bows and buckles of trousers onto the outline of a plain waistband, in metres.
 // The back tapers from the hips to the hollow of the spine on high rises. Below the waistband
 // the outline widens and sets the hanging ends free. An inset holds the skin of the shirt inside the same
-// outline and leaves it alone above the waistband.
+// outline and leaves it alone above the waistband and at the wrists, which hang at the same height.
 inline void flattenWaist(std::vector<float>& positions, int body, float inset = 0) {
     const bool female = body == 2;
     const float hip = female ? .892f : .984f;
@@ -18,6 +18,7 @@ inline void flattenWaist(std::vector<float>& positions, int body, float inset = 
         const float height = positions[i + 1] - hip;
         if (height < -.10f) continue;
         const float x = positions[i], z = positions[i + 2] + .026f;
+        if (inset > 0 && std::abs(x) > .30f) continue;
         const float room = 2 * std::max(0.f, .002f - height);
         const float rise = std::clamp((height - .045f) / .065f, 0.f, 1.f);
         const float side = female ? .158f + .36f * std::max(0.f, .035f - height) - .016f * rise

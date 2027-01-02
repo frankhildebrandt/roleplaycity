@@ -101,12 +101,19 @@ inline void strap(Offset& p, const Arm& arm, bool female) {
     p.y -= across * std::max(0.f, p.y - arm.shoulder.y - room);
 }
 
+// A hood worn over the head rises far above the shoulder. A folded one and every collar end below it.
+inline bool hooded(const std::vector<float>& points, const Arm& arm) {
+    for (std::size_t i = 1; i < points.size(); i += 3)
+        if (points[i] > arm.shoulder.y + .22f) return true;
+    return false;
+}
+
 // Press the sides of a folded hood onto the slope beside the neck. The collar of a jacket stands just above it.
 // Plain shirts already lie below this line.
 inline void foldHood(Offset& p, const Arm& arm, bool female) {
-    const float across = fade(.090f, .105f, p.x) * fade(.165f, .140f, p.x);
-    const float back = std::clamp(p.z, 0.f, .07f);
-    const float room = (female ? .079f : .093f) - .25f * (p.x - .11f) - 5 * back * back;
+    const float across = fade(.090f, .105f, p.x) * fade(.185f, .155f, p.x);
+    const float back = std::clamp(p.z, 0.f, .09f);
+    const float room = (female ? .079f : .093f) - .25f * (p.x - .11f) - 9 * back * back;
     p.y -= across * std::max(0.f, p.y - arm.shoulder.y - room);
 }
 
@@ -205,6 +212,7 @@ inline void tuckShirt(std::vector<float>& positions, int body, const ShirtFit& f
     auto dot = [](Offset a, Offset b) { return a.x * b.x + a.y * b.y + a.z * b.z; };
     const auto pinned = fit.dress && sleeve < 0 ? shirt::bareArms(positions, arm) : std::array<bool, 2>{};
     const float inset = fit.skin ? shirt::inset : 0;
+    const bool folded = fit.shirt && sleeve > 0 && !shirt::hooded(positions, arm);
     for (std::size_t i = 0; i + 2 < positions.size(); i += 3) {
         Offset p{std::abs(positions[i]), positions[i + 1], positions[i + 2]};
         const float support = fit.shirt ? shirt::chestSupport(p, arm) : 0;
@@ -218,7 +226,7 @@ inline void tuckShirt(std::vector<float>& positions, int body, const ShirtFit& f
         if (fit.shirt) {
             const float ridge = fade(.067f, .103f, p.x) * fade(.028f, .076f, p.y - arm.shoulder.y);
             p.y -= .008f * ridge;
-            if (sleeve > 0) shirt::foldHood(p, arm, body == 2);
+            if (folded) shirt::foldHood(p, arm, body == 2);
             if (!fit.cropped) p.y += .016f * fade(.08f, .12f, p.x) * fade(arm.hip + .085f, arm.hip + .040f, p.y);
         }
         if (sleeve > 0 && p.x > arm.shoulder.x - .03f) {
