@@ -8,7 +8,7 @@ local Crew = require("games.linden.klint.clubs.crew")
 local rad,sin,cos = math.rad,math.sin,math.cos
 
 local function bar(place)
-    for i=0,7 do place("kneipe_barhocker",5.05,-17+i*1.14,-90) end
+    for i=0,7 do place("saltlight_barhocker",5.05,-17+i*1.14,-90) end
     place("kneipe_zapfanlage",4.05,-13.9,90,1.066)
     for _,p in ipairs({{8.9,-17.6},{8.9,-13},{8.9,-8.4}}) do
         place("klint_wohn_couchtisch",p[1],p[2],90)
@@ -105,7 +105,7 @@ end
 
 -- Regular objects, so guests can take every chair and lounger.
 return function(objects)
-    seating(objects,{"kneipe_barhocker","klint_wohn_sessel","klint_wohn_leinensofa","eigenheim_terrassensessel","motel_wc"})
+    seating(objects,{"saltlight_barhocker","klint_wohn_sessel","klint_wohn_leinensofa","eigenheim_terrassensessel","motel_wc"})
     local group = objects:group({x=Site.origin.x,z=Site.origin.z,yaw=0})
     local function place(id,u,v,yaw,lift,scale) group:place(id,{x=u,z=v,yaw=yaw or 0,lift=lift,scale=scale}) end
     bar(place)

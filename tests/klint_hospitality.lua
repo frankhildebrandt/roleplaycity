@@ -28,9 +28,19 @@ local function lighting(p)
     end
 end
 
+-- The leaves end just above the pavement, whatever its height at the house.
+local function threshold(world,p)
+    local pavement = world:height(Sites.point(p,0,0.17))
+    for _,door in ipairs(world.objects.klintDoors) do
+        if door.id==p.door then return assert(math.abs(door.y-pavement)<0.02,p.name.." threshold") end
+    end
+    error(p.name.." has no entrance")
+end
+
 -- Approach from the street, sit down and operate the two service rooms from both sides.
 local function visit(world,p)
     lighting(p)
+    threshold(world,p)
     local player = Game.spawn(1,"Nora")
     local players = {player}
     local function blocked(u,v)
