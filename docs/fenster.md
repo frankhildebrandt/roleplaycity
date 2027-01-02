@@ -82,7 +82,7 @@ Aus demselben Grund geht das Muster von Putz und Beton zwischen 80 und 240 Meter
 
 Die Häuser der übrigen Viertel teilen sich drei Mittel:
 
-- `field` in [masonry.lua](../games/linden/klint/houses/masonry.lua) setzt Brüstungsfelder zwischen die Fenster
+- `field` in [schemes.lua](../games/linden/klint/houses/schemes.lua) setzt Brüstungsfelder zwischen die Fenster
   zweier Geschosse. Zusammen stehen sie in hohen Schlitzen zwischen breiten Lisenen in der Hausfarbe. Das kostet kaum
   Dreiecke, weil die Wand dazwischen ein durchgehender Streifen ist.
 - `belt` legt alle paar Geschosse ein Gesims um Häuser ohne Lisenen.
@@ -92,6 +92,20 @@ Die Häuser der übrigen Viertel teilen sich drei Mittel:
 
 Der Wohnturm 24 Ravenmere Drive trägt auch auf den geschlossenen Etagen Balkone
 ([stacks.lua](../games/linden/klint/houses/stacks.lua)). `klint_eaves` prüft Dachkanten und Balkone.
+
+Mietshäuser in Slate Row und Wohnblöcke in Ashbank haben je eine Liste fertiger Entwürfe
+([tenement_schemes.lua](../games/linden/klint/houses/residential/tenement_schemes.lua),
+[estate_schemes.lua](../games/linden/klint/houses/residential/estate_schemes.lua)). Ein Entwurf legt Ziegel, Farbe des
+Erdgeschosses, Stürze, Steinbänder und Gesims zusammen fest, der Seed wählt ihn aus. Bei den Wohnblöcken muss jeder zweite
+Entwurf Fensterbänder haben, weil sich die Wohnungen dahinter nach deren Achsen richten.
+
+- [crests.lua](../games/linden/klint/houses/crests.lua) krönt die Straßenseite mit Blechgesims, Giebel, vorkragenden
+  Ziegeln oder der verputzten Narbe eines verlorenen Gesimses, auch vor begehbaren Dächern.
+- [flanks.lua](../games/linden/klint/houses/flanks.lua) merkt sich beim Füllen der Kachel, welche Seite zur Gasse liegt und
+  welche ein Nachbar verdeckt. Verdeckte Fenster bekommen keine Sprossen und Bänke. Die sichtbare Brandwand zeigt
+  zugemauerte Fenster, Teer über dem Nachbardach und den Umriss eines abgerissenen Hauses. An begehbaren Häusern
+  bleibt alles, wie es war.
+- [units.lua](../games/linden/klint/houses/units.lua) entscheidet je Fenster über Klimagerät, Bretter und Ablaufspur.
 
 ## Rahmen, Sprossen und Gardinen
 

@@ -93,6 +93,7 @@ local builders = {
     truck, bus,
     coach, coach,
     [16] = coach, [17] = ambulance,
+    [18] = coach, [19] = coach, [20] = coach,
 }
 
 -- The doors of every model: those on the left from front to rear, then the same ones on the right. The bus has only

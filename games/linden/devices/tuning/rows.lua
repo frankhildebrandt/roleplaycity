@@ -40,7 +40,7 @@ function Rows.changes(entry)
     if not before or not after then return {{"Umbau", entry.before, entry.after}} end
     for _, key in ipairs(Tabs.fields) do
         if before[key] ~= after[key] then
-            list[#list + 1] = {Names.field(key), Names.choice(key, before[key]), Names.choice(key, after[key])}
+            list[#list + 1] = {Names.field(key), Names.choice(key, before[key], spec), Names.choice(key, after[key], spec)}
         end
     end
     return list
