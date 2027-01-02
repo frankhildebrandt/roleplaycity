@@ -25,6 +25,8 @@ Sitzen, Liegen und die Haltungen dabei gehen auch in Handschellen. Die Hände bl
 
 Handschellen nimmt die Polizei ab, oder jemand knackt sie. Auf jeder Insel steht dafür eine Person hinter den Häusern: Hinnerk Blech im Zinkhof des [Gängeviertels](gaengeviertel.md), Odile Marsh auf Klint hinter 20 East Cut Avenue, erreichbar über Press Lane. Stell dich in Handschellen davor und drück **E**. Nach 15 Sekunden sind sie auf. Das kostet 80 € bar. Wer weniger dabeihat, gibt alles, was da ist. Steht jemand von der Polizei im Dienst näher als 15 Meter, passiert nichts. Eine Fußfessel rühren beide nicht an.
 
+Wen Zivilpersonen mit Kabelbinder oder Seil gefesselt haben, befreit die Polizei über das Menü oder legt ihm Handschellen an. Was dabei gilt, steht unter [Überfälle](ueberfaelle.md).
+
 ## Fußfessel
 
 Die Fußfessel legt die Polizei im Menü an. Der Ort, an dem die Person dabei steht, ist die Mitte des Bereichs. Der Umkreis beträgt 25, 50, 100, 250, 500, 1000 oder 2500 Meter. In der Personenakte ändert ihn die Polizei mit **-** und **+** auch aus der Ferne, die Mitte bleibt. Eine neue Mitte setzt das Menü, wenn die Person davorsteht.
@@ -43,7 +45,7 @@ Die Klinik belebt Bewusstlose mit dem [Defibrillator](erste-hilfe.md) wieder. So
 
 ## Spuren und Asservate
 
-Ein Schuss lässt eine Hülse mit der Seriennummer der Waffe zurück, eine Verletzung Blut. Nur die Polizei sieht die Marken, und nur bis 25 Meter. Nach 30 Minuten verschwinden sie. Die Zeit läuft nur, solange jemand von der Polizei im Dienst ist. Gesichertes liegt in Rookfold Files unter **Asservate** mit Nummer, Fundort, Zeit und Name. Dort lässt es sich beschriften und der Person zurückgeben, wenn sie vor dir steht. Eine ganze Tasche kommt mit unverändertem Inhalt zurück. Hat die Person keinen Platz für alles, bleibt das Asservat liegen. Vernichten darf, wer fremde Einträge löschen darf.
+Ein Schuss lässt eine Hülse mit der Seriennummer der Waffe zurück, eine Verletzung Blut. Von durchtrennten Kabelbindern und Seilen bleiben Reste liegen. Nur die Polizei sieht die Marken, und nur bis 25 Meter. Nach 30 Minuten verschwinden sie. Die Zeit läuft nur, solange jemand von der Polizei im Dienst ist. Gesichertes liegt in Rookfold Files unter **Asservate** mit Nummer, Fundort, Zeit und Name. Dort lässt es sich beschriften und der Person zurückgeben, wenn sie vor dir steht. Eine ganze Tasche kommt mit unverändertem Inhalt zurück. Hat die Person keinen Platz für alles, bleibt das Asservat liegen. Vernichten darf, wer fremde Einträge löschen darf.
 
 ## Register und Erlaubnisse
 

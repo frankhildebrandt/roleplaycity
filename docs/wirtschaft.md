@@ -26,8 +26,8 @@
 | [Glutmöwe](pizzeria.md) | Theke vor dem Holzofen | Vier Pizzen zum Mitnehmen und Lebensmitteltüte |
 | [Lindwurm-Apotheke](lindwurm.md) | Theke vor der Schubladenwand, [nachts](lindwurm.md#nachtklappe) die Klappe in der Marktgasse | Verband, Wundsalbe, Wasser, auf [Rezept](erste-hilfe.md#rezepte) vier Schmerzmittel und Antibiotikum |
 | Kuttermond | Zapfhahn am Tresen | Kaigold, Roter Priel und Wasser |
-| Gängeviertel | Hinter dem Torbogen links zur alten Seilerei, dann an den Tresen | Fiktive RP-Rauschmittel, nur Barzahlung |
-| [Thornvane](waffen.md), 17 Chain Street auf Klint | Nach dem Eingang rechts an die Kasse | Arbeitsmesser, Baseballschläger, Brechstange, Pistole, Rucksack und Waffenholster |
+| Gängeviertel | Hinter dem Torbogen links zur alten Seilerei, dann an den Tresen | Fiktive RP-Rauschmittel und Seil, nur Barzahlung |
+| [Thornvane](waffen.md), 17 Chain Street auf Klint | Nach dem Eingang rechts an die Kasse | Arbeitsmesser, Baseballschläger, Brechstange, Pistole, Rucksack, Waffenholster, Kabelbinder und Seil |
 | Hopper's gegenüber vom Terminal auf Klint | Geradeaus an den Tresen, linke Kasse | Hopper Classic, Pommes, Cola, Wasser und Lebensmitteltüte |
 | Tansy Drugs, 23 Civic Avenue auf Klint | Geradeaus, dann rechts an die Rezepttheke, [nachts](lindwurm.md#nachtklappe) die Klappe links im Schaufenster | Verband, Wundsalbe, Cola, Wasser, auf [Rezept](erste-hilfe.md#rezepte) vier Schmerzmittel und Antibiotikum |
 | Ninth St. Diner am Airport auf Klint | Kasse im Terminal | Pizza, Wasser und Lebensmitteltüte |

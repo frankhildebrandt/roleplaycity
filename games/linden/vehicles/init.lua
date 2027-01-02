@@ -207,7 +207,7 @@ function Fleet:load(car, player)
     return true
 end
 
--- Only the server chooses a nearby vehicle. No client-supplied ID can claim a seat.
+-- Only the server chooses a nearby vehicle. No client-supplied ID can claim a seat. Getting in ends a gesture.
 function Fleet:use(player, players)
     local state = player.state
     if state.car then
@@ -226,6 +226,7 @@ function Fleet:use(player, players)
     end
     player.standing, player.move = {x = player.x, z = player.z, yaw = player.yaw, floor = state.floor or 0}, nil
     Access.enter(self, car, player, entry)
+    state.wave, state.emote = 0, nil
     Riders.board(car, player, place)
     if place == 1 then Locks.take(car, player) end
     seat(car, player)

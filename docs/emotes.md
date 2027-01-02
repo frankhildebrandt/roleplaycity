@@ -1,6 +1,6 @@
 # Gesten der Figuren
 
-Mit **J** oder **RB** am Controller öffnest du die Auswahl. Die ersten zwölf Gesten dauern jeweils zwei Sekunden, einschließlich Anlauf und Ausklang. Erneutes Winken und Klatschen verlängert die laufende Bewegung im selben Takt. Bei einem Wechsel nehmen Arme, Kopf und Oberkörper ihren Schwung kurz mit und gehen in die nächste Geste über.
+Mit **J** oder **RB** am Controller öffnest du die Auswahl. Die ersten zwölf Gesten dauern jeweils zwei Sekunden, einschließlich Anlauf und Ausklang. Nur **Hände hoch** hält an. Erneutes Winken und Klatschen verlängert die laufende Bewegung im selben Takt. Bei einem Wechsel nehmen Arme, Kopf und Oberkörper ihren Schwung kurz mit und gehen in die nächste Geste über.
 
 **Tanzen** öffnet eine eigene Seite. Links stehen die Stile, rechts ihre Tänze. Passen nicht alle auf die Seite, blätterst du mit dem Mausrad, den Pfeiltasten, dem rechten Stick oder einem Klick auf den Balken. **↑ ↓** wählt aus, **← →** wechselt die Spalte, **Enter** oder **A** startet. **Esc**, **B** oder der Pfeil oben führen zurück zu den Gesten, **J** oder **RB** schließt das Menü. Zum Tanzen brauchst du freie Hände. Die Figur tanzt, bis du joggst, **X** drückst oder eine andere Aktion beginnst. Dabei kannst du gehen, Tänze mit einer Taste wechseln, andere antanzen und Choreografien bauen. Das beschreibt [Tanzen](tanzen.md). Während des Tanzens öffnet **J** direkt den laufenden Tanz. **Enter** beendet ihn, jeder andere Eintrag löst ihn auf den Schlag ab.
 
@@ -15,7 +15,7 @@ Mit **J** oder **RB** am Controller öffnest du die Auswahl. Die ersten zwölf G
 | 7 | Verbeugen | Die Figur richtet sich auf, führt die Hand vor den Oberkörper und verbeugt sich. Die Hand löst sich beim Aufrichten. |
 | 8 | Salutieren | Die Finger strecken sich früh. Die Hand erreicht die Schläfe, der Ellenbogen hebt sich noch etwas und führt die Hand wieder weg. |
 | 9 | Klatschen | Die Hände kommen vor der Brust zusammen. Eine Hand schlägt im Takt auf die andere, danach lösen sich beide Arme. |
-| 10 | Hände hoch | Die Finger spreizen sich. Die Arme steigen leicht versetzt über den Kopf, federn nach und sinken seitlich ab. |
+| 10 | Hände hoch | Die Finger spreizen sich. Die Arme steigen leicht versetzt über den Kopf und bleiben oben, bis die Figur rennt, etwas in die Hand nimmt oder **X** sie senkt. Damit [ergibt sie sich](ueberfaelle.md). |
 | 11 | Augen abschirmen | Die flache Hand steigt zur Stirn. Die Figur kneift die Augen zusammen, sucht den Horizont ab und senkt die Hand. |
 | 12 | Herz | Die Figur blickt kurz auf die Hände. Zeigefinger und Daumen bilden ein Herz, das sich nach vorn bewegt und dann öffnet. |
 

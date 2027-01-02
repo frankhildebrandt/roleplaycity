@@ -5,6 +5,7 @@ local Combat = require("games.linden.combat.control")
 local Postures = require("games.linden.postures")
 local Choice = require("games.linden.postures.choice")
 local Reach = require("games.linden.aid.reach")
+local Restraint = require("games.linden.police.restraint")
 local Handle = require("games.linden.handle")
 local Dancing = require("games.linden.dancing.control")
 
@@ -45,6 +46,7 @@ local function handle(me, view)
         me = me, world = view and view.world, inbox = view and view.inbox, players = view and view.players,
     })
     if deed == "stop" then return "app police stop" end
+    if deed == "loose" then return "app raid loose" end
     if deed == "aid" then return "app aid look " .. thing.id end
     if deed == "speaker" then return input.down(key.shift) and "talk" or "listen" end
     if deed == "lift" then return "app econ lift " .. thing.key end
@@ -90,7 +92,7 @@ local function read(camera, dt, dispatch, me, inbox, view)
         else screen = "editor" end
     end
     if screen and inbox and me and me.state and me.state.cuffs and hands[screen] then
-        inbox.police:say("Mit Handschellen geht das nicht.")
+        inbox.police:say(Restraint.refusal(me.state))
         return 0, 0, false, false
     end
     if screen then
@@ -122,9 +124,9 @@ local function read(camera, dt, dispatch, me, inbox, view)
     local right, forward = direction(driving)
     if me and me.state and me.state.climb then return 0, -forward, false, input.down(string.byte("V")) end
     -- At the wheel, the space bar pulls the handbrake and shift opens the nitrous oxide. The codes follow a US keyboard,
-    -- whose Y is the Z of a German one.
+    -- whose Y is the Z of a German one. Passengers and somebody tied up start no engine, so the key keeps its menu.
     if driving then
-        if pressed("Y") then dispatch("ignition") end
+        if pressed("Y") then dispatch((me.state.tie or (me.state.seat or 1) > 1) and "police" or "ignition") end
         if pressed("N") then dispatch("app roof") end
         if (me.state.seat or 1) > 1 then
             Shortcuts.control(me, inbox, dispatch)

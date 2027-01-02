@@ -62,12 +62,17 @@ assert(Kit.worn(e, "left").id == "pack" and Kit.worn(e, "right").id == "pack")
 assert(Kit.count(Kit.worn(e, "back"), "water") == 2 and not next(Kit.worn(e, "left").slots))
 reject("cart shop cash 2500 00010", "full")
 f:visit(p, "gaengeviertel")
-reject("cart gaengeviertel bank 1400 100", "invalid")
-f:action(p, "cart gaengeviertel cash 1400 100", "bought")
+reject("cart gaengeviertel bank 1400 1000", "invalid")
+f:action(p, "cart gaengeviertel cash 1400 1000", "bought")
 f:visit(p, "motel")
 f:action(p, "cart motel cash 1500 1", "bought")
 reject("cart motel cash 1500 1", "owned")
 assert(p.economy.locker and not next(p.economy.locker.slots))
+
+-- What ties somebody up is not for the own use and stays in the pocket.
+p.economy = Record.new()
+p.economy.pocket = Kit.fill("pocket", {rope = 1, ziptie = 2})
+for _, id in ipairs({"rope", "ziptie"}) do reject("use " .. Kit.at(p.economy.pocket, id), "tie") end
 
 -- The four prices match the board in the dining room. All four boxes fit in an empty pocket.
 p.economy = Record.new()

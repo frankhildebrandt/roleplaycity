@@ -22,6 +22,7 @@ local Stream = require("games.linden.ground.stream")
 local Police = require("games.linden.police.service")
 local Handover = require("games.linden.handover.service")
 local Ownership = require("games.linden.ownership.service")
+local Robbery = require("games.linden.robbery.service")
 local Slip = require("games.linden.slip.service")
 local Trade = require("games.linden.trade.service")
 local Road = require("games.linden.ownership.road")
@@ -49,6 +50,7 @@ function Exchange.new(sim, send, database)
     self.police = Police.new(self, database)
     self.records.police = self.police
     self.handover, self.trade, self.slip = Handover.new(self), Trade.new(self), Slip.new(self)
+    self.robbery = Robbery.new(self, database)
     if sim.game.id == "linden" then
         sim.world.exchange, self.ground = self, Ground.new(sim.profiles)
     end
@@ -75,6 +77,7 @@ local function connect(self, player)
         self.records:purge(retired)
         self.history:purge(retired)
         self.police:purge(retired)
+        self.robbery:purge(retired)
         self.jobs:retire(player)
     end
     player.number, player.strangers = player.phone.number, {}
@@ -94,6 +97,7 @@ local function connect(self, player)
     self.records:join(player)
     self.jobs:tell(player)
     self.police:join(player)
+    self.robbery:join(player)
     Ownership.join(self, player)
 end
 
@@ -120,6 +124,25 @@ function Exchange:interrupt(player)
     if player.invite then withdraw(self, player.invite, player, "offline") end
 end
 
+-- Nobody can reach this number any more, and whoever knows it is told.
+local function silence(self, player)
+    if self.online[player.number] ~= player then return end
+    self.online[player.number] = nil
+    for _, other in pairs(self.sim.players) do
+        if other ~= player and knows(other, player.number) then self.send(other.id, "gone " .. player.number) end
+    end
+end
+
+-- Somebody has lost the connection but the figure stays in the world for a while. It gives up the phone and its seat in a
+-- car, so nobody waits for an answer or for the wheel.
+function Exchange:absent(player)
+    self:interrupt(player)
+    self.board:close(player)
+    player.hotline = nil
+    if player.state.car then self.sim.world.vehicles:leave(player) end
+    silence(self, player)
+end
+
 function Exchange:leave(player)
     Ink.leave(self, player)
     self.handover:interrupt(player)
@@ -127,12 +150,10 @@ function Exchange:leave(player)
     if not player.phone then return end
     self:interrupt(player)
     self.police:leave(player)
+    self.robbery:leave(player)
     self.records.units:leave(player)
     self.board:close(player)
-    self.online[player.number] = nil
-    for _, other in pairs(self.sim.players) do
-        if other ~= player and knows(other, player.number) then self.send(other.id, "gone " .. player.number) end
-    end
+    silence(self, player)
 end
 
 -- Whoever knows a number can reach it, unless its owner blocked the caller.
@@ -380,11 +401,12 @@ local function afford(self, player)
     return true
 end
 
+-- Cuffed hands reach no phone, but anybody can give up what they are doing.
 local function phone(self, player, data)
     local verb, detail = data:match("^(%a+) ?(.*)$")
     if own[verb] then return own[verb](self, player, detail) end
     if not verbs[verb] then return end
-    if player.state.cuffs then return refuse(self, player, verb, detail, "cuffed") end
+    if player.state.cuffs and data ~= "police stop" then return refuse(self, player, verb, detail, "cuffed") end
     local reason = "wait"
     if afford(self, player) then reason = verbs[verb](self, player, detail) end
     if reason then refuse(self, player, verb, detail, reason) end
@@ -403,6 +425,8 @@ local function linden(self, player, data)
         self.slip:receive(player, data:sub(6))
     elseif data:sub(1, 6) == "trade " then
         self.trade:receive(player, data:sub(7))
+    elseif data:sub(1, 5) == "raid " then
+        self.robbery:receive(player, data:sub(6))
     elseif data == "roof" then
         require("games.linden.replication.garage").toggle(self.sim.world, player, self.sim.tick)
     else
@@ -416,7 +440,7 @@ end
 function Exchange:receive(player, data)
     if #data > (data:sub(1, 5) == "file " and Records.limit or Exchange.short) then return end
     if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
-    if player.economy and player.economy.rest > 0 and data ~= "aid rise" then return end
+    if player.economy and player.economy.rest > 0 and data ~= "aid rise" and data ~= "raid stop" then return end
     if self.sim.game.id == "linden" and linden(self, player, data) then return end
     if player.phone then phone(self, player, data) end
 end
@@ -457,6 +481,7 @@ function Exchange:update()
     self.police:update()
     self.handover:update()
     self.trade:update()
+    self.robbery:update()
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end

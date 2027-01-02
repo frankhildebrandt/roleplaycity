@@ -16,7 +16,7 @@ Cars.reasons = {
     rights = "Der Wagen gehört dir nicht.", contact = "Dieser Kontakt ist nicht erreichbar.",
     near = "Ihr müsst euch sehen und nah beieinander stehen.", gone = "Der Schlüssel ist schon zurück.",
     stand = "Dafür musst du am Steuer sitzen und anhalten.", bay = "Stell den Wagen gerade in eine Bucht.",
-    wait = "Bitte kurz warten.", cuffed = "Mit Handschellen geht das nicht.", invalid = "Das geht gerade nicht.",
+    wait = "Bitte kurz warten.", cuffed = "Dafür brauchst du freie Hände.", invalid = "Das geht gerade nicht.",
 }
 
 function Cars.new()

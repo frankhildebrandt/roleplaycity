@@ -69,6 +69,14 @@ s:face(officer, ben)
 hud:launch("police", look(officer))
 assert(hud.counter and hud.counter.person == ben and not offers("Absperrung") and not offers("Durchsuchen"))
 
+-- Whoever was tied by civilians is a victim. The police may only open the tie or put cuffs in its place.
+ben.state.cuffs, ben.state.tie = 2, 1
+hud.counter:look(look(officer))
+assert(offers("Fesseln durchtrennen") and offers("Handschellen, Hände vorne"))
+assert(not offers("Handschellen abnehmen") and not offers("Durchsuchen") and not offers("Ins Auto setzen"))
+ben.state.cuffs, ben.state.tie = nil, nil
+hud.counter:look(look(officer))
+
 -- Cuffs, papers and bags, all without leaving the menu.
 s:pocket(ben, {pistol = 1, water = 2})
 ben.economy.cash = 4500

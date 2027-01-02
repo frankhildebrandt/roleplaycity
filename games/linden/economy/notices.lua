@@ -21,6 +21,7 @@ return {
     eased = "Die Schmerzen lassen nach.", cleared = "Die Verletzung heilt jetzt auch ohne Klinik aus.",
     needless = "Das hilft hier nicht. Du behältst den Artikel.",
     script = "Dafür brauchst du ein Rezept der Klinik.", redeem = "Löse das Rezept in einer Apotheke ein.",
+    tie = "Damit fesselst du jemanden, der die Hände hebt.",
     bleeding = "Die Wunde blutet noch. Verbinde sie zuerst.",
     clinic = "Den Rest muss die Klinik versorgen. Du behältst den Artikel.",
     settled = "Dieser Bescheid ist nicht mehr offen.",

@@ -1,6 +1,6 @@
 -- The evidence room. What an officer takes from a person or picks up at a scene is packed under a number and a label.
--- Kinds: "item", "cash" and "bag" come from a person, "casing" and "blood" from the ground. A "bag" keeps its content as
--- the same text as a saved profile and lists the serial numbers of all weapons inside.
+-- Kinds: "item", "cash" and "bag" come from a person, "casing", "blood" and "tie" from the ground. A "bag" keeps its
+-- content as the same text as a saved profile and lists the serial numbers of all weapons inside. A "tie" names its article.
 local Bags = require("games.linden.economy.bags")
 local Codec = require("games.linden.economy.codec")
 local Goods = require("games.linden.economy.goods")
@@ -83,11 +83,14 @@ local function inside(content, sorts)
         .. (more > 0 and (" und %d weitere%s"):format(more, more == 1 and "r Sorte" or "n Sorten") or "")
 end
 
+local remains = {ziptie = "Durchtrennter Kabelbinder", rope = "Durchtrenntes Seil"}
+
 -- What was packed, in words. "sorts" says how many of the sorts in a bag have a name.
 function Exhibits.title(entry, sorts)
     if entry.kind == "cash" then return "Bargeld " .. Money.format(entry.amount) end
     if entry.kind == "casing" then return entry.amount == 1 and "Patronenhülse" or entry.amount .. " Patronenhülsen" end
     if entry.kind == "blood" then return "Blutprobe" end
+    if entry.kind == "tie" then return remains[entry.good] end
     if entry.kind == "bag" then return Goods[entry.good].name .. inside(entry.content, sorts or Exhibits.sorts) end
     return (entry.amount > 1 and entry.amount .. " × " or "") .. (Goods[entry.good] and Goods[entry.good].name or "Gegenstand")
 end

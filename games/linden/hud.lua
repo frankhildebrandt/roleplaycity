@@ -11,7 +11,8 @@ local Phonebook = require("games.linden.social.phonebook")
 local Diving = require("games.linden.diving.hud")
 local Store = require("games.linden.dancing.store")
 local DanceBar = require("games.linden.dancing.bar")
-local Surroundings = require("games.linden.police.surroundings")
+local Restraint = require("games.linden.police.restraint")
+local Halt = require("games.linden.robbery.halt")
 local Request = require("games.linden.trade.prompt")
 Hud.__index = Hud
 Hud.screens = {elevator = true, bus = true, garage = true, service = true, phone = true, tablet = true, computer = true,
@@ -106,11 +107,12 @@ end
 function Hud:launch(action, view)
     local inbox = view.inbox
     if not inbox then return end
-    if view.me.state.cuffs and hands[action] then return inbox.police:say("Mit Handschellen geht das nicht.") end
+    if view.me.state.cuffs and hands[action] then return inbox.police:say(Restraint.refusal(view.me.state)) end
     if action == "police" then
-        if not Surroundings.ready(view) then return end
-        local menu = require("games.linden.police.menu").open(self, view)
-        if #menu.list == 0 then return inbox.police:say("Hier ist gerade nichts zu tun.") end
+        local Menu = require("games.linden.police.menu")
+        if not Menu.ready(view) then return end
+        local menu = Menu.open(self, view)
+        if #menu.list == 0 then return inbox.police:say(Menu.idle) end
         self.device, self.app, self.counter = action, action, menu
         return
     end
@@ -242,6 +244,7 @@ end
 
 -- Keys for somebody unconscious, who can use nothing else.
 function Hud:revive(inbox)
+    if Halt.control(inbox, self.dispatch) then return end
     require("games.linden.aid.prompt").revive(inbox, self.dispatch)
 end
 
@@ -265,6 +268,7 @@ function Hud:notice(inbox, editor, player)
     overlay.rect((w-width)/2, y-24, width, 48, 12, 0xee11232a)
     local Panel = require("games.linden.ui.panel")
     Panel.label(self.fonts.bold, message, w/2, y, 18, 0xffc399, width-24, "center")
+    if inbox.paused and player then Halt.draw(inbox, self.fonts.bold, player.state) end
 end
 
 return Hud

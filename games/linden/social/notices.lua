@@ -9,7 +9,7 @@ Notices.reasons = {
     engaged = "Alle Leitungen sind besetzt",
     ended = "Anruf beendet", missed = "Keine Antwort", rejected = "Anruf abgelehnt",
     blocked = "Du hast die Nummer blockiert", full = "Kontaktbuch ist voll",
-    cuffed = "Mit Handschellen geht das nicht", ads = "Du hast schon fünf Anzeigen",
+    cuffed = "Dafür brauchst du freie Hände", ads = "Du hast schon fünf Anzeigen",
 }
 
 function Notices.time(inbox)

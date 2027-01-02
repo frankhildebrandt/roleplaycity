@@ -1,4 +1,4 @@
--- What an officer has in front of them, as their own client sees it. The server checks everything again.
+-- What somebody has in front of them, as their own client sees it. The server checks everything again.
 local Barriers = require("games.linden.police.barriers")
 local Breach = require("games.linden.doors.breach")
 local Own = require("games.linden.jobs.own")
@@ -6,10 +6,16 @@ local Reach = require("games.linden.garage.reach")
 local nearby = require("games.linden.social.nearby")
 local Surroundings = {trace = 2, most = 12}
 
--- Somebody at work on foot with free hands.
+-- Somebody on foot with free hands.
+function Surroundings.free(view)
+    local state = view.me and view.me.state
+    return state ~= nil and not (state.cuffs or state.car or state.ragdoll or state.depth or state.climb or state.lift)
+end
+
+-- The same for somebody at work.
 function Surroundings.ready(view)
-    local base, state = Own.base(view), view.me and view.me.state
-    return (base == 1 or base == 2) and not (state.cuffs or state.car or state.ragdoll or state.depth or state.climb or state.lift)
+    local base = Own.base(view)
+    return (base == 1 or base == 2) and Surroundings.free(view)
 end
 
 -- Everybody within reach. Whoever stands in front comes first.

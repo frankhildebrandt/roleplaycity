@@ -38,7 +38,7 @@ Eine zugesteckte Pistole bleibt im Register auf dich eingetragen, denn niemand h
 
 ## Aufbau und Prüfung
 
-[handover/transfer.lua](../games/linden/handover/transfer.lua) bucht beide Seiten zusammen. Handel und Zustecken benutzen dieselben Schritte, deshalb gibt es jede Sache und jeden Cent immer genau einmal. [trade/service.lua](../games/linden/trade/service.lua) führt den Tisch, [slip/service.lua](../games/linden/slip/service.lua) das Zustecken. Nach dem Handel zeigt [handover/motion.lua](../games/linden/handover/motion.lua), wie sich die Hände treffen. Die Bewegung ändert am Besitz nichts mehr.
+[handover/transfer.lua](../games/linden/handover/transfer.lua) bucht beide Seiten zusammen. Handel, Zustecken und [Überfälle](ueberfaelle.md) benutzen dieselben Schritte, deshalb gibt es jede Sache und jeden Cent immer genau einmal. [trade/service.lua](../games/linden/trade/service.lua) führt den Tisch, [slip/service.lua](../games/linden/slip/service.lua) das Zustecken. Nach dem Handel zeigt [handover/motion.lua](../games/linden/handover/motion.lua), wie sich die Hände treffen. Die Bewegung ändert am Besitz nichts mehr.
 
 Nach jedem gespeicherten Zustecken ruft der Server [account.lua](../games/linden/handover/account.lua) mit Zeit, Ort, Beteiligten und Gegenstand auf. Kein Client bekommt diese Angaben.
 

@@ -21,9 +21,9 @@ local menu = {
     dpup = key.up, dpdown = key.down, dpleft = key.left, dpright = key.right,
 }
 
--- Somebody unconscious presses buttons in a hurry. Only Start asks whether to leave the game.
+-- Somebody unconscious presses buttons in a hurry. Only Start asks whether to leave the game, and Y ends a robbery.
 local asleep = with(menu, {})
-asleep.b, asleep.back = nil, nil
+asleep.b, asleep.back, asleep.y = nil, nil, letter("Y")
 
 local foot = with(common, {
     a = key.space, b = letter("F"), rightshoulder = letter("J"), righttrigger = key.shift, lefttrigger = key.ctrl,
@@ -44,6 +44,8 @@ local Layouts = {
     dance = dance,
     -- At a bus stop.
     stop = with(foot, {dpright = letter("N")}),
+    -- Somebody who is tied or raises the hands has no use for the tablet, but for the menu with "Stopp".
+    bound = with(foot, {dpdown = letter("Y")}),
     armed = armed,
     aim = with(armed, {righttrigger = pad and pad.click}),
     wheel = with(common, {
@@ -56,7 +58,7 @@ local Layouts = {
 }
 
 -- While somebody asks for a trade, the same button says no in every stance.
-for _, name in ipairs({"foot", "stop", "dance", "armed", "aim"}) do
+for _, name in ipairs({"foot", "stop", "dance", "bound", "armed", "aim"}) do
     Layouts["asked " .. name] = with(Layouts[name], {dpright = letter("N")})
 end
 

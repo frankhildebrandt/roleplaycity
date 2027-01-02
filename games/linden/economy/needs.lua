@@ -21,6 +21,7 @@ function Needs.consume(e, bag, slot, confirmed)
     if thing.slots then return "invalid" end
     local good = Goods[thing.id]
     if good.paper then return "redeem" end
+    if good.tie then return "tie" end
     if confirmed and (not good.seconds or not e.effect) then return "changed" end
     if good.seconds then
         if e.risk > 0 or e.effect and not confirmed then return "active" end

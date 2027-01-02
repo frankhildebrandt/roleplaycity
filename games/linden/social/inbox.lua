@@ -19,6 +19,7 @@ local Cars = require("games.linden.ownership.inbox")
 local Stage = require("games.linden.dancing.stage")
 local Trade = require("games.linden.trade.inbox")
 local Slip = require("games.linden.slip.inbox")
+local Raid = require("games.linden.robbery.inbox")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
@@ -178,6 +179,7 @@ function Inbox:receive(data, environment)
     if data:sub(1, 5) == "econ " then return economy(self, data:sub(6)) end
     if data:sub(1, 6) == "trade " then return Trade.receive(self, data:sub(7)) end
     if data:sub(1, 5) == "slip " then return Slip.receive(self, data:sub(6)) end
+    if data:sub(1, 5) == "raid " then return Raid.receive(self, data:sub(6)) end
     if data:sub(1, 7) == "closet " then return Closet.receive(self, data:sub(8)) end
     if Ink.receive(self, data) then return end
     self.stamp = environment and environment:at(clock.now()).stamp

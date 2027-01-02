@@ -111,7 +111,7 @@ function verbs.collect(self, player)
     if not trace then return "nothing" end
     local place = self.sim.game.location(self.sim.world, player)
     local entry = {kind = trace.kind, amount = trace.kind == "casing" and trace.amount or 1, officer = self:called(player),
-                   serial = trace.kind == "casing" and trace.mark or nil, person = trace.kind == "blood" and trace.mark or nil,
+                   good = trace.kind == "tie" and trace.mark or nil, serial = trace.kind == "casing" and trace.mark or nil, person = trace.kind == "blood" and trace.mark or nil,
                    origin = place}
     self.exhibits:add(entry)
     self:note(player, "Spur gesichert", Exhibits.title(entry) .. " · " .. place)

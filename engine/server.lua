@@ -3,13 +3,14 @@ local Protocol = require("engine.protocol")
 local Snapshots = require("engine.snapshots")
 local Admissions = require("engine.admissions")
 local Faults = require("engine.faults")
+local Links = require("engine.links")
 local Server = {}
 Server.__index = Server
 
 function Server.new(game, config)
     local admissions = Admissions.new(config.host)
-    local host = net.listen(config.host, config.port, game.capacity)
     local sim = Simulation.new(game, config.profiles)
+    local host = Links.new(net.listen(config.host, config.port, game.capacity), game.capacity, sim.players)
     if game.replication then sim.replication = game.replication.sender(sim.world) end
     if game.environment then sim.environment = game.environment.new() end
     if game.service then
@@ -126,8 +127,10 @@ function Server:receive(id, channel, data)
     end
 end
 
+-- A new connection only gets the number of a figure without one if no other is left, see engine/links.lua.
 function Server:handle(event, id, channel, data)
     if event == "connect" then
+        if self.sim.players[id] then self.sim:leave(id) end
         local name = self.admissions and self.admissions:name(self.host, id)
         if self.admissions and not name then
             self.host:disconnect(id)
@@ -136,7 +139,7 @@ function Server:handle(event, id, channel, data)
         end
     elseif event == "disconnect" then
         self.pending[id] = nil
-        self.sim:leave(id)
+        self.sim:part(id)
     elseif event == "data" then
         self:receive(id, channel, data)
     end
@@ -195,9 +198,11 @@ function Server:update()
         end
         local rows = Protocol.rows(self.sim)
         for id, player in pairs(self.sim.players) do
-            player.snapshots:encode(self.sim, player, rows, function(data, reliable)
-                self.host:send(id, reliable and Protocol.events or Protocol.movement, reliable, data)
-            end)
+            if not player.absent then
+                player.snapshots:encode(self.sim, player, rows, function(data, reliable)
+                    self.host:send(id, reliable and Protocol.events or Protocol.movement, reliable, data)
+                end)
+            end
         end
     end
     self.host:flush()

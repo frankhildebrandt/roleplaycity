@@ -20,7 +20,7 @@ local function asleep(player)
 end
 
 -- Whoever runs, drives or holds a weapon has to be stopped by other means first.
-local function held(self, officer, person)
+function People.held(self, officer, person)
     local state = person.state
     if not nearby(self.sim.world, officer, person) then return "far" end
     if state.car or state.climb or state.lift or state.depth or person.climbing or person.flight then return "person" end
@@ -37,12 +37,19 @@ local function told(self, person, what)
     self.send(person.id, "police told " .. what)
 end
 
+-- Only handcuffs give the police its rights over somebody. Whoever was tied by civilians is a victim.
+local function arrested(person)
+    return person.state.cuffs ~= nil and not person.state.tie
+end
+
+-- Cuffs replace a tie, and taking them off opens it as well.
 function People.cuff(self, officer, person, value)
     local kind = tonumber(value:match("^[012]$"))
     if not kind then return "invalid" end
-    local reason = held(self, officer, person)
+    local reason = People.held(self, officer, person)
     if reason then return reason end
-    if (person.state.cuffs or 0) == kind then return end
+    if person.state.tie then self.exchange.robbery.ties:free(person)
+    elseif (person.state.cuffs or 0) == kind then return end
     self.bonds:cuff(person, kind > 0 and kind or nil)
     reach(officer)
     told(self, person, "cuff" .. kind)
@@ -52,7 +59,7 @@ end
 function People.tag(self, officer, person, value)
     local radius = tonumber(value:match("^%d+$"))
     if radius ~= 0 and not Restraint.step(radius) then return "invalid" end
-    local reason = held(self, officer, person)
+    local reason = People.held(self, officer, person)
     if reason then return reason end
     if radius == 0 and not person.state.monitor then return end
     local place = self.sim.game.location(self.sim.world, person)
@@ -79,7 +86,7 @@ end
 local function searchable(self, officer, person)
     if not nearby(self.sim.world, officer, person) then return "far" end
     if not person.number then return "person" end
-    if not person.state.cuffs and not asleep(person) then return "cuffs" end
+    if not arrested(person) and not asleep(person) then return "cuffs" end
 end
 
 local function inventory(self, officer, person)
@@ -132,9 +139,9 @@ local function transport(self, officer, person)
 end
 
 function People.load(self, officer, person)
-    local reason = held(self, officer, person)
+    local reason = People.held(self, officer, person)
     if reason then return reason end
-    if not person.state.cuffs then return "cuffs" end
+    if not arrested(person) then return "cuffs" end
     if asleep(person) or person.state.sitting or person.state.bed or person.state.ragdoll then return "person" end
     if not transport(self, officer, person) then return "car" end
     told(self, person, "load")

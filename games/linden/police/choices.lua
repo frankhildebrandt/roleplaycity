@@ -1,18 +1,23 @@
 -- The rows of the police menu. Each one has a text and either a message for the server, a page to open, a name of a file to
--- show or a choice of the menu to switch. Rows without any of them are captions.
+-- show or a choice of the menu to switch. "app" names the part of the server a message goes to if it is not the police, and
+-- "close" ends the menu. An "urgent" row works while something else is going on. Rows without any of them are captions.
 local Barriers = require("games.linden.police.barriers")
-local Goods = require("games.linden.economy.goods")
 local Hookline = require("games.linden.ownership.impound")
 local Impound = require("games.linden.police.impound")
 local Money = require("games.linden.economy.money")
 local Own = require("games.linden.jobs.own")
 local Registration = require("games.linden.vehicles.registration")
 local Restraint = require("games.linden.police.restraint")
+local Robbery = require("games.linden.robbery.choices")
 local Surroundings = require("games.linden.police.surroundings")
-local Choices = {}
+local found = require("games.linden.police.found")
+local Choices = {loot = Robbery.loot}
+local traces = {casing = "Patronenhülse sichern", blood = "Blutspur sichern", tie = "Fesselrest sichern"}
 
+-- Whoever was tied by civilians is a victim. The police opens the tie or puts cuffs in its place.
 local function about(list, view, person)
     local state, id = person.state, person.id
+    local arrested = state.cuffs and not state.tie
     local function add(text, send, more)
         local row = more or {}
         row.text, row.send = text, send and send .. " " .. id .. (row.value or "")
@@ -20,24 +25,27 @@ local function about(list, view, person)
     end
     local card, bags = view.inbox.police:about(id)
     local arrest = Own.may(view, "arrest")
-    add(card and card.name or "Person vor dir", nil, {caption = true, card = card})
+    if not arrest then card = nil end
+    local name = card and card.name or not arrest and Robbery.name(view, person)
+    add(name or "Person vor dir", nil, {caption = true, card = card})
     if state.ragdoll and Own.base(view) == 1 then add("Erste Hilfe leisten", "aid") end
-    if not arrest then return end
+    if not arrest then return Robbery.person(list, view, person) end
     if state.car then
         add("Aus dem Auto holen", "unload")
         add("Ausweis prüfen", "papers")
     else
-        if state.cuffs then
+        if arrested then
             add("Handschellen abnehmen", "cuff", {value = " 0"})
             add(state.cuffs == 1 and "Hände auf den Rücken" or "Hände nach vorne", "cuff", {value = state.cuffs == 1 and " 2" or " 1"})
         else
+            if state.tie then add("Fesseln durchtrennen", "cuff", {value = " 0"}) end
             add("Handschellen, Hände auf dem Rücken", "cuff", {value = " 2"})
             add("Handschellen, Hände vorne", "cuff", {value = " 1"})
         end
         add(state.monitor and "Fußfessel einstellen" or "Elektronische Fußfessel", nil, {page = "tag"})
         add("Ausweis prüfen", "papers")
-        if state.cuffs or state.ragdoll then add(bags and "Nochmals durchsuchen" or "Durchsuchen", "search", {page = "bags"}) end
-        if state.cuffs then add("Ins Auto setzen", "load") end
+        if arrested or state.ragdoll then add(bags and "Nochmals durchsuchen" or "Durchsuchen", "search", {page = "bags"}) end
+        if arrested then add("Ins Auto setzen", "load") end
     end
     if not card then return end
     if Own.may(view, "apps") then add("Akte öffnen", nil, {file = {name = "person", number = card.number}}) end
@@ -46,13 +54,16 @@ local function about(list, view, person)
     end
 end
 
+-- Off duty only the rows of a robbery are left, and without free hands only the own way out of one.
 function Choices.main(view, person)
     local list = {}
-    if person then about(list, view, person) end
-    local found = Own.may(view, "arrest") and Surroundings.found(view)
-    if found then
+    Robbery.own(list, view)
+    if not Surroundings.free(view) then return list end
+    if person and (Surroundings.ready(view) or Robbery.open(view, person)) then about(list, view, person) end
+    local trace = Own.may(view, "arrest") and Surroundings.found(view)
+    if trace then
         list[#list + 1] = {text = "Spur am Boden", caption = true}
-        list[#list + 1] = {text = found.kind == "casing" and "Patronenhülse sichern" or "Blutspur sichern", send = "collect"}
+        list[#list + 1] = {text = traces[trace.kind], send = "collect"}
     end
     local door, sealed = Surroundings.door(view)
     if door and Own.may(view, "arrest") then
@@ -73,33 +84,10 @@ function Choices.main(view, person)
     return list
 end
 
-local places = {pocket = "Hosentaschen", back = "Am Rücken", hip = "An der Hüfte", hand = "In der Hand"}
-
--- A whole bag goes with everything that follows one step deeper. Loose things go by the sort.
-local function found(rows, i, id)
-    local row, inner = rows[i], rows[i + 1]
-    local whole = Goods[row.good].rank
-    local full = whole and inner and inner.depth > row.depth
-    return {text = ("    "):rep(row.depth) .. (row.count > 1 and row.count .. " × " or "") .. row.name .. (full and " samt Inhalt" or ""),
-            note = row.serials ~= "" and row.serials or places[row.place] or "",
-            send = ("seize %d %s%s"):format(id, row.bag, whole and "" or " " .. row.good)}
-end
-
 -- What the person carries. Choosing a row takes it away from them.
 function Choices.bags(view, person)
-    local list = {{text = "Durchsuchung  ·  Enter stellt sicher", caption = true}}
     local _, bags = view.inbox.police:about(person.id)
-    if not bags then
-        list[1].text = "Durchsuchung"
-    else
-        if bags.cash > 0 then
-            list[2] = {text = "Bargeld", note = Money.format(bags.cash), send = "seize " .. person.id .. " cash"}
-        end
-        for i = 1, #bags.rows do list[#list + 1] = found(bags.rows, i, person.id) end
-        if #list == 1 then list[2] = {text = "Nichts dabei", caption = true} end
-    end
-    list[#list + 1] = {text = "Zurück", page = "main"}
-    return list
+    return found(bags, "Enter stellt sicher", "seize " .. person.id)
 end
 
 -- The reason to have a private car towed sets the fee. The police may also keep the car until it agrees.

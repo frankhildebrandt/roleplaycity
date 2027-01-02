@@ -7,6 +7,7 @@ local Gamepad = require("games.linden.gamepad")
 local Levels = require("games.linden.levels")
 local Combat = require("games.linden.combat.control")
 local WaterView = require("games.linden.diving.view")
+local Raid = require("games.linden.robbery.inbox")
 local watch = require("games.linden.trade.watch")
 
 local function arrive(camera, player)
@@ -141,10 +142,13 @@ local function viewpoint(camera, player, avatar)
     return steady(motion)
 end
 
--- What the buttons mean on foot, also while somebody asks for a trade.
+-- What the buttons mean on foot also depends on what others want: the way out of a robbery and the answer to somebody who
+-- asks for a trade.
 local function standing(me, inbox)
     local stance = Gamepad.stance(me)
-    return (inbox and inbox.trade and not inbox.trade.open and "asked " or "") .. stance
+    if not inbox then return stance end
+    if (stance == "foot" or stance == "stop") and Raid.concerns(inbox, me.state) then stance = "bound" end
+    return (inbox.trade and not inbox.trade.open and "asked " or "") .. stance
 end
 
 -- Called at the start of every frame. Show or close the table of a trade and tell the gamepad what its buttons mean right now.

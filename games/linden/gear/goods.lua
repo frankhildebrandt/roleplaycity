@@ -50,6 +50,8 @@ local Goods = {
     haze = pouch(0x6f8f5a), spark = pouch(0xd6b24a), tide = pouch(0x5a7f9c),
     moewenrot = pizza(), sturmflut = pizza(), deichgruen = pizza(), leuchtfeuer = pizza(),
     parcel = {grip = "upright", form = "packet", color = 0x9a8f7d, at = {0, 0.036, 0}, round = 0.030, loose = true},
+    ziptie = {grip = "upright", form = "ziptie", at = {0, 0.120, 0}, round = 0.012},
+    rope = {grip = "upright", form = "rope", at = {0, 0.150, 0}, round = 0.026},
     knife = weapon("knife"), bat = weapon("bat", true), crowbar = weapon("crowbar", true), pistol = weapon("pistol"),
 }
 for _, pack in ipairs(Cigarettes) do Goods[pack.id] = pouch(pack.color) end

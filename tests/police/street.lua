@@ -38,6 +38,12 @@ assert(#police.exhibits.list == 0)
 s:accepted(officer, "collect")
 assert(s:answer(officer, "packed")[1] == "packed 3 Patronenhülsen")
 assert(police.exhibits.list[1].serial == casing.mark and police.exhibits.list[1].amount == 3)
+-- What is left of a tie names its article in the evidence room.
+for mark, title in pairs({ziptie = "Durchtrennter Kabelbinder", rope = "Durchtrenntes Seil"}) do
+    police.traces:add("tie", mark, officer.x + 0.1, officer.z, 0)
+    s:accepted(officer, "collect")
+    assert(s:answer(officer, "packed")[1] == "packed " .. title)
+end
 -- The blood only fades while somebody is on duty who could find it.
 local left = #police.traces.list
 local pause, ticks = police.traces.pause, police.traces.ticks

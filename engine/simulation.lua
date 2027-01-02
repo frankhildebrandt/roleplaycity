@@ -16,7 +16,15 @@ function Simulation.new(game, profiles)
     return self
 end
 
+-- Whoever comes back takes over from the figure that waited for them.
+local function relieve(self, name)
+    for id, player in pairs(self.players) do
+        if player.absent and player.name == name then self:leave(id) end
+    end
+end
+
 function Simulation:join(id, name)
+    relieve(self, name)
     if self.players[id] or self.count >= self.game.capacity then return end
     if self.count == 0 and self.game.updateDoors then
         self.game.updateDoors(self.world, self.players, 0, self.game.radius)
@@ -29,6 +37,23 @@ function Simulation:join(id, name)
     self.interest:update(player)
     self.count = self.count + 1
     return player
+end
+
+-- A connection has ended. The game may keep the figure in the world for a while, "absent" is the tick of that moment.
+-- Meanwhile it keeps its number, see engine/links.lua.
+function Simulation:part(id)
+    local player = self.players[id]
+    if not player or player.absent then return end
+    if not self.game.lingers or not self.game.lingers(self.world, player) then return self:leave(id) end
+    player.absent, player.move, player.lastInput = self.tick, nil, nil
+    if self.service then self.service:absent(player) end
+end
+
+-- The game decides again and again how long somebody absent stays.
+local function dismiss(self)
+    for id, player in pairs(self.players) do
+        if player.absent and not self.game.lingers(self.world, player) then self:leave(id) end
+    end
 end
 
 function Simulation:leave(id)
@@ -81,6 +106,7 @@ function Simulation:step()
     if self.game.afterStep then self.game.afterStep(self.world, self.players, self.dt) end
     if self.profiles then self.profiles:step(self) end
     if self.service and self.tick % 6 == 0 then self.service:update() end
+    if self.tick % 30 == 0 then dismiss(self) end
     if self.tick % 120 == 0 then self.world.grid:prune(self.players, 2) end
 end
 

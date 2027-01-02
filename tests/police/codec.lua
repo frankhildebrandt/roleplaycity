@@ -1,16 +1,17 @@
--- Cuffs, the ankle monitor and a bandage survive the trip over the network together with everything that shares their place.
+-- Cuffs, ties, the ankle monitor and a bandage survive the trip over the network together with everything that shares their place.
 local Catalog = require("games.linden.postures.catalog")
 local Crossing = require("games.linden.character.animation.crossing")
 local Dance = require("games.linden.gestures.dance")
 local Identity = require("games.linden.character.identity")
 local Influence = require("games.linden.influence.catalog")
 local Numbers = require("games.linden.aid.litter.numbers")
+local Mend = require("games.linden.mend")
 local Posture = require("games.linden.posture")
 local State = require("games.linden.state")
 local symbols = require("games.linden.symbols")
 local Weapons = require("games.linden.combat.weapons")
 local look = Identity.initial("Mira")
-local keys = {"cuffs", "monitor", "legPose", "pose", "weapon", "influence", "car", "seat", "bed", "carry", "sitting",
+local keys = {"cuffs", "tie", "monitor", "legPose", "pose", "weapon", "influence", "car", "seat", "bed", "carry", "sitting",
     "activity", "ragdoll", "holstered", "floor", "device", "dressed", "tend"}
 
 local function trip(extra)
@@ -60,9 +61,10 @@ for id = 1, #Weapons do extras[#extras + 1] = {weapon = id, influence = id % 2 =
 extras[#extras + 1] = {weapon = 4, influence = 2, gear = {back = "pack", hip = "holster"}}
 
 local count = 0
-for cuffs = 0, 2 do
+-- Free hands, both ways to wear cuffs, a cable tie and a rope.
+for _, hands in ipairs({{}, {cuffs = 1}, {cuffs = 2}, {cuffs = 2, tie = 1}, {cuffs = 2, tie = 2}}) do
     for monitor = 0, 2 do
-        local bonds = {cuffs = cuffs > 0 and cuffs or nil, monitor = monitor > 0 and monitor or nil}
+        local bonds = join(hands, {monitor = monitor > 0 and monitor or nil})
         for _, body in ipairs(bodies) do
             for _, extra in ipairs(extras) do
                 trip(join(body, extra, bonds))
@@ -81,7 +83,16 @@ end
 -- Free people send exactly what they sent before.
 assert(#trip({}) == 3 + #look)
 local bound = trip({cuffs = 1})
-assert(not State.decode(bound:sub(1, -2) .. "0") and not State.decode(bound:sub(1, -2) .. "9"))
+for id = 0, #symbols do
+    local hands, tie = id % 3, math.floor(id / 9)
+    local known = id > 0 and tie < 3 and (tie == 0 or hands > 0)
+    assert((State.decode(bound:sub(1, -2) .. symbols[id]) ~= nil) == known, "Symbol " .. id)
+end
+-- A tie that lost its cuffs goes alone. Everything else of the person stays.
+local lost
+local mended = State.decode(Mend(State, {floor = 0, mode = 2, wave = 0, sitting = false, look = look, tie = 1, monitor = 1}, nil,
+    function(field) lost = field end))
+assert(lost == "cuffs" and not mended.tie and mended.monitor == 1)
 
 -- An effect nobody knows breaks the message, with or without a bandage.
 local code = Posture.encode({look = look, wave = 0, sitting = false, floor = 0, influence = 1, cuffs = 2})

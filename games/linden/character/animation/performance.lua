@@ -51,7 +51,7 @@ end
 -- first receives a short remainder, use the return arc throughout the overlapping lift and descent.
 -- Extending a wave or applause moves only the end of the clip and preserves the beat. A dance stretches the
 -- countdown of two seconds over one pass of its loop. Its clock runs at the usual tempo of the dance, and "pace" tells
--- how much faster the floor is.
+-- how much faster the floor is. Raised hands stay up as long as the server holds the clock at "held".
 local function perform(self, state, dt, player)
     local left = state.wave or 0
     local chosen = left > 0 and (Emotes[state.emote or 1] or Emotes[Dance.first]) or none
@@ -88,7 +88,7 @@ local function perform(self, state, dt, player)
             self.remaining = left
         else
             if left < self.remaining - dt - 0.04 then step = 1.4 * dt end
-            self.remaining = max(0, self.remaining - step)
+            self.remaining = max(chosen.held and math.abs(left - chosen.held) < 0.01 and left or 0, self.remaining - step)
         end
         self.time = self.time + step
     end

@@ -1,5 +1,6 @@
 -- What the server told this client about the work of the police: to the officer and to the person in front of them.
 local Goods = require("games.linden.economy.goods")
+local Robbery = require("games.linden.robbery.words")
 local Wire = require("games.linden.records.wire")
 local Police = {actions = {}, news = 6, fresh = 10}
 Police.__index = Police
@@ -21,7 +22,7 @@ Police.reasons = {
 }
 
 local told = {
-    cuff0 = "Deine Handschellen sind ab.", cuff1 = "Du trägst Handschellen, Hände vorne.",
+    cuff0 = "Deine Hände sind wieder frei.", cuff1 = "Du trägst Handschellen, Hände vorne.",
     cuff2 = "Du trägst Handschellen, Hände auf dem Rücken.", picked = "Deine Handschellen sind ab.",
     alarm = "Du hast deinen Bereich verlassen. Die Polizei sieht, wo du bist.", inside = "Du bist wieder in deinem Bereich.",
     papers = "Dein Ausweis wird geprüft.", search = "Du wirst durchsucht.",
@@ -99,10 +100,15 @@ function actions.monitors(inbox, lines)
     inbox.police.watched, inbox.police.watchedAt = list, clock.now()
 end
 
+-- The steps of a robbery run through the same tasks and have some reasons of their own. Whoever works at the own tie has
+-- already read why it came off.
 function actions.refused(inbox, lines)
-    local police = inbox.police
+    local police, reason = inbox.police, lines[1]
+    local title = police.task and police.task.title
+    local robbing = title and Robbery.titles[title]
     police.task = nil
-    police:say(Police.reasons[lines[1]] or Police.reasons.invalid)
+    if title == "loose" and reason == "free" then return end
+    police:say(robbing and Robbery.reasons[reason] or Police.reasons[reason] or Police.reasons.invalid)
 end
 
 function actions.card(inbox, lines)
@@ -112,9 +118,10 @@ function actions.card(inbox, lines)
                          arms = arms == "1", name = name}
 end
 
-function actions.bags(inbox, lines)
-    local id, cash = unpack(Wire.split(lines[2] or "", "\t"))
-    local bags = {id = tonumber(id), cash = tonumber(cash) or 0, rows = {}}
+-- What a search has found. Robbers also learn how many cents they may still take.
+function Police.contents(lines)
+    local id, cash, left = unpack(Wire.split(lines[2] or "", "\t"))
+    local bags = {id = tonumber(id), cash = tonumber(cash) or 0, left = tonumber(left), rows = {}}
     for i = 3, #lines do
         local bag, good, count, serials, place, depth = unpack(Wire.split(lines[i], "\t"))
         if depth and Goods[good] then
@@ -122,8 +129,10 @@ function actions.bags(inbox, lines)
                                          place = place, depth = tonumber(depth)}
         end
     end
-    inbox.police.bags = bags
+    return bags
 end
+
+function actions.bags(inbox, lines) inbox.police.bags = Police.contents(lines) end
 
 function actions.task(inbox, lines)
     local title, seconds = (lines[1] or ""):match("^(%l+) (%d+)$")
