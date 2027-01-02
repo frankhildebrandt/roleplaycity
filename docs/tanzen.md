@@ -13,7 +13,7 @@ Die Leiste am unteren Rand zeigt den laufenden Tanz, den nächsten und die Tänz
 | Taste | Gamepad | Wirkung |
 | --- | --- | --- |
 | **W A S D** | Linker Stick | Tanzend gehen, etwa einen halben Meter pro Schlag |
-| **1** bis **7** | | Tanz des offenen Stils, auch mitten im laufenden |
+| **1** bis **7** | | Tanz der offenen Seite, auch mitten im laufenden. Stile mit mehr als sieben Tänzen haben mehrere Seiten. |
 | **8**, **9** | Steuerkreuz links, rechts | Vorheriger oder nächster Tanz |
 | **Q**, mit Umschalttaste zurück | Steuerkreuz hoch | Anderer Stil |
 | **Leertaste**, mit Umschalttaste der zweite | **A** | Akzent: Drehung, Klatschen oder Sprung, je nach Stil |
@@ -24,6 +24,8 @@ Die Leiste am unteren Rand zeigt den laufenden Tanz, den nächsten und die Tänz
 | **X** | Rechten Stick drücken | Aufhören |
 
 Joggen und Rennen beenden den Tanz ebenfalls, genauso jede Aktion, die Hände oder Platz braucht. Die Pfeiltasten und die Maus drehen weiterhin die Kamera.
+
+Essen, Trinken und Rauchen laufen beim Tanzen weiter, wenn du vorher damit begonnen hast. Das erste **X** bricht dann die Mahlzeit ab, das zweite den Tanz. Wer beim Tanzen ins Inventar greift, hört auf zu tanzen. An der Stange sind beide Hände belegt. Hinter dem Pausenmenü und im Fotomodus tanzt die Figur weiter, die Tanztasten ruhen so lange.
 
 ## Zu zweit und in der Gruppe
 
@@ -75,7 +77,7 @@ Ein Tanz ist ein Eintrag in der Datei seines Stils unter [dances/](../games/lind
 
 ```lua
 local sway = Routine.new{
-    id = 50, form = "low", label = "Wiegen", note = "Was man im Menü dazu liest.",
+    id = 134, form = "low", label = "Wiegen", note = "Was man im Menü dazu liest.",
     beats = 8, cue = 4,
     steps = {{0, 0.16, 0, turn = 0.2}},
     arms = {{0, Arms.low}, {4, Arms.side}},
@@ -87,20 +89,20 @@ local sway = Routine.new{
 
 | Feld | Bedeutung |
 | --- | --- |
-| `id` | Die nächste freie Zahl ab 50, ohne Lücke, höchstens 96. Eine vergebene ID ändert sich nie. |
+| `id` | Die nächste freie Zahl, zurzeit 134, ohne Lücke, höchstens 4095. Eine vergebene ID ändert sich nie. |
 | `beats` | Länge der Schleife |
 | `form` | Form aus der Tabelle oben. Sie muss zur Haltung passen, sonst reißt der Übergang. |
 | `cue` | Nach so vielen Schlägen darf ein anderer Tanz übernehmen. Vorgabe: 4, im Dreiertakt 3, sonst 2. |
 | `steps`, `arms`, `move` | Füße, Hände und Körper, siehe [Routine](../games/linden/character/animation/dances/routine.lua) |
 
-Die Stildatei endet mit `return {label = …, tempo = 104, range = {84, 140}, accents = {42, 41}, …}`. `accents` nennt die beiden Akzente der Leertaste. Die Seite **Tanzen** fasst neun Stile mit je sieben Tänzen. Alle neun Stile sind vergeben.
+Die Stildatei endet mit `return {label = …, tempo = 104, range = {84, 140}, accents = {42, 41}, …}`. `accents` nennt die beiden Akzente der Leertaste. Die Seite **Tanzen** blättert, sobald ein Stil mehr als sieben Tänze hat oder mehr als neun Stile da sind. Ein Stil hat drei bis neun Tänze.
 
 ## Einen Übergang hinzufügen
 
 Übergänge stehen in [links.lua](../games/linden/character/animation/dances/links.lua). Mit `from` und `to` spielt eine Bewegung einmal statt in Schleife.
 
 ```lua
-Routine.new{id = 51, from = "low", to = "high", label = "Aufspringen", beats = 2, …}
+Routine.new{id = 135, from = "low", to = "high", label = "Aufspringen", beats = 2, …}
 ```
 
 `from = "any", to = "any"` ergibt einen Akzent. Eine neue Form entsteht, sobald ein Übergang hinein- und einer hinausführt. Die Suche nimmt sie sofort auf. Eine direkte Verbindung ersetzt den Umweg über `open`.
@@ -136,11 +138,13 @@ Ein Client schickt `emote:20` für einen Tanz und für alles andere `dance:stop`
 | [store.lua](../games/linden/dancing/store.lua) | Eigene Choreografien auf dem Gerät |
 | [choreos.lua](../games/linden/gestures/choreos.lua) | Menüseite **Choreografie** |
 
-Seit Protokoll 50 reist ein abweichendes Tempo mit dem Zustand der Figur. Andere Clients zeigen Tanz, Übergang und Tempo aus diesem Zustand. Partner, nächster Schritt und Choreografie erfährt nur, wer selbst tanzt.
+Seit Protokoll 50 reisen ID und Tempo des Tanzes am [Ende des Zustands](../games/linden/dancing/codec.lua). Andere Clients zeigen Tanz, Übergang und Tempo aus diesem Zustand. Partner, nächster Schritt und Choreografie erfährt nur, wer selbst tanzt.
 
 ## Prüfen
 
-- `test dancing` prüft Wechsel, Übergänge, Choreografien, Gehen, Antanzen, Mittanzen, Anfragen und die Tasten.
+- `test dancing` prüft Wechsel, Übergänge, Choreografien, Gehen, Antanzen, Mittanzen, Anfragen und die Tasten, auch neben Essen, Pausenmenü und Fotomodus.
+- `test dancing_network` lässt zwei Clients über eine echte Verbindung antanzen, mittanzen und auf den Schlag wechseln.
 - `test dances` misst jeden Tanz und jeden Übergang auf beiden Skeletten: Füße, Gleichgewicht, Hände, Sprünge, das Tempo an beiden Enden von `range` und das Gehen.
 - `check3d dances 41` zeichnet einen Übergang zwischen zwei Tänzen nach `build/dances/`.
-- `check3d dancing` zeichnet Tanzleiste, Paar, Choreografie und Menü nach `build/dancing/`.
+- `check3d dancing` zeichnet Tanzleiste, Paar, Choreografie und Menü nach `build/dancing/`, `check3d dancing ruby` die Plätze in den Ruby Rooms.
+- `check3d tanz-kosten` misst 30 Tanzende am Client gegen 30 Stehende.
