@@ -2,6 +2,7 @@ local Ramp = require("games.linden.klint.kcpd.ramp")
 local Driveway = require("games.linden.klint.kcpd.driveway")
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local report = require("games.linden.klint.lamp")
 local Garage = {entry=Ramp.entry,height=Ramp.height,layer=Ramp.layer}
 local stone,navy = M.concrete+0x938f83,M.plaster+0x223c4e
 local steel,gold = M.iron+0x3e4748,M.iron+0xd99928
@@ -103,7 +104,7 @@ end
 function Garage.lights(renderer)
     for _,z in ipairs(aisles) do
         for _,x in ipairs({0,10,20,30,39}) do
-            if x<39 or z==52 then renderer:light(Ramp.x+x,-0.96,Ramp.z+z,9,0xe3f3ff,1.1,true) end
+            if x<39 or z==52 then report(renderer,Ramp.x+x,-0.96,Ramp.z+z,9,0xe3f3ff,1.1,false,1.6) end
         end
     end
 end

@@ -52,7 +52,7 @@ function Garden.lights(renderer,cell)
     lamps(renderer)
     local p = Site.pool
     for i=1,3 do
-        renderer:light(x0+p.u1+(p.u2-p.u1)*(i-0.5)/3,0.5,z0+(p.v1+p.v2)/2,3.6,0x6fe3ee,0.5,true)
+        renderer:light(x0+p.u1+(p.u2-p.u1)*(i-0.5)/3,0.5,z0+(p.v1+p.v2)/2,3.6,0x6fe3ee,0.5,false)
     end
     local site = Site.lounge
     local c,s = math.cos(math.rad(site.yaw)),math.sin(math.rad(site.yaw))

@@ -6,6 +6,7 @@ local Garage = require("games.linden.klint.kcpd.garage")
 local Lift = require("games.linden.klint.kcpd.lift")
 local Shell = require("games.linden.klint.kcpd.shell")
 local slabs = require("games.linden.klint.kcpd.slabs")
+local report = require("games.linden.klint.lamp")
 local KCPD = {lot=Site.lot}
 local floors,tiles = {},{}
 local Stairs = require("games.linden.klint.kcpd.stairs")
@@ -88,7 +89,7 @@ function KCPD.lights(renderer,cell,power)
     if not Site.lot(cell.x,cell.z) then return end
     if cell.x==624 and cell.z==12000 then Garage.lights(renderer) end
     local here = tile(cell.x,cell.z)
-    for _,l in ipairs(here.lights) do renderer:light(unpack(l)) end
+    for _,l in ipairs(here.lights) do report(renderer,unpack(l)) end
     if power<=0 then return end
     for _,l in ipairs(here.lamps) do renderer:light(l[1],l[2],l[3],l[4],l[5],l[6]*power,true) end
 end

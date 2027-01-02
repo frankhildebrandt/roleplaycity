@@ -38,8 +38,9 @@ function Build:sign(text,x,y,z,height,yaw,color)
     self.labels[#self.labels+1] = {text,Site.x+x,self.y+y,Site.z+z,height,math.rad(yaw),color or 0xfaffed,0.036}
 end
 
+-- Only the lamps before the entrance and above the ambulance bay count as street lamps.
 function Build:light(x,y,z,r,color,power)
-    self.lights[#self.lights+1] = {Site.x+x,self.y+y,Site.z+z,r,color,power,true}
+    self.lights[#self.lights+1] = {Site.x+x,self.y+y,Site.z+z,r,color,power,not Site.inside(Site.x+x,Site.z+z)}
 end
 
 function Build:door(x,z,width,degrees,style)

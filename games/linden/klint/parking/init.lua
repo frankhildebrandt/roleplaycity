@@ -9,6 +9,7 @@ local Lanes = require("games.linden.klint.lanes.height")
 local offices = require("games.linden.klint.parking.offices")
 local Markings = require("games.linden.klint.parking.markings")
 local front = require("games.linden.klint.parking.front")
+local report = require("games.linden.klint.lamp")
 local Frame = require("games.linden.scenery.city.frame")
 local avenue = require("games.linden.klint.lanes.profile").road
 local M = require("games.linden.scenery.materials")
@@ -106,7 +107,7 @@ function Parking.lights(renderer,cell,power)
     local p = Sites.tile(cell.x,cell.z)
     if not p then return end
     for _,l in ipairs(layouts[p].lamps) do
-        renderer:light(l[1],l[2],l[3],l[4],l[5],l[6]*(p.floors and 1 or power),true)
+        report(renderer,l[1],l[2],l[3],l[4],l[5],l[6]*(p.floors and 1 or power),l[7],1.7)
     end
 end
 

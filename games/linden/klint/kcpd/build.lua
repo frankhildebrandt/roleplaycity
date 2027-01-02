@@ -43,8 +43,9 @@ function Build:sign(text,x,y,z,height,yaw,color)
     self.labels[#self.labels+1] = {text,Site.x+x,self.y+y,Site.z+z,height,math.rad(yaw),color or 0xffebc3,0.036}
 end
 
+-- Lamps in the rooms burn around the clock. The basement has few of them, so each reaches farther.
 function Build:light(x,y,z,range,tint,power)
-    self.lights[#self.lights+1] = {Site.x+x,self.y+y,Site.z+z,range,tint,power,true}
+    self.lights[#self.lights+1] = {Site.x+x,self.y+y,Site.z+z,range,tint,power,false,self.y<0 and 1.6 or nil}
 end
 
 -- Lamps in the open burn together with the street lighting.

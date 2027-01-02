@@ -7,6 +7,7 @@ local Frame = require("games.linden.scenery.coast.frame")
 local Glow = require("games.linden.klint.homes.dressing.glow")
 local glaze = require("games.linden.scenery.glazing")
 local Kinds = require("games.linden.klint.homes.kinds")
+local report = require("games.linden.klint.lamp")
 local Level = require("games.linden.klint.homes.level")
 local Models = require("games.linden.klint.homes.models")
 local Plan = require("games.linden.klint.homes.plan")
@@ -182,9 +183,9 @@ function Interior:lights(renderer)
             local b = room.b
             for _,l in ipairs(room.level.lamps) do
                 local x,z = b:point(l.x,l.z)
-                renderer:light(x,b.y+l.y,z,l.range,0xffdfb4,l.space.unit and 0.6 or 0.68,true)
+                report(renderer,x,b.y+l.y,z,l.range,0xffdfb4,l.space.unit and 0.6 or 0.68,false,1.35)
             end
-            for _,l in ipairs(room.glow) do renderer:light(l.x,l.y,l.z,l.range,0xffc890,l.gain,true) end
+            for _,l in ipairs(room.glow) do report(renderer,l.x,l.y,l.z,l.range,0xffc890,l.gain,false,1.35) end
         end
     end
 end

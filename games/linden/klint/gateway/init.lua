@@ -4,6 +4,7 @@ local Gateway = {}
 local horizon = {x=0,z=0}
 local store = require("games.linden.klint.gateway.stores")[1]
 local design = require("games.linden.klint.gateway.hoppers")
+local report = require("games.linden.klint.lamp")
 -- The shops of the community count up from 1 and share the range of door numbers.
 local number = 90
 local diner = Build.new(number,store.name,store.origin.x,store.origin.z,11,16,design)
@@ -41,7 +42,7 @@ end
 -- The kitchen has no daylight, so its lamps burn around the clock.
 function Gateway.lights(renderer,cell)
     if not cell.diner then return end
-    for _,l in ipairs(diner.lights) do renderer:light(unpack(l)) end
+    for _,l in ipairs(diner.lights) do report(renderer,unpack(l)) end
 end
 
 function Gateway.ground(x,z)

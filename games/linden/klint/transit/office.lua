@@ -28,7 +28,7 @@ function Office.install(site,p)
     site.solid(p.x,p.z-0.1,10.8,0.2,3.04)
     site.solid(p.x,p.z+5.46,4.79,1.57,0.4,2.83)
     site.light(p.x,2.68,p.z+5.48,4.3,0xffddb5,0.95)
-    for s=-1,1,2 do site.light(p.x+3.08*s,2.33,p.z+2.44,4.1,0xfff1d8,0.92) end
+    for s=-1,1,2 do site.light(p.x+3.08*s,2.33,p.z+2.44,4.1,0xfff1d8,0.92,true) end
 end
 
 return Office
