@@ -2,7 +2,7 @@
 
 Mit **J** oder **RB** am Controller öffnest du die Auswahl. Die ersten zwölf Gesten dauern jeweils zwei Sekunden, einschließlich Anlauf und Ausklang. Erneutes Winken und Klatschen verlängert die laufende Bewegung im selben Takt. Bei einem Wechsel nehmen Arme, Kopf und Oberkörper ihren Schwung kurz mit und gehen in die nächste Geste über.
 
-**Tanzen** öffnet eine eigene Seite. Links stehen die Stile, rechts ihre Tänze. **↑ ↓** wählt aus, **← →** wechselt die Spalte, **Enter** oder **A** startet. **Esc**, **B** oder der Pfeil oben führen zurück zu den Gesten, **J** oder **RB** schließt das Menü. Bleib zum Tanzen mit freien Händen stehen. Die Figur tanzt auf der Stelle, bis du losgehst, **X** drückst oder eine andere Aktion beginnst. Während des Tanzens öffnet **J** direkt den laufenden Tanz. **Enter** beendet ihn, jeder andere Eintrag löst ihn ab.
+**Tanzen** öffnet eine eigene Seite. Links stehen die Stile, rechts ihre Tänze. **↑ ↓** wählt aus, **← →** wechselt die Spalte, **Enter** oder **A** startet. **Esc**, **B** oder der Pfeil oben führen zurück zu den Gesten, **J** oder **RB** schließt das Menü. Zum Tanzen brauchst du freie Hände. Die Figur tanzt, bis du joggst, **X** drückst oder eine andere Aktion beginnst. Dabei kannst du gehen, Tänze mit einer Taste wechseln, andere antanzen und Choreografien bauen. Das beschreibt [Tanzen](tanzen.md). Während des Tanzens öffnet **J** direkt den laufenden Tanz. **Enter** beendet ihn, jeder andere Eintrag löst ihn auf den Schlag ab.
 
 | ID | Geste | Ablauf |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Mit **J** oder **RB** am Controller öffnest du die Auswahl. Die ersten zwölf G
 
 ## Tänze
 
-Jeder Stil hat eine eigene Datei mit seinem Tempo und seinen Bewegungen. Das Tempo steht in Schlägen pro Minute in `tempo` und lässt sich später an Musik angleichen. Die Länge ist die Schleife in Schlägen.
+Jeder Stil hat eine eigene Datei mit seinem Tempo und seinen Bewegungen. Das Tempo steht in Schlägen pro Minute in `tempo`, der erlaubte Bereich in `range`. Die Länge ist die Schleife in Schlägen. Die IDs 41 bis 49 gehören den [Übergängen und Akzenten](tanzen.md#wie-ein-wechsel-abläuft).
 
 | Stil | Tempo | ID | Tanz | Länge | Ablauf |
 | --- | --- | --- | --- | --- | --- |
@@ -122,7 +122,7 @@ Jeder Tanz ist eine Beschreibung aus Schritten, Armzielen und einer Funktion fü
 
 Alle Tänze folgen der Uhr der Welt. `state.wave` zählt bei ihnen nicht die Restzeit einer Geste, sondern von 2 bis 0 einen Durchlauf der Schleife. Wer denselben Tanz später beginnt, steigt im selben Takt ein.
 
-Ein neuer Tanz ist ein Eintrag in der Datei seines Stils mit der nächsten freien ID. Eine vergebene ID ändert sich nie. `Routine.new` beschreibt die Felder. Gemeinsame Armziele stehen in [arms.lua](../games/linden/character/animation/dances/arms.lua).
+Ein neuer Tanz ist ein Eintrag in der Datei seines Stils mit der nächsten freien ID. Eine vergebene ID ändert sich nie. [Einen Tanz hinzufügen](tanzen.md#einen-tanz-hinzufügen) erklärt die Felder. Gemeinsame Armziele stehen in [arms.lua](../games/linden/character/animation/dances/arms.lua).
 
 ## An der Stange
 
@@ -140,6 +140,7 @@ Für jede Armbewegung gibt es [eigene Ziele](../games/linden/character/animation
 - `test postures` prüft Möbel, Ausweichhaltungen, Übertragung und Aufstehen. `test postures_motion` und `test postures_lying` messen auf beiden Skeletten Wege, Sohlen, Spätbeitritt und Röcke. `test postures_dance` wechselt aus jeder Haltung in einen Tanz und zurück, ohne Ruck an Gelenken oder Kamera. `check3d gestures` rendert auch die Seite **Haltung**.
 - `test gestures` prüft die Auswahl, die [Netzwerkzeit](../tests/emote_clock.lua), [Gelenkwege und Fingerkontakt](../tests/emote_motion.lua) und [Abbrüche und Wechsel](../tests/emote_transitions.lua). Der [Posentest](../tests/dance_pose.lua) misst den Tanz auf beiden Skeletten bei 30, 60 und 120 Bildern pro Sekunde.
 - `test dances` misst jeden Tanz auf beiden Körpern, in drei Größen, flach und auf Absätzen: rutschende Füße, Bodenkontakt, Gleichgewicht, Hände im Körper, Sprünge, Wechsel, später Einstieg, Kanten und Weggehen.
+- `test dancing` prüft [Wechsel, Gehen, Partner und Choreografien](tanzen.md#prüfen).
 - `test pole_dance` prüft Belegung, Takt, Griff, Abstand zur Stange und alle Übergänge.
 - `check3d dances` zeichnet für jeden Tanz einen Bogen unter `build/dances/`, `check3d dances rock` oder `check3d dances 20` nur einen Teil davon. Mit `back=pack left=suitcase right=coffee` tragen die Figuren diese Dinge.
 - `luajit tests/dance.lua` prüft Gesten-IDs, Übertragung, Sperren und die Spielstände der Versionen 1 bis 8.

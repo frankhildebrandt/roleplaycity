@@ -12,7 +12,7 @@ local flare = {"upperarm_r", 0.33, -0.22, 0.20, fingers = {0.45, -0.35, 0.82}, p
 
 -- The knees give on every half beat and the weight stays low. The torso leans against the step.
 local bounce = Routine.new{
-    id = 20, label = "Two-Step", note = "Tief in den Knien, raus und ran. Die Unterarme schwingen vor dem Körper.",
+    id = 20, form = "low", label = "Two-Step", note = "Tief in den Knien, raus und ran. Die Unterarme schwingen vor dem Körper.",
     beats = 4, shape = "loose", trail = 0.05,
     steps = {{0, 0.24, 0.02, turn = 0.28, span = 0.62}, {3, -0.06, -0.02, turn = 0.16, span = 0.6}},
     arms = {{0.1, flare}, {1.1, crossLow}, {2.1, Arms.low}, {3.1, crossHigh}},
@@ -56,7 +56,7 @@ local open = {"upperarm_r", 0.41, -0.08, 0.16, fingers = {0.72, 0.30, 0.55}, pal
 
 -- Each foot kicks across the other one and steps back home, with a small hop in between.
 local toprock = Routine.new{
-    id = 22, label = "Rocking", note = "Schritt über Kreuz und zurück. Die Arme öffnen und kreuzen sich.",
+    id = 22, form = "low", label = "Rocking", note = "Schritt über Kreuz und zurück. Die Arme öffnen und kreuzen sich.",
     beats = 4, shape = "loose", trail = 0.04,
     steps = {
         {0, -0.05, 0.17, turn = 0.30, heel = 0.05, lift = 0.09, span = 0.55}, {1, 0.14, -0.05, turn = 0.25, heel = 0.20, lift = 0.07, span = 0.5},
@@ -73,4 +73,4 @@ local toprock = Routine.new{
     end,
 }
 
-return {label = "Hip-Hop", tempo = 96, bounce, wave, toprock}
+return {label = "Hip-Hop", tempo = 96, range = {84, 112}, accents = {43, 41}, bounce, wave, toprock}

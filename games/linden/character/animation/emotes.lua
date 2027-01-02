@@ -160,5 +160,6 @@ local Emotes = {
 for _, style in ipairs(Dances) do
     for _, dance in ipairs(style) do Emotes[dance.id] = dance end
 end
+for _, link in ipairs(Dances.links) do Emotes[link.id] = link end
 
 return Emotes

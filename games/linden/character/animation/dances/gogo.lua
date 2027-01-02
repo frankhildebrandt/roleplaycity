@@ -9,7 +9,7 @@ local over = {"upperarm_r", 0.03, 0.47, 0.13, fingers = {-0.48, 0.86, 0.15}, pal
 
 -- The hips drive far to one side and the opposite arm stretches the other way, with the chest turning against them.
 local hips = Routine.new{
-    id = 29, label = "Hüftschwung", note = "Breiter Stand, die Hüfte weit zur Seite. Der Arm gegenüber zieht in die Länge.",
+    id = 29, form = "low", label = "Hüftschwung", note = "Breiter Stand, die Hüfte weit zur Seite. Der Arm gegenüber zieht in die Länge.",
     beats = 4, flow = 0.7, shape = "flat", trail = 0.06,
     steps = {{0.6, 0.27, 0.02, turn = 0.34, span = 0.8}, {2, 0.27, 0.02, turn = 0.30, heel = 0.42, span = 0.9}},
     arms = {{0, behind}, {1, Arms.side}, {2, reach}, {3.1, over}},
@@ -54,8 +54,8 @@ local through = {"upperarm_r", -0.03, -0.10, 0.42, fingers = {-0.45, 0.25, 0.86}
 local lunge = Rhythm.curve(8, {0.3, 0.85, 1, 0.95, 1.55, 0.55, 2.3, -0.85, 3, -0.95, 3.8, -0.2, 4.5, 0.62, 5.3, 0, 6.5, 0, 7.4, -0.55})
 local burst = Rhythm.curve(8, {0.5, 0, 5, 0, 6, 1, 7, 1, 7.7, 0.2})
 local circles = Routine.new{
-    id = 31, label = "Große Kreise", note = "Ausfallschritte zur Seite mit großen Armkreisen, dann zweimal nach oben strecken.",
-    beats = 8, span = 0.62, release = 0.47, flow = 1, shape = "open", trail = 0.05,
+    id = 31, form = "low", label = "Große Kreise", note = "Ausfallschritte zur Seite mit großen Armkreisen, dann zweimal nach oben strecken.",
+    beats = 8, cue = 8, span = 0.62, release = 0.47, flow = 1, shape = "open", trail = 0.05,
     steps = {
         {0, 0.33, 0, turn = 0.45, span = 0.8}, {3, 0.15, 0, turn = 0.25, span = 0.8}, {5.1, 0.15, 0, turn = 0.25, heel = 0.02, span = 0.6},
         {6, 0.15, 0, turn = 0.25, heel = 0.40, span = 0.45}, {6.5, 0.15, 0, turn = 0.25, span = 0.45}, {7, 0.15, 0, turn = 0.25, heel = 0.40, span = 0.45},
@@ -78,4 +78,4 @@ local circles = Routine.new{
     end,
 }
 
-return {label = "Gogo", tempo = 128, hips, kick, circles}
+return {label = "Gogo", tempo = 128, range = {108, 140}, accents = {41, 43}, hips, kick, circles}

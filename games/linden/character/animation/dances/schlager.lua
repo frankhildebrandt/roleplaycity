@@ -34,7 +34,7 @@ local drawn = {"upperarm_r", 0.17, -0.23, 0.22, fingers = {-0.30, 0.02, 0.95}, p
 local forward = Rhythm.curve(6, {0, 0.045, 1.2, 0.095, 2, 0.085, 3, -0.03, 4.2, -0.085, 5, -0.075})
 local weight = Rhythm.curve(6, {0, -0.50, 1, 0.52, 2, 0.60, 3, -0.50, 4, 0.52, 5, 0.60})
 local foxtrot = Routine.new{
-    id = 26, label = "Discofox", note = "Zwei Schritte vor, antippen, zwei zurück, antippen. Die Hände führen vor dem Körper.",
+    id = 26, form = "hold", label = "Discofox", note = "Zwei Schritte vor, antippen, zwei zurück, antippen. Die Hände führen vor dem Körper.",
     beats = 6, shape = "loose", trail = 0.04,
     steps = {
         {1, 0.12, 0.13}, {4, 0.12, -0.11, heel = 0.14}, {4.4, 0.12, -0.11, span = 0.3},
@@ -89,7 +89,7 @@ local pull = {"upperarm_r", 0.19, 0.16, 0.22, fingers = {-0.05, 0.98, 0.18}, pal
 
 -- Marching in a line with the hands on the shoulders ahead. At the end of the phrase the free arm waves.
 local polonaise = Routine.new{
-    id = 28, label = "Polonaise", note = "Im Gleichschritt, die Hände auf den Schultern vor dir. Zum Schluss winkt ein Arm.",
+    id = 28, form = "hold", label = "Polonaise", note = "Im Gleichschritt, die Hände auf den Schultern vor dir. Zum Schluss winkt ein Arm.",
     beats = 8, shape = "flat",
     steps = {
         {0, 0.15, 0.02, lift = 0, span = 0.45}, {1.5, 0.15, 0.05, up = 0.11, heel = 0.30, lift = 0},
@@ -116,4 +116,4 @@ local polonaise = Routine.new{
     end,
 }
 
-return {label = "Schlager", tempo = 120, stepTouch, foxtrot, schunkeln, polonaise}
+return {label = "Schlager", tempo = 120, range = {100, 136}, accents = {42, 41}, stepTouch, foxtrot, schunkeln, polonaise}

@@ -9,7 +9,8 @@ local function labels(definitions, count)
 end
 
 -- Every area opens a page of its own, see gestures/area. Their buttons share one row of the palette.
-local areas = {require("games.linden.gestures.dances"), require("games.linden.gestures.poses")}
+local areas = {require("games.linden.gestures.dances"), require("games.linden.gestures.choreos"),
+    require("games.linden.gestures.poses")}
 
 local Catalog = {
     emote = labels(Emotes, Dance.first - 1),

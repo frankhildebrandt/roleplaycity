@@ -61,4 +61,4 @@ local shoulders = Routine.new{
     end,
 }
 
-return {label = "Wippen", tempo = 104, foot, head, shoulders}
+return {label = "Wippen", tempo = 104, range = {84, 140}, accents = {42, 41}, foot, head, shoulders}

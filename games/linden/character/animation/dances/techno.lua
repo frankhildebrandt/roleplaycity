@@ -9,7 +9,7 @@ local pulled = {"upperarm_r", 0.14, -0.22, 0.12, fingers = {-0.10, 0.10, 0.99}, 
 
 -- One knee after the other, flat and heavy on the beat. The opposite fist goes forward.
 local stomp = Routine.new{
-    id = 23, label = "Stampfen", note = "Knie hoch und flach aufsetzen, auf jeden Schlag ein Fuß. Die Fäuste arbeiten gegen.",
+    id = 23, form = "low", label = "Stampfen", note = "Knie hoch und flach aufsetzen, auf jeden Schlag ein Fuß. Die Fäuste arbeiten gegen.",
     beats = 2, shape = "fist",
     steps = {{0, 0.15, 0, turn = 0.16, lift = 0, span = 0.45}, {1.5, 0.15, 0.10, turn = 0.16, up = 0.24, heel = 0.32, lift = 0, span = 0.5}},
     arms = {{0, pulled, span = 0.5}, {1, punch, span = 0.5}},
@@ -30,7 +30,7 @@ local trailing = {"upperarm_r", 0.20, -0.33, 0.04, fingers = {0.10, -0.42, 0.90}
 
 -- Running on the spot. While the knee comes forward the other foot hops back, just above the ground.
 local shuffle = Routine.new{
-    id = 24, label = "Shuffle", note = "Laufen auf der Stelle. Ein Knie kommt hoch, der andere Fuß huscht nach hinten.",
+    id = 24, form = "low", label = "Shuffle", note = "Laufen auf der Stelle. Ein Knie kommt hoch, der andere Fuß huscht nach hinten.",
     beats = 2, shape = "soft", trail = 0.03,
     steps = {
         {0, 0.10, 0.15, turn = 0.10, lift = 0, span = 0.42}, {1, 0.10, -0.15, turn = 0.10, heel = 0.30, lift = 0.022, span = 0.46},
@@ -55,8 +55,8 @@ local ready = {"upperarm_r", 0.15, 0.37, 0.14, fingers = {-0.03, 1, 0.12}, palm 
 -- Four beats with both arms swaying overhead, then four beats of pumping.
 local pump = Rhythm.curve(8, {0.5, 0, 3.5, 0, 4.5, 1, 7.5, 1})
 local hands = Routine.new{
-    id = 25, label = "Hände in der Luft", note = "Beide Arme oben, erst wiegend, dann im Takt pumpend.",
-    beats = 8, span = 0.54, release = 0.47, shape = "open", trail = 0.05,
+    id = 25, form = "high", label = "Hände in der Luft", note = "Beide Arme oben, erst wiegend, dann im Takt pumpend.",
+    beats = 8, span = 0.54, release = 0.485, shape = "open", trail = 0.05,
     steps = {
         {1, 0.16, 0.02, turn = 0.2, heel = 0.34, span = 0.7}, {2, 0.16, 0.02, turn = 0.2, span = 0.6},
         {3, 0.16, 0.02, turn = 0.2, heel = 0.34, span = 0.7}, {4, 0.16, 0.02, turn = 0.2, span = 0.6},
@@ -78,4 +78,4 @@ local hands = Routine.new{
     end,
 }
 
-return {label = "Techno", tempo = 132, stomp, shuffle, hands}
+return {label = "Techno", tempo = 132, range = {116, 136}, accents = {42, 43}, stomp, shuffle, hands}

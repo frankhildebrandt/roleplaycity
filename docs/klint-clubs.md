@@ -41,5 +41,5 @@ Getränk in den Korb und bezahl unter **Zur Kasse** bar oder mit Karte.
 Schließ das Inventar. Wenn du sitzt, steh mit **X** auf. Bleib mit freien
 Händen stehen und öffne die [Gesten](emotes.md) mit **J** auf der Tastatur
 oder **RB** am Controller. Drück viermal **↓** und bestätige **Tanzen** mit
-**Enter** oder **A**. Der Tanz endet, sobald du losgehst oder im selben
-Menü **Tanz beenden** wählst.
+**Enter** oder **A**. Beim [Tanzen](tanzen.md) kannst du gehen, den Tanz
+wechseln und andere antanzen. **X** beendet den Tanz.

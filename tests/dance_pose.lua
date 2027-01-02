@@ -60,7 +60,7 @@ local function watch(body, rate, walk, height, cut)
     for _, field in ipairs(Shape.fields) do look[field] = height end
     local sole = cut and Last(body, cut)
     local f = Figure.new(body, {walk = walk}, nil, height, sole, look):run(0.5, rate)
-    local source = {state = {look = Look.encode(look), walk = walk, mode = 1, floor = 6}}
+    local source = {x = 0, z = 0, state = {look = Look.encode(look), walk = walk, mode = 1, floor = 6}}
     local start, scale, clearance = f:distance("foot_l", "foot_r"), f.motion.scale, waist(look)
     local act, before, last, rising, dips = f.motion.act, {}, 0, false, 0
     assert(Acts.play(source, play))

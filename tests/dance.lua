@@ -106,14 +106,17 @@ for _, key in ipairs({"sitting", "car", "bed", "carry", "device", "ragdoll", "we
     blocks("state", key, 1)
 end
 for id = 1, 7 do blocks("state", "activity", id) end
-for _, key in ipairs({"speed", "wounds", "attack", "flight", "call", "wading"}) do blocks(nil, key, 1) end
+blocks(nil, "speed", Dance.swift)
+for _, key in ipairs({"wounds", "attack", "flight", "call", "wading"}) do blocks(nil, key, 1) end
 blocks("state", "lift", 0)
 blocks("state", "depth", 0)
 blocks("state", "influence", hurt)
 blocks("economy", "rest", 1)
-blocks(nil, "move", {x = 0, z = -1})
+blocks(nil, "move", {x = 0, z = -1, run = true})
 assert(command(p))
 Acts.tick(p, dt, {x = 1, z = 0})
+assert(p.state.wave > 0 and p.dance, "A few steps end the dance")
+Acts.tick(p, dt, {x = 1, z = 0, control = true})
 assert(p.state.wave == 0 and not command(p, stop) and command(p))
 p.tradeTick = 21
 Acts.tick(p, dt)

@@ -24,11 +24,11 @@ function Figure:apply(dt)
     self.ground = self.motion.root.ground + (self.player.lift or 0)
 end
 
--- A dance counts down two seconds over every pass of its loop.
+-- A dance counts down two seconds over every pass of its loop, sooner if the floor is faster than usual.
 local function countdown(state, dt)
     local emote = Emotes[state.emote or 1]
     if state.wave == 0 or not emote.sustain then return math.max(0, state.wave - dt) end
-    return 2 - (2 - state.wave + 2 * dt / emote.period) % 2
+    return 2 - (2 - state.wave + 2 * dt / emote.period * (state.tempo or emote.tempo) / emote.tempo) % 2
 end
 
 -- Walk along the heading at the current speed. The countdown of a gesture runs as on the server.
