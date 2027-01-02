@@ -48,6 +48,13 @@ function Hospital.draw(g,cell,detail)
     if detail<3 then g:wallUV(first,k.x+24,Site.base(0),k.z+22.5,48,45) end
 end
 
+-- The runs of glass around every storey, for the lights of the house from afar.
+function Hospital.glass()
+    local house = {x=Site.x+24,z=Site.z+22.5,runs={}}
+    for n=0,Site.top do for _,run in ipairs(floors[n].glass) do table.insert(house.runs,run) end end
+    return house
+end
+
 -- Tell the renderer which lamps the floors hide from a crowded cell.
 function Hospital.slabs(renderer,cell)
     if cell.x~=672 or cell.z~=11808 then return end

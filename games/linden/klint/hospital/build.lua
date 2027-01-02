@@ -5,7 +5,7 @@ local Build = {}
 Build.__index = Build
 
 function Build.new(n)
-    return setmetatable({floor=n,y=Site.base(n),parts={},solids={},labels={},lights={},props={},doors={},detail=1},Build)
+    return setmetatable({floor=n,y=Site.base(n),parts={},solids={},labels={},lights={},props={},doors={},glass={},detail=1},Build)
 end
 
 function Build:box(x,y,z,w,h,d,color,angle)
