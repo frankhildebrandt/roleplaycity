@@ -5,11 +5,13 @@ local Kit = require("tests.luggage")
 local legacy = require("tests.legacy")
 local Account = require("games.linden.accounts.record")
 local Book = require("games.linden.treasury.book")
+local Characters = require("games.linden.character.service")
 local City = require("games.linden.treasury.city")
 local Economy = require("games.linden.economy.record")
 local Flows = require("games.linden.treasury.flows")
 local Goods = require("games.linden.economy.goods")
 local Grants = require("games.linden.admin.grants")
+local Holdings = require("tests.holdings")
 local Ledger = require("games.linden.treasury.ledger")
 local Money = require("games.linden.economy.money")
 local Pawn = require("games.linden.economy.pawn")
@@ -616,6 +618,47 @@ do
     g:action(p, "buy crowbar cash", "bought")
     local _, books = start(folder)
     check(books, {opening = {Book.net(want), 0}, shops = {0, tool}}, "a first count that failed")
+end
+
+-- The dead keep their money until the next figure of the account begins. Then it is gone, and the new one gets the welcome.
+do
+    local folder = directory(main)
+    local g, books = start(folder)
+    local function dead(id, name)
+        local p = g:join(id, name)
+        p.economy.rest, p.faint = 5, {lying = 0}
+        local left = p.economy.cash + p.economy.bank
+        assert(g.sim.service.fates:die(p, "consent"))
+        return p, left
+    end
+    local p, left = dead(1, "Mira")
+    check(books, want, "a dead figure")
+    replace(g.store, function() return false end)
+    assert(Characters.request(g.sim, p, "depart") == "error")
+    replace(g.store, nil)
+    g.sim.tick = g.sim.tick + 30
+    assert(Characters.request(g.sim, p, "depart") == "departed" and not Flows.current)
+    local expected = {estate = {0, left}}
+    for source, flow in pairs(want) do expected[source] = flow end
+    expected.welcome = {4 * welcome, 0}
+    check(books, expected, "the next figure")
+    g.sim.tick = g.sim.tick + 30
+    local fresh = g.sim.players[1]
+    assert(Holdings.start(g.sim, fresh, "start 29 " .. fresh.state.look .. " Mira Ost") == "saved")
+    check(books, expected, "the registration of the next figure")
+    assert(audit(books) == 0)
+    _, books = start(folder)
+    check(books, expected, "the next figure after a restart")
+
+    -- Who leaves dead comes back as the next figure.
+    g, books = start(folder)
+    p, left = dead(2, "Emil")
+    g.sim:leave(p.id)
+    check(books, expected, "left dead")
+    g, books = start(folder)
+    assert(not g:join(2, "Emil", true).created)
+    expected.estate[2], expected.welcome[1] = expected.estate[2] + left, 5 * welcome
+    check(books, expected, "came back as the next figure")
 end
 
 clock.unix = unix

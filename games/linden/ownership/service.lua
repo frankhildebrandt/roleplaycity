@@ -1,6 +1,7 @@
 -- Buying a car, fetching it, having it brought elsewhere and passing keys on. The server decides everything, the phone and the dealer only ask.
 local City = require("games.linden.treasury.city")
 local Flows = require("games.linden.treasury.flows")
+local Lineage = require("games.linden.character.lineage")
 local Lots = require("games.linden.berth.lots")
 local Transfer = require("games.linden.berth.transfer")
 local Dealers = require("games.linden.ownership.dealers")
@@ -66,8 +67,23 @@ local function deliver(exchange, player, deed, found)
 end
 
 function Ownership.join(exchange, player)
-    if player.resetUsed then exchange.sim.world.deeds:inherit(player.name .. ":0", Roster.figure(player)) end
+    local replaced = Lineage.replaced(player)
+    if replaced then exchange.sim.world.deeds:inherit(replaced, Roster.figure(player)) end
     Ownership.tell(exchange, player)
+end
+
+-- Nobody opens the cars of a dead figure any more, and the keys it had borrowed are void. Its cars on the road stay where
+-- they are, so the police can still have a look at them.
+function Ownership.seal(exchange, figure)
+    local deeds = exchange.sim.world.deeds
+    for _, deed in ipairs(deeds:of(figure)) do
+        local holders = deed.owner == figure and deed.keys or {[figure] = true}
+        for holder in pairs(holders) do deeds:revoke(deed, holder) end
+        if deed.owner == figure and deed.car then deed.car.locked = true end
+    end
+    for _, player in pairs(exchange.sim.players) do
+        if player.phone then Ownership.tell(exchange, player) end
+    end
 end
 
 -- Take money for the city only while the database can remember what it was for. Returns the reason why nothing was paid.

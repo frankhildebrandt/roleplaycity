@@ -7,6 +7,8 @@ local Voice = require("games.linden.voice")
 local place = require("games.linden.character.position")
 local Ink = require("games.linden.tattoos.journal")
 local Economy = require("games.linden.economy.record")
+local Extras = require("games.linden.character.extras")
+local Succession = require("games.linden.character.succession")
 local limit = require("engine.profiles").limit
 local Whereabouts = require("games.linden.character.whereabouts")
 local Save = {attach = Ink.load}
@@ -27,7 +29,7 @@ local function fault(player)
     if not Ink.valid(player.ink or "") then return "tattoos" end
 end
 
--- Persist only durable character fields. A dash on the last line means creation is still available. What cannot be saved
+-- Persist only durable character fields. A dash for the registration means creation is still available. What cannot be saved
 -- returns nothing and the field at fault. A place that cannot be saved must not hold back money, things and clothes: with
 -- the previous record the figure stays at its place from there, and the field at fault follows as the second value.
 function Save.encode(player, previous)
@@ -50,9 +52,10 @@ function Save.encode(player, previous)
     local ink = player.ink or ""
     local header = ("linden7 %d %s %s %d %d"):format(whitelist, economy, ink ~= "" and ink or "-", state.walk or 1, uniform)
     if (state.legPose or 1) > 1 then header = ("linden8 %d "):format(state.legPose) .. header end
+    local extras, lost = Extras.encode(player)
     return ("%s %d %s %d %d\n%s\n%s\n%s\n"):format(header, player.resetUsed and 1 or 0,
         state.look, state.mode, floor, place, exit, registration)
-        .. Closet.encode(player.closet or Closet.from(state.look)), reason
+        .. Closet.encode(player.closet or Closet.from(state.look)) .. extras, reason or lost
 end
 
 -- Records up to version 6 end with the registration and name single cuts and colours the player had unlocked.
@@ -69,8 +72,11 @@ local function split(data)
     return "linden6 " .. head, Closet.decode(closet) or false
 end
 
--- The last version that could read a record from before bags became objects of their own. Nothing for current ones.
+-- What to call a copy of a record that is about to change for good: the time of a death, or the last version that could
+-- read a record from before bags became objects of their own. Nothing for current ones.
 function Save.former(data)
+    local label = Succession.label(data)
+    if label then return label end
     local economy = data:gsub("^linden8 %d ", ""):match("^linden7 %d (%S+)")
     return not (economy and economy:find(":B", 1, true)) and "2027.01.2" or nil
 end
@@ -81,13 +87,15 @@ function Save.revision(data)
 end
 
 -- Parse a complete versioned record before applying any of its fields to a fresh spawn.
-function Save.restore(world, player, players, data, radius)
+local function restore(world, player, players, data, radius)
     if type(data) ~= "string" or #data > limit then return false end
     local pose = tonumber(data:match("^linden8 (%d) linden7 "))
     if pose then
         if pose < 2 or not Crossing.styles[pose] then return false end
         data = data:sub(#"linden8 0 " + 1)
     end
+    local extras
+    data, extras = Extras.split(data)
     local record, closet = split(data)
     if not record or closet == false then return false end
     local mode6 = record:match("^linden6 ([012]) ")
@@ -130,10 +138,20 @@ function Save.restore(world, player, players, data, radius)
     player.whitelisted = mode6 == "2" or nil
     player.economy = economy or Economy.new()
     if player.economy.rest > 0 then player.state.ragdoll = true end
+    if not Extras.decode(player, extras) then return false end
     if world.roster then
         player.state.duty, player.state.vest = restored.duty, restored.vest
         world.roster:check(player)
     end
+    return true
+end
+
+-- Whoever comes back to a dead figure goes on with the next one. The place of the body must not keep anybody out.
+function Save.restore(world, player, players, data, radius)
+    if type(data) ~= "string" or not Succession.label(data) then return restore(world, player, players, data, radius) end
+    local former = {name = player.name, x = player.x, z = player.z, yaw = player.yaw, state = {}}
+    if not restore(world, former, players, data, radius) then return false end
+    Succession.follow(player, former)
     return true
 end
 

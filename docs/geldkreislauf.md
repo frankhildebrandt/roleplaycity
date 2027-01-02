@@ -35,7 +35,7 @@ Den Lohn eines Rangs stellst du weiterhin in der App [Jobs](jobs.md#gehalt) ein.
 
 ### Stadtkasse
 
-Auf dieses Konto gehen Bußgelder, Überführungen, Auslösungen am Abschlepphof und Mieten. Daraus kommen alle Löhne von Jobs ohne eigenes Konto, auch die der Werkstatt und selbst angelegter Jobs. Einkäufe, Autos vom Händler, Kleidung, Tanken und Mietwagen sind Verkäufe. Ihr Geld verschwindet.
+Auf dieses Konto gehen Bußgelder, Überführungen, Auslösungen am Abschlepphof und Mieten. Daraus kommen alle Löhne von Jobs ohne eigenes Konto, auch die der Werkstatt und selbst angelegter Jobs. Einkäufe, Autos vom Händler, Kleidung, Tanken und Mietwagen sind Verkäufe. Ihr Geld verschwindet. Auch das Geld einer [toten Figur](charaktertod.md) verschwindet als **Nachlass**, sobald die nächste beginnt.
 
 Ein Betrag und **Zuschuss** geben der Stadt neues Geld, mit einem Minus davor nimmt **Entnahme** welches heraus. Beides geht bis 100.000 € je Buchung, erscheint im Kassenbuch und zählt unter **Zuschuss an die Stadt**.
 

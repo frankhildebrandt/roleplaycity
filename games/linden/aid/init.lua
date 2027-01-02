@@ -56,8 +56,12 @@ function useful.litter(patient, world)
     return patient.state.ragdoll == true and not patient.state.bed and world.litters:beside(patient) ~= nil
 end
 
+-- What is left to do for the dead.
+local last = {look = true, litter = true}
+
 -- "ok", or what is missing: the article or the clinic around the patient. Nothing for somebody without the training.
 local function state(world, helper, patient, measure)
+    if patient.dead and not last[measure.id] then return end
     if measure.medic and not Medics.is(helper) or not useful[measure.id](patient, world) then return end
     if measure.ward and Stations.at(patient.x, patient.z) ~= 2 then return "ward" end
     return measure.item and not Carried.find(helper.economy, measure.item) and "item" or "ok"
@@ -80,7 +84,7 @@ local function report(exchange, helper, patient, asked)
         if now then offers[#offers+1] = measure.id .. ":" .. now end
     end
     if #offers == 0 and not asked then return end
-    local cause = medic and (unconscious(patient) and (patient.faint and patient.faint.cause or "unknown")
+    local cause = patient.dead and "dead" or medic and (unconscious(patient) and (patient.faint and patient.faint.cause or "unknown")
         or patient.economy.risk > 0 and "danger" or patient.economy.effect and "effect") or "-"
     exchange.send(helper.id, ("aid patient %d %d %d %d %d %d %s %d %d %d %s"):format(patient.id, bit(not unconscious(patient)),
         level(patient), bit(injury.bleeding), bit(injury.dressed), bit(medic and injury.lasting), cause,
@@ -159,8 +163,8 @@ end
 local function wake(exchange, patient)
     patient.economy.rest = 0
     Needs.refresh(patient.economy)
-    Recovery.awake(exchange, patient)
     Wounds.wake(patient)
+    Recovery.awake(exchange, patient)
     service().keys(exchange, patient)
 end
 
@@ -180,7 +184,6 @@ function effects.detox(exchange, patient)
     e.effect, e.remaining, e.risk = nil, 0, 0
     if unconscious(patient) then return wake(exchange, patient) end
     e.revision = Record.next(e)
-    if exchange.sim.profiles then exchange.sim.profiles:save(patient) end
     service().keys(exchange, patient)
 end
 
@@ -231,6 +234,7 @@ local function complete(exchange, player, care)
     if effect then
         local Influence = require("games.linden.influence")
         patient.state.influence = Wounds.visible(patient) or Influence.visible(patient.economy)
+        if exchange.sim.profiles then exchange.sim.profiles:save(patient) end
     end
     exchange.send(player.id, "aid done " .. measure.id)
     if patient == player then return end
@@ -261,10 +265,11 @@ function Aid.step(exchange, player, move, dt)
     if care.left <= 0 then complete(exchange, player, care) end
 end
 
--- After two minutes nobody has to wait for the clinic any longer.
+-- After two minutes nobody has to wait for the clinic any longer, except under the permadeath flag.
 local function rise(exchange, player)
     local faint = player.faint
-    if not unconscious(player) or not faint or not faint.served or faint.lying < Needs.recovery then return end
+    if not unconscious(player) or not faint or not faint.served or faint.doomed or faint.lying < Needs.recovery
+        or player.dead then return end
     wake(exchange, player)
     player.state.influence = Wounds.visible(player)
 end

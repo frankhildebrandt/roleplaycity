@@ -88,8 +88,8 @@ local function lost(self, cents)
     self.complained = day
 end
 
--- What a write means for the money. A figure without any gets the welcome of a new one. Nothing if the state before is
--- not known.
+-- What a write means for the money. A figure without any gets the welcome of a new one. So does the one that follows a dead
+-- figure, whose money is gone. Nothing if the state before is not known.
 local function change(self, records)
     local worths, notes, rest = {}, {}, 0
     for source, cents in pairs(Flows.current or {}) do notes[source], rest = cents, rest - cents end
@@ -100,6 +100,9 @@ local function change(self, records)
             if before == nil then return end
             if not before and after and after.till == 0 and name:sub(1, 1) ~= "$" and not notes.welcome then
                 notes.welcome, rest = Money.cash + Money.bank, rest - Money.cash - Money.bank
+            elseif before and before.dead and after and not after.dead then
+                local left, welcome = Worth.total(before), Worth.total(after)
+                notes.estate, notes.welcome, rest = -left, welcome, rest + left - welcome
             end
             worths[name], rest = after, rest + Worth.total(after) - Worth.total(before)
         end
@@ -148,7 +151,7 @@ end
 function Ledger.new(store)
     if not store.writeAll then return end
     local self = setmetatable({store = store, directory = store.directory, worth = {}, seen = {}, names = {}, cursor = 0}, Ledger)
-    for _, method in ipairs({"keep", "recover", "path"}) do
+    for _, method in ipairs({"archive", "keep", "recover", "path"}) do
         if store[method] then self[method] = function(_, ...) return store[method](store, ...) end end
     end
     census(self)
@@ -178,7 +181,7 @@ function Ledger:circulation()
     local sum = {cash = 0, bank = 0, till = 0}
     for _, name in ipairs(self.names) do
         local worth = known(self, name)
-        if worth then for place, cents in pairs(worth) do sum[place] = sum[place] + cents end end
+        if worth then for place in pairs(sum) do sum[place] = sum[place] + worth[place] end end
     end
     return sum
 end

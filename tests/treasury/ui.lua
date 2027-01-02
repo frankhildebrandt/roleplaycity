@@ -31,7 +31,7 @@ local function page(width, height)
     end
 
     ui:key(key.f5)
-    ui:tab(6)
+    ui:tab(7)
     step()
     assert(ui.labels["Wirtschaft"] and ui.labels["Geld im Umlauf"] and ui.labels["Stimmt"] and ui.labels["Keine Auffälligkeiten."])
     open(2)

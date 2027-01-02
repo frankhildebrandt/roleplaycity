@@ -72,6 +72,9 @@ function Profiles.temporary(capacity)
         records[name] = data
         return true
     end
+    function store:archive(name)
+        records[name] = nil
+    end
     function store:writePair(a, first, b, second)
         if a == b or not records[a] or not (records[b] or beside(b)) or not valid(first) or not valid(second) then return false end
         records[a], records[b] = first, second
@@ -108,6 +111,12 @@ function Profiles:keep(name, label, data)
     local copy, err = file:read("*a")
     if not file:close() or err or not copy then return false end
     return not torn(copy, data) or publish(path, data)
+end
+
+-- Put a record away under a label. After that the name is free again. Without a record nothing happens.
+function Profiles:archive(name, label)
+    local path = self:path(name)
+    return path ~= nil and self:recover() and os.rename(path, path .. "." .. label) == true
 end
 
 function Profiles:write(name, data)

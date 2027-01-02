@@ -20,7 +20,8 @@ local function row(ui, c)
         ui:text(person.name, x + 54, y + 17, 17, ui.theme.ink, w - 170, nil, "bold")
         local about = person.number .. (person.marks ~= "" and "  ·  " .. person.marks:gsub(",", ", ") or "")
         ui:text(about, x + 54, y + 37, 14, ui.theme.soft, w - 170)
-        if person.wanted then Parts.chips(ui, {{label = "Gesucht", color = ui.theme.danger}}, x + w - 90, y + 13, 90) end
+        if person.dead then Parts.chips(ui, {{label = "Verstorben"}}, x + w - 106, y + 13, 106)
+        elseif person.wanted then Parts.chips(ui, {{label = "Gesucht", color = ui.theme.danger}}, x + w - 90, y + 13, 90) end
     end
 end
 

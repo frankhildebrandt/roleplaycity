@@ -2,8 +2,8 @@ local City = require("games.linden.treasury.city")
 local Record = require("games.linden.accounts.record")
 local Tax = require("games.linden.treasury.tax")
 -- The wage of a shift. Every second on duty counts for the job somebody works in, and the sum waits in an account until the
--- next pay day. So it survives a logout, a change of jobs, a dismissal and a new figure. The city pays from its till. If
--- that is empty, everybody still gets the minimum, and the rest stays due.
+-- next pay day. So it survives a logout, a change of jobs, a dismissal and starting over, but not the death of the figure.
+-- The city pays from its till. If that is empty, everybody still gets the minimum, and the rest stays due.
 local Payroll = {city = City.key}
 
 -- A second on duty.
@@ -42,6 +42,11 @@ function Payroll.owed(account)
     local sum = 0
     for owner in pairs(account.wages) do sum = sum + Record.due(account, owner) end
     return sum
+end
+
+-- Nobody gets the open wage of the dead.
+function Payroll.forfeit(accounts, player)
+    accounts:forfeit(Payroll.city, player.name)
 end
 
 return Payroll

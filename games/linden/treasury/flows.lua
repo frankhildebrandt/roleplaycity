@@ -7,7 +7,7 @@ for i, entry in ipairs({
     {"minimum", "Mindestlohn ohne Stadtkasse"}, {"parcels", "Auslieferungen"}, {"pawn", "Pfandleiher"},
     {"admin", "Adminmenü"}, {"grant", "Zuschuss an die Stadt"}, {"shops", "Einkäufe"}, {"clothes", "Kleidung"},
     {"dealer", "Autohändler"}, {"service", "Tanken und Werkstatt"}, {"rental", "Mietwagen"},
-    {"evidence", "Asservatenkammer"}, {"locksmith", "Schlosser"}, {"unknown", "Ohne Quelle"},
+    {"evidence", "Asservatenkammer"}, {"locksmith", "Schlosser"}, {"estate", "Nachlass"}, {"unknown", "Ohne Quelle"},
 }) do
     local source = {id = entry[1], title = entry[2]}
     Flows[i], Flows[source.id] = source, source

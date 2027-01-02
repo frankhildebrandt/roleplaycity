@@ -140,6 +140,8 @@ Die günstigste Wohnung kostet 155 EUR, die größte Villa 11.565 EUR.
 
 Deine Sachen bleiben erhalten. Mietest du eine andere Wohnung, liegen sie dort im Schrank. Ohne Wohnung holst du sie am Schalter der **Klint City Hall** ab, 14 Civic Avenue im Erdgeschoss. Die App zeigt den Weg. Die Stadt gibt dort nur heraus.
 
+Stirbt eine Figur, [endet auch ihr Mietvertrag](charaktertod.md#was-bleibt-und-wie-es-weitergeht). Ihre Sachen bekommt dann niemand mehr.
+
 Wer sich in einer Wohnung abmeldet, die inzwischen jemand anderes gemietet hat, steht beim nächsten Mal vor ihrer Tür.
 
 ### Regeln im Code

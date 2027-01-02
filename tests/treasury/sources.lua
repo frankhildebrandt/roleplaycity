@@ -307,9 +307,9 @@ end
 table.sort(wrong)
 assert(#wrong == 0, "Money needs a source, see Flows.change:\n" .. table.concat(wrong, "\n"))
 
--- Three sources belong to the ledger itself. Nothing in the list is left over.
+-- Four sources belong to the ledger itself. Nothing in the list is left over.
 local ledger = content("games/linden/treasury/ledger.lua")
-for source, text in pairs({opening = '"opening"', welcome = "notes.welcome", unknown = "notes.unknown"}) do
+for source, text in pairs({opening = '"opening"', welcome = "notes.welcome", unknown = "notes.unknown", estate = "notes.estate"}) do
     named[source] = ledger:find(text, 1, true) ~= nil
 end
 for _, source in ipairs(Flows) do assert(named[source.id], source.id .. " is not used anywhere") end
@@ -508,6 +508,14 @@ check(f, "reset", function()
     assert(Characters.request(sim, ida, "reset 30 " .. Holdings.basic(ida.state.look) .. " Ida Ost") == "reset")
 end, {})
 assert(sim.players[ida.id] ~= ida and sim.players[ida.id].economy.cash == cash and sim.players[ida.id].economy.bank == bank)
+
+-- The money of a dead figure goes once the next one of the account begins.
+ida = sim.players[ida.id]
+ida.economy.rest, ida.faint = 5, {lying = 0}
+check(f, "death", function() assert(sim.service.fates:die(ida, "consent")) end, {})
+sim.tick = sim.tick + 30
+check(f, "next figure", function() assert(Characters.request(sim, ida, "depart") == "departed") end,
+    {estate = -cash - bank, welcome = Money.cash + Money.bank})
 
 -- The project lead: cash for the own figure, and money for the city or from it.
 local admin, lead = AdminFixture()

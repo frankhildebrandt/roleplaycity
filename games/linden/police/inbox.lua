@@ -10,7 +10,7 @@ Police.reasons = {
     cuffs = "Dafür braucht die Person Handschellen.", gone = "Das ist nicht mehr da.", room = "Hier ist kein Platz.",
     error = "Speichern fehlgeschlagen. Nichts geändert.", car = "Hier steht kein offenes Auto mit freiem Platz.",
     moving = "Das Fahrzeug steht noch nicht.", medic = "Die Klinik ist im Dienst. Ruf sie über den Notruf.",
-    awake = "Die Person ist bei Bewusstsein.", busy = "Du hast die Hände nicht frei.", left = "Abgebrochen. Bleib dabei stehen.",
+    awake = "Die Person ist bei Bewusstsein.", dead = "Hier kommt jede Hilfe zu spät.", busy = "Du hast die Hände nicht frei.", left = "Abgebrochen. Bleib dabei stehen.",
     stopped = "Abgebrochen.",
     ground = "Das geht nur zu Fuß auf der Straße.", barriers = "Es stehen schon zu viele Absperrungen.",
     nothing = "Hier liegt keine Spur.", impounded = "Das Fahrzeug steht schon im Hof.",
