@@ -41,15 +41,17 @@ local function read(ui, self, before)
     ask(ui, self, "log", ("%d %d"):format(before, self.behind == "item" and self.item.index or 0))
 end
 
--- Follow the chosen article into a new answer. What somebody has typed stays, all else in the form is renewed.
+-- Follow the chosen article into a new answer. What somebody has typed stays, all else in the form is renewed, and also
+-- what has become final meanwhile.
 local function renew(self, rows)
     local item = self.item
     if not item then return end
     for _, row in ipairs(rows) do
         if row.index == item.index then
             for key, field in pairs(self.form or {}) do
-                if field.value == Draw.value(key, item) then field.value = Draw.value(key, row) end
+                if field.value == Draw.value(key, item) or row.issued > 0 and Fields.fixed[key] then field.value = Draw.value(key, row) end
             end
+            if row.retired ~= item.retired then self.confirm = nil end
             self.item = row
         end
     end

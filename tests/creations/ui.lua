@@ -307,6 +307,38 @@ ui:step()
 for _, row in ipairs(articles().list.rows) do assert(row.name:lower():find("tasse")) end
 ui:key(key.f5)
 
+-- Somebody else takes the first piece meanwhile. What is final now goes back, the text stays.
+open()
+register:create({name = "Dose", text = "", grams = 5, w = 1, h = 1, stack = false, sign = "can", color = "blue", state = "open", note = ""},
+    {author = "Mira", account = "Mira"})
+ui:key(key.f5)
+open()
+local tin = register.list[#register.list]
+ui:key(key.enter)
+down(1)
+ui:key(key.enter)
+ui:type(" 2")
+down(3)
+ui:key(key.right)
+assert(articles().form.w.value == "2")
+register:issue(tin, 1, {author = "Mira", account = "Mira"})
+ui:key(key.enter)
+see("Maße und Gewicht stehen")
+assert(articles().form.w.value == "1" and articles().form.name.value == "Dose 2")
+ui:key(key.enter)
+see("Gespeichert.")
+assert(tin.name == "Dose 2" and tin.w == 1)
+-- And somebody else retires it between the question and the second press.
+down(2)
+ui:key(key.enter)
+assert(articles().confirm)
+register:retire(tin, true, {author = "Mira", account = "Mira"})
+ui:key(key.enter)
+ui:step()
+ui:step()
+assert(articles().item.retired and not articles().confirm)
+ui:key(key.f5)
+
 -- A new menu does not take the old answers for its own.
 ui:key(key.f5)
 ui:step()
