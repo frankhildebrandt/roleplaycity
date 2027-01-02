@@ -14,13 +14,13 @@ function Breakers.apartments(k,b)
     top(k,{x=0,z=-0.8,w=b.w-2.3,d=b.d-4.1},b.h,"seaside",b.seed,look(b.palette))
 end
 
--- Towers that reach through the roof keep their place. The gabled villa has no flat roof.
+-- Towers that reach through the roof keep their place. Villas with a gable or a hip have no flat roof.
 function Breakers.villa(k,b)
     local form = Form.of(b)
     for n,m in pairs(form.decks) do
         Spot.new(k,m.x,n*Form.pitch+0.12,m.z):flat(0,0,0,m.w-0.1,m.d-0.1,boards)
     end
-    if form.name=="gable" then return end
+    if form.name=="gable" or form.pitched then return end
     local m,y,blocked = form[#form],(#form+1)*Form.pitch,{}
     for i,o in ipairs(form.blocks) do
         if o.high>y then blocked[#blocked+1] = {x=o.x,z=o.z,w=o.w+0.3,d=o.d+0.3} end

@@ -1,5 +1,4 @@
 local Kit = require("games.linden.scenery.buildings.kit")
-local Rooms = require("games.linden.klint.window_rooms")
 local M = require("games.linden.scenery.materials")
 local Form = require("games.linden.klint.breakers.form")
 local elevation = require("games.linden.klint.breakers.elevation")
@@ -7,44 +6,24 @@ local dwelling = require("games.linden.klint.breakers.dwelling")
 local Cladding = require("games.linden.klint.breakers.cladding")
 local Chimney = require("games.linden.klint.breakers.chimney")
 local Garage = require("games.linden.klint.breakers.garage")
-local flank = require("games.linden.klint.breakers.flank")
-local brass,rail = M.iron+0xb1905d,M.pane+0x9db8bc
+local Flank = require("games.linden.klint.breakers.flank")
+local Eaves = require("games.linden.klint.breakers.eaves")
+local Railings = require("games.linden.klint.breakers.railings")
+local Terraces = require("games.linden.klint.breakers.terraces")
+local Walls = require("games.linden.klint.breakers.walls")
+local brass = M.iron+0xb1905d
 
--- A continuous reveal and slim vertical frames link the windows around both corners. A wooden field starts a new row of rooms.
-local function windows(k,b,w,z,seed)
+local function pavilion(k,b,w,d,seed,flanked)
     local p = b.palette
-    k.b,k.panel = b,Kit.panel
-    local n = math.max(2,math.floor(w/2.1+0.5))
-    local span,rooms = w/n,{}
-    for i=1,n do
-        local x = (i-(n+1)/2)*span
-        local id = (seed+17*i)%23
-        if id==8 then rooms = {} end
-        local color = id==8 and p.wood or Rooms.tint(Rooms.plan(b),seed+i,rooms)
-        k:panel(x,1.56,z,span,2.95,color)
-        if id==8 then Cladding.battens(k,x,1.56,z,span,2.95,color) end
-        k:box(x-span/2,1.56,z,0.082,2.96,0.125,p.metal)
-    end
-end
-
-local function pavilion(k,b,w,d,seed)
-    local p = b.palette
-    k:box(0,0.065,0,w,0.14,d,p.metal)
-    if k.detail>1 then
-        k:box(0,1.5925,0,w,2.915,d,p.glass)
-    else
-        for i=0,3 do
-            local side = i%2==1
-            windows(k:at(0,0,0,90*i),b,side and d or w,(side and w or d)/2,seed+i*3)
-        end
-    end
-    k:bevel(0,3.18,0,w+0.74,0.34,d+0.76,p.trim,0.075,0.026,true)
+    Walls.draw(k,b,w,d,seed,flanked)
+    k:bevel(0,3.18,0,w+0.74,0.34,d+0.76,p.trim,0.075,0.026)
+    Eaves.soffit(k,-w/2-0.33,w/2+0.33,-d/2-0.34,d/2+0.34,3.005,p.soffit)
 end
 
 local function entry(k,p,w)
     k:box(0,1.55,0,w,3.1,0.48,p.wood)
     k:box(0,1.48,0.25,1.97,2.96,0.075,p.metal)
-    k:box(-0.25,1.45,0.31,1.31,2.8,0.07,p.wood)
+    k:box(-0.25,1.45,0.31,1.31,2.8,0.07,p.door or p.wood)
     k:box(0.69,1.47,0.305,0.44,2.84,0.045,p.glass)
     k:box(0.27,1.31,0.4,0.044,1.69,0.076,brass)
     k:box(-1.26,1.72,0.29,0.105,0.97,0.1,0x18ffdda4)
@@ -56,20 +35,6 @@ local function screen(k,p,span,height)
     if k.detail>1 then return end
     local n = math.floor(span/0.24)
     for i=1,n do k:box((i-(n+1)/2)*span/n,height/2,0,0.093,height,0.27,p.wood,24) end
-end
-
-local function terrace(k,p,w,d)
-    if k.detail>1 then return end
-    k:box(0,0.54,0,w,1.04,0.034,rail)
-    k:box(0,1.08,0,w,0.049,0.061,p.metal)
-    for s=-1,1,2 do
-        k:box(s*w/2,0.54,-d/2,0.04,1.04,d,rail)
-        k:box(s*w/2,1.08,-d/2,0.06,0.05,d,p.metal)
-    end
-    if k.detail==0 then
-        local count = math.ceil(w/1.82)
-        for i=0,count do k:box(w*(i/count-0.5),0.52,0,0.027,1.04,0.048,p.metal) end
-    end
 end
 
 -- The open frame carries a timber pergola above its deep sun deck.
@@ -86,13 +51,19 @@ local seeds = {[0]=9,0,14}
 local function masses(k,b,form)
     for n=0,#form do
         local m = form[n]
-        pavilion(k:at(m.x,n*Form.pitch,m.z),b,m.w,m.d,b.seed+seeds[n])
+        pavilion(k:at(m.x,n*Form.pitch,m.z),b,m.w,m.d,b.seed+seeds[n],n==0 and form.name=="frame")
     end
     for _,m in ipairs(form.blocks) do
         k:box(m.x,(m.low+m.high)/2,m.z,m.w,m.high-m.low,m.d,m.color)
-        if m.color==b.palette.stone then Cladding.formwork(k,m) end
+        if m.color==b.palette.stone and (b.palette.joints or b.interior) then Cladding.formwork(k,m) end
     end
-    for n,m in pairs(form.decks) do terrace(k:at(m.x,n*Form.pitch,m.z2),b.palette,m.w,m.d) end
+    if k.detail>1 then return end
+    if form.name=="gable" then Flank.block(k,b,form.blocks[1]) end
+    for n,m in pairs(form.decks) do
+        local deck = k:at(m.x,n*Form.pitch,m.z2)
+        Railings.draw(deck,b.palette,m.w,m.d)
+        if m.d>2 then Terraces.furnish(deck,b,n,-form.side*m.w*0.12,m.w*0.3,-1.15) end
+    end
 end
 
 -- Each composition has a different silhouette, structural spine and position of the sun deck.
@@ -102,19 +73,24 @@ return function(k,b)
     local x,wing = form.wing.x,form.wing.w
     local lived = b.residents and k.detail<2
     local base = lived and 0.04 or 0.15
-    k:box(0,(base-b.y-0.45)/2,0,w,b.y+base+0.45,d,b.y>0 and Chimney.masonry or p.stone)
+    local lip = p.base and 0.03 or 0
+    k:box(0,(base-b.y-0.45)/2,0,w+lip,b.y+base+0.45,d+lip,b.y>0 and Chimney.masonry or p.base or p.stone)
     if lived then dwelling(k,b,form)
     elseif b.residents then elevation(k,b,form,x,wing,base)
     else masses(k,b,form) end
     if b.variant==2 then
         local m = form[1]
-        Kit.gable(k:at(m.x,Form.pitch,m.z),0,0,m.w+0.7,d-0.46,3.35,5.08,p.wood,M.roof+0x31363a)
+        Kit.gable(k:at(m.x,Form.pitch,m.z),0,0,m.w+0.7,d-0.46,3.35,5.08,p.wood,p.pitched or M.roof+0x31363a)
+    elseif form.pitched then
+        local m = form[#form]
+        Eaves.hip(k,m.x,#form*Form.pitch+3.35,m.z,m.w+1.3,m.d+1.3,form.pitched,p.pitched)
     end
     if form.pergola then
         pergola(k:at(0,Form.pitch,0),p,w,d/2)
-        flank(k,b)
+        Flank.sides(k,b)
     end
     Chimney.draw(k,b)
+    if k.detail<2 then Eaves.pipe(k,form.side*(form[0].w/2-0.5),-form[0].d/2-0.19,base,3,p.metal) end
     for _,m in ipairs(form.screens) do screen(k:at(m.x,m.level*Form.pitch,m.z),p,m.w,m.h) end
     if k.detail>1 then return end
     if not lived then entry(k:at(0,0,d/2-0.245),p,Form.entry) end
