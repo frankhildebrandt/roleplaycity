@@ -5,7 +5,7 @@ local rows = {
     {"climb", "grip"}, {"car", "seat"}, {"bed"}, {"carry"}, {"tend"}, {"lift"}, {"ragdoll", "impact"},
     {"influence"}, {"dressed"}, {"weapon", "aim"}, {"legPose"}, {"pose"}, {"cuffs"}, {"monitor"}, {"duty", "vest"},
     {"depth", "stroke"}, {"tank"}, {"air"}, {"gear", "holstered"},
-    {"consume", "consumeLeft", "consumeAge"},
+    {"consume", "consumeLeft", "consumeAge"}, {"pass", "passLeft", "passPeer", "passGood", "passed"},
 }
 
 local function code(codec, state, previous)

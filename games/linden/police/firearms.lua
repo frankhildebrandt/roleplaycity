@@ -145,6 +145,13 @@ function Firearms:hand(player, entries, bag)
     end
 end
 
+-- The weapons in a package keep their numbers and belong to somebody else from now on.
+function Firearms:pass(package, player)
+    for code in package.serial:gmatch("%S+") do
+        if self.bySerial[code] then update(self, self.bySerial[code], Firearms.held, player.number, "") end
+    end
+end
+
 -- Change the state of all weapons an exhibit names.
 function Firearms:mark(exhibit, state)
     for code in exhibit.serial:gmatch("%S+") do
