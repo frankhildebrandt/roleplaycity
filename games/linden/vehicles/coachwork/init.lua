@@ -18,6 +18,7 @@ local cladding = require("games.linden.vehicles.coachwork.cladding")
 local mask = require("games.linden.vehicles.coachwork.mask")
 local rails = require("games.linden.vehicles.coachwork.rails")
 local Visor = require("games.linden.vehicles.coachwork.visor")
+local seal = require("games.linden.vehicles.coachwork.seal")
 local seams = require("games.linden.vehicles.coachwork.seams")
 local distant = require("games.linden.vehicles.coachwork.distant")
 local grille = require("games.linden.vehicles.coachwork.grille")
@@ -43,7 +44,7 @@ local function shape(spec, level)
     if not body.near then Flank.lines(body) end
     Deck.build(body, flank)
     if spec.coach.mask then mask(body)
-    elseif spec.coach.snout then snout(body)
+    elseif spec.coach.snout then snout(body, flank)
     else
         local opening, left = Ends.nose(body)
         if opening then grille(body, opening) end
@@ -71,6 +72,7 @@ local function shape(spec, level)
     Seats.build(body)
     if spec.coach.trim then Cockpit.build(body) end
     seams(body)
+    if spec.coach.sealed and body.near then seal(body) end
     return cast
 end
 

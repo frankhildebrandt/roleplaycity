@@ -2,7 +2,18 @@ local rubber, lining = 0x171d20, 0x70706a
 -- The roof with its rounded edge, the gutter below it and the lining inside.
 local Top = {}
 
+-- The corners that the cabin has left at the edge of the roof, in rising order.
+local function shared(brim)
+    local list = {}
+    table.sort(brim)
+    for _, v in ipairs(brim) do
+        if #list == 0 or v - list[#list] > 1e-6 then list[#list+1] = v end
+    end
+    return list
+end
+
 local function places(body)
+    if body.brim then return shared(body.brim) end
     local list = {}
     local function add(from, pieces)
         for i = 0, pieces-1 do list[#list+1] = from + i/pieces end
@@ -41,6 +52,31 @@ local function lid(body)
     body:grid(inner, lining, true)
 end
 
+-- The level part of a "sealed" body takes its corners from the rounded edge. Its front and its rear may have another
+-- number of them, then the last ones meet in the corner.
+local function fitted(body, list)
+    local hull = body.hull
+    local front, side, rear = {}, {hull:lid(2)}, {}
+    for _, v in ipairs(list) do
+        if v < 1 then front[#front+1] = hull:lid(v)
+        elseif v > 2 and v < 3 then side[#side+1] = hull:lid(v)
+        elseif v > 4 then table.insert(rear, 1, hull:lid(v)) end
+    end
+    side[#side+1] = hull:lid(3)
+    front[#front+1], rear[#rear+1] = side[1], side[#side]
+    local rows, inner, first, last = {}, {}, side[1][3], side[#side][3]
+    for i = 1, math.max(#front, #rear) do
+        local a, b = front[math.min(i, #front)], rear[math.min(i, #rear)]
+        rows[i], inner[i] = {}, {}
+        for k, edge in ipairs(side) do
+            local p = hull:roof(a[1] + (b[1]-a[1]) * (edge[3]-first) / (last-first), edge[3])
+            rows[i][k], inner[i][k] = p, {p[1], p[2]-0.045, p[3]}
+        end
+    end
+    body:grid(rows, body.top)
+    body:grid(inner, lining, true)
+end
+
 local function headliner(body, list)
     local rows = {}
     for i, v in ipairs(list) do
@@ -67,9 +103,9 @@ end
 function Top.build(body)
     local list = places(body)
     brow(body, list)
-    lid(body)
+    if body.brim then fitted(body, list) else lid(body) end
     headliner(body, list)
-    if body.near then gutter(body) end
+    if body.near and not body.shape.roof.flush then gutter(body) end
 end
 
 return Top

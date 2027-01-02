@@ -40,6 +40,13 @@ local function split(w, a)
     end
 end
 
+-- A curved arm with a thin feather beside it, like the spread wing of a diving bird.
+local function feather(w, a)
+    arm(w, a, {0.15,0.046,-0.01,0.212}, {0.42,0.03,-0.022,0.25}, {w.tip,0.034,-0.1,0.288}, "cut", w.bright, w.paint, 0.07, 4)
+    arm(w, a, {0.33,0.016,0.006,0.24}, {0.53,0.017,0.062,0.264}, {w.tip,0.024,0.17,0.288}, "cut", w.bright, w.paint, 0.05, 3)
+end
+
+-- A narrower one that leans the other way, with its feather on the other side.
 local function feathered(w, a)
     arm(w, a, {0.14,0.032,0,0.19}, {0.40,0.017,0.012,0.243}, {w.tip,0.022,0.062,0.288}, "cut", w.bright, w.paint, 0.07, 4)
     arm(w, a, {0.33,0.012,0.004,0.226}, {0.53,0.012,-0.052,0.262}, {w.tip,0.018,-0.108,0.288}, "cut", w.bright, w.paint, 0.05, 3)
@@ -68,7 +75,7 @@ local wheels = {
     [16] = {bore = 0.735, count = 5, cap = {0.254, 0.062}, draw = split, lock = {0.20,0.20}, tone = 0x9aa2a7, caliper = 0xe0a81c},
     [17] = {bore = 0.60, count = 10, cap = {0.218, 0.075}, draw = Pressed.rim({at = 0.475, high = 0.034, wide = 0.05}, Pressed.bolted), tone = 0xb4babb},
     [18] = {bore = 0.74, count = 5, cap = {0.252, 0.085}, draw = sabre, hub = {0.225,0.19,5}, tone = 0x3a4247, caliper = 0xf2b632},
-    [19] = {bore = 0.735, count = 5, cap = {0.254, 0.062}, draw = split, lock = {0.20,0.20}, tone = 0x9aa2a7, caliper = 0xf2b632},
+    [19] = {bore = 0.735, count = 7, cap = {0.256, 0.062}, draw = feather, lock = {0.205,0.19}, tone = 0x59636a, caliper = 0xf2b632},
     [20] = {bore = 0.75, count = 9, cap = {0.254, 0.062}, draw = feathered, lock = {0.20,0.20}, tone = 0x3a4147, caliper = 0xf2b632},
 }
 for kind, rim in pairs(wheels) do rim.kind = kind end
