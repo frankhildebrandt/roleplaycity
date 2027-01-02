@@ -29,10 +29,10 @@ function Jewel.fit(b)
         end
     end
     b:prop("kcpd_safe",0,-15.38)
-    b:prop("mode_salon_havn_tisch",4.29,-7.95)
+    b:prop("zweitfaden_tisch",4.29,-7.95)
     b:prop("polizei_stuhl",4.29,-6.86,180)
     b:prop("polizei_stuhl",4.29,-9.16,0)
-    b:prop("mode_salon_kartenleser",4.78,-7.86,-15,0.82)
+    b:prop("mode_salon_kartenleser",4.78,-7.86,-15,0.84)
     b:prop("polizei_schreibtisch",-4.19,-8.01)
     b:prop("polizei_drehstuhl",-4.19,-9.12)
     b:prop("polizei_schreibtischlampe",-4.87,-8.16,35,0.761)

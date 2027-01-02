@@ -6,7 +6,7 @@ local fund,havn = "mode_salon_fundstueck_","mode_salon_havn_"
 local Pechdraht = {
     shop=true, name="Pechdraht", trim=pitch, ink=copper,
     skin=M.exterior(M.brick)+0x6e4436, floor=M.planks+0x6b4a35, lines={fund,fund}, furniture={havn,havn},
-    racks={{havn.."staender_mantel",fund.."staender_denim"},{havn.."staender_mantel","zweitfaden_jeans"}},
+    racks={{havn.."staender_mantel_en",fund.."staender_denim_en"},{havn.."staender_mantel_en","zweitfaden_jeans"}},
 }
 
 -- The signet shows a seam: one waxed thread laces two edges of leather together and ends in a needle.

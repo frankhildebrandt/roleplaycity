@@ -13,6 +13,7 @@ from objects.import_asset import import_asset
 
 from atlas import atlas
 from counter import carrier, reader, till
+from english import RECIPES as ENGLISH
 from forms import Display
 from houses import HOUSES
 from outfits import figure
@@ -38,7 +39,7 @@ def recipes():
             yield prefix + "staender_" + offer[0], partial(rack, shop=shop, offer=offer)
 
 
-ASSETS = dict(recipes())
+ASSETS = dict(recipes()) | ENGLISH
 
 
 def assemble(recipe):

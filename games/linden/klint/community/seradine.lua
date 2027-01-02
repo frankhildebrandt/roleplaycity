@@ -6,7 +6,7 @@ local seide,havn = "mode_salon_seide_","mode_salon_havn_"
 local Seradine = {
     shop=true, name="Seradine", serif=true, trim=plum, ink=champagne,
     skin=M.exterior(M.plaster)+0xd9cbbd, floor=M.planks+0x8a6a58, lines={seide,havn},
-    racks={{seide.."staender_kleider",seide.."staender_blazer"},{havn.."staender_anzug",seide.."staender_kleider"}},
+    racks={{seide.."staender_kleider_en",seide.."staender_blazer_en"},{havn.."staender_anzug_en",seide.."staender_kleider_en"}},
 }
 
 -- The signet is a necklace with a single stone.

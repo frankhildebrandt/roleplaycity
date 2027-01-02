@@ -4,18 +4,18 @@ local seide, havn, wind, fund = "mode_salon_seide_", "mode_salon_havn_", "mode_s
 local designs = {
     klintcutler = {
         dolls = {wind, havn}, props = {"motel_koffer", havn .. "bueste"}, house = {havn, havn},
-        west = {seide .. "staender_kleider", seide .. "staender_blazer"},
-        east = {havn .. "staender_anzug", havn .. "staender_mantel"}, bust = true,
+        west = {seide .. "staender_kleider_en", seide .. "staender_blazer_en"},
+        east = {havn .. "staender_anzug_en", havn .. "staender_mantel_en"}, bust = true,
     },
     klintstoop = {
         dolls = {fund, fund}, props = {"motel_koffer", "zweitfaden_stapel"}, house = {fund, fund},
-        west = {fund .. "staender_denim", "zweitfaden_jeans"},
-        east = {fund .. "staender_shirts", "zweitfaden_kleider"},
+        west = {fund .. "staender_denim_en", "zweitfaden_jeans"},
+        east = {fund .. "staender_shirts_en", "zweitfaden_kleider"},
     },
     klintoffgrain = {
         dolls = {havn, wind}, props = {havn .. "bueste", "motel_koffer"}, house = {havn, wind},
-        west = {havn .. "staender_mantel", seide .. "staender_kleider"},
-        east = {wind .. "staender_parka", wind .. "staender_fleece"}, bust = true,
+        west = {havn .. "staender_mantel_en", seide .. "staender_kleider_en"},
+        east = {wind .. "staender_parka_en", wind .. "staender_fleece_en"}, bust = true,
     },
 }
 
@@ -66,16 +66,16 @@ return function(objects, site)
     place(design.west[1], -6.33, -3.71, 90)
     place(design.west[2], -6.33, -6.47, 90)
     place(left .. "teppich", -3.35, -4.74, 90)
-    place(left .. "tisch", -3.35, -4.74, 90, 0.008)
+    place(left .. "tisch_en", -3.35, -4.74, 90, 0.008)
     place(design.east[1], 6.33, -3.71, -90)
     place(design.east[2], 6.33, -6.47, -90)
     place(right .. "teppich", 3.42, -6.06)
-    place(right .. "tisch", 3.42, -6.06, 0, 0.008)
+    place(right .. "tisch_en", 3.42, -6.06, 0, 0.008)
     if design.bust then place(havn .. "bueste", 2.799, -6.06, -12, 0.821) end
     fitting(place, -1, design.west[2])
     fitting(place, 1, design.east[1])
 
-    place("mode_haus_muster", 0, -11.85, 0, 1.52)
+    place("mode_haus_muster_en", 0, -11.85, 0, 1.52)
     place("zweitfaden_tisch", 0, -11.02)
     place("zweitfaden_naehmaschine", 0.23, -11.05, 0, 0.84)
     place("zweitfaden_stapel", -0.69, -11.12, 11, 0.84)

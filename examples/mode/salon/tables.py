@@ -66,7 +66,7 @@ def knits(m, shop):
             stack(m, shop.cloth[2-i:], 3)
 
 
-def table(m, shop):
+def table(m, shop, offer=None):
     """Stock the lower deck before adding the independent displays on the 81 cm top."""
     if shop is SILK:
         m.slab(shop.panel, (0, 0, .395), (1.411, .66, .79), .302)
@@ -88,5 +88,5 @@ def table(m, shop):
         foot = (.197 if shop is VINTAGE else 0, -.439, 0)
         if shop is ATELIER:
             foot = (0, -.35, .018)
-        card(m, shop, shop.table, foot, .354, stem=.063)
+        card(m, shop, offer or shop.table, foot, .354, stem=.063)
     m.solid("tisch", (0, 0, .405), (2.25, 1.031, .81))
