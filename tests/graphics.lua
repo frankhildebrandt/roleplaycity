@@ -182,6 +182,7 @@ if arg[2] == "sound" then return require("tests.sound_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "apps" then return require("tests.apps_graphics") end
 if arg[2] == "errands" then return require("tests.errands_graphics") end
+if arg[2] == "mail" then return require("tests.mail_graphics") end
 if arg[2] == "ownership" then return require("tests.ownership_graphics") end
 if arg[2] == "tenancy" then return require("tests.tenancy_graphics") end
 if arg[2] == "berth" then return require("tests.berth_graphics") end

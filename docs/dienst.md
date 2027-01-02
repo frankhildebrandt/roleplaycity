@@ -61,7 +61,7 @@ Was jemand darf, hängt vom [Rang im Job](jobs.md#rechte) ab. Zum Start gilt:
 | 4 | Löschen, fremde Bescheide zurücknehmen, vertrauliche Einträge und das Protokoll lesen |
 | 5 | Leute einstellen und befördern |
 
-Die Anrufliste zeigt die letzten 64 Anrufe der Figur mit Nummer, Richtung, Dauer und Zeitpunkt. Was gesprochen oder geschrieben wurde, steht nirgends. Bei einem Anruf an eine Hotline steht deren Name statt der Person, die abgehoben hat. Jedes Öffnen kommt mit Name ins Protokoll. Die Person selbst erfährt davon nichts.
+Die Anrufliste zeigt die letzten 64 Anrufe der Figur mit Nummer, Richtung, Dauer und Zeitpunkt. Was gesprochen oder geschrieben wurde, steht dort nicht. Nachrichten und Mails lesen nur die beiden Beteiligten. Bei einem Anruf an eine Hotline steht deren Name statt der Person, die abgehoben hat. Jedes Öffnen kommt mit Name ins Protokoll. Die Person selbst erfährt davon nichts.
 
 Wer einen Bescheid ausgestellt hat, kann ihn zurücknehmen, solange er nicht bezahlt ist. **Vertraulich** verbirgt einen Eintrag vor allen außer der schreibenden Person und Rängen mit dem passenden Recht. Vorlagen und Stichworte in [kinds.lua](../games/linden/records/kinds.lua), Beträge und Zeiten in [offences.lua](../games/linden/records/offences.lua).
 
