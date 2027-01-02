@@ -1,12 +1,8 @@
 -- Which offices still work after dusk. Whole floors are lit or empty, and on the others a few bays glow side by side.
 local M = require("games.linden.scenery.materials")
+local share = require("games.linden.klint.towers.tones").share
 local Lights = {}
 local group = 4
-
-local function share(a,b,c)
-    local n = (a*a*47+a*101+b*7919+b*b*31+c*6151)%65521
-    return (n*n+n*89)%65521/65521
-end
 
 -- About four tenths of the glass are lit.
 function Lights.on(seed,level,side,bay)
