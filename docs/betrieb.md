@@ -37,7 +37,7 @@ Für eine Sicherung den Spielserver sauber beenden und das vollständige Profilv
 Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzeichnis:
 
 - `ground-….txt`: [abgelegte Taschen](wirtschaft.md#server-und-spielstände), eine Datei je 50 × 50 Meter.
-- `cupboard-….txt`: der [Schrank einer Mietwohnung](wirtschaft.md#schrank-in-der-wohnung), eine Datei je Konto.
+- `cupboard-….txt`: der [Schrank einer Mietwohnung](wirtschaft.md#schrank-in-der-wohnung), eine Datei je Konto. Den Schrank einer [toten Figur](charaktertod.md) legt der Server mit dem Zusatz `.dead-` beiseite.
 - `profile-….txt.2027.01.2`: der unveränderte Stand einer Figur vor ihrer ersten Anmeldung mit dem neuen Inventar.
 - `account-….txt`: das Konto einer Organisation. `account-city.txt` enthält den verdienten, noch nicht ausgezahlten [Lohn](jobs.md#gehalt).
 - `profile-pair.txn`: eine noch offene Buchung zwischen zwei Dateien. Der Server schreibt sie beim nächsten Zugriff zu Ende.
@@ -47,7 +47,7 @@ Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzei
 
 ### Datenbank
 
-Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Mietverträge](klint-wohnen.md#wohnung-mieten) in `homes` und die Wohnungsschlüssel in `home_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
+Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Mietverträge](klint-wohnen.md#wohnung-mieten) in `homes` und die Wohnungsschlüssel in `home_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang, [Permadeath-Flags und Todesfälle](charaktertod.md) in `fates`. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
 
 ```sh
 sudo apt install postgresql
@@ -72,27 +72,31 @@ sudo -u postgres pg_dump -h /run/postgresql -p "$pgport" --format=custom rolepla
 pg_restore --list roleplaycity.dump
 ```
 
-Beim Löschen eines Spielstands auch die Jobzuordnung, die eigenen Autos samt Halterwechseln, den Mietvertrag, die geliehenen Schlüssel, die Schrankdatei und die Nummer entfernen. Daran hängen Kontaktbuch, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
+Nach einem [Tod](charaktertod.md) hat ein Konto weitere Figuren mit höheren Nummern. Die folgenden Befehle erfassen deshalb alle. Ersetze in `'^PSEUDONYM:'` nur den Namen. Das Profilverzeichnis enthält für jede tote Figur eigene Dateien mit den Zusätzen `.dead-` und `.ink.dead-`, auch für ihren Schrank. Sie müssen bei einer Löschung ebenfalls weg.
+
+Beim Löschen eines Spielstands auch die Jobzuordnung, die eigenen Autos samt Halterwechseln, den Mietvertrag, die geliehenen Schlüssel, die Schrankdatei, die Flags und Todesfälle und die Nummer entfernen. Ein alter Todesfall würde sonst für die nächste Figur gelten. Daran hängen Kontaktbuch, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
 
 ```sh
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM job_members WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM job_extras WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM car_sales USING cars WHERE cars.plate = car_sales.plate AND owner IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM cars WHERE owner IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM car_keys WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM homes WHERE tenant IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM home_keys WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM phones WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM job_members WHERE figure ~ '^PSEUDONYM:'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM job_extras WHERE figure ~ '^PSEUDONYM:'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM car_sales USING cars WHERE cars.plate = car_sales.plate AND owner ~ '^PSEUDONYM:'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM cars WHERE owner ~ '^PSEUDONYM:'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM car_keys WHERE figure ~ '^PSEUDONYM:'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM homes WHERE tenant ~ '^PSEUDONYM:'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM home_keys WHERE figure ~ '^PSEUDONYM:'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM phones WHERE figure ~ '^PSEUDONYM:'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM fates WHERE figure ~ '^PSEUDONYM:'"
 ```
 
 In `account-city.txt` und den Dateien `account-NUMMER.txt` stehen Zeilen mit `wage` und dem Pseudonym des Kontos. Auch sie entfernen, sonst bekommt ein neuer Spielstand den restlichen Lohn. In den Dateien der Betriebe nennen außerdem Zeilen mit `bill` und `entry` die Figur. Offene Rechnungen an sie löschen. In allen Dateien mit `account-` in den übrigen Zeilen `PSEUDONYM`, `PSEUDONYM:0` oder `PSEUDONYM:1` und den Namen durch `Gelöscht` ersetzen, auch im Zweck. Zahl und Reihenfolge der Felder müssen dabei gleich bleiben, sonst liest der Server die Datei nicht mehr.
 
-Die Zustimmung zu den Regeln und die Jobhistorie bleiben bei einem Neuanfang bestehen. Bei einer Kontolöschung auch die Zustimmung entfernen und die Namen im Jobprotokoll für beide Figuren ersetzen.
+Die Zustimmung zu den Regeln und die Jobhistorie bleiben bei einem Neuanfang bestehen. Bei einer Kontolöschung auch die Zustimmung entfernen und die Namen im Jobprotokoll und im Protokoll der Flags und Todesfälle ersetzen.
 
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM consents WHERE account = 'PSEUDONYM'"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE job_log SET name = 'Gelöscht', account = 'Gelöscht' WHERE account = 'PSEUDONYM'"
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE job_log SET subject = 'Gelöscht', figure = '' WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE job_log SET subject = 'Gelöscht', figure = '' WHERE figure ~ '^PSEUDONYM:'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE fates SET author = 'Gelöscht', account = 'Gelöscht' WHERE account = 'PSEUDONYM'"
 ```
 
 Das Protokoll der Werkstatt soll Missbrauch nachweisen und bleibt deshalb auch bei einem Neuanfang stehen. Bei einer Löschung des Kontos den Namen darin ersetzen:
@@ -105,8 +109,8 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPD
 Die Halterwechsel verkaufter Autos nennen beide Seiten und bleiben bei einem Neuanfang ebenfalls stehen. Bei einer Löschung des Kontos auch hier den Namen ersetzen:
 
 ```sh
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE car_sales SET seller = 'Gelöscht', seller_name = 'Gelöscht' WHERE seller IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE car_sales SET buyer = 'Gelöscht', buyer_name = 'Gelöscht' WHERE buyer IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE car_sales SET seller = 'Gelöscht', seller_name = 'Gelöscht' WHERE seller ~ '^PSEUDONYM:'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE car_sales SET buyer = 'Gelöscht', buyer_name = 'Gelöscht' WHERE buyer ~ '^PSEUDONYM:'"
 ```
 
 Ohne das Spiel lässt sich das Protokoll der Werkstatt so auslesen, die neuesten 50 Einträge zuerst:

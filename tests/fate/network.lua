@@ -1,0 +1,47 @@
+-- Over a real connection: the decision on the ground, the death and the way to the next figure without a new login.
+local Holdings = require("tests.holdings")
+local Profiles = require("engine.profiles")
+local Wounds = require("games.linden.combat.wounds")
+local admit = require("tests.admit")
+local server, connect, await = require("tests.loopback")({characters = true, profiles = Profiles.temporary(4)})
+local a, b = connect("Nora"), connect("Emil")
+
+-- Register on the way a player does and stand on the street.
+local function enter(client, name, z)
+    await(function() return client.profile and client.players[client.id] end, name)
+    client:action("start 29 " .. Holdings.basic(client.profile.code) .. " " .. name .. " West")
+    await(function() return client.profile.created end, name .. " is created")
+    return admit(server, client, name, z)
+end
+
+enter(a, "Nora", 80)
+local patient = enter(b, "Emil", 79)
+await(function() return a.players[b.id] and b.inbox.number end, "both see each other")
+local number, old = patient.number, b.inbox
+Wounds.inflict(server.sim.service, patient, 100, "shot")
+await(function() return b.inbox.paused and a.players[b.id].state.ragdoll end, "the collapse")
+
+-- Nothing that another client sends is about this figure.
+a:action("app fate end ask")
+a:action("app fate end yes")
+await(function() return server.sim.tick > server.sim.players[a.id].nextEdit end, "the next request of Nora")
+a:action("depart")
+b:action("depart")
+await(function() return a.profile.status == "denied" and b.profile.status == "busy" end, "the refusals")
+b:action("app fate end ask")
+await(function() return patient.faint.asked end, "the question")
+await(function() return server.sim.tick > patient.faint.asked + 60 end, "the pause", 3)
+b:action("app fate end yes")
+await(function() return b.inbox.dead end, "the death")
+assert(patient.dead and a.players[b.id].state.ragdoll and not a.inbox.dead)
+b:action("app aid rise")
+b:action("depart")
+await(function() return b.profile.status == "departed" end, "the departure")
+assert(not b.profile.created and not b.inbox.dead and not b.inbox.paused and b.inbox ~= old)
+await(function() return b.players[b.id] and not b.players[b.id].state.ragdoll end, "the next figure")
+await(function() return server.sim.tick > server.sim.players[b.id].nextEdit end, "the next request")
+b:action("start 31 " .. Holdings.basic(b.profile.code) .. " Mika Ost")
+await(function() return b.profile.created and b.inbox.number and b.inbox.number ~= number end, "the registration")
+assert(b.profile.name == "Mika Ost" and not next(b.inbox.contacts))
+b:close("Test complete")
+a:close("Test complete")

@@ -98,7 +98,7 @@ function Server:receive(id, channel, data)
         if move and self:ready(player) then sim:input(player, move, stamp) end
     elseif channel == Protocol.events then
         if self.characters and #data <= Protocol.requestLimit and (data:sub(1, 3) == "ch:" or data:sub(1, 6) == "start "
-                or data:sub(1, 6) == "reset " or data:sub(1, 6) == "agree ") then
+                or data:sub(1, 6) == "reset " or data:sub(1, 6) == "agree " or data == "depart") then
             return self:character(id, data)
         end
         if not self:ready(player) then return end

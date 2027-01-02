@@ -2,6 +2,7 @@
 -- member sees the own jobs. The requests lie in the parts below. Each gets who asks:
 --   player, role ("admin", "leader" or "member"), by (the names for the log)
 -- The role only opens the app. Which job somebody leads is a question of the rank there, see Shift.rank.
+local Lineage = require("games.linden.character.lineage")
 local Rights = require("games.linden.jobs.rights")
 local Roster = require("games.linden.jobs.roster")
 local Shift = require("games.linden.jobs.shift")
@@ -137,7 +138,8 @@ end
 -- Whoever starts over with a new figure leaves the jobs of the old one. Leaders read its name in the log, so this happens
 -- while the directory still knows it.
 function Jobs:retire(player)
-    local figure = player.name .. ":0"
+    local figure = Lineage.replaced(player)
+    if not figure then return end
     local entry = self.directory.figures[figure]
     for _, rank in ipairs(self.roster:ranks(figure)) do
         self.roster:dismiss(figure, rank.job, entry and entry.name or Roster.unnamed, {name = "Neuanfang der Figur", account = player.name})

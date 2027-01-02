@@ -7,8 +7,8 @@ local function parse(text)
     for line in text:gmatch("[^\n]+") do
         line = line:gsub("#.*", "")
         if line:find("%S") then
-            local account, group, grade = line:match("^%s*([%w_%-]+:[01])%s+(%a+)%s+([1-5])%s*$")
-            if not account or #account > 18 or not first[group] or list[account] then return end
+            local account, group, grade = line:match("^%s*([%w_%-]+:%d+)%s+(%a+)%s+([1-5])%s*$")
+            if not account or #account > 23 or not first[group] or list[account] then return end
             list[account] = first[group] + tonumber(grade)
         end
     end

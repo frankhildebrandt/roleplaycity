@@ -94,6 +94,8 @@ Die Antwort gehört zum Konto und gilt auch nach einem Neuanfang. Ohne [Datenban
 
 Die Serverleitung kann über die [Discord-Rolle](betrieb.md#anmeldung-und-spielbetrieb) `characterzurücksetzung` einen einmaligen Neuanfang freigeben. **P → N → Neu erstellen** öffnet den Editor. **Figur ersetzen** übernimmt Bargeld, Bankguthaben und bisherige Gehaltszeit. Die neue Figur beginnt mit der Erstausstattung. Kleidung, Gegenstände, Taschen, Schlüssel, Fachinhalt und Standort der bisherigen Figur gehen verloren. Kontakte und Gespräche enden. Ein Abbruch oder ein Schreibfehler lässt die Figur und die Freigabe bestehen. Nach dem Speichern ist auch bei erneuter Rollenzuweisung kein zweiter Neuanfang möglich.
 
+Stirbt eine Figur, folgt ihr eine neue [ohne diese Freigabe und ohne Erbe](charaktertod.md).
+
 ## Darstellung und Bewegung
 
 [Wardrobe.fit](../games/linden/character/wardrobe.lua) wählt Körper, Materialien und Formgewichte. [Rig](../native/graphics/rig.cpp) liest das von unserem [Konverter](../assets/characters/README.md) erzeugte glTF-Teilformat. Beide Körper verwenden je 56 Gelenke, darunter einzeln bewegliche Finger, Fußballen, Augen und zwei Gelenke für die Haare. [SkinMesh](../native/graphics/skin_mesh.cpp) passt die Geometrie beim Wechsel einer Auswahl an. Figuren mit gleichen Teilen teilen sich deren Geometrie und Texturen.
