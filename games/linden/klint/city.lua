@@ -1,6 +1,7 @@
 local Fine = require("games.linden.klint.fine")
 local Projects = require("games.linden.klint.projects")
 local Retail = require("games.linden.klint.houses.retail")
+local Gutters = require("games.linden.klint.gutters")
 local Bridges = require("games.linden.klint.bridges")
 local Street = require("games.linden.klint.streets")
 local Freight = require("games.linden.klint.freight")
@@ -240,6 +241,7 @@ function City.draw(g, cell, detail)
     Bridges.draw(g,cell,detail)
     Trees.draw(g,cell,detail)
     Street.draw(g,cell,detail)
+    Gutters.draw(g,cell,detail)
     Construction.shed(g,cell,detail)
     if cell.freight then return Freight.draw(g,cell,detail) end
     if cell.style == "park" then return Park.draw(g,cell,detail) end

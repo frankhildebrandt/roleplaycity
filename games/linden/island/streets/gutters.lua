@@ -1,9 +1,10 @@
-local Buckets = require("engine.world.buckets")
+local Channels = require("games.linden.scenery.runoff.channels")
 local Plan = require("games.linden.island.streets.plan")
 local Sections = require("games.linden.island.streets.sections")
--- Drains sit in the gutter every 18 metres wherever the curb has its full height. Between two of them, a street mouth or
--- the end of a curb lies a reach: {run =, side =, drains = {first, last}, points = {{station, edge}, ..}}.
-local Gutters = {tiles = Buckets.new(48), spacing = 18, clear = 0.32}
+-- Drains sit in the gutter every 18 metres wherever the curb has its full height. On slopes the curb is cut at every even
+-- metre, so they move to the middle of a piece. Water also follows the curb around the corners of a junction.
+local Gutters = {spacing = 18, clear = 0.32, width = 0.24}
+Gutters.channels = Channels.new({lift = 0.010, grate = 0.29, step = 2})
 
 -- A piece without a ramp or a bend. Ramps end with a rounding error.
 function Gutters.straight(p)
@@ -12,47 +13,48 @@ end
 
 -- The stations of the drains beside one piece of the footway.
 function Gutters.drains(p)
-    local found, step = {}, Gutters.spacing
+    local found, step, shift = {}, Gutters.spacing, p.run.slope and 1 or 0
     if p.h < Sections.full - 0.0001 or not Gutters.straight(p) then return found end
-    for t = math.ceil((p.a + Gutters.clear) / step) * step, p.b - Gutters.clear, step do found[#found + 1] = t end
+    for t = math.ceil((p.a + Gutters.clear - shift) / step) * step + shift, p.b - Gutters.clear, step do
+        found[#found + 1] = t
+    end
     return found
 end
 
--- Water only runs where it can leave the street. The tile around the middle owns the reach.
-local function keep(reach)
-    local points, drains = reach.points, reach.drains
-    if #points < 2 or not (drains[1] or drains[2]) then return end
-    local x, z = Plan.point(reach.run, (points[1][1] + points[#points][1]) / 2, reach.side * points[1][2])
-    Gutters.tiles:add(reach, x + 24, z + 24, x + 24, z + 24)
+local function reversed(points)
+    local turned = {}
+    for i = #points, 1, -1 do turned[#turned + 1] = points[i] end
+    return turned
 end
 
-local function start(p, t, drain)
-    return {run = p.run, side = p.side, drains = {drain, false}, points = {{t, p.edge}}}
-end
-
-local function continues(reach, p)
-    local last = reach.points[#reach.points]
-    return reach.run == p.run and reach.side == p.side and math.abs(last[1] - p.a) < 0.001
-end
-
--- The pieces of a curb come one after the other along the road.
-function Gutters.build(pieces)
-    local reach
-    for _, p in ipairs(pieces) do
-        if reach and not continues(reach, p) then
-            keep(reach)
-            reach = nil
-        end
-        reach = reach or start(p, p.a, false)
-        for _, t in ipairs(Gutters.drains(p)) do
-            table.insert(reach.points, {t, p.edge})
-            reach.drains[2] = true
-            keep(reach)
-            reach = start(p, t, true)
-        end
-        table.insert(reach.points, {p.b, p.endEdge})
+-- The points of a curb, with the road on their left.
+local function walk(p)
+    local points = {}
+    local function add(t, edge, drain)
+        local x, z = Plan.point(p.run, t, p.side * edge)
+        points[#points + 1] = {x = x, y = 0, z = z, width = Gutters.width, drain = drain}
     end
-    if reach then keep(reach) end
+    add(p.a, p.edge)
+    for _, t in ipairs(Gutters.drains(p)) do add(t, p.edge, true) end
+    add(p.b, p.endEdge)
+    return p.run.horizontal == (p.side > 0) and points or reversed(points)
+end
+
+local function corner(p, facets)
+    local points = {}
+    for i = 0, facets do
+        local angle = math.pi * 0.5 * i / facets
+        local x, z = p.x + p.sx * math.cos(angle) * p.radius, p.z + p.sz * math.sin(angle) * p.radius
+        points[#points + 1] = {x = x, y = 0, z = z, width = Gutters.width}
+    end
+    return p.sx * p.sz == -p.side and points or reversed(points)
+end
+
+-- Pieces and corners of the footways, the corners with as many facets as in the mesh.
+function Gutters.build(pieces, facets)
+    local curbs = {}
+    for i, p in ipairs(pieces) do curbs[i] = p.kind == "corner" and corner(p, facets) or walk(p) end
+    Gutters.channels:build(curbs)
 end
 
 return Gutters

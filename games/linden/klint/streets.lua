@@ -111,9 +111,6 @@ local function lane(k, s, t, seed, arcade, cuts, apron, cell, spans)
     for i = -2, 2 do Paint.sheet(k,u*s,0.0495,3.4*t+i*0.09,0.49,0.023,iron) end
     if seed%5==1 then repairs.teerflicken(k:at((20+seed%16)*s,0.032,1.7*t,seed%20)) end
     Grime.street(k,s,t,seed,style,cuts[1][2])
-    local drain = (road-0.23)*t
-    k:box(16*s,0.0385,drain,1.04,0.015,0.38,iron)
-    for i = -4, 4 do Paint.sheet(k,16*s+i*0.11,0.048,drain,0.05,0.34,0x181b1c) end
 end
 
 function Street.draw(g, cell, detail)
