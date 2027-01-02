@@ -5,9 +5,8 @@ local Seats = {}
 -- Coloured stitching along both edges of the panel in the middle of a cushion.
 local function stitches(body, rows, up, color, only)
     for i = 1, #rows-1 do
-        local p = (rows[i][1].inside and rows[i] or rows[i+1])
         if rows[i][1].inside ~= rows[i+1][1].inside then
-            local strip = {}
+            local p, strip = rows[i][1].inside and rows[i] or rows[i+1], {}
             for k = 1, #p do
                 local x, y, z = p[k][1], p[k][2] + 0.003*up[1], p[k][3] + 0.003*up[2]
                 strip[k] = {{x-0.004,y,z}, {x+0.004,y,z}}

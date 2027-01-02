@@ -6,14 +6,15 @@ local lid = require("games.linden.vehicles.coachwork.lid")
 -- boot or the bed.
 local Deck = {}
 
--- Part a "plain" bonnet from the wings with a joint that takes the place of the nearest column.
+-- Part a "plain" bonnet from the wings with a joint that takes the place of the nearest column. The rounded edge draws
+-- its columns together, so they start further apart.
 local function part(list, joint)
     local best = 1
     for i, p in ipairs(list) do
         if math.abs(p[1]-joint) < math.abs(list[best][1]-joint) then best = i end
     end
     table.remove(list, best)
-    for i, step in ipairs(Joint.full) do table.insert(list, best+i-1, {joint + step[1], sink = step[2]}) end
+    for i, step in ipairs(Joint.full) do table.insert(list, best+i-1, {joint + 1.5*step[1], sink = step[2]}) end
 end
 
 -- Columns of the nose or the tail from the middle out to a joint, like those of the flank.
@@ -44,7 +45,7 @@ local function edge(body, columns, front, far)
             rows[i][k+1] = {column.high + (column.edge-column.high)*t, t, sink = column.sink}
         end
         if front and near then
-            local outside = s.plain and column.x > s.joint + Joint.edge/2
+            local outside = s.plain and column.x > s.joint + Joint.edge
             for k, step in ipairs({{0,Joint.floor}, {0.05*narrow,Joint.floor}, {0.18*narrow,0}}) do
                 table.insert(rows[i], k+1, {column.high, step[1], sink = outside and 0 or math.max(step[2], s.plain and column.sink or 0)})
             end

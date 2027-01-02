@@ -14,10 +14,11 @@ local function reflected(g)
     end}
 end
 
--- A band across the car needs more pieces than a lamp to follow the metal.
+-- A band across the whole tail needs more pieces than a lamp to follow the metal.
 local function field(g, sign, side, corners, color, place)
     local sheet, c = Sheet.new(side > 0 and g or reflected(g)), Ends.corners(corners)
-    sheet:grid(patch(c, math.max(4, math.ceil((c[2][1]-c[1][1])/0.1)), 1, place), color, sign > 0, true)
+    local width = c[2][1] - c[1][1]
+    sheet:grid(patch(c, width > 0.6 and math.ceil(width/0.1) or 4, 1, place), color, sign > 0, true)
 end
 
 -- "height" says how far the light stands in front of the metal.

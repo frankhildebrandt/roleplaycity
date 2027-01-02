@@ -4,8 +4,7 @@ local dark, carbon, rubber, rib, satin, soot = 0x0d1215, 0x3d1b2227, 0x171d20, 0
 local red, amber, white, smoke = 0xa81f19, 0xe58420, 0xdcdad2, 0x4a1512
 -- The open tail of a sports car from top to bottom: a dark recess with lamps like blades in front of it, a painted bar,
 -- a dark panel for the plate and the tailpipes, and a diffuser between both corners, whose lower part is dark up to an
--- "apron". The fields share ten steps across
--- the tail, of which eight belong to the diffuser.
+-- "apron". The fields share ten steps across the tail, of which eight belong to the diffuser.
 local Stern = {}
 
 -- A dark field with a rubber edge below the metal. "lower" and "upper" bound the field around it, "side" ends it after
@@ -19,12 +18,24 @@ local function recess(body, m, lower, upper, side, steps)
     for _, y in ipairs(m.ribs or {}) do Ends.rib(body, 1, m.reach, y, 0.0035, m.depth, rib) end
 end
 
+-- A raised glass in pieces that follow the bend of the tail.
+local function band(body, corners, color, depth)
+    local a, b, c, d = unpack(corners)
+    local function along(p, q, t) return {p[1] + (q[1]-p[1])*t, p[2] + (q[2]-p[2])*t} end
+    local count = body:steps(math.ceil((b[1]-a[1])/0.1), 2)
+    for i = 1, count do
+        local t, u = (i-1)/count, i/count
+        Ends.lens(body, 1, {along(a, b, t), along(a, b, u), along(d, c, u), along(d, c, t)}, 0.006, color, depth)
+    end
+end
+
 -- A "lid" carries the red light on to the middle of the car.
 local function lamps(body, depth)
     local s = body.shape.taillamp
-    for _, lens in ipairs({{s.amber, s.smoked and smoke or amber}, {s.white, white}, {s.red, red}, s.lid and {s.lid, red}}) do
+    for _, lens in ipairs({{s.red, red}, {s.amber, s.smoked and smoke or amber}, {s.white, white}}) do
         Ends.lens(body, 1, lens[1], 0.006, lens[2], depth)
     end
+    if s.lid then band(body, s.lid, red, depth) end
 end
 
 -- The roof of the diffuser at a part of its length, as Y and Z.

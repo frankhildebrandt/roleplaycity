@@ -55,6 +55,12 @@ local function arches(body)
     end
 end
 
+-- The band of the tail lamps in two pieces, as the tail bends between the middle and the corner.
+local function band(body, lid)
+    local flat, low, high = body.hull.flat, lid[1][2], lid[4][2]
+    for _, x in ipairs({{0, flat}, {flat, lid[2][1]}}) do Ends.patch(body, 1, Ends.box(x[1], low, x[2], high), -0.02, red) end
+end
+
 -- The dark places of a sports car: its open tail with the band of its lamps and the mouth behind the door.
 local function openings(body)
     local s, hull = body.shape, body.hull
@@ -62,16 +68,20 @@ local function openings(body)
     Ends.patch(body, 1, s.stern.recess.corners, -0.003, dark)
     Ends.patch(body, 1, s.stern.panel.corners, -0.003, dark)
     Ends.patch(body, 1, Ends.box(0, s.low, half, s.stern.low), -0.003, dark)
-    if s.taillamp.lid then Ends.patch(body, 1, s.taillamp.lid, -0.006, red) end
+    if s.taillamp.lid then band(body, s.taillamp.lid) end
     if not m then return end
     local function at(z, y) return hull:at("wall", z, y, -0.02) end
     body:quad(at(m.mouth - 0.1, m.low), at(m.mouth - 0.06, m.high), at(m.mouth, m.high), at(m.mouth, m.low), dark)
 end
 
--- The outline of the car for the far distance: the same hull with few corners and tinted windows.
+-- The outline of the car for the far distance: the same hull with few corners and tinted windows. Wide corners of the
+-- plan need a place in their middle.
 return function(body)
     local s, hull = body.shape, body.hull
-    local plan = {{hull:across(-1,0)}, {hull:across(-1,hull.flat)}, {hull.fore}}
+    local wide = s.corner > 0.4 and hull.bend/2
+    local plan = {{hull:across(-1,0)}, {hull:across(-1,hull.flat)}}
+    if wide then plan[#plan+1] = {hull.fore - wide} end
+    plan[#plan+1] = {hull.fore}
     for sign = -1, 1, 2 do
         local z, r = sign*hull.axle, s.arch.radius
         for _, p in ipairs({{-r,0}, {-0.7*r,0.95}, {0.7*r,0.95}, {r,0}}) do
@@ -79,6 +89,7 @@ return function(body)
         end
     end
     plan[#plan+1] = {hull.aft}
+    if wide then plan[#plan+1] = {hull.aft + wide} end
     plan[#plan+1] = {hull:across(1,hull.flat)}
     plan[#plan+1] = {hull:across(1,0)}
     local rows = {}
