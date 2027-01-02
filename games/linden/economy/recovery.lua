@@ -82,6 +82,7 @@ function Recovery.asleep(exchange, player, cause)
     player.economy.revision = Record.next(player.economy)
     if sim.profiles then sim.profiles:save(player) end
     exchange.send(player.id, Recovery.countdown(player))
+    exchange.reports:collapse(player, cause)
 end
 
 function Recovery.awake(exchange, player)

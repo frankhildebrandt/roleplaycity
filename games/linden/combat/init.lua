@@ -112,6 +112,7 @@ local function land(exchange, player, now)
     end
     if victim then
         exchange.police.traces:blood(victim)
+        exchange.reports:attack(player, victim, weapon)
         Wounds.inflict(exchange, victim, weapon.damage, weapon.wound)
     end
 end

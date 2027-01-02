@@ -121,7 +121,7 @@ void rpc::bindWindow(sol::state& lua) {
     lua.create_named_table("key", "left", KEY_LEFT, "right", KEY_RIGHT, "up", KEY_UP, "down", KEY_DOWN,
                            "ctrl", KEY_LEFT_CONTROL, "shift", KEY_LEFT_SHIFT, "tab", KEY_TAB, "f1", KEY_F1, "enter", KEY_ENTER, "space",
                            KEY_SPACE, "escape", KEY_ESCAPE, "delete", KEY_DELETE, "backspace", KEY_BACKSPACE,
-                           "f2", KEY_F2, "f3", KEY_F3, "f4", KEY_F4, "f5", KEY_F5, "f6", KEY_F6, "f7", KEY_F7, "f8", KEY_F8,
+                           "f2", KEY_F2, "f3", KEY_F3, "f4", KEY_F4, "f5", KEY_F5, "f6", KEY_F6, "f7", KEY_F7, "f8", KEY_F8, "f9", KEY_F9,
                            "f12", KEY_F12);
 }
 

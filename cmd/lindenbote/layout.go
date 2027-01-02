@@ -88,6 +88,8 @@ func (b *bot) permissions(r room) []*d.PermissionOverwrite {
 		rules = append(rules, &d.PermissionOverwrite{ID: b.roles[role], Allow: bits})
 	}
 	switch {
+	case r.name == logs || r.parent == logs:
+		return b.logRules()
 	case r.name == team || r.parent == team:
 		all.Deny = view
 		allow(leadership, read|write)

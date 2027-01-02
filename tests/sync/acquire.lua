@@ -1,4 +1,5 @@
 local Protocol = require("engine.protocol")
+local Journal = require("engine.journal")
 local Server = require("engine.server")
 local Session = require("engine.client.session")
 local Traffic = require("engine.client.traffic")
@@ -12,7 +13,7 @@ return function()
     local frame, reliableParts = 0, 0
     local first, received
     local host, peer = {}, {}
-    local server = setmetatable({sim = sim, pending = {}, host = host}, Server)
+    local server = setmetatable({sim = sim, pending = {}, host = host, journal = Journal.new()}, Server)
     local session = setmetatable({host = peer, traffic = Traffic.new(peer), id = 1, tick = -1, game = sim.game}, Session)
     function sim:step() Crowd.step(self, self.tick + 1) end
     function host:flush() end

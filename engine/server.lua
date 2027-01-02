@@ -3,6 +3,8 @@ local Protocol = require("engine.protocol")
 local Snapshots = require("engine.snapshots")
 local Admissions = require("engine.admissions")
 local Faults = require("engine.faults")
+local Journal = require("engine.journal")
+local Stays = require("engine.stays")
 local Server = {}
 Server.__index = Server
 
@@ -20,6 +22,8 @@ function Server.new(game, config)
     sim.open = not admissions
     local grants = admissions and sim.service and require("engine.grants").new(net.grants and net.grants())
     if grants then sim.service.grants = grants end
+    local journal = Journal.new(admissions and net.journal and net.journal())
+    if sim.service then sim.service.journal = journal end
     local admin = admissions and config.characters and game.admin
     local packages = admin and game.packages and config.profiles and config.profiles.directory
         and require("engine.packages.server").new(game.packages, config.profiles.directory)
@@ -27,6 +31,7 @@ function Server.new(game, config)
         host = host, sim = sim, database = config.database, admissions = admissions, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
         characters = config.characters and game.characters,
         admin = admin, packages = packages, grants = grants, faults = Faults.new(),
+        journal = journal, stays = Stays.new(journal), tickets = admissions and game.tickets and game.tickets.new(),
         photos = admin and require("engine.photos.server").new(net.pictures and net.pictures()),
     }, Server)
 end
@@ -89,6 +94,7 @@ function Server:receive(id, channel, data)
             if sim.service then sim.service:join(sim.players[id]) end
             if self.admin then self.admin.sync(self, joined) end
             if self.packages then self.packages:join(self.host, id) end
+            self.stays:arrive(joined)
         else
             self.host:send(id, Protocol.events, true, "rejected")
         end
@@ -102,7 +108,9 @@ function Server:receive(id, channel, data)
             return self:character(id, data)
         end
         if not self:ready(player) then return end
-        if self.photos and data:sub(1, 6) == "photo " then
+        if self.tickets and data:sub(1, 7) == "ticket " then
+            self.tickets:receive(self, player, data:sub(8), clock.now())
+        elseif self.photos and data:sub(1, 6) == "photo " then
             self.photos:receive(self, player, data:sub(7), clock.now())
         elseif self.packages and data:sub(1, 7) == "deploy " then
             if #data <= require("engine.packages.recipe").limit + 24 and self.admin.authorize(self, player) then
@@ -135,11 +143,16 @@ function Server:handle(event, id, channel, data)
             self.pending[id] = {deadline = self.sim.tick + 300, name = name}
         end
     elseif event == "disconnect" then
-        self.pending[id] = nil
-        self.sim:leave(id)
+        self:leave(id, channel)
     elseif event == "data" then
         self:receive(id, channel, data)
     end
+end
+
+function Server:leave(id, reason)
+    self.pending[id] = nil
+    self.stays:depart(self.sim.players[id], reason)
+    self.sim:leave(id)
 end
 
 -- A Lua error while handling a message only ends the connection it came from.
@@ -149,6 +162,7 @@ function Server:expel(id, trace, data)
     self.faults:report(trace, now)
     if name then self.faults:blame(name, now) end
     self.pending[id] = nil
+    self.stays:depart(player, "fault")
     self.sim:expel(id, name)
     self.host:disconnect(id)
 end
@@ -167,6 +181,8 @@ function Server:update()
     if self.admissions then self.admissions:refresh(self, now) end
     if self.photos then self.photos:update(self, now) end
     if self.grants then self.grants:update(now) end
+    if self.tickets then self.tickets:update(self, now) end
+    self.journal:update(now)
     if self.database then self.database:update() end
     self.nextTick = math.max(self.nextTick, now - 0.1)
     local snapshot, objects = false, false
@@ -216,6 +232,12 @@ function Server:attempt(part, method, ...)
     return ok, ok and result
 end
 
+-- Everybody who is still here leaves with the server.
+function Server:farewell()
+    for _, player in pairs(self.sim.players) do self.stays:depart(player, "restart") end
+    self.journal:flush(1.5)
+end
+
 -- An error in the simulation has no single culprit and ends the server. Like every other end it first writes everything
 -- that lasts, and no part that fails keeps the next one from being written.
 function Server:serve(running)
@@ -225,6 +247,7 @@ function Server:serve(running)
     local _, saved = self:attempt(self.sim, "flush")
     local observed = not (service and service.flush) or self:attempt(service, "flush")
     local written = not database or select(2, self:attempt(database, "flush", 5))
+    self:attempt(self, "farewell")
     assert(sound and observed, "The server ended after a Lua error")
     assert(written, "Could not write all changes to the database during shutdown")
     assert(saved, "Could not save all character profiles during shutdown")

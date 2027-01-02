@@ -1,13 +1,13 @@
 [Unit]
 Description=RoleplayCity community bot
 Wants=network-online.target
-After=network-online.target roleplaycity-pictures.socket roleplaycity-roles.socket
-Requires=roleplaycity-pictures.socket roleplaycity-roles.socket
+After=network-online.target roleplaycity-pictures.socket roleplaycity-roles.socket roleplaycity-journal.socket
+Requires=roleplaycity-pictures.socket roleplaycity-roles.socket roleplaycity-journal.socket
 StartLimitIntervalSec=600
 StartLimitBurst=5
 
 [Service]
-Sockets=roleplaycity-pictures.socket roleplaycity-roles.socket
+Sockets=roleplaycity-pictures.socket roleplaycity-roles.socket roleplaycity-journal.socket
 Type=exec
 Environment=RPC_RELEASE_ACTIVE=1
 EnvironmentFile=/etc/roleplaycity/discord.env

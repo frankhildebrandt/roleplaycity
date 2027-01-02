@@ -72,7 +72,7 @@ class Transport {
             enet_peer_timeout(event.peer, 16, retryMinimumMs, retryMaximumMs);
             return {"connect", id, 0, ""};
         case ENET_EVENT_TYPE_DISCONNECT:
-            return {"disconnect", id, 0, ""};
+            return {"disconnect", id, static_cast<int>(event.data), ""};
         case ENET_EVENT_TYPE_RECEIVE: {
             std::unique_ptr<ENetPacket, decltype(&enet_packet_destroy)> packet(event.packet,
                                                                                enet_packet_destroy);
@@ -99,8 +99,9 @@ class Transport {
         return true;
     }
 
-    void disconnect(int id) {
-        if (auto* peer = connected(id)) enet_peer_disconnect_now(peer, 0);
+    // The other side reads the reason as the channel of its "disconnect". A connection that timed out reports zero.
+    void disconnect(int id, std::optional<uint32_t> reason) {
+        if (auto* peer = connected(id)) enet_peer_disconnect_now(peer, reason.value_or(0));
     }
 
     void flush() { enet_host_flush(host.get()); }

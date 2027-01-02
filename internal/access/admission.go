@@ -51,12 +51,14 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer ws.CloseNow()
-	ctx, cancel := context.WithDeadline(context.Background(), user.expires)
-	defer cancel()
+	limited, release := context.WithDeadline(context.Background(), user.expires)
+	defer release()
+	ctx, cancel := context.WithCancelCause(limited)
+	defer cancel(nil)
+	s.journal.connected(user)
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		defer cancel()
 		tick := time.NewTicker(s.poll)
 		defer tick.Stop()
 		for {
@@ -73,19 +75,22 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 				if err == errUnavailable && user.fresh(s.recheck) {
 					continue
 				}
+				cancel(err)
 				return
 			}
 			if current := user.admission(); current != record {
 				if admit(file, current) != nil {
+					cancel(errUnavailable)
 					return
 				}
 				record = current
 			}
 		}
 	}()
-	relay(ctx, ws, udp)
-	cancel()
+	cause := relay(ctx, ws, udp)
+	cancel(cause)
 	<-done
+	s.journal.disconnected(user, farewell(cause, !time.Now().Before(user.expires)))
 }
 
 // A short Discord outage keeps the last confirmed roles. An outage beyond the limit ends the session.

@@ -15,8 +15,8 @@ local function fall(player, impact)
 end
 
 -- Anything faster than a jog throws a person aside, at most a few metres and never through a wall. Whoever sits or lies
--- stays where they are.
-function Gravity.strike(world, player, vx, vz)
+-- stays where they are. The server reports the car to the team.
+function Gravity.strike(world, player, vx, vz, car)
     local state = player.state
     if vx*vx + vz*vz < 9 or state.ragdoll or state.sitting or state.bed or state.climb or player.climbing or player.flight
         or player.admin and player.admin.immortal then return false end
@@ -25,6 +25,7 @@ function Gravity.strike(world, player, vx, vz)
     local reach = math.min(0.35, 2.5 / speed)
     Levels.view(world, state.floor):move(player, vx * reach, vz * reach, 0.32)
     state.lift, player.vertical, state.device = nil, nil, nil
+    if world.exchange then world.exchange.reports:runover(car, player) end
     return fall(player, math.min(14, speed))
 end
 

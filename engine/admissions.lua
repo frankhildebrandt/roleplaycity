@@ -56,7 +56,7 @@ function Admissions:refresh(server, now)
         local name, reset, roles = self:name(server.host, id)
         if name ~= player.name then
             server.host:disconnect(id)
-            server.sim:leave(id)
+            server:leave(id, "gone")
         else
             player.teamRoles = roles
             if server.admin then server.admin.sync(server, player) end

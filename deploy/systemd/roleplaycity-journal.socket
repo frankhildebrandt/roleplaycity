@@ -1,0 +1,11 @@
+[Unit]
+Description=Server log and ticket handoff from the RoleplayCity gateway
+
+[Socket]
+ListenStream=/run/roleplaycity-journal.sock
+SocketUser=rpcity-gate
+SocketMode=0600
+FileDescriptorName=journal
+Service=roleplaycity-lindenbote.service
+Backlog=16
+RemoveOnStop=yes

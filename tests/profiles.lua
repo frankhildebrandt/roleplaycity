@@ -93,7 +93,7 @@ local function reconnect()
     p.number, p.contacts, p.call, p.move = "private", {private = true}, "private", {x = 1, z = 0}
     local admissions = {nextCheck = 0, name = function() end}
     local host = {disconnect = function(_, id) assert(id == p.id) end}
-    Admissions.refresh(admissions, {host = host, sim = sim}, 0)
+    Admissions.refresh(admissions, {host = host, sim = sim, leave = function(_, id) sim:leave(id) end}, 0)
     assert(sim.count == 0 and not store.records[name]:find("private"))
     sim = Simulation.new(Game, store)
     assert(not sim:join(p.id, "Replacement").restored)

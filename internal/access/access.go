@@ -25,8 +25,10 @@ type Config struct {
 	DevelopmentRoleID, LeadershipRoleID                    string
 	WhitelistRoleID                                        string
 	// RoleSocket leads to the bot, the only service that can assign the whitelist role.
-	RoleSocket  string
-	IdentityKey []byte
+	RoleSocket string
+	// JournalSocket leads to the bot as well. It keeps the logs for the team.
+	JournalSocket, Version string
+	IdentityKey            []byte
 }
 
 // Session is held in memory in the launcher. Token is unrelated to the Discord grant.
@@ -61,6 +63,7 @@ type Server struct {
 	// Roles are polled during play. A session survives failed polls until the last success is recheck old.
 	poll, recheck time.Duration
 	assign        func(ctx context.Context, member, officer string) string
+	journal       *chronicle
 }
 
 // New requires an HTTPS origin and a single local game socket.
@@ -84,6 +87,7 @@ func New(c Config) (*Server, error) {
 		poll:       15 * time.Second,
 		recheck:    2 * time.Minute,
 		assign:     assignOver(c.RoleSocket),
+		journal:    newChronicle(c.JournalSocket, c.Version),
 	}, nil
 }
 

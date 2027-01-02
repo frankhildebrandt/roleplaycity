@@ -20,9 +20,13 @@ const (
 	roleOffline = "offline"
 )
 
-// ListenGrants accepts whitelist requests from the local game service. The socket lives in the
-// admissions directory, which only the shared service group can enter.
+// ListenGrants accepts whitelist requests from the local game service.
 func (s *Server) ListenGrants(path string) (net.Listener, error) {
+	return listenLocal(path, s.serveGrant)
+}
+
+// The sockets for the game live in the admissions directory, which only the shared service group can enter.
+func listenLocal(path string, serve func(net.Conn)) (net.Listener, error) {
 	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return nil, err
 	}
@@ -40,7 +44,7 @@ func (s *Server) ListenGrants(path string) (net.Listener, error) {
 			if err != nil {
 				return
 			}
-			s.serveGrant(conn)
+			serve(conn)
 		}
 	}()
 	return listener, nil

@@ -173,6 +173,7 @@ return {
     service = require("games.linden.service").at,
     settings = require("games.linden.settings"),
     photos = require("games.linden.photos"),
+    tickets = require("games.linden.tickets.client"),
     pause = require("games.linden.pause"),
     sound = require("games.linden.sound"),
     view = require("games.linden.view"),

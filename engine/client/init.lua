@@ -57,6 +57,7 @@ function Client.new(game, config, devices)
         self.settings:apply(self)
     end
     if style.photos then self.photos = style.photos.new(fonts) end
+    if style.tickets then self.tickets = style.tickets.new(fonts) end
     if style.gestures then self.gestures = style.gestures.new(fonts, self.dispatch) end
     if style.pause then self.pause = style.pause.new(fonts, self.dispatch) end
     if style.editor then self.editor = style.editor.new(config, fonts) end
@@ -244,7 +245,10 @@ function Client:control(dt)
     local x, z, run, talk, control = 0, 0, false, false, false
     local automatic = false
     local paused = self.session.inbox and self.session.inbox.paused
-    if self.pause and self.pause.asked then
+    local reporting = self.tickets and self.tickets:control(self)
+    if reporting then
+        automatic = false
+    elseif self.pause and self.pause.asked then
         self.pause:control(self)
     elseif paused then
         if self.hud and self.hud.device then self.hud:dismiss(true) end
@@ -295,7 +299,7 @@ function Client:control(dt)
     self.session:move(x, z, run, control, stamp)
     local modal = (settings and settings.active) or (self.editor and self.editor.active)
     modal = modal or (self.gestures and self.gestures.active) or (self.photos and self.photos.mode)
-    modal = modal or (self.pause and self.pause.page)
+    modal = modal or (self.pause and self.pause.page) or reporting
     local ready = self.session.players[self.session.id] and window.focused() and not modal and not self.quit
     local device = self.hud and self.hud.device
     if self.camera then self.camera:capture(ready and not device and not paused) end
@@ -350,6 +354,7 @@ function Client:render(time, capture)
             self.scene:render(player, self.actors.visible, self.camera, time)
         end
         if self.photos then self.photos:expose(self) end
+        if self.tickets then self.tickets:expose() end
         local packs = self.session.packages
         if packs and packs.preview and not (self.photos and self.photos.mode) and not self.hud.device and not paused and not self.session.closed then
             local a = (packs.preview.target or packs.preview.removed).anchor
@@ -378,6 +383,7 @@ function Client:render(time, capture)
         self.hud:notice(inbox, editing and self.editor, player)
         if self.photos and not self.hud.device and not editing and not paused then self.photos:notice() end
     end
+    if self.tickets and player then self.tickets:render(self.session) end
     if self.session.packages then self.session.packages:capture() end
     finish(capture, afterSubmit)
     if self.photos then self.photos:finish(self) end
@@ -387,7 +393,7 @@ function Client:close()
     if self.sound then self.sound:close() end
     self.camera:capture(false)
     self.voice:close()
-    self.session:close("Beendet")
+    self.session:close("Beendet", 1)
 end
 
 -- Loading can take minutes on a cold shader cache. Reserve the way to the server before it starts.
