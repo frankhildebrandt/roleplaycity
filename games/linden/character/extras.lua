@@ -6,6 +6,8 @@ local Extras = {}
 -- `decode(player, text)` tells whether the text made sense.
 local parts = {
     {"health", require("games.linden.combat.injuries")},
+    {"line", require("games.linden.character.lineage")},
+    {"dead", require("games.linden.character.succession")},
 }
 
 function Extras.encode(player)

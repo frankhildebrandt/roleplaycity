@@ -9,6 +9,7 @@ local place = require("games.linden.character.position")
 local Ink = require("games.linden.tattoos.journal")
 local Economy = require("games.linden.economy.record")
 local Extras = require("games.linden.character.extras")
+local Succession = require("games.linden.character.succession")
 local limit = require("engine.profiles").limit
 local Whereabouts = require("games.linden.character.whereabouts")
 local Save = {attach = Ink.load}
@@ -72,14 +73,17 @@ local function split(data)
     return "linden6 " .. head, Closet.decode(closet) or false
 end
 
--- The last version that could read a record from before bags became objects of their own. Nothing for current ones.
+-- What to call a copy of a record that is about to change for good: the time of a death, or the last version that could
+-- read a record from before bags became objects of their own. Nothing for current ones.
 function Save.former(data)
+    local label = Succession.label(data)
+    if label then return label end
     local economy = data:gsub("^linden8 %d ", ""):match("^linden7 %d (%S+)")
     return not (economy and economy:find(":B", 1, true)) and "2027.01.2" or nil
 end
 
 -- Parse a complete versioned record before applying any of its fields to a fresh spawn.
-function Save.restore(world, player, players, data, radius)
+local function restore(world, player, players, data, radius)
     if type(data) ~= "string" or #data > limit then return false end
     local pose = tonumber(data:match("^linden8 (%d) linden7 "))
     if pose then
@@ -135,6 +139,15 @@ function Save.restore(world, player, players, data, radius)
         player.state.duty, player.state.vest = restored.duty, restored.vest
         world.roster:check(player)
     end
+    return true
+end
+
+-- Whoever comes back to a dead figure goes on with the next one.
+function Save.restore(world, player, players, data, radius)
+    if type(data) ~= "string" or not Succession.label(data) then return restore(world, player, players, data, radius) end
+    local former = {name = player.name, state = {}}
+    if not restore(world, former, players, data, radius) then return false end
+    Succession.follow(player, former)
     return true
 end
 

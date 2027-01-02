@@ -1,13 +1,9 @@
 -- Which figure has which rank. A figure has one job at most. The database keeps it.
+local Lineage = require("games.linden.character.lineage")
 local Ranks = require("games.linden.duty.ranks")
-local Roster = {}
+local Roster = {figure = Lineage.figure}
 Roster.__index = Roster
 local first = {polizei = 0, klinik = 5, werkstatt = 10}
-
--- A character reset changes the suffix. Old assignments cannot follow the previous identity.
-function Roster.figure(player)
-    return player.name .. (player.resetUsed and ":1" or ":0")
-end
 
 -- Accept only plain data from the operator, never executable configuration.
 local function parse(text)

@@ -49,7 +49,7 @@ function Whitelist.update(exchange)
     for _, player in pairs(exchange.sim.players) do
         if player.created then
             scan(exchange, player)
-            if player.teamRoles then
+            if player.teamRoles and not player.dead then
                 check(exchange, player)
                 if not Clearance.listed(player) then missing[#missing+1] = player.id end
             end

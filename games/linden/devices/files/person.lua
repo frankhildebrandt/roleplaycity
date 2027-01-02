@@ -63,7 +63,8 @@ function Person.draw(ui, a, c)
     if not data then return Parts.loading(ui, a) end
     People.face(ui, data, a.x + 25, a.y + 25, 24)
     ui:text(data.name, a.x + 62, a.y + 15, 22, ui.theme.ink, a.w - 170, nil, "bold")
-    ui:text("Telefon " .. data.number, a.x + 62, a.y + 38, 15, ui.theme.soft, a.w - 170)
+    local died = data.died and "Verstorben " .. Widgets.age(data.died) .. "  ·  " or ""
+    ui:text(died .. "Telefon " .. data.number, a.x + 62, a.y + 38, 15, ui.theme.soft, a.w - 170)
     if data.wanted then Parts.chips(ui, {{label = "Gesucht", color = ui.theme.danger}}, a.x + a.w - 84, a.y + 11, 90) end
     local top = buttons(ui, c, a.x, a.y + 62, a.w)
     local area = {x = a.x, y = top, w = a.w, h = a.y + a.h - top}

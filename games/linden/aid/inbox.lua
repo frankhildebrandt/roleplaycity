@@ -14,7 +14,7 @@ local results = {
     detox = "Überdosis behandelt", treat = "Wunden versorgt",
     litter = "Die Person liegt auf der Trage",
 }
-local causes = {wound = true, overdose = true, hunger = true, unknown = true, danger = true, effect = true}
+local causes = {wound = true, overdose = true, hunger = true, unknown = true, danger = true, effect = true, dead = true}
 local states = {ok = true, item = true, ward = true}
 local actions = {}
 

@@ -279,8 +279,10 @@ local function salary(exchange, player)
     end
 end
 
--- Count only simulated ticks of a connected, registered character, including partial seconds on rejoin.
+-- Count only simulated ticks of a connected, registered character, including partial seconds on rejoin. Time has stopped
+-- for the dead.
 function Service.step(exchange, player)
+    if player.dead then return end
     local e = player.economy
     Gear.update(player)
     e.ticks = e.ticks + 1
@@ -289,6 +291,7 @@ function Service.step(exchange, player)
     local transition, cause
     if not (player.admin and player.admin.immortal) then
         if player.faint then player.faint.lying = player.faint.lying + 1 end
+        if exchange.fates:expire(player) then return end
         transition, cause = Needs.second(e, function(note)
             exchange.send(player.id, "econ note " .. note)
         end)

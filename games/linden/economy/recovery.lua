@@ -58,9 +58,11 @@ function Recovery.collapse(exchange, player)
     state.lift, player.vertical, player.down, state.impact, state.ragdoll = nil, nil, nil, nil, true
 end
 
--- The countdown for the owner. With the clinic on duty a second number tells when getting up alone is possible.
+-- The countdown for the owner. With the clinic on duty a second number tells when getting up alone is possible, or a word
+-- that the figure dies at the end.
 function Recovery.countdown(player)
     local rest, faint = player.economy.rest, player.faint
+    if faint and faint.doomed then return ("econ sleep %d doomed"):format(rest) end
     if not (faint and faint.served) then return "econ sleep " .. rest end
     return ("econ sleep %d %d"):format(rest, math.max(0, Needs.recovery - faint.lying))
 end
@@ -77,7 +79,10 @@ end
 function Recovery.asleep(exchange, player, cause)
     local sim = exchange.sim
     player.faint = {cause = cause, served = Medics.ready(sim, player), lying = 0}
-    if player.faint.served then player.economy.rest = Needs.rescue end
+    if player.faint.served then
+        player.economy.rest = Needs.rescue
+        player.faint.doomed = exchange.fates:condemns(player, cause) or nil
+    end
     Recovery.collapse(exchange, player)
     player.economy.revision = Record.next(player.economy)
     if sim.profiles then sim.profiles:save(player) end

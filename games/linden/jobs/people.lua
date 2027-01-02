@@ -29,6 +29,7 @@ end
 
 local function find(jobs, id, who)
     local entry = jobs.directory.numbers[id]
+    if entry and entry.dead then return end
     if entry then return entry.figure, entry.name end
     if who.role == "admin" and jobs.roster.list[id] then return id, account(id) end
 end
@@ -76,7 +77,7 @@ function requests.find(jobs, who, text)
         elseif Text.length(text) >= 3 then
             fits = fits or Wire.fold(entry.name):sub(1, #wanted) == wanted
         end
-        if fits then figures[#figures + 1] = figure end
+        if fits and not entry.dead then figures[#figures + 1] = figure end
     end
     sorted(jobs, figures)
     for i, figure in ipairs(figures) do figures[i] = row(jobs, figure, who, here) end

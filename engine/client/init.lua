@@ -249,8 +249,8 @@ function Client:control(dt)
     elseif paused then
         if self.hud and self.hud.device then self.hud:dismiss(true) end
         if self.gestures and self.gestures.active then self.gestures:close() end
-        if self.hud and self.hud.revive and window.focused() then self.hud:revive(self.session.inbox) end
-        if input.pressed(key.escape) and window.focused() then self:leave() end
+        local asked = self.hud and self.hud.revive and window.focused() and self.hud:revive(self.session.inbox)
+        if input.pressed(key.escape) and window.focused() and not asked then self:leave() end
     elseif settings and settings.active then
         settings:control()
         settings:apply(self)

@@ -71,6 +71,11 @@ local function secured(self, name, data)
     return not label or not self.store.keep or self.store:keep(name, label, data)
 end
 
+-- Put the record of a figure aside before another one takes its place.
+function Sessions:secure(player)
+    return secured(self, player.name, self.saved[player.name])
+end
+
 -- Reserve one session per exact pseudonym, including on an explicitly enabled local server.
 function Sessions:join(sim, player)
     local name = player.name

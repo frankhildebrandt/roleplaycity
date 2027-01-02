@@ -158,6 +158,7 @@ end
 function People.aid(self, officer, person)
     local function possible()
         if not asleep(person) then return "awake" end
+        if person.dead then return "dead" end
         if not nearby(self.sim.world, officer, person) then return "far" end
         local reason = barred(self, officer)
         if reason then return reason end
@@ -166,6 +167,7 @@ function People.aid(self, officer, person)
     end
     return self:begin(officer, "aid", 8, possible, function()
         person.economy.rest = 1
+        if person.faint then person.faint.doomed = nil end
         self:note(officer, "Erste Hilfe", self:called(person))
         self:tell(officer, "aid")
     end)

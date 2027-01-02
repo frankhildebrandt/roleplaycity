@@ -100,8 +100,8 @@ end
 function actions.people(files, lines)
     local total, query = unpack(Wire.split(table.remove(lines, 1), "\t"))
     answer(files, "people", "people " .. query, {total = tonumber(total), rows = rows(lines, function(line)
-        local number, wanted, marks, name = unpack(Wire.split(line, "\t"))
-        return {number = number, wanted = wanted == "1", marks = marks, name = name}
+        local number, wanted, marks, name, dead = unpack(Wire.split(line, "\t"))
+        return {number = number, wanted = wanted == "1", marks = marks, name = name, dead = dead == "1"}
     end)})
 end
 
@@ -127,9 +127,10 @@ function sorts.arm(rest)
 end
 
 function actions.person(files, lines)
-    local number, wanted, marks, name = unpack(Wire.split(table.remove(lines, 1), "\t"))
+    local number, wanted, marks, name, died = unpack(Wire.split(table.remove(lines, 1), "\t"))
     local notes = table.remove(lines, 1)
     answer(files, "person", "person " .. number, {number = number, wanted = wanted == "1", marks = marks, name = name, notes = notes,
+        died = tonumber(died) and since(died),
         rows = rows(lines, function(line)
             local sort, rest = line:match("^(%l+)\t(.*)$")
             return sorts[sort](rest)

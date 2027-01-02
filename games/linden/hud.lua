@@ -239,8 +239,9 @@ function Hud:present(view, time)
     end
 end
 
--- Keys for somebody unconscious, who can use nothing else.
+-- Keys for somebody unconscious, who can use nothing else. Returns whether an open question took them.
 function Hud:revive(inbox)
+    if require("games.linden.fate.prompt").control(inbox, self.dispatch) then return true end
     require("games.linden.aid.prompt").revive(inbox, self.dispatch)
 end
 
@@ -250,6 +251,7 @@ function Hud:notice(inbox, editor, player)
     if not inbox or not inbox.paused and not inbox.warning then return end
     local now, message = clock.now()
     if inbox.paused then
+        if require("games.linden.fate.prompt").draw(inbox, self.fonts) then return end
         message = require("games.linden.aid.prompt").asleep(inbox, now)
     elseif inbox.warning.untilTime > now then
         if editor and editor.inventory then return end

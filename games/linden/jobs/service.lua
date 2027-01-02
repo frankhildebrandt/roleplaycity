@@ -1,6 +1,7 @@
 -- The job app on the server. The server team manages everything, a leader the people below the own rank, and every
 -- member sees the own job. The requests lie in the parts below. Each gets who asks:
 --   player, role ("admin", "leader" or "member"), rank (the own one, if any), by (the names for the log)
+local Lineage = require("games.linden.character.lineage")
 local Rights = require("games.linden.jobs.rights")
 local Roster = require("games.linden.jobs.roster")
 local Wire = require("games.linden.records.wire")
@@ -96,7 +97,7 @@ end
 
 -- Whoever starts over with a new figure leaves the job of the old one.
 function Jobs:retire(player)
-    self.roster:assign(player.name .. ":0", nil, player.name, {name = "Neuanfang der Figur", account = player.name})
+    self.roster:assign(Lineage.replaced(player), nil, player.name, {name = "Neuanfang der Figur", account = player.name})
 end
 
 return Jobs

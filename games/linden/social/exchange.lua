@@ -22,6 +22,7 @@ local Stream = require("games.linden.ground.stream")
 local Police = require("games.linden.police.service")
 local Ownership = require("games.linden.ownership.service")
 local Road = require("games.linden.ownership.road")
+local Fate = require("games.linden.fate.service")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
 Exchange.__index = Exchange
@@ -47,6 +48,7 @@ function Exchange.new(sim, send, database)
     self.records.police = self.police
     if sim.game.id == "linden" then
         sim.world.exchange, self.ground = self, Ground.new(sim.profiles)
+        self.fates = Fate.new(self, database)
     end
     if database then sim.world.roster:adopt() end
     return self
@@ -97,7 +99,10 @@ function Exchange:join(player)
     player.credits, player.refill = 6, self.sim.tick
     if not player.managed or player.created then connect(self, player) end
     Ink.join(self, player)
-    if self.sim.game.id == "linden" then Economy.join(self, player) end
+    if self.fates then
+        self.fates:join(player)
+        Economy.join(self, player)
+    end
 end
 
 local function withdraw(self, sender, recipient, reason)
@@ -130,7 +135,7 @@ end
 -- Whoever knows a number can reach it, unless its owner blocked the caller.
 function Exchange:reach(player, number)
     local peer = self.online[number]
-    if not peer or peer == player then return end
+    if not peer or peer == player or peer.dead then return end
     local entry = peer.phone.contacts[player.number]
     if not (entry and entry.blocked) then return peer end
 end
@@ -391,6 +396,8 @@ local function linden(self, player, data)
         Combat.receive(self, player, data:sub(5))
     elseif data:sub(1, 4) == "aid " then
         Aid.receive(self, player, data:sub(5))
+    elseif data:sub(1, 5) == "fate " then
+        self.fates:receive(player, data:sub(6))
     elseif data == "roof" then
         require("games.linden.replication.garage").toggle(self.sim.world, player, self.sim.tick)
     else
@@ -401,10 +408,15 @@ local function linden(self, player, data)
     return true
 end
 
+-- What somebody unconscious can still decide.
+local function inner(data)
+    return data == "aid rise" or data:sub(1, 9) == "fate end "
+end
+
 function Exchange:receive(player, data)
     if #data > (data:sub(1, 5) == "file " and Records.limit or Exchange.short) then return end
     if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
-    if player.economy and player.economy.rest > 0 and data ~= "aid rise" then return end
+    if player.economy and player.economy.rest > 0 and not inner(data) then return end
     if self.sim.game.id == "linden" and linden(self, player, data) then return end
     if player.phone then phone(self, player, data) end
 end

@@ -21,7 +21,7 @@ local fields = {
     {"shot", "injury", kinds.number}, {"stab", "injury", kinds.number}, {"blow", "injury", kinds.number},
     {"levels", "relief", kinds.number}, {"relief", "relief", kinds.number, "remaining"},
     {"times", "remedy", kinds.number}, {"salve", "remedy", kinds.number, "remaining"},
-    {"cause", "faint", kinds.cause}, {"served", "faint", kinds.flag},
+    {"cause", "faint", kinds.cause}, {"served", "faint", kinds.flag}, {"doomed", "faint", kinds.flag},
 }
 local byName = {}
 for _, field in ipairs(fields) do byName[field[1]] = field end

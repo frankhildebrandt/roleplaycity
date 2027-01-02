@@ -37,13 +37,13 @@ function Runtime.prepare(world, players, radius)
     if Physics then world.props = require("games.linden.props").new(world, players) end
 end
 
--- Resolve a busy spawn in exactly the same way as a displaced profile.
+-- Resolve a busy spawn in exactly the same way as a displaced profile. Whoever follows a dead figure starts there, too.
 function Runtime.arrive(world, player, players, previous)
     local crowd = world.occupants
     if not crowd then return end
     if previous then crowd:remove(previous) end
     local x, z, radius = player.x, player.z, crowd.radius
-    if not player.restored and (crowd:occupied(player, x, z, world:height(x, z)) or
+    if (not player.restored or player.former) and (crowd:occupied(player, x, z, world:height(x, z)) or
         world.vehicles:blocked(x, z, radius) or world:blocked(x, z, radius)) then
         local others = {}
         for id, other in pairs(players) do
