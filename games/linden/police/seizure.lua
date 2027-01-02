@@ -7,6 +7,7 @@ local Firearms = require("games.linden.police.firearms")
 local Goods = require("games.linden.economy.goods")
 local Luggage = require("games.linden.economy.luggage")
 local Money = require("games.linden.economy.money")
+local Parcels = require("games.linden.errands.parcels")
 local Space = require("games.linden.economy.space")
 local Wire = require("games.linden.records.wire")
 local Seizure = {}
@@ -69,6 +70,9 @@ local function whole(draft, bag, serials)
         return thing == bag and Bags.take(outer, slot)
     end)
     if not taken then return end
+    -- Parcels go back to their depot. The evidence room would keep them beyond their order.
+    Parcels.take(taken, function() return true end)
+    if taken.id == Parcels.id then return {} end
     local list = {}
     Bags.each(taken, function(thing) list[#list + 1] = serials[thing] end)
     return {{kind = "bag", good = taken.id, content = Codec.encode(taken), serial = table.concat(list, " ")}}

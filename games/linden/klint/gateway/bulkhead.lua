@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local plot = require("games.linden.klint.gateway.plots").freight
+local signet = require("games.linden.klint.gateway.signet")
 local maroon,mustard = M.lacquer+0x5b1f2a,0xd8a032
 local sheet,rib = M.plaster+0xcfc8b8,M.plaster+0xbdb5a4
 local frame,rubber,zinc = M.lacquer+0x2a2c2d,0x1e2021,M.iron+0xa4aaab
@@ -8,14 +9,6 @@ local stone,glass = M.concrete+0x9a9486,M.glass+0x3c4f55
 local width,depth,height = 24,21,8.2
 local office,dock = 7.2,1.14
 local gates = {-9.4,-4.7,0}
-
--- Two bulkheads with an arrow between them: goods go through. Sizes in metres times the scale, seen from +Z.
-local function signet(k,size,glow)
-    local ink = (glow or 0)+mustard
-    for s=-1,1,2 do k:box(s*0.44*size,0,0,0.13*size,0.9*size,0.03,ink) end
-    k:box(-0.1*size,0,0,0.38*size,0.17*size,0.03,ink)
-    k:tri(0.06*size,-0.25*size,0.016,0.32*size,0,0.016,0.06*size,0.25*size,0.016,ink)
-end
 
 -- A sectional door between two bumpers. The shelter seals a truck that has backed up to it.
 local function gate(k,i)
