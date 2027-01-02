@@ -45,7 +45,7 @@ float portrait(vec3 view, vec2 corner, float height, vec3 v, inout vec3 color, i
     vec2 clumps = clumpsAt((broad ? 0.34 : 0.62) * height * p);
     // Smaller pictures average thin branches away. Raise their cover again.
     if (low.a * (1.0 + 0.25 * lod) + (1.0 - wood) * (0.9 * leaves.height + (broad ? 1.6 : 1.9) * (clumps.x + clumps.y)) < 0.5) discard;
-    color *= mix(1.07 * leaves.tone * tint.rgb, vec3(1.0), wood);
+    color *= mix((broad ? 1.07 : 1.09) * leaves.tone * tint.rgb, vec3(1.0), wood);
     vec3 side = normalize(vec3(v.z, 0.0, -v.x)), up = cross(v, side);
     p = (p - vec2(0.0, 0.114)) * vec2(1.0, 0.62);
     float deep = sqrt(max(0.05 - dot(p, p), 0.004));
