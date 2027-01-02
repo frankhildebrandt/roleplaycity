@@ -178,12 +178,14 @@ function Horizon:progress()
     return count, self.required and #self.queue or 0
 end
 
--- A shadow pass gives its reach in metres. Only a wide one also needs the distant patches.
-function Horizon:draw(renderer, camera, shadow)
-    local dx, dz = math.sin(camera.yaw), -math.cos(camera.yaw)
+-- A shadow pass gives its reach in metres. Only a wide one also needs the distant patches. The view picks the patches
+-- ahead and is the camera itself unless a closed room narrows it. Water and sky always follow the camera.
+function Horizon:draw(renderer, camera, shadow, view)
+    view = view or camera
+    local dx, dz = math.sin(view.yaw), -math.cos(view.yaw)
     local close = camera.reflected or (camera.submerged and not shadow) or (shadow and shadow < self.range * 48 + 48)
-    local all = camera.overview or camera.free
-    self.batch:draw(renderer, camera.eye.x, camera.eye.z, dx, dz, shadow or 0, close or false, all or false)
+    local all = view.overview or view.free
+    self.batch:draw(renderer, view.eye.x, view.eye.z, dx, dz, shadow or 0, close or false, all or false)
     if not shadow and camera.submerged then
         self.ceiling = self.ceiling or sky(40,20)
         local x, z = camera.eye.x, camera.eye.z
@@ -192,7 +194,7 @@ function Horizon:draw(renderer, camera, shadow)
     end
     if not shadow and not camera.reflected then
         for _, x in ipairs(self.rows) do
-            if all or (x - camera.eye.x) * dx - camera.eye.z * dz > -24 then
+            if all or (x - view.eye.x) * dx - view.eye.z * dz > -24 then
                 renderer:draw(self.shops, x, 0, 0, 0, 0, 0)
             end
         end

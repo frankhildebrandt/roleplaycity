@@ -8,6 +8,7 @@ local Look = require("games.linden.character.look")
 local M = require("games.linden.scenery.materials")
 local Profile = require("games.linden.klint.lanes.profile")
 local Shell = require("games.linden.klint.clubs.shell")
+local outlook = require("games.linden.klint.clubs.outlook")
 local Ruby = require("games.linden.klint.clubs.ruby.plan")
 
 -- The entrance and service paths join the main aisle of each club. The lobby of Ruby Rooms turns twice.
@@ -287,6 +288,19 @@ local function visit(world,p)
     end
 end
 
+-- Only an eye inside sees the town from the facade. Tiles whose centre lies 55 m behind it are left out, and those
+-- begin behind the back wall.
+local function enclosed(world,p)
+    local o,back = p.origin,Shell.back(p)
+    local function from(x,y,z) return outlook({x=o.x+x,y=y,z=o.z+z}) end
+    for _,z in ipairs({-0.1,-3,-back/2,-back+0.1}) do
+        local view = from(0,1.62,z)
+        assert(view.eye==o and view.yaw==math.pi,p.name)
+    end
+    assert(not (from(0,1.62,0.1) or from(0,1.62,-back-0.1) or from(7.1,1.62,-3) or from(0,8,-3) or from(0,-1.62,-3)),p.name)
+    assert(back<55-world.grid.size/2,p.name)
+end
+
 local function check(world)
     assert(#Clubs.sites==3)
     local performers = DJs.new()
@@ -297,6 +311,7 @@ local function check(world)
         local dj = performers[i].actor
         assert(Look.valid(dj.state.look) and world:blocked(dj.x,dj.z,0.01),dj.name)
         arrivals(world,p)
+        enclosed(world,p)
         visit(world,p)
     end
     print("Klint · 3 nightclubs with working entrances, bars, DJs, 72 seats, offices and WC")
