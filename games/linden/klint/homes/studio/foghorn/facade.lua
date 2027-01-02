@@ -24,7 +24,7 @@ function style.window(k,f,o,storey)
     local tall,wide = o.high-o.low,o.to-o.from
     if storey.low>4 and storey.low<46 then
         Shell.bar(k,f,o.from-0.14,o.to+0.14,o.high,o.high+0.3,0.04,burnt)
-        Shell.bar(k,f,(o.from+o.to)/2-0.12,(o.from+o.to)/2+0.12,o.high-0.02,o.high+0.36,0.09,stone)
+        Shell.bar(k,f,(o.from+o.to)/2-0.12,(o.from+o.to)/2+0.12,o.high-0.02,o.high+0.36,0.08,stone,0.01)
         Shell.bar(k,f,o.from-0.14,o.to+0.14,o.low-0.15,o.low,0.14,stone)
     end
     local function bar(from,to,low,high,depth)
@@ -64,19 +64,19 @@ function style.relief(k,b,storey,f)
     if storey.low<4 then
         Shell.bar(k,f,f.from,f.to,storey.high-0.62,storey.high-0.1,0.2,stone)
         if k.detail<2 then
-            Shell.bar(k,f,f.from,f.to,storey.high-0.1,storey.high+0.02,0.32,stone)
+            Shell.bar(k,f,f.from,f.to,storey.high-0.1,storey.high,0.32,stone)
             Shell.bar(k,f,f.from,f.to,-0.4,0.28,0.1,shade)
         end
         return
     end
-    local crown = storey.low>46
+    local crown,foot = storey.low>46,storey.low==m.low and k.detail<2 and 0.34 or 0
     for i=0,f.count do
         local x = f.from+i*f.gap
         local wide = (i==0 or i==f.count) and 0.42 or 0.3
         local from,to = math.max(f.from,x-wide/2),math.min(f.to,x+wide/2)
-        Shell.bar(k,f,from,to,storey.low,storey.high,crown and 0.12 or 0.16,crown and bronze or brick)
+        Shell.bar(k,f,from,to,storey.low+foot,storey.high,crown and 0.12 or 0.16,crown and bronze or brick)
     end
-    if storey.low==m.low and k.detail<2 then Shell.bar(k,f,f.from,f.to,storey.low,storey.low+0.34,0.24,stone) end
+    if foot>0 then Shell.bar(k,f,f.from,f.to,storey.low,storey.low+foot,0.24,stone) end
 end
 
 function style.roof(i) return i==3 and pavers or tar end

@@ -70,7 +70,7 @@ end
 function Portal.draw(k,b,d,z,color,roof)
     local y,w,out = b.heights[0],d.width,facing(d)
     for side=-1,1,2 do k:box(d.x+side*(w/2+0.15),y+1.16,out*(z+0.06),0.3,2.32,0.26,color) end
-    k:box(d.x,y+2.3,out*(z+0.08),w+0.72,0.34,0.32,color)
+    k:box(d.x,y+2.3,out*(z+0.08),w+0.7,0.34,0.32,color)
     if roof then gablet(k,d.x,y,z,out,w,color,roof)
     else k:box(d.x,y+2.55,out*(z+0.52),w+1.1,0.11,1.16,iron) end
     k:box(d.x,y+2.46,out*(z+0.5),0.46,0.05,0.15,warm)
