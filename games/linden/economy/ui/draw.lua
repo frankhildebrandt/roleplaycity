@@ -5,6 +5,7 @@ local Items = require("games.linden.economy.ui.items")
 local Menu = require("games.linden.economy.ui.menu")
 local Pointer = require("games.linden.economy.ui.pointer")
 local Shop = require("games.linden.economy.ui.shop")
+local Text = require("games.linden.social.text")
 local summary = require("games.linden.economy.ui.summary")
 local icon = require("games.linden.economy.ui.icons")
 local mint, paper, soft, amber = 0x98e7c9, 0xfff9ee, 0xb5cdd0, 0xffc288
@@ -63,7 +64,9 @@ end
 -- Without a side panel the last line describes what is selected.
 local function detail(ui, l, r)
     local good = l.side.w == 0 and r and Goods[r.id]
-    return good and ("%s · %s · %s"):format(good.name, Items.measure(r), Items.detail(ui, r))
+    if not good then return end
+    local text = ("%s · %s · %s"):format(good.name, Items.measure(r), Items.detail(ui, r))
+    return good.created and Text.short(text, math.floor(l.width / 7)) or text
 end
 
 return function(ui)

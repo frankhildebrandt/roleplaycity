@@ -46,7 +46,9 @@ local function content(code, at, bag)
         slot = number(slot:byte(1, 2))
         if slot == 0 or bag.slots[slot] then return end
         bag.slots[slot], at = thing(code, start)
-        if not at or not Bags.accepts(bag, bag.slots[slot].id) then return end
+        if not at then return end
+        local id = bag.slots[slot].id
+        if not Goods[id].created and not Bags.accepts(bag, id) then return end
     end
 end
 
@@ -69,12 +71,12 @@ end
 -- Fill a container that carries no name of its own. Broken text and impossible content give nothing.
 function Codec.fill(id, code)
     local bag, last = content(code, 1, {id = id, key = id, slots = {}})
-    if bag and last == #code + 1 and not Bags.fault(bag) then return bag end
+    if bag and last == #code + 1 and not Bags.fault(bag, true) then return bag end
 end
 
 function Codec.decode(code)
     local found, last = thing(code, 1, true)
-    if found and last == #code + 1 and not (found.slots and Bags.fault(found)) then return found end
+    if found and last == #code + 1 and not (found.slots and Bags.fault(found, true)) then return found end
 end
 
 return Codec

@@ -14,6 +14,11 @@ function Needs.speed(e)
     return limit
 end
 
+-- Whether using an article does anything. Those of the project leadership do nothing until the code gives them an effect.
+function Needs.usable(good)
+    return not good.created or good.meal or good.seconds ~= nil or good.care ~= nil
+end
+
 -- Use up one unit. Returns the result, and the article with its bag and slot as well once it is used.
 function Needs.consume(e, bag, slot, confirmed)
     local thing = bag.slots[slot]
@@ -21,6 +26,7 @@ function Needs.consume(e, bag, slot, confirmed)
     if thing.slots then return "invalid" end
     local good = Goods[thing.id]
     if good.paper then return "redeem" end
+    if not Needs.usable(good) then return "inert" end
     if confirmed and (not good.seconds or not e.effect) then return "changed" end
     if good.seconds then
         if e.risk > 0 or e.effect and not confirmed then return "active" end

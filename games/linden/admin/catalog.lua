@@ -3,18 +3,18 @@ local Luggage = require("games.linden.economy.luggage")
 local Items = require("games.linden.economy.ui.items")
 local vehicles = require("games.linden.vehicles.catalog")
 local Catalog = {
-    tabs = {"Sitzung", "Inventar", "Geld", "Fahrzeuge", "Lua", "Figuren", "Wirtschaft"},
+    tabs = {"Sitzung", "Inventar", "Geld", "Fahrzeuge", "Lua", "Figuren", "Wirtschaft", "Gegenstände"},
     presets = {"100", "1000", "10000"},
     goods = {}, cars = {},
 }
 
+local function article(good)
+    return {id = good.id, title = good.name, detail = Items.describe(good), value = good.grams .. " g"}
+end
+
 -- A parcel without an order would vanish at once.
 for _, good in ipairs(Goods) do
-    if not good.sealed then
-        Catalog.goods[#Catalog.goods+1] = {
-            id = good.id, title = good.name, detail = Items.describe(good), value = good.grams .. " g",
-        }
-    end
+    if not good.sealed then Catalog.goods[#Catalog.goods+1] = article(good) end
 end
 Catalog.goods[#Catalog.goods+1] = {
     id = "locker", title = "Fachschlüssel", detail = "Schließfach am Motel",
@@ -25,6 +25,21 @@ for i, spec in ipairs(vehicles) do
         id = i, title = spec.name, detail = spec.category,
         value = ("%.2f m"):format(2 * spec.halfLength):gsub("%.", ","),
     }
+end
+
+-- The articles of the project leadership come before the fixed list, the latest first. Every change of them brings a new
+-- table, and the menu asks twice per picture.
+local known, inventory
+function Catalog.inventory(inbox)
+    local created = inbox.created
+    if not created then return Catalog.goods end
+    if created == known then return inventory end
+    known, inventory = created, {}
+    for _, item in ipairs(created) do
+        if not item.retired then inventory[#inventory+1] = article(item.good) end
+    end
+    for _, good in ipairs(Catalog.goods) do inventory[#inventory+1] = good end
+    return inventory
 end
 
 local function toggle(title, detail, on, command)
