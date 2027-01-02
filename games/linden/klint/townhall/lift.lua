@@ -31,9 +31,9 @@ end
 
 -- Call plate, threshold and a brass frame around the doors.
 local function landing(k)
-    for s=-1,1,2 do k:box(s*(width/2+0.06),1.25,0.02,0.12,2.5,0.06,brass) end
-    k:box(0,2.56,0.02,width+0.24,0.12,0.06,brass)
-    k:box(0,0.006,-0.1,width,0.012,0.3,brass)
+    for s=-1,1,2 do k:box(s*(width/2+0.06),1.25,0.025,0.12,2.5,0.05,brass) end
+    k:box(0,2.56,0.025,width+0.24,0.12,0.05,brass)
+    k:box(0,0.006,-0.1,width,0.012,0.2,brass)
     k:box(width/2+0.34,1.1,0.01,0.11,0.24,0.02,brass)
     if k.detail==0 then k:box(width/2+0.34,1.1,0.024,0.05,0.05,0.01,0x01ffb44d) end
 end

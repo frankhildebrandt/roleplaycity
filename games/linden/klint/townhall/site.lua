@@ -9,13 +9,14 @@ local Site = {
     ramp={left=-15.6,right=-4.8,back=-12.9,front=-11.4},
     stairs={x=-4.6,z=2},
     lift={x=-7.67,z=0.5,half=1.1,door=1.85},
+    tower={proud=0.5},
     lobby={left=-8.9,right=-2.7,front=4.6},
     podium={left=3.4,back=5.8,height=0.32,edge=0.32,ramp={left=14.4,back=1.9}},
 }
 
 Site.house = {
     address="26 Blackwater Boulevard",name="OLD TOWN HALL",townhall=true,x=Site.x,z=Site.z,y=Site.y,w=Site.w,d=Site.d,
-    front=-1,top=1,stairs={Site.stairs},face=M.exterior(M.brick)+0x7c4a3b,trim=0x27483d,stone=M.concrete+0xd9ceb4,
+    front=-1,top=1,recess=0.05,stairs={Site.stairs},face=M.exterior(M.brick)+0x7c4a3b,trim=0x27483d,stone=M.concrete+0xd9ceb4,
     finish={wall=0xe9e0ca,trim=0xb08d52,panel=0x6a4833,base=0x33241b,floor=0xbcb198,joint=0x94886f,ceiling=0xf1ebdd},
 }
 

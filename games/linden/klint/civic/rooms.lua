@@ -65,7 +65,7 @@ end
 function Rooms.panelling(b,x,from,to,dir)
     local c,length = b.finish,to-from
     b:box(x+dir*0.02,1.25,(from+to)/2,0.04,2.5,length,c.panel)
-    b:box(x+dir*0.045,2.53,(from+to)/2,0.09,0.08,length,c.trim)
+    b:box(x+dir*0.045,2.54,(from+to)/2,0.09,0.08,length,c.trim)
     b:box(x+dir*0.045,0.09,(from+to)/2,0.05,0.18,length,c.base)
     for i=0,math.floor(length/1.2) do b:box(x+dir*0.05,1.3,from+i*1.2+0.06,0.03,2.3,0.1,c.panel) end
     b:box(x+dir*0.05,1.02,(from+to)/2,0.03,0.07,length,c.panel)

@@ -17,7 +17,7 @@ local function reception(b)
         local u = x+s*1.02
         b:prop("polizei_drehstuhl",u,z+1.12,180)
         b:prop("klint_laptop",u,z,0,1.04)
-        b:prop(s==1 and "klint_files" or "restaurant_klingel",u+s*0.6,z-0.09,180,1.04)
+        b:prop(s==1 and "klint_files" or "restaurant_klingel",u+s*0.68,z-0.09,180,1.04)
     end
     b:part(O.files,2.86,0,7.9,-90,3)
     b:solid(2.86,0.75,7.9,0.66,1.5,1.5)
@@ -26,10 +26,10 @@ local function reception(b)
     b:prop("krankenhaus_gruenpflanze",2.6,-8.5)
     b:prop("krankenhaus_gruenpflanze",-2.1,-8.5)
     b:prop("lindwurm_matte",0,-8.2)
-    b:prop("klint_bild_fassade",3.19,-2.4,-90,1.5)
+    b:prop("klint_bild_fassade",3.166,-2.4,-90,1.5)
     b:prop("klint_bild_werft",-2.69,-1.3,90,1.5)
     for _,z in ipairs({-4,1.9}) do
-        b:box(0.25,4.09,z,6,0.26,0.36,b.finish.ceiling)
+        b:box(0.25,4.09,z,6,0.26,0.38,b.finish.ceiling)
         b:box(3.17,2.1,z,0.1,4.2,0.36,b.finish.panel)
         b:box(-2.67,2.1,z,0.1,4.2,0.36,b.finish.panel)
     end

@@ -29,7 +29,7 @@ function Order.column(k,x,stone)
     k:post(x,low+0.48,z,0.54,high-low-1.56,stone,0.46,16)
     k:post(x,high-1.08,z,0.52,0.1,stone,0.52,16)
     k:post(x,high-0.98,z,0.47,0.76,stone,0.74,16)
-    k:box(x,high-0.11,z,1.46,0.22,1.24,stone)
+    k:box(x,high-0.115,z,1.46,0.23,1.24,stone)
     if k.detail>0 then return end
     for s=-1,1,2 do
         k:box(x+s*0.56,high-0.36,z+0.44,0.26,0.28,0.26,stone,s*45)
