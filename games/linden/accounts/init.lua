@@ -72,6 +72,14 @@ function Accounts:flush()
     return ok
 end
 
+-- Strike what an account still owes somebody. If the disk fails, the next save makes up for it.
+function Accounts:forfeit(key, owner)
+    local account = self:open(key)
+    if not account or not account.wages[owner] then return end
+    account.wages[owner], self.earned[key] = nil, true
+    self:flush()
+end
+
 function Accounts:update(tick)
     if tick < self.saving then return end
     self.saving = tick + Accounts.interval * 60

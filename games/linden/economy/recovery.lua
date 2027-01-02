@@ -58,18 +58,21 @@ function Recovery.collapse(exchange, player)
     state.lift, player.vertical, player.down, state.impact, state.ragdoll = nil, nil, nil, nil, true
 end
 
--- The countdown for the owner. With the clinic on duty a second number tells when getting up alone is possible.
+-- The countdown for the owner. With the clinic on duty a second number tells when getting up alone is possible, or a word
+-- that the figure dies at the end.
 function Recovery.countdown(player)
     local rest, faint = player.economy.rest, player.faint
+    if faint and faint.doomed then return ("econ sleep %d doomed"):format(rest) end
     if not (faint and faint.served) then return "econ sleep " .. rest end
     return ("econ sleep %d %d"):format(rest, math.max(0, Needs.recovery - faint.lying))
 end
 
--- Somebody who left while unconscious comes back to the same countdown. What caused it is forgotten.
+-- Somebody who left while unconscious comes back to the same countdown. An older profile does not tell what caused it.
 function Recovery.resume(player)
     local rest = player.economy.rest
-    local served = rest > Needs.recovery
-    player.faint = player.faint or {served = served, lying = served and Needs.rescue - rest or 0}
+    local faint = player.faint or {served = rest > Needs.recovery}
+    faint.lying = faint.served and Needs.rescue - rest or 0
+    player.faint = faint
 end
 
 -- Replicate only the existing prone pose. The countdown and its cause belong to the owner. It leaves the clinic time
@@ -77,7 +80,10 @@ end
 function Recovery.asleep(exchange, player, cause)
     local sim = exchange.sim
     player.faint = {cause = cause, served = Medics.ready(sim, player), lying = 0}
-    if player.faint.served then player.economy.rest = Needs.rescue end
+    if player.faint.served then
+        player.economy.rest = Needs.rescue
+        player.faint.doomed = exchange.fates:condemns(player, cause)
+    end
     Recovery.collapse(exchange, player)
     player.economy.revision = Record.next(player.economy)
     if sim.profiles then sim.profiles:save(player) end

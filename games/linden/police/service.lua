@@ -78,6 +78,12 @@ function Police:working(player)
     return self.tasks[player] ~= nil
 end
 
+-- Whether an officer is about to bring somebody round.
+function Police:rescues(person)
+    for _, task in pairs(self.tasks) do if task.patient == person then return true end end
+    return false
+end
+
 -- Whoever works at something may stop at any time.
 function Police:stop(player)
     if not self.tasks[player] then return end

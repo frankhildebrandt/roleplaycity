@@ -50,6 +50,7 @@ function Service.join(exchange, player)
     if not player.created then return end
     if player.closet then hang(exchange, player) end
     local e = player.economy
+    player.state.influence = Wounds.visible(player) or Influence.visible(e)
     if e.rest > 0 then
         Recovery.resume(player)
         return exchange.send(player.id, Recovery.countdown(player))
@@ -148,7 +149,10 @@ local function consume(exchange, player, draft, good, status)
     local refusal = refuse(player, good)
     if refusal then return refusal end
     if not commit(exchange.sim, player, draft) then return "error" end
-    return good.care and status == "used" and Care.begin(player, good.care) or status
+    if not good.care or status ~= "used" then return status end
+    status = Care.begin(player, good.care)
+    if exchange.sim.profiles then exchange.sim.profiles:save(player) end
+    return status
 end
 
 -- Somebody has just finished an article. Only now it takes effect. If that fails they still have it.
@@ -281,8 +285,10 @@ local function salary(exchange, player)
     end
 end
 
--- Count only simulated ticks of a connected, registered character, including partial seconds on rejoin.
+-- Count only simulated ticks of a connected, registered character, including partial seconds on rejoin. Time has stopped
+-- for the dead.
 function Service.step(exchange, player)
+    if player.dead then return end
     local e = player.economy
     Gear.update(player)
     e.ticks = e.ticks + 1
@@ -292,14 +298,17 @@ function Service.step(exchange, player)
     local transition, cause
     if not (player.admin and player.admin.immortal) then
         if player.faint then player.faint.lying = player.faint.lying + 1 end
+        if exchange.fates:expire(player) then return end
         transition, cause = Needs.second(e, function(note)
             exchange.send(player.id, "econ note " .. note)
         end)
     end
-    if transition then Recovery[transition](exchange, player, cause) end
     if transition == "awake" then
         Wounds.wake(player)
+        Recovery.awake(exchange, player)
         keys(exchange, player)
+    elseif transition then
+        Recovery.asleep(exchange, player, cause)
     end
     Wounds.heal(player)
     player.state.influence = Wounds.visible(player) or Influence.visible(e)
