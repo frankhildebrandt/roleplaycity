@@ -32,15 +32,15 @@ local function tier(k,b,scale,low,high,color)
     k:box(0,high-0.195,0,w+0.18,0.39,d+0.18,M.iron+0x393e41)
 end
 
--- The wings beside the shop carry the same framed windows as the side walls. Their stone base stands
--- proud of the brick.
+-- The wings beside the shop carry the same framed windows as the side walls. Their stone base is
+-- flat, so the downpipe keeps its distance.
 local function wings(k,b,colors,wall)
     local wing = (b.w-14.4)/2
     local front,plan,count = k:at(0,0,0,0),Rooms.plan(b,true),math.floor(wing/2.5)
     front.panel,front.b = Kit.panel,b
     for s=-1,1,2 do
         k:box(s*(7.2+wing/2),1.88,-6.1,wing,4.24,12.2,wall)
-        if k.detail<3 then k:box(s*(7.2+wing/2),0.2,-0.05,wing,0.6,0.18,stone) end
+        if k.detail<3 then front:panel(s*(7.2+wing/2),0.2,0.012,wing,0.6,stone) end
         for i=1,count do
             local x = s*(7.2+(i-0.5)*wing/count)
             Sides.window(front,x,{1.98,2.3},wing/count-1,Rooms.tint(plan,b.seed+29*i+s),colors)
