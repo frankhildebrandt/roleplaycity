@@ -36,6 +36,11 @@ local function page(width, height)
     assert(ui.labels["Wirtschaft"] and ui.labels["Geld im Umlauf"] and ui.labels["Stimmt"] and ui.labels["Keine Auffälligkeiten."])
     open(2)
     assert(ui.labels["Startgeld"] and ui.labels["Zusammen"])
+    local flows = ui.inbox.money.pages.view.flows
+    for i = 1, 14 do flows[i] = {source = require("games.linden.treasury.flows")[i].id, sums = {i, 0, i, 0, i, 0, i, 0}} end
+    for _ = 1, 3 do ui:key(key.down) end
+    ui:key(key.up)
+    assert(height > 600 or ui.hud.admin.economy.scroll == 2)
 
     -- The first row is the head of a group. A change within the double needs no second question.
     open(3)
@@ -67,6 +72,26 @@ local function page(width, height)
     step({key = key.down})
     confirm()
     assert(Money.salary == 50000 and ui.labels["Zurückgenommen."])
+
+    -- Older entries come below the ones before, also with the keyboard, twice at once or after another answer.
+    local number = Rates.value(Rates.byID.parcel)
+    for i = 1, 117 do treasury.settings:set({name = "Ada", account = "Ada"}, "parcel", number + (i - 1) % 2, number + i % 2) end
+    open(5)
+    local log, server = ui.inbox.money.pages, ui.f.sim.service
+    step()
+    local latest = log.log.items[1].id
+    assert(#log.log.items == 50 and log.log.more)
+    for _ = 1, 51 do ui:key(key.down) end
+    ui.hold = true
+    ui:key(key.enter)
+    assert(ui.last == "app admin money log " .. latest - 49, ui.last)
+    ui.hold = nil
+    server.treasury:receive(ui.me, "view")
+    server.treasury:receive(ui.me, "log " .. latest - 49)
+    server.treasury:receive(ui.me, "log " .. latest - 49)
+    assert(#log.log.items == 100)
+    for i, item in ipairs(log.log.items) do assert(item.id == latest - i + 1) end
+    Rates.apply("parcel", number)
 
     open(4)
     assert(ui.labels["Guthaben"] and ui.labels["Noch keine Einträge."])

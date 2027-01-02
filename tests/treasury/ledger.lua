@@ -367,6 +367,15 @@ do
     for i = 32, 40 do ahead = ahead + i end
     assert(days[#days].day == 20270411 and days[1].day == 20270321)
     assert(told(days[#days].flows) == ("admin +%d -0"):format(ahead), told(days[#days].flows))
+
+    -- A clock that starts far behind leaves the days alone.
+    now = os.time({year = 2026, month = 6, day = 1, hour = 12})
+    local count = #days
+    assert(grant(g, p, 7) == "paid")
+    expected.admin[1] = expected.admin[1] + 7
+    check(books, expected, "a clock that is behind")
+    days = books:books().days
+    assert(#days == count and days[1].day == 20270321 and told(days[count].flows) == ("admin +%d -0"):format(ahead + 7))
     now = noon
     -- Each day of the calendar comes before the other, also where the clocks change.
     local calendar = Book.calendar(os.time({year = 2028, month = 3, day = 1, hour = 0}), 400)

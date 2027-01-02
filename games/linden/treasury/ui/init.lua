@@ -128,8 +128,8 @@ function Page.control(ui, menu, view)
     local before = page.index
     local row = List.control(page, rows, body(l, section, money.pages.view), l.small)
     if page.index ~= before then page.confirm, page.note = nil, nil if section == Amounts then page.amount = "" end end
+    if not row and page.amount == "" and input.pressed(key.enter) then row = rows[page.index] end
     if row and row.older then
-        money.older, page.index = true, nil
         return send(ui, section.page .. " " .. rows[#rows - 1].item.id)
     end
     local label, command, _, great = action(page, section, rows, money.pages.view)

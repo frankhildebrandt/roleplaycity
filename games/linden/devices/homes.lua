@@ -220,8 +220,12 @@ local function request(view, hud, message)
 end
 
 local function order(view, hud, unit, left, action, label)
-    local state, cents = sheet(hud), rent(unit)
-    state.order = Order.new(hud, view.inbox, unit, cents, ("home %d %s"):format(cents, action),
+    local state = sheet(hud)
+    local function quote()
+        local cents = rent(unit)
+        return cents, ("home %d %s"):format(cents, action)
+    end
+    state.order = Order.priced(hud, view.inbox, unit, quote,
         {{"Ausstattung", classes[unit.category] or "Solide"}, {"Mietzeit", "30 Tage"}, {"Bis", day(left + term)}}, words)
     state.order.label = label
 end

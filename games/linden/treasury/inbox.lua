@@ -69,8 +69,9 @@ end
 
 -- A long list arrives in parts, each below the last number of the one before.
 local function list(read)
-    return function(lines, previous, before)
-        local part, items = rows(lines), before and previous and previous.items or {}
+    return function(lines, previous)
+        local part = rows(lines)
+        local items = part[1] and part[1][2] and previous and previous.items or {}
         for i = 2, #part do
             local item = read(part[i])
             if #items == 0 or item.id < items[#items].id then items[#items + 1] = item end
@@ -96,7 +97,7 @@ function Inbox.actions.money(inbox, detail)
     local lines = Wire.split(detail, "\n")
     local money, page = inbox.money, lines[1]
     if pages[page] then
-        money.pages[page], money.older = pages[page](lines, money.pages[page], money.older), nil
+        money.pages[page] = pages[page](lines, money.pages[page])
         return
     end
     local day, came, went = detail:match("^alarm (%d+) (%d+) (%d+)$")

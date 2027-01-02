@@ -29,7 +29,7 @@ Geld kommt über Gehalt, Aufträge und Verkäufe beim Pfandleiher ins Spiel und 
 2. **Ändern** oder **Enter** drücken. Ist der neue Wert mehr als doppelt oder weniger als halb so groß wie der alte, fragt die Seite nach. Erst **Ja, wirklich** sendet ihn.
 3. Der Wert gilt sofort für alle und übersteht einen Neustart. Was schon verdient, verhängt oder bezahlt ist, bleibt unverändert. Ein Bußgeld behält den Betrag, mit dem es ausgestellt wurde.
 
-Zum **Zurücknehmen** unter **Protokoll** die Änderung wählen. Das geht, solange niemand denselben Betrag seitdem geändert hat. Auch die Rücknahme steht im Protokoll.
+Zum **Zurücknehmen** unter **Protokoll** die Änderung wählen. Das geht für die letzte noch gültige Änderung dieses Betrags, danach für die davor. Eine Rücknahme selbst lässt sich nicht zurücknehmen, dafür den Betrag neu eingeben. Auch Rücknahmen stehen im Protokoll.
 
 Den Lohn eines Rangs stellst du weiterhin in der App [Jobs](jobs.md#gehalt) ein. Die Abgabe auf Verkäufe von Betrieben ist vorbereitet und wirkt, sobald es Betriebe von Spielern gibt.
 
@@ -57,8 +57,8 @@ Alle Startwerte stehen in der Liste [rates.lua](../games/linden/treasury/rates.l
 
 - **Quellen:** Geld entsteht und verschwindet nur über [`Flows.change`](../games/linden/treasury/flows.lua) mit einer Quelle aus der Liste dort. Wechselt es nur den Besitzer, auch zwischen Figur und Organisation, braucht es keine. `test treasury.sources` durchsucht den Code und schlägt an, wenn jemand eine Buchung ohne Quelle einbaut.
 - **Bücher:** [ledger.lua](../games/linden/treasury/ledger.lua) liegt um den Profilspeicher. Ändert ein Schreibvorgang Geld, kommen die Bücher `account-flows.txt` in derselben Buchung auf die Platte, notfalls über `profile-pair.txn`. Was keine Quelle erklärt, zählt als **Ohne Quelle**.
-- **Abgleich:** Beim Start zählt der Server alle Profile und Konten, auch die abgemeldeter Figuren, und vergleicht die Summe mit den Büchern. Beim allerersten Start übernimmt er den Bestand. Danach liest er jede halbe Sekunde einen Datensatz nach.
+- **Abgleich:** Beim Start zählt der Server alle Profile und Konten, auch die abgemeldeter Figuren, und vergleicht die Summe mit den Büchern. Beim allerersten Start übernimmt er den Bestand. Kann er eine Datei nicht lesen, zeigt die Übersicht beim Abgleich **Offen**, und er zählt erneut, bis alle gelesen sind. Danach liest er jede halbe Sekunde einen Datensatz nach.
 - **Beträge:** Jeder Eintrag nennt Tabelle und Feld, aus denen das Spiel ihn ohnehin liest. Der Server schickt alle Werte beim Beitritt und nach jeder Änderung. In der Datenbank stehen sie in `economy_rates`, das Protokoll in `economy_log`. Ohne Datenbank gelten Änderungen bis zum Neustart. Ist sie gerade nicht erreichbar, lehnt der Server Änderungen ab.
-- **Stadtkasse:** [`City.charge`](../games/linden/treasury/city.lua) bucht eine Zahlung vom Bankkonto einer Figur an die Stadt, beide Seiten gemeinsam. Stürzt der Server zwischen Zahlung und Datenbank ab, erkennt er ein bezahltes Bußgeld am Kassenbuch.
+- **Stadtkasse:** [`City.charge`](../games/linden/treasury/city.lua) bucht eine Zahlung vom Bankkonto einer Figur an die Stadt, beide Seiten gemeinsam. Stürzt der Server zwischen Zahlung und Datenbank ab, erkennt er ein bezahltes Bußgeld am Kassenbuch. Ist die Datenbank nicht erreichbar, nimmt der Server keine Bußgelder an.
 
 `build/roleplaycity test treasury.ledger` prüft Bücher, Abgleich und Absturz an jeder Stelle einer Buchung, `test treasury.rates` Beträge, Rechte, Protokoll und Zahltag, `test treasury.ui` die Bedienung. `build/roleplaycity-server test database` prüft mit `RPC_TEST_DATABASE` den Neustart. `build/roleplaycity check3d wirtschaft` legt Bilder der Seite unter `build/wirtschaft` ab.

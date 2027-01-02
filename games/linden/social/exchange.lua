@@ -112,9 +112,10 @@ end
 
 function Exchange:join(player)
     player.credits, player.refill = 6, self.sim.tick
+    -- The amounts come first, as the lists that follow take their prices from them.
+    if self.treasury then self.treasury:join(player) end
     if not player.managed or player.created then connect(self, player) end
     Ink.join(self, player)
-    if self.treasury then self.treasury:join(player) end
     if self.sim.game.id == "linden" then Economy.join(self, player) end
 end
 

@@ -5,6 +5,7 @@ local Garages = require("games.linden.ownership.garages")
 local Impound = require("games.linden.ownership.impound")
 local Lots = require("games.linden.berth.lots")
 local Money = require("games.linden.economy.money")
+local Order = require("games.linden.ownership.order")
 local Ownership = require("games.linden.ownership.service")
 local Rent = require("games.linden.tenancy.rent")
 local Road = require("games.linden.ownership.road")
@@ -41,17 +42,40 @@ assert(cem.economy.cash == cash + 5000 and s:balanced().parcels[1] == 5000)
 local deed = world.deeds:issue("Cem:0", 2, Tuning.stock, Condition.new, "osttor")
 Road.bring(world, deed, assert(Road.room(world, Garages.osttor, 2)))
 Ownership.tow(s.service, deed, "parken", false)
-s:ask("set tow.parken 8000 9500", "done")
 cem.x, cem.z = Impound.x, Impound.z
-f:action(cem, "redeem 8000 " .. deed.plate, "changed")
-pays("redeem 9500 " .. deed.plate, 9500)
+
+-- A payment screen of the client that is open while the price changes.
+local inbox = f.inbox[cem.id]
+local function screen(open, ...)
+    local order = Order[open]({send = function(_, text) if text ~= "econ view" then f:send(cem, text) end end}, inbox, ...)
+    order.waiting = nil
+    return order
+end
+local function press(order)
+    inbox.economy = {state = cem.economy}
+    order:pay()
+    order:sync()
+    order.waiting = nil
+end
+local order = screen("redeem", inbox.cars:find(deed.plate))
+s:ask("set tow.parken 8000 9500", "done")
+press(order)
+assert(not order.done and order.note:find("Preis") and order.fee == 9500)
+local bank = cem.economy.bank
+press(order)
+assert(order.done and cem.economy.bank == bank - 9500 and not deed.impound)
 
 -- Berth takes its new basic price for the same way.
 Road.store(world, deed, "osttor")
 local before = Transfer.quote(Garages.osttor, Lots.civic)
 s:ask("set haul.base 1500 2500", "done")
 f:action(cem, ("haul civic %d %s"):format(before, deed.plate), "changed")
-pays(("haul civic %d %s"):format(before + 1000, deed.plate), before + 1000)
+order = screen("haul", inbox.cars:find(deed.plate), Lots.civic)
+assert(order.fee == before + 1000)
+s:ask("set haul.base 2500 2000", "done")
+press(order)
+assert(not order.done and order.fee == before + 500)
+pays(order.request, before + 500)
 
 -- A notice keeps the fine of its day, the next one has the new one.
 shift(chief, 5)
@@ -95,5 +119,14 @@ assert(s:balanced().welcome[1] == welcome + 70000)
 -- Who was here before gets nothing again after a new login.
 local sum = cem.economy.cash + cem.economy.bank
 s.sim:leave(cem.id)
+local from = #f.sent
 cem = s:join(2, "Cem")
 assert(cem.economy.cash + cem.economy.bank == sum and s:balanced().welcome[1] == welcome + 70000)
+
+-- A client that has just started hears the amounts before the list of its cars, which takes the fee of the yard from them.
+local heard = {}
+for i = from + 1, #f.sent do
+    local kind = f.sent[i][1] == cem.id and f.sent[i][2]:match("^%l+")
+    if kind then heard[kind] = heard[kind] or i end
+end
+assert(heard.rates < heard.cars)

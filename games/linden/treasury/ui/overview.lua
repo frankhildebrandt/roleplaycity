@@ -111,12 +111,13 @@ local function chips(area, small)
 end
 
 function Sources.control(page, area, view, small)
-    local list, body = chips(area, small)
+    local list, wheel = chips(area, small), input.wheel()
     for i, chip in ipairs(list) do
         if input.clicked(0) and Panel.hit(chip, input.position()) then page.span, page.scroll = i, 0 end
     end
-    List.control(page, Sources.rows(page, view), body, small)
-    page.index = nil
+    if input.pressed(key.up) then page.scroll = page.scroll - 1 end
+    if input.pressed(key.down) then page.scroll = page.scroll + 1 end
+    if wheel ~= 0 then page.scroll = page.scroll + (wheel > 0 and -2 or 2) end
 end
 
 -- One line per source with two bars on a common scale and the sums beside them.

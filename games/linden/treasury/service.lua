@@ -118,9 +118,9 @@ function requests.view(self, player)
     answer(self, player, "view", rows)
 end
 
--- A page starts below a number and ends with whether more follows.
-local function page(self, player, name, items, more, describe)
-    local rows = {Wire.row(more and 1 or 0)}
+-- The first row tells whether more follows and, if this part continues a list, the number that it starts below.
+local function page(self, player, name, items, more, before, describe)
+    local rows = {Wire.row(more and 1 or 0, before:match("^%d+$"))}
     for i, item in ipairs(items) do rows[i + 1] = describe(item) end
     answer(self, player, name, rows)
 end
@@ -128,20 +128,20 @@ end
 function requests.log(self, player, before)
     local log = self.settings.log
     local items, more = log:page(tonumber(before:match("^%d+$")) or math.huge)
-    page(self, player, "log", items, more, function(item) return log:row(item) end)
+    page(self, player, "log", items, more, before, function(item) return log:row(item) end)
 end
 
 function requests.book(self, player, before)
     local account, items = city(self), {}
-    before = tonumber(before:match("^%d+$")) or math.huge
+    local start = tonumber(before:match("^%d+$")) or math.huge
     for i = #(account and account.entries or {}), 1, -1 do
         local entry = account.entries[i]
-        if entry.id < before then
-            if #items == Treasury.lines then return page(self, player, "book", items, true, self.entry) end
+        if entry.id < start then
+            if #items == Treasury.lines then return page(self, player, "book", items, true, before, self.entry) end
             items[#items + 1] = entry
         end
     end
-    page(self, player, "book", items, false, self.entry)
+    page(self, player, "book", items, false, before, self.entry)
 end
 
 function Treasury.entry(entry)
