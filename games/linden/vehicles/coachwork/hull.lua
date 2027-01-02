@@ -1,4 +1,6 @@
 local curve = require("games.linden.vehicles.coachwork.curve")
+local ridges = require("games.linden.vehicles.coachwork.ridges")
+local Waist = require("games.linden.vehicles.coachwork.waist")
 local sin, cos, sqrt, pi = math.sin, math.cos, math.sqrt, math.pi
 -- The outer surfaces of a car body, calculated from the curves of one model. Everything describes the right half:
 -- +X points to the right, -Z to the front. Each surface takes two coordinates and a depth below the sheet metal.
@@ -21,6 +23,8 @@ function Hull.new(spec)
     for _, name in ipairs(curves) do hull[name] = curve(shape[name]) end
     hull.domes = {}
     for _, lid in ipairs({shape.bonnet, shape.boot}) do hull.domes[lid] = lid.dome and curve(lid.dome) end
+    hull.relief = shape.ridges and ridges(shape.ridges)
+    hull.hollow = shape.waist and Waist.new(shape.waist)
     hull.flat = shape.width - shape.corner          -- where the corners begin on the nose and the tail
     hull.fore, hull.aft = shape.front + shape.corner, shape.rear - shape.corner
     hull.bend = shape.corner * pi/2
@@ -83,11 +87,12 @@ function Hull:swell(z, y)
     return left > 0 and (z > 0 and s.haunch or s.flare) * left * left * (3 - 2*left) or 0
 end
 
--- The crease in the side catches the light. Above it the metal turns in towards the windows.
+-- The crease in the side catches the light. Above it the metal turns in towards the windows, below it lies the hollow
+-- of a "waist".
 function Hull:side(z, y)
     local s, fold = self.shape.shoulder, self.crease(z)
     local above = math.max(0, y - fold)
-    return self.flank(math.min(y, fold)) + s.lean*above + s.bend*above*above
+    return self.flank(math.min(y, fold)) + s.lean*above + s.bend*above*above + (self.hollow and self.hollow(z, fold-y) or 0)
 end
 
 -- The lower and the upper edge of the channel in the side, and the share of its length. It widens towards its mouth.
@@ -166,12 +171,14 @@ function Hull:wing(u, h)
 end
 
 -- The bonnet and the boot are crowned across the car. A "dome" says how much of the crown each place along the car gets.
+-- The "ridges" of a model rise above that.
 function Hull:deck(x, z)
     local front, rear = self.shape.bonnet, self.shape.boot
     local lid = z < front.rear and front or rear and (rear.dome or z > rear.front) and rear or nil
-    if not lid then return {x, self.hood(z), z} end
+    local y = self.hood(z) + (self.relief and self.relief(x, z) or 0)
+    if not lid then return {x, y, z} end
     local dome = self.domes[lid]
-    return {x, self.hood(z) + lid.crown * math.max(0, 1 - (x/lid.half)^2) * (dome and dome(z) or 1), z}
+    return {x, y + lid.crown * math.max(0, 1 - (x/lid.half)^2) * (dome and dome(z) or 1), z}
 end
 
 -- The foot of the rear pillar and the rear window in front of a boot. The pillar leaves the edge of the wall in a bend.

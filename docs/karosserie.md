@@ -1,6 +1,6 @@
 # Karosseriebau
 
-Ein Pkw beschreibt seine Form in einer Datei aus Kurven und Maßen. Den Rest baut [coachwork](../games/linden/vehicles/coachwork/init.lua): Haut, Fugen, Scheiben, Lampen, Stoßstangen, Radhäuser, Sitze und die zwei einfacheren Stufen für die Ferne. Das erste Modell ist der [Lindenkai 4](../games/linden/vehicles/coachwork/models/lindenkai.lua), der [Kliffwerk Skar](../games/linden/vehicles/coachwork/models/skar.lua) zeigt die Bausteine für einen hohen Wagen, der [Reetwerft Luv S](../games/linden/vehicles/coachwork/models/luv.lua) einen kurzen Zweitürer mit lackierten Stoßstangen, die [Sielwerk Vesper](../games/linden/vehicles/coachwork/models/vesper.lua) eine lange Limousine mit Kofferraum, der [Sielwerk Förde](../games/linden/vehicles/coachwork/models/foerde.lua) den Kombi dazu, der [Sielwerk Tide](../games/linden/vehicles/coachwork/models/tide.lua) einen Van mit Schiebetüren und drei Sitzreihen, der [Riffwerft Kapp](../games/linden/vehicles/coachwork/models/kapp.lua) einen Pick-up mit offener Ladefläche und der [Kliffwerk Orkan](../games/linden/vehicles/coachwork/models/orkan.lua) einen Supersportwagen mit Mittelmotor. Der [Tordalk Sterntaucher](../games/linden/vehicles/coachwork/models/sterntaucher.lua) ist ein kleiner Mittelmotorwagen mit runden Kotflügeln, Lampen obenauf und einem Dach, das ins Heck ausläuft. Zwei offene Wagen mit Stoffverdeck stehen in [Cabrios](cabrios.md). Der [Linienbus](fahrzeuge-gewerbe.md#aufbau-des-busses) nutzt Hülle, Leuchten und Fugen und setzt seine übrigen Baugruppen selbst zusammen.
+Ein Pkw beschreibt seine Form in einer Datei aus Kurven und Maßen. Den Rest baut [coachwork](../games/linden/vehicles/coachwork/init.lua): Haut, Fugen, Scheiben, Lampen, Stoßstangen, Radhäuser, Sitze und die zwei einfacheren Stufen für die Ferne. Das erste Modell ist der [Lindenkai 4](../games/linden/vehicles/coachwork/models/lindenkai.lua), der [Kliffwerk Skar](../games/linden/vehicles/coachwork/models/skar.lua) zeigt die Bausteine für einen hohen Wagen, der [Reetwerft Luv S](../games/linden/vehicles/coachwork/models/luv.lua) einen kurzen Zweitürer mit lackierten Stoßstangen, die [Sielwerk Vesper](../games/linden/vehicles/coachwork/models/vesper.lua) eine lange Limousine mit Kofferraum, der [Sielwerk Förde](../games/linden/vehicles/coachwork/models/foerde.lua) den Kombi dazu, der [Sielwerk Tide](../games/linden/vehicles/coachwork/models/tide.lua) einen Van mit Schiebetüren und drei Sitzreihen, der [Riffwerft Kapp](../games/linden/vehicles/coachwork/models/kapp.lua) einen Pick-up mit offener Ladefläche und der [Kliffwerk Orkan](../games/linden/vehicles/coachwork/models/orkan.lua) einen Supersportwagen mit Mittelmotor. Der [Tordalk Säbler](../games/linden/vehicles/coachwork/models/saebler.lua) hat den Motor vorn, eine lange Haube zwischen erhabenen Kotflügeln und eine weit zurückgesetzte Kabine. Der [Tordalk Sterntaucher](../games/linden/vehicles/coachwork/models/sterntaucher.lua) ist ein kleiner Mittelmotorwagen mit runden Kotflügeln, Lampen obenauf und einem Dach, das ins Heck ausläuft. Zwei offene Wagen mit Stoffverdeck stehen in [Cabrios](cabrios.md). Der [Linienbus](fahrzeuge-gewerbe.md#aufbau-des-busses) nutzt Hülle, Leuchten und Fugen und setzt seine übrigen Baugruppen selbst zusammen.
 
 ## Wie die Form entsteht
 
@@ -39,7 +39,7 @@ Der Test erlaubt je Karosserie 20.000 Dreiecke aus der Nähe, 2.500 in der mittl
 | `arch` | Radius des Radausschnitts, Höhe und Breite der Ausstellung, Abstand der inneren Radhauswand vorn und hinten. `haunch` stellt die hinteren Kotflügel stärker aus als `flare` die vorderen |
 | `shoulder` | Wie stark das Blech über dem Falz zur Scheibe hin einzieht |
 | `ledge` | Breite der runden Kante zwischen Wand und Haube |
-| `bonnet` | Vordere und hintere Breite der Haube, ihr Ende und ihre Wölbung `crown`. Ein negativer Wert senkt die Mitte zwischen die Kotflügel. Die Kurve `dome` sagt, wie viel der Wölbung an welcher Stelle gilt. An einer Fuge muss sie 0 erreichen, wenn das Blech dahinter flach ist. Mit `plain` reicht sie ohne Fuge bis an den Bug |
+| `bonnet` | Vordere und hintere Breite der Haube, ihr Ende und ihre Wölbung `crown`. Ein negativer Wert senkt die Mitte zwischen die Kotflügel. Die Kurve `dome` sagt, wie viel der Wölbung an welcher Stelle gilt. An einer Fuge muss sie 0 erreichen, wenn das Blech dahinter flach ist. Mit `plain` reicht sie ohne Fuge bis an den Bug. `joint` setzt dann doch eine Fuge, in diesem Abstand von der Mitte und quer über den Bug |
 | `dense` | Mehr Stützpunkte für stark geschwungene Flanken und Kotflügel. Die runde Kante folgt dann der Neigung der Haube |
 | `cabin.heel` | Wie weit der Bogen unter der hinteren Säule auf die Flanke und auf das Heck reicht |
 | `cabin.arc` | Wie weit sich die Heckscheibe in der Mitte hebt. Damit läuft das Dach in einem Bogen ins Heck aus |
@@ -67,19 +67,24 @@ Ein Modell bekommt diese Teile nur, wenn es ihr Feld nennt.
 | `bed` | Offene [Ladefläche](../games/linden/vehicles/coachwork/bed.lua) statt des Kofferraumdeckels: Vorder- und Hinterkante, halbe Breite `side`, Bodenhöhe, Abstand der Radkästen `wheel` und Höhe des Klappengriffs `grip`. Die Fugen der Klappe kommen aus `gate`. `boot` nennt weiter den Fuß der Rückwand, `boot.front` ist der Spalt zwischen Kabine und Ladefläche |
 | `gear` | [Ausrüstung](../games/linden/vehicles/coachwork/gear.lua) für schlechte Wege: Überrollbügel `hoop`, Ansaugschnorchel `snorkel` und Trittbretter `steps` |
 | `doors[2].slide`, `track` | Die zweite Tür gleitet um diesen Weg nach hinten statt aufzuschwenken. `track` zeichnet ihre Schiene: Höhe und beide Enden |
-| `quarter.blind`, `quarter.dark` | Blech statt des kleinen Fensters hinter der letzten Tür, oder sein Rahmen und der Dachholm in der Farbe `frames` |
+| `quarter.blind` | Blech statt des kleinen Fensters hinter der letzten Tür |
 | `plastic` | Farbe für Stoßstangen und Anbauteile aus Kunststoff |
-| `trim` | [Armaturenbrett](../games/linden/vehicles/coachwork/cockpit.lua), Mittelkonsole und Innenspiegel, dazu Hutablage oder Laderaumabdeckung und Türverkleidungen in diesen Farben für Leder und Holz. `seam` färbt die Naht im Armaturenbrett |
+| `trim` | [Armaturenbrett](../games/linden/vehicles/coachwork/cockpit.lua), Mittelkonsole und Innenspiegel, dazu Hutablage oder Laderaumabdeckung und Türverkleidungen in diesen Farben für Leder und Holz |
 | `soft` | [Stoffverdeck](cabrios.md#das-verdeck): Ränder der Seitenscheiben `pane` mit Stegen `posts`, Ende des Bogens `heel`, Fußpunkt der Heckscheibe `window`, Gelenk im Kasten `pivot` und Zahl der Spriegel `bows`. Der Wagen braucht dazu `boot` |
 | `screen`, `hoops` | Eigene Farbe für den Scheibenrahmen eines offenen Wagens, Ort und Höhe von zwei Überrollbügeln |
 | `seats.sport` | Schalensitze mit fester Kopfstütze, ohne Rückbank |
+| `ridges` | [Erhebungen](../games/linden/vehicles/coachwork/ridges.lua) längs über Haube und Kofferraum, etwa Kotflügel, die über die Haube aufragen, oder ein Mittelgrat. Jede nennt als Kurven den Abstand `at` ihres Kamms von der Mitte und ihre Höhe `high`, dazu die Breite des Auslaufs nach innen `inner` und außen `outer` |
+| `waist` | [Taille](../games/linden/vehicles/coachwork/waist.lua): eine Mulde in der Flanke, die scharf am Falz beginnt und nach unten weich ausläuft. `depth` ist ihre Tiefe als Kurve, `reach` ihre Höhe. Nicht zusammen mit `scoop` |
+| `skirt` | Dunkle [Schwellerblende](../games/linden/vehicles/coachwork/skirt.lua) am Fuß der Türen und daneben. `top` ist ihre Oberkante als Kurve und darf zum Hinterrad ansteigen, `out` sagt, wie weit sie unten absteht |
+| `seats.seam`, `trim.line` | Farbe der Ziernähte an den Sitzen und der beiden Linien im Armaturenbrett |
+| `quarter.frame` | Farbe des Rahmens um das kleine Fenster hinter der Tür und ohne `canopy` auch des Dachholms |
 | `gills` | Aufgesetzter dunkler Lufteinlass mit Lamellen und lackierter Klinge in der Flanke zwischen vier Orten `{Z, Höhe}` |
 | `bright` | Helle Fensterrahmen und schwarze Türsäulen |
 | `stripe` | Zierleiste auf der Flanke: `below` folgt dem Falz, `height` und `color` legen sie gerade an den Schweller |
 | `mirror.painted` | Spiegelgehäuse in Wagenfarbe |
 | `headlamp.corners` | Breite Lampe zwischen vier Ecken, die um die Ecke des Wagens reichen darf: Spiegelschalen `units`, helle Linie `line` und Blinker `amber` hinter hellem Glas |
 | `headlamp.wing` | Die breite Lampe sitzt oben im Kotflügel. Alle Höhen zählen dann ab der Oberkante der Wand. Eine [Schablone](../games/linden/vehicles/coachwork/stencil.lua) spart die Felder unter ihr aus und schließt das Blech bis an ihren Rand. Über dem Lufteinlass bleibt der Bug glatt. Braucht `snout` |
-| `taillamp.lid` | Setzt das rote Band über den Deckel fort, `panel` ist der dunkle Grund. `smoked` tönt den Blinker. Mit `stern` läuft das Band durch, `panel` liegt dann unter seinen Enden |
+| `taillamp.lid` | Setzt das rote Band über den Deckel fort, `panel` ist der dunkle Grund. `smoked` tönt den Blinker. Am offenen Heck `stern` läuft das Band bis zur Mitte durch, `panel` ist dort der dunkle Grund unter den äußeren Enden |
 | `bumper.painted` | Stoßfänger in Wagenfarbe mit Kantenradius `round`, auf Wunsch mit heller Leiste `strip` und aufgesetzten Feldern `fields` für Lufteinlässe und Rückstrahler |
 | `mask` | Versenkte dunkle [Maske](../games/linden/vehicles/coachwork/mask.lua) über die ganze Front statt Grill und einzelner Lampe: Unterkante, Oberkante, Seite, Tiefe, Rippen mit eigener Farbe als drittem Wert und mit `lamps` weitere Lampen innen neben `headlamp`, mit `glass` auch in einer anderen Glasfarbe |
 | `headlamp.width` | Halbe Breite einer eckigen Lampe mit Projektor. Ohne dieses Feld ist die Lampe rund |
@@ -90,9 +95,10 @@ Ein Modell bekommt diese Teile nur, wenn es ihr Feld nennt.
 | `frames`, `roof.color` | Eigene Farbe für Türrahmen und Dach, die Akzentfarbe bleibt dann für die Reling |
 | `electric`, `twin` | Kein Auspuff, ein Endrohr auf jeder Seite. Der dritte Wert von `pipe` ist das Ende der Rohre, wenn sie unter der Stoßstange hervorschauen |
 | `snout` | Niedriger [Bug](../games/linden/vehicles/coachwork/snout.lua) ohne Grill: ein breiter Lufteinlass `mouth` mit Rippen und lackierten Stegen `strakes`, darüber die Lampen im Blech. `cut` ist die Höhe zwischen beiden, `split` der Beginn des Lampenfelds |
-| `stern` | Offenes [Heck](../games/linden/vehicles/coachwork/stern.lua) statt der Stoßstange: dunkles Band `recess` mit Leuchten, lackierte Leiste ab `bar`, Blende `panel` für Kennzeichen und Endrohre und unter `low` ein Diffusor. Seine Finnen stehen bei `fins` und enden vor den Ecken. `skirt` führt den dunklen Schweller um die Ecke bis zum Diffusor |
+| `stern` | Offenes [Heck](../games/linden/vehicles/coachwork/stern.lua) statt der Stoßstange: dunkles Band `recess` mit Leuchten, lackierte Leiste ab `bar`, Blende `panel` für Kennzeichen und Endrohre und unter `low` ein Diffusor. Seine Finnen stehen bei `fins` und enden vor den Ecken. Bis zur Höhe `apron` sind die Ecken dunkel wie `plastic` |
+| `pipe.pair` | Zwei Endrohre je Seite am offenen Heck, mit diesem Abstand ihrer Mitten |
 | `scoop` | Kanal in der Flanke, der sich zum Lufteinlass hinter der Tür weitet: Beginn `from` mit Höhen `start`, Öffnung `mouth` von `low` bis `high`, Lage des Grunds `bed`, Breite der oberen Kante `lip` und Tiefe. Ist der Bug niedriger als der Kanal, staucht `yields` die Zeilen dort unter den Falz |
-| `vents` | Dunkle [Luftauslässe](../games/linden/vehicles/coachwork/vents.lua) mit Lamellen auf einer Fläche, je vier Ecken. Auf `deck` stehen die Ecken mit dem größeren Z am Schluss. `lift` hebt einen Auslass auf gewölbtem Blech etwas an |
+| `vents` | Dunkle [Luftauslässe](../games/linden/vehicles/coachwork/vents.lua) mit Lamellen auf einer Fläche, je vier Ecken. Auf `deck` stehen die Ecken mit dem größeren Z am Schluss. `lift` hebt einen Auslass um dieses Maß über das Blech und stellt eine lackierte Klinge an seine hintere Kante |
 | `engine` | [Motor](../games/linden/vehicles/coachwork/engine.lua) unter der Heckscheibe: Bodenhöhe, Mitte und Farbe |
 | `canopy`, `rocker` | Dunkle Farbe für Windlauf, Säulen und Dachholm der Kanzel. `rocker` färbt den unteren Rand der Flanke wie `plastic`, mit `"rear"` erst ab der Vorderachse |
 | `cowl` | Eigene Farbe für den Windlauf |
@@ -102,9 +108,9 @@ Ein Modell bekommt diese Teile nur, wenn es ihr Feld nennt.
 
 ## Andere Bauformen
 
-Geprüft sind das viertürige Fließheck, der hohe Viertürer mit steilem Heck, der kurze Zweitürer, die lange Limousine, der lange Kombi, der Van, der Pick-up mit kurzer Kabine, der flache Zweisitzer mit Mittelmotor, der kleine Mittelmotorwagen mit runden Kotflügeln, der flache Roadster und das viersitzige Cabrio.
+Geprüft sind das viertürige Fließheck, der hohe Viertürer mit steilem Heck, der kurze Zweitürer, die lange Limousine, der lange Kombi, der Van, der Pick-up mit kurzer Kabine, der flache Zweisitzer mit Mittelmotor, das Coupé mit langer Haube und Frontmotor, der kleine Mittelmotorwagen mit runden Kotflügeln, der flache Roadster und das viersitzige Cabrio.
 
-- **Lange Haube mit kräftigen Kotflügeln:** Haubenlänge, zurückgesetzte Kabine, spitzer Grundriss und knappes Heck gehen über Kurven. `arch.haunch` stellt die hinteren Kotflügel stärker aus, `snout` ersetzt Grill und Maske. Ohne `nosepiece.grille` bleibt der Bug geschlossen. Die Ausstellung reicht noch nicht über die Haube.
+- **Lange Haube mit kräftigen Kotflügeln:** Haubenlänge, zurückgesetzte Kabine, spitzer Grundriss und knappes Heck gehen über Kurven. `arch.haunch` stellt die hinteren Kotflügel stärker aus, `ridges` zieht sie vorn wie hinten über Haube und Deckel hinaus, `waist` zieht die Flanke dazwischen ein. `snout` ersetzt Grill und Maske. Ohne `nosepiece.grille` bleibt der Bug geschlossen.
 - **Runde Kotflügel und fallendes Dach:** `top` steigt über den Rädern über `hood`, `ledge` macht die Kante dort breit. `headlamp.wing` setzt die Lampen oben in den Kotflügel. `eaves`, `camber`, `roof.flush` und `cabin.arc` führen das Dach in einem Bogen ins Heck. Der Motor unter der Heckscheibe kommt aus `engine`. Vorlage ist der Sterntaucher. Ganz runde Lampen oben im Kotflügel gibt es noch nicht.
 
 ### Vorbilder für die nächsten Modelle
@@ -114,6 +120,6 @@ Geplant sind Wagen mit eigener erfundener Marke und eigenem Logo, angelehnt an d
 | Gruppe | Vorbilder | Was dem Karosseriebau dafür noch fehlt |
 | --- | --- | --- |
 | Limousine | Audi A8 | nichts, siehe Sielwerk Vesper |
-| Frontmotor, langes Coupé | BMW M4, ältere Corvette | Ausstellung über die Haube hinaus |
+| Frontmotor, langes Coupé | BMW M4, ältere Corvette | nichts, siehe Tordalk Säbler |
 | Heck- und Mittelmotor | Porsche 911, Porsche Cayman GTS | nichts für den Mittelmotor, siehe Tordalk Sterntaucher. Dem Heckmotor mit vier Sitzen fehlen runde Lampen im Kotflügel |
 | Supersportwagen | McLaren F1, McLaren Senna, Ferrari 488 Pista, Noble M600, Bugatti Chiron, Koenigsegg Agera RS, Pagani Huayra Roadster, neue Corvette | nichts, siehe Kliffwerk Orkan. Vom Blech getrennte Kotflügel gibt es nicht |

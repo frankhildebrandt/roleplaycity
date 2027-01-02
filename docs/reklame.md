@@ -108,6 +108,7 @@ Der Lindenkai 4 trägt das Blatt vorerst nur auf der Nabe.
 | Riffwerft | Kapp | Heller Seestern mit orangem Kern | #e0601f | #f4efe2 | Grotesk |
 | Boddengut | 72, 72 R | Frachter mit zwei Ladeblöcken | #2b83a6 | #f3b24a | Grotesk |
 | Dünensprung | 86 | Sicheldüne mit Sonne | #07828a | #f1a536 | Grotesk |
+| [Tordalk](#tordalk-sportwagen-aus-dem-westhafen) | Säbler, Sterntaucher, Skua | Gestutzter Schnabel mit heller Querlinie | #14181c | #f4f2ec | Grotesk, kursiv |
 
 Der Koffer des Boddengut 72 zeigt weiter den Frachter vor der Sonne und den Namen der Spedition. Fahrräder, Roller
 und Motorräder tragen kein Zeichen eines Autoherstellers.
@@ -127,9 +128,9 @@ Der Test vergleicht alle Umrisse auf 24 mal 24 Feldern. Zwei Zeichen dürfen hö
 Vergleiche ein neues Zeichen außerdem mit den Logos echter Autohersteller. Rauten, Doppelwinkel, Flügel, Ringe,
 Sterne mit Zacken und Schilde mit Tier sind dort vergeben.
 
-### Tordalk, Entwurf einer Sportwagenmarke
+### Tordalk, Sportwagen aus dem Westhafen
 
-Tordalk baut Sportwagen. Marke und Zeichen sind vorbereitet, im Spiel gibt es noch keinen Wagen.
+Tordalk baut Sportwagen. Halcyon Motors in Klint verkauft Säbler, Sterntaucher und Skua. Die Lumme ist erst geplant.
 
 Der Tordalk brütet an der Steilküste und jagt tief unter Wasser mit kräftigen Flügelschlägen. Zwei Bootsbauer vom
 Westhafen haben die Firma nach ihm benannt. Sie hatten Rennboote gebaut, bis der Hafen die Rennen verbot, und setzten

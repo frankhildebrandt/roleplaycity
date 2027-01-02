@@ -200,7 +200,7 @@ local function quarter(body)
     for k, loop in ipairs(loops) do share(body, loop, 4, {line[3],line[4]}, Joint.half[k][1]) end
     if q.blind then return blind(body, loops) end
     window(body, loops,
-        smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place, nil, {color = q.dark and s.frames, bright = s.bright})
+        smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place, nil, {color = q.frame, bright = s.bright})
 end
 
 -- Loops between both edges of the rear pillar. Most of them lie on the bend between the side and the tail, evenly
@@ -272,7 +272,7 @@ function House.cantrail(body)
         rows[i+1] = row
         inner[i+1] = {{row[1][1], row[1][2], sink = 0.034}, {row[#row][1], 1, sink = 0.034}}
     end
-    body:skin("house", rows, s.canopy or s.quarter.dark and s.frames or body.paint)
+    body:skin("house", rows, s.canopy or s.quarter.frame or body.paint)
     body:skin("house", inner, lining, true)
 end
 

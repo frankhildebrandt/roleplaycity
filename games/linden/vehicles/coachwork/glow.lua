@@ -14,18 +14,19 @@ local function reflected(g)
     end}
 end
 
-local function field(g, sign, side, corners, color, place, pieces)
-    local sheet = Sheet.new(side > 0 and g or reflected(g))
-    sheet:grid(patch(Ends.corners(corners), pieces or 4, 1, place), color, sign > 0, true)
+-- A band across the whole tail needs more pieces than a lamp to follow the metal.
+local function field(g, sign, side, corners, color, place)
+    local sheet, c = Sheet.new(side > 0 and g or reflected(g)), Ends.corners(corners)
+    local width = c[2][1] - c[1][1]
+    sheet:grid(patch(c, width > 0.6 and math.ceil(width/0.1) or 4, 1, place), color, sign > 0, true)
 end
 
--- "height" says how far the light stands in front of the metal, "surface" names another one than the wall. A band that
--- reaches around the corner of the car needs more "pieces".
-function Glow.lens(g, spec, sign, side, corners, color, height, surface, pieces)
+-- "height" says how far the light stands in front of the metal, "surface" names another one than the wall.
+function Glow.lens(g, spec, sign, side, corners, color, height, surface)
     local hull = Body.hull(spec)
     field(g, sign, side, corners, color, function(x, y)
         return hull:at(surface or "wall", hull:across(sign, x), y, -(height or sign < 0 and 0.003 or 0.009))
-    end, pieces)
+    end)
 end
 local lens = Glow.lens
 
@@ -52,7 +53,7 @@ end
 function Glow.tail(g, spec, side, red, white)
     local lamp = spec.coach.taillamp
     lens(g, spec, 1, side, lamp.red, red)
-    if lamp.lid then lens(g, spec, 1, side, lamp.lid, red, nil, nil, spec.coach.stern and 16) end
+    if lamp.lid then lens(g, spec, 1, side, lamp.lid, red) end
     if white then lens(g, spec, 1, side, lamp.white, white) end
 end
 

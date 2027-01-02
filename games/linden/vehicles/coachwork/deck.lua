@@ -7,12 +7,24 @@ local lid = require("games.linden.vehicles.coachwork.lid")
 -- boot or the bed.
 local Deck = {}
 
+-- Part a "plain" bonnet from the wings with a joint that takes the place of the nearest column. The rounded edge draws
+-- its columns together, so they start further apart.
+local function part(list, joint)
+    local best = 1
+    for i, p in ipairs(list) do
+        if math.abs(p[1]-joint) < math.abs(list[best][1]-joint) then best = i end
+    end
+    table.remove(list, best)
+    for i, step in ipairs(Joint.full) do table.insert(list, best+i-1, {joint + 1.5*step[1], sink = step[2]}) end
+end
+
 -- Columns of the nose or the tail from the middle out to a joint, like those of the flank.
 local function middle(body, sign, x, pieces)
     local list, columns, plain = {}, {}, sign < 0 and body.shape.bonnet.plain
     local last = plain and x or x - Joint.edge
     for i = 0, pieces-1 do list[i+1] = {last*i/pieces, sink = 0} end
     Joint.insert(list, x, body.near and not plain, function(at, sink) return {at, sink = sink} end)
+    if plain and body.near and body.shape.bonnet.joint then part(list, body.shape.bonnet.joint) end
     for i, p in ipairs(list) do
         local u = body.hull:across(sign, p[1])
         columns[i] = {high = u, edge = u, sink = p.sink, x = p[1]}
@@ -20,20 +32,23 @@ local function middle(body, sign, x, pieces)
     return columns
 end
 
--- A "plain" bonnet reaches to the nose as one shell. Only a joint before the cabin ends it.
+-- A "plain" bonnet reaches to the nose as one shell. Only a joint before the cabin ends it, or also one towards the
+-- wings and the nose.
 local function edge(body, columns, front, far)
-    local rows, pieces, near = {}, body:fine(3, far or 1), body.near and not (front and body.shape.bonnet.plain)
+    local s = body.shape.bonnet
+    local rows, pieces, near = {}, body:fine(3, far or 1), body.near and not (front and s.plain and not s.joint)
     local narrow = math.min(1, 0.06 / body.hull.ledge(body.shape.front))
     for i, column in ipairs(columns) do
-        if front and near and i > #columns - #Joint.full + 1 then break end
+        if front and near and not s.plain and i > #columns - #Joint.full + 1 then break end
         rows[i] = {}
         for k = 0, pieces do
             local t = k/pieces
             rows[i][k+1] = {column.high + (column.edge-column.high)*t, t, sink = column.sink}
         end
         if front and near then
+            local outside = s.plain and column.x > s.joint + Joint.edge
             for k, step in ipairs({{0,Joint.floor}, {0.05*narrow,Joint.floor}, {0.18*narrow,0}}) do
-                table.insert(rows[i], k+1, {column.high, step[1], sink = step[2]})
+                table.insert(rows[i], k+1, {column.high, step[1], sink = outside and 0 or math.max(step[2], s.plain and column.sink or 0)})
             end
         end
     end
