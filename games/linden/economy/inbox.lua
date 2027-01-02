@@ -62,20 +62,21 @@ return function(inbox, data)
         if matches then pending.pending, pending.status = nil, "busy" end
         return
     end
-    -- With the clinic on duty a second number tells when getting up alone becomes possible.
-    local seconds, patience = data:match("^sleep (%d+) ?(%d*)$")
+    -- With the clinic on duty a second number tells when getting up alone becomes possible, or that nobody will.
+    local seconds, patience = data:match("^sleep (%d+) ?(%w*)$")
+    local doomed = patience == "doomed"
     seconds, patience = tonumber(seconds), tonumber(patience)
     if seconds and seconds > 0 and seconds <= Needs.rescue and (patience or 0) <= Needs.recovery then
         if inbox.admin then inbox.admin.mode = "off" end
         inbox.paused, inbox.warning = clock.now() + seconds, nil
-        inbox.rise = patience and clock.now() + patience
+        inbox.rise, inbox.doomed = patience and clock.now() + patience, doomed or nil
         -- Somebody who already helps goes on, the own work is over.
         if inbox.aid and not inbox.aid.patient then inbox.aid = nil end
         inbox.economy, inbox.conditions, inbox.keyRevision, inbox.shortcut = nil, nil, nil, nil
         return
     end
     if data == "wake" then
-        inbox.paused, inbox.conditions, inbox.rise = nil, nil, nil
+        inbox.paused, inbox.conditions, inbox.rise, inbox.doomed, inbox.ending = nil, nil, nil, nil, nil
         inbox.warning = {text = "Du bist wieder bei Bewusstsein.", untilTime = clock.now() + 4}
         return
     end
@@ -85,9 +86,8 @@ return function(inbox, data)
         inbox.credit = {kind = "salary", amount = basic + wage}
         Ledger.credit(inbox, "Grundgehalt", basic)
         if wage == 0 then return inbox:notify("Grundgehalt", Money.format(basic) .. " aufs Konto", "bank") end
-        local job = inbox.job and inbox.job.name or "Job"
-        Ledger.credit(inbox, "Zuschlag " .. job, wage)
-        return inbox:notify("Gehalt", ("%s aufs Konto, davon %s von %s"):format(Money.format(basic + wage), Money.format(wage), job), "bank")
+        Ledger.credit(inbox, "Lohn für den Dienst", wage)
+        return inbox:notify("Gehalt", ("%s aufs Konto, davon %s für den Dienst"):format(Money.format(basic + wage), Money.format(wage)), "bank")
     end
     local key = data:match("^note (%a+)$")
     if key then Conditions.note(inbox, key) end

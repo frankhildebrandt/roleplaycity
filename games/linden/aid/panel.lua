@@ -15,6 +15,7 @@ local kinds = {{"shot", "Schusswunde", "Schusswunden"}, {"stab", "Stichwunde", "
 
 -- Put the findings into words, the most urgent first.
 function Sheet.describe(findings)
+    if findings.cause == "dead" then return {"Verstorben"} end
     local lines = {(findings.awake and "Bei Bewusstsein" or "Bewusstlos") .. ", " .. levels[findings.level]}
     if findings.bleeding then lines[2] = "Die Wunde blutet" elseif findings.dressed then lines[2] = "Verband angelegt" end
     if findings.cause then lines[#lines+1] = causes[findings.cause] end

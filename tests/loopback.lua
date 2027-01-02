@@ -4,9 +4,11 @@ local Session = require("engine.client.session")
 local address = "127.0.0.1"
 
 -- Open a server on a free port of this machine. Returns it, a function that lets somebody join over a real connection,
--- and one that runs both ends until a condition holds.
-return function()
-    local server, clients = Server.new(Game, {host = address, port = 0}), {}
+-- and one that runs both ends until a condition holds. Options go to the server.
+return function(options)
+    local config, clients = {host = address, port = 0}, {}
+    for key, value in pairs(options or {}) do config[key] = value end
+    local server = Server.new(Game, config)
     local function connect(name)
         local client = Session.new(Game, {host = address, port = server.host:port(), name = name})
         clients[#clients + 1] = client

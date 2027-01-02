@@ -35,7 +35,7 @@ Ein Paket gehört niemandem. Du kannst es [ablegen](wirtschaft.md#taschen-und-h�
 
 Der Server führt die Aufträge nur im Arbeitsspeicher, siehe [service.lua](../games/linden/errands/service.lua). Jeder gehört zum Namen eines Pakets. Bei der Übergabe verlassen die Pakete das Inventar, und das Geld kommt in derselben Buchung dazu. Schlägt das Speichern fehl, bleibt beides, wie es war. Ein Paket ohne Auftrag ist wertlos und wird entfernt: bei Personen samt Taschen und Schließfach, am Boden beim Laden und danach alle zehn Sekunden.
 
-Lohn, Anzahl und Zeit stehen in [terms.lua](../games/linden/errands/terms.lua), die Empfänger in [goals.lua](../games/linden/errands/goals.lua). Drei Pakete bringen 108 € je halbe Stunde zusätzlich zum Grundgehalt von 100 €. Damit sich eine feste Anstellung mehr lohnt, sollte der [Zuschlag](jobs.md#gehalt) eines Jobs darüber liegen, oder die Serverleitung senkt den Lohn.
+Lohn, Anzahl und Zeit stehen in [terms.lua](../games/linden/errands/terms.lua), die Empfänger in [goals.lua](../games/linden/errands/goals.lua). Drei Pakete bringen 108 € je halbe Stunde zusätzlich zum Grundgehalt von 100 €. Damit sich eine feste Anstellung mehr lohnt, sollte der [Lohn](jobs.md#gehalt) eines Jobs für eine halbe Stunde im Dienst darüber liegen, oder die Serverleitung senkt den Lohn.
 
 ```bash
 build/roleplaycity test errands

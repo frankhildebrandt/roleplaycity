@@ -1,17 +1,25 @@
 -- The jobs and their ranks. Only the server team changes them. A revision goes along with every change, so two people
 -- never overwrite each other unseen.
 local Rights = require("games.linden.jobs.rights")
+local Shift = require("games.linden.jobs.shift")
 local Catalog = require("games.linden.jobs.catalog")
 local Text = require("games.linden.social.text")
 local Wire = require("games.linden.records.wire")
 local Editing = {requests = {}, changes = {}}
 local requests, changes = Editing.requests, Editing.changes
 
+local function count(members)
+    local number = 0
+    for _ in pairs(members) do number = number + 1 end
+    return number
+end
+
 function requests.list(jobs, who)
-    local counts, rows = {}, {}
+    local rows = {}
     if who.role ~= "admin" then return "rights" end
-    for _, rank in pairs(jobs.roster.list) do counts[rank.job] = (counts[rank.job] or 0) + 1 end
-    for _, job in ipairs(jobs.jobs:sorted()) do rows[#rows + 1] = Wire.row(job.id, counts[job] or 0, #job.ranks, job.base, job.name) end
+    for _, job in ipairs(jobs.jobs:sorted()) do
+        rows[#rows + 1] = Wire.row(job.id, count(jobs.roster:members(job)), #job.ranks, job.base, job.name)
+    end
     jobs:answer(who.player, "list", rows)
 end
 
@@ -19,7 +27,7 @@ end
 function requests.job(jobs, who, data)
     local job, rows = jobs.jobs.list[tonumber(data)], {}
     if not job then return "gone" end
-    if who.role ~= "admin" and who.rank.job ~= job then return "rights" end
+    if who.role ~= "admin" and not Shift.rank(who.player, job) then return "rights" end
     for i = #job.ranks, 1, -1 do
         local rank = job.ranks[i]
         rows[#rows + 1] = Wire.row(rank.id, rank.pay, rank.grade, Rights.write(rank.rights), rank.title)
@@ -67,7 +75,7 @@ function changes.drop(jobs, who, data)
     if job.id <= 3 then return "invalid" end
     for figure in pairs(jobs.roster:members(job)) do
         local entry = jobs.directory.figures[figure]
-        jobs:assign(figure, nil, entry and entry.name or figure:match("^[^:]+"), who.by)
+        jobs:dismiss(figure, job, entry and entry.name or figure:match("^[^:]+"), who.by)
     end
     jobs.world.locks:purge(job)
     jobs.world.pool:purge(job)
@@ -118,7 +126,7 @@ function changes.cut(jobs, who, data)
     if not rank then return reason end
     local job = rank.job
     if #job.ranks == 1 then return "last" end
-    for _, other in pairs(jobs.roster.list) do if other == rank then return "used" end end
+    for _, other in pairs(jobs.roster:members(job)) do if other == rank then return "used" end end
     local heir = job.ranks[rank:place() + 1] or job.ranks[rank:place() - 1]
     jobs.world.locks:pass(rank.id, heir.id)
     jobs.world.pool:pass(rank.id, heir.id)

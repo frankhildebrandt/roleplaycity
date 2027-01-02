@@ -254,7 +254,7 @@ function Game.action(world, player, players, action)
     if action == "listen" or action == "talk" then
         return require("games.linden.klint.kcpd.lobby.loudspeaker").toggle(world, player, action)
     end
-    if action == "duty" or action == "vest" then return Duty.toggle(world, player, action) end
+    if action == "vest" or action:find("^duty") then return Duty.toggle(world, player, action) end
     if action == "take" or action == "rotate" then
         if not world.props then return false end
         if action == "rotate" then return world.props:rotate(player) end

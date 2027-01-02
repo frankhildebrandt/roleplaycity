@@ -436,7 +436,6 @@ function Editor:sync(session)
         self.closet = session.inbox and session.inbox.closet
         self.cast = session.inbox and session.inbox.cast
         self.guest = session.inbox and session.inbox.shelf ~= nil
-        self.wage = session.inbox and session.inbox.job and session.inbox.job.pay or 0
         if self.form and self.form.sync then self.form:sync(session) end
         self.economy = session.inbox and (not session.game or session.game.id == "linden")
         Account.sync(self, session, me)

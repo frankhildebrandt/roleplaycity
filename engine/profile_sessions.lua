@@ -72,6 +72,11 @@ local function secured(self, name, data)
     return not label or not self.store.keep or self.store:keep(name, label, data)
 end
 
+-- Put the record of a figure aside before another one takes its place.
+function Sessions:secure(player)
+    return secured(self, player.name, self.saved[player.name])
+end
+
 -- Run `act` as if a figure had already left the world. It gets everybody else.
 local function without(sim, figure, act)
     local others, crowd = {}, figure and sim.world.occupants

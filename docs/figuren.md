@@ -12,7 +12,7 @@ Jede Figur hat ein eigenes Leben: Name, Alter, Aussehen, Kleidung, Geld, Inventa
 
 Ein Wechsel ist wie eine Ab- und Anmeldung. Kurznachrichten der Sitzung sind danach weg, Kontakte und Anrufliste bleiben. Der Server lehnt ab, wenn die jetzige Figur verletzt ist, sitzt, fährt, etwas trägt, Handschellen hat oder noch einen Miet-, Dienst- oder Adminwagen nutzt. Während einer [Gastrolle](spielleitung.md#gastrolle) oder [unsichtbar](spielleitung.md#unsichtbar) geht es ebenfalls nicht.
 
-Keine Figur braucht eine andere. Verliert der Hauptcharakter sein Leben oder beginnt er neu, bleiben alle anderen bestehen. Solange er noch keinen neuen Namen hat, führt **Andere Figur** in der Registrierung zu einer der übrigen. Ebenso verlässt man eine angefangene neue Figur.
+Keine Figur braucht eine andere. [Stirbt](charaktertod.md) der Hauptcharakter oder beginnt er neu, bleiben alle anderen bestehen. Nach einem Tod führt **Neue Figur anlegen** in die Registrierung, und dort geht es mit **Andere Figur** zu einer der übrigen. Bis zur neuen Registrierung steht in der Liste noch der alte Name. Ebenso verlässt man eine angefangene neue Figur.
 
 Wer die Rolle Team verliert, spielt bis zur Abmeldung mit der jetzigen Figur weiter. Danach ist nur noch der Hauptcharakter erreichbar. Die anderen Figuren bleiben gespeichert und sind mit der Rolle wieder da.
 
@@ -28,7 +28,7 @@ Der Server entscheidet mit dem Recht [`playCast`](../engine/permissions.lua). Oh
 | [`schema.lua`](../games/linden/cast/schema.lua) | Tabelle `characters` |
 | [`page.lua`](../games/linden/cast/page.lua), [`inbox.lua`](../games/linden/cast/inbox.lua) | Reiter und Zustand auf dem Client |
 
-`player.account` ist das Konto aus dem Gateway, `player.name` die Kennung der Figur. Die erste Figur heißt wie das Konto, jede weitere `neben-` und zehn Zeichen. Alles, was einer Figur gehört, hängt an `player.name`, also Profil, Nummer, Job und Autos. Was für die Person gilt, hängt an `player.account`: Rollen, Zustimmung zu den Regeln und die Protokolle der Jobs, der Werkstatt und der Spielleitung. Ein Tod darf deshalb nur das Profil und die Daten zu `player.name` betreffen.
+`player.account` ist das Konto aus dem Gateway, `player.name` die Kennung der Figur. Die erste Figur heißt wie das Konto, jede weitere `neben-` und zehn Zeichen. Alles, was einer Figur gehört, hängt an `player.name`, also Profil, Nummer, Job und Autos. Was für die Person gilt, hängt an `player.account`: Rollen, Zustimmung zu den Regeln und die Protokolle der Jobs, der Werkstatt und der Spielleitung. Ein Permadeath-Flag und ein [Tod](charaktertod.md) gelten deshalb nur für die Figur zu `player.name`.
 
 Die Tabelle `characters` bekommt erst Zeilen, wenn ein Konto seine zweite Figur anlegt. Ohne [Datenbank](betrieb.md#datenbank) bleiben die Profile erhalten, aber der Server vergisst die Liste beim Neustart.
 

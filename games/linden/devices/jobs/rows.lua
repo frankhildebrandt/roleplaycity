@@ -9,7 +9,7 @@ local Rows = {stations = {[0] = "Ohne Dienststelle", "Polizei", "Klinik", "Werks
 
 function Rows.loading(ui, a) Parts.empty(ui, a, "Einen Moment", "Die Daten werden geladen.") end
 
-function Rows.pay(cents) return cents > 0 and "+ " .. Money.format(cents) or "Kein Zuschlag" end
+function Rows.pay(cents) return cents > 0 and "+ " .. Money.format(cents) or "Kein Lohn" end
 
 function Rows.count(count, one, many) return count == 1 and one or count .. " " .. many end
 
@@ -18,7 +18,7 @@ function Rows.job(c, id)
     local answer = Stack.fetch(c, "job " .. id)
     if not answer or answer.job then return answer and answer.job end
     local job = {id = id, revision = tonumber(answer.head[2]), base = tonumber(answer.head[3]), name = answer.head[4],
-                 ranks = {}, byID = {}}
+                                 ranks = {}, byID = {}}
     for i, row in ipairs(answer.rows) do
         local rank = {id = tonumber(row[1]), pay = tonumber(row[2]), grade = tonumber(row[3]),
                       rights = Rights.read(row[4], job.base) or {}, title = row[5], place = #answer.rows - i + 1}
@@ -64,7 +64,8 @@ function Rows.people(answer)
     if answer.people then return answer.people end
     answer.people = {}
     for i, row in ipairs(answer.rows) do
-        answer.people[i] = {id = row[1], rank = tonumber(row[2]), state = tonumber(row[3]), account = row[4], name = row[5]}
+        answer.people[i] = {id = row[1], rank = tonumber(row[2]), state = tonumber(row[3]), account = row[4], name = row[5],
+                            jobs = tonumber(row[6])}
     end
     return answer.people
 end

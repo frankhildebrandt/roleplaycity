@@ -71,6 +71,9 @@ function Account.sync(editor, session, me)
         elseif profile.status == "agreed" or profile.status == "figure" then
             editor:finish()
             if not profile.created then Account.begin(editor, false) end
+        elseif profile.status == "departed" then
+            editor:finish()
+            Account.begin(editor, false)
         elseif finished[profile.status] then
             editor:finish()
         elseif profile.status == "permission" then

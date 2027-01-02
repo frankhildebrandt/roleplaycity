@@ -8,6 +8,8 @@ local Economy = require("games.linden.economy.record")
 local Arrivals = require("games.linden.klint.airport.arrivals")
 local Ranks = require("games.linden.duty.ranks")
 local Consent = require("games.linden.character.consent")
+local Lineage = require("games.linden.character.lineage")
+local Succession = require("games.linden.character.succession")
 local Characters = {}
 
 -- Names, precise age and reset permission only travel on the owner's reliable channel.
@@ -56,7 +58,19 @@ function Characters.equip(player, code)
     return true
 end
 
--- Publish the new character only after the replacement profile, including the used grant, is durable.
+-- Put another figure in the place of this one, but only after its profile is durable.
+local function replace(sim, player, fresh)
+    Characters.join(fresh)
+    if sim.game.arrive then sim.game.arrive(sim.world, fresh, sim.present, player) end
+    if sim.profiles and not sim.profiles:save(fresh) then
+        if sim.world.occupants then sim.world.occupants:remove(fresh) end
+        return false
+    end
+    sim:replace(player, fresh)
+    return true
+end
+
+-- The new figure starts where its player may register. A reset keeps the money, and its grant is used up with it.
 local function create(sim, player, action, age, look, name)
     local reset = action == "reset"
     if reset then
@@ -71,16 +85,20 @@ local function create(sim, player, action, age, look, name)
     if not Arrivals.assign(sim, player, fresh) then return "busy" end
     fresh.economy = Economy.new(player.economy)
     fresh.created, fresh.characterAge, fresh.characterName = true, age, name
-    fresh.state.look, fresh.closet, fresh.resetUsed = look, closet, reset or player.resetUsed
-    Characters.join(fresh)
-    if sim.game.arrive then sim.game.arrive(sim.world, fresh, sim.present, player) end
-    if sim.profiles and not sim.profiles:save(fresh) then
-        if sim.world.occupants then sim.world.occupants:remove(fresh) end
-        return "error"
-    end
+    fresh.state.look, fresh.closet = look, closet
+    if reset then Lineage.reset(fresh, player) else Lineage.keep(fresh, player) end
+    if not replace(sim, player, fresh) then return "error" end
     if reset then require("games.linden.tattoos.journal").discard(sim.profiles.store, player) end
-    sim:replace(player, fresh)
     return reset and "reset" or "saved"
+end
+
+-- Leave a dead figure behind and go on to the registration of the next one.
+local function depart(sim, player)
+    if not player.dead then return "denied" end
+    local fresh = sim.game.spawn(player.id, player.name)
+    Succession.follow(fresh, player)
+    if not sim.profiles:secure(player) or not replace(sim, player, fresh) then return "error" end
+    return "departed"
 end
 
 -- Movement, actions and voice count only for a registered figure whose player accepted the rules.
@@ -96,9 +114,11 @@ function Characters.request(sim, player, data)
         return "agreed"
     end
     if player.consentDue then return "denied" end
-    if player.economy.rest > 0 or player.hidden then return "busy" end
+    if player.economy.rest > 0 and not player.dead or player.hidden then return "busy" end
     if sim.tick < (player.nextEdit or 0) then return "busy" end
     player.nextEdit = sim.tick + 5
+    if data == "depart" then return depart(sim, player) end
+    if player.dead then return "denied" end
     if data:sub(1, 3) == "ch:" then
         local before = player.state.look
         if not Characters.equip(player, data:sub(4)) then return "denied" end

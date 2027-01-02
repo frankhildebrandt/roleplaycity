@@ -16,7 +16,7 @@ taken.Test = nil
 
 -- The team finds every figure of an account by its pseudonym.
 s:grant(1, {team = true, leadership = true})
-s:ask(1, "job find test")
+s:ask(1, "jobs find 0 test")
 local answer = table.concat(s:heard(1, "Mila Sand"))
 assert(answer:find("Mila Sand", 1, true) and answer:find("Test West", 1, true), answer)
 s:grant(1, {team = true})

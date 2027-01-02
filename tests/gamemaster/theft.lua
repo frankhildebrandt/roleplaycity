@@ -91,4 +91,6 @@ for round = 1, 3000 do
     end
     check(request)
 end
-for figure in pairs(sim.world.roster.list) do assert(not Alias.isRole(figure), figure) end
+for _, list in ipairs({sim.world.roster.list, sim.world.roster.extras}) do
+    for figure in pairs(list) do assert(not Alias.isRole(figure), figure) end
+end

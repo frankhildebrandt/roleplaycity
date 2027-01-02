@@ -194,7 +194,7 @@ end
 
 function Client:tuned()
     local me = self.session.players[self.session.id]
-    return self.game.radio and me and self.game.radio.channel(me)
+    return self.game.radio and me and self.game.radio.channel(me, self.session.inbox)
 end
 
 -- A press belongs to the channel it began on. After losing focus or changing departments the key must be released.
@@ -258,8 +258,8 @@ function Client:control(dt)
     elseif paused then
         if self.hud and self.hud.device then self.hud:dismiss(true) end
         if self.gestures and self.gestures.active then self.gestures:close() end
-        if self.hud and self.hud.revive and window.focused() then self.hud:revive(self.session.inbox) end
-        if input.pressed(key.escape) and window.focused() then self:leave() end
+        local asked = self.hud and self.hud.revive and window.focused() and self.hud:revive(self.session.inbox)
+        if input.pressed(key.escape) and window.focused() and not asked then self:leave() end
     elseif settings and settings.active then
         settings:control()
         settings:apply(self)
@@ -383,7 +383,7 @@ function Client:render(time, capture)
         self.hud:present(self.style.view(self), time)
     end
     if self.pause and (player or self.pause.asked) then self.pause:render(self) end
-    if player and not photo and self.hud and self.hud.notice then
+    if player and not photo and self.hud and self.hud.notice and not (self.pause and self.pause.asked) then
         self.hud:notice(inbox, editing and self.editor, player)
         if self.photos and not self.hud.device and not editing and not paused then self.photos:notice() end
     end

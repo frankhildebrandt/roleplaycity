@@ -54,13 +54,14 @@ function Lookup.people(self, player, query)
     for number, entry in pairs(self.directory.numbers) do
         local person = self.store:person(department, number)
         if entry.name ~= "" and matches(Wire.fold(entry.name .. " " .. number .. " " .. person.marks), words) then
-            list[#list + 1] = {number = number, name = entry.name, marks = person.marks}
+            list[#list + 1] = {number = number, name = entry.name, marks = person.marks, dead = entry.dead}
         end
     end
     table.sort(list, function(a, b) return a.name == b.name and a.number < b.number or a.name < b.name end)
     local found = {}
     for i = 1, math.min(#list, limits.rows) do
-        found[i] = Wire.row(list[i].number, search[list[i].number] and 1 or 0, list[i].marks, list[i].name)
+        found[i] = Wire.row(list[i].number, search[list[i].number] and 1 or 0, list[i].marks, list[i].name,
+            list[i].dead and 1 or 0)
     end
     Desk.rows(self, player, "people", Wire.row(#list, query), found)
 end
@@ -88,7 +89,8 @@ function Lookup.person(self, player, number)
         if #found >= limits.rows then break end
         if Desk.readable(player, record) and concerns(record, number) then found[#found + 1] = "record\t" .. Desk.summary(self, record) end
     end
-    local head = Wire.row(number, Desk.wanted(self, player)[number] and 1 or 0, person.marks, entry.name)
+    local head = Wire.row(number, Desk.wanted(self, player)[number] and 1 or 0, person.marks, entry.name,
+        entry.dead and Desk.age(entry.dead.at) or "")
     Desk.rows(self, player, "person", head .. "\n" .. person.notes, found)
 end
 

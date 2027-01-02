@@ -2,6 +2,7 @@ local Access = require("games.linden.klint.homes.access")
 local Bell = require("games.linden.tenancy.bell")
 local Cupboards = require("games.linden.tenancy.cupboards")
 local Leases = require("games.linden.klint.homes.leases")
+local Lineage = require("games.linden.character.lineage")
 local Roster = require("games.linden.jobs.roster")
 local Stock = require("games.linden.klint.homes.stock")
 local Wire = require("games.linden.records.wire")
@@ -127,13 +128,24 @@ end
 
 -- A guest role starts and ends where the own figure stands, and that one was let in before.
 function Tenancy:join(player)
-    local figure = Roster.figure(player)
-    if player.resetUsed then self.leases:inherit(player.name .. ":0", figure) end
+    local replaced = Lineage.replaced(player)
+    if replaced then self.leases:inherit(replaced, Roster.figure(player)) end
     city(self, player)
     ended(self, player)
     self:tell(player)
     remind(self, player)
     if not player.guest and not player.recalled then settle(self.exchange.sim, player) end
+end
+
+-- The dead rent nothing and give back every key. Their flat falls back to the city.
+function Tenancy:clear(figure)
+    local lease = self.leases.tenants[figure]
+    if lease then
+        if self.leases:of(figure) then vacate(self, lease) end
+        self.leases:forget(lease)
+    end
+    self.leases:surrender(figure)
+    for _, player in pairs(self.exchange.sim.players) do if player.phone then self:tell(player) end end
 end
 
 function Tenancy:leave(player)
