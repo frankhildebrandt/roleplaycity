@@ -26,10 +26,10 @@ local function glazed(cell,house,draw)
     end
 end
 
--- Casa del Sol stands 34 cm beside its neighbour and keeps its closed walls.
+-- Casa del Sol stands 34 cm beside its neighbour and keeps its closed walls. The Old Town Hall has real windows.
 local civic = {}
 for _,s in ipairs(require("games.linden.klint.civic.sites")) do
-    if s.rooms~="shelter" then civic[world.grid:at(s.x,s.z)] = s end
+    if s.rooms and s.rooms~="shelter" then civic[world.grid:at(s.x,s.z)] = s end
 end
 
 local houses,salons,halls,planters = 0,0,0,0

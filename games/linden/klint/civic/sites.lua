@@ -15,11 +15,12 @@ local Sites = {
         x=-244,z=11757,w=17.9,d=32,h=26,front=1,top=1,stairs={public},
         face=M.exterior(M.plaster)+0xe9a456,trim=0x146866,stone=M.plaster+0xffedc4,
         finish={wall=0xf0dfb4,trim=0xd99a4e,panel=0x2f8580,base=0x1c4d4b,floor=0xb07f57,joint=0x8f6544,ceiling=0xeee6d2}},
+    require("games.linden.klint.townhall.site").house,
 }
 Sites.pitch, Sites.slab = 4.5, 0.25
 Sites.ceiling = Sites.pitch-Sites.slab
 for i,s in ipairs(Sites) do
-    s.y,s.yaw,s.id = 0.09,0,16110000+(i-1)*1000
+    s.y,s.yaw,s.id = s.y or 0.09,0,16110000+(i-1)*1000
 end
 
 function Sites.at(x,z)

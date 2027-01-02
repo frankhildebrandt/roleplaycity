@@ -32,7 +32,7 @@ end
 local function reserveBelmont()
     local Parcels = require("games.linden.klint.oldtown.parcels")
     local plots = require("games.linden.klint.infill").plots
-    local p = Sites[#Sites]
+    local p = Sites.belmont
     Parcels.reserve(plots,Parcels.box(p.x,p.z,p.w,p.d,p.c,p.s))
 end
 

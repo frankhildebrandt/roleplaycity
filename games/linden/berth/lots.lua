@@ -55,7 +55,7 @@ local function edge(p)
     return {x = x, z = z, yaw = p.yaw + math.pi, y = p.y}
 end
 
-local names = {"civic", "pilot", "beacon", "eastcut", "ashbank", "blackwaterpark", "terminal", "belmont"}
+local names = {"civic", "pilot", "beacon", "eastcut", "ashbank", "blackwaterpark", "terminal", "belmont", "townhall"}
 for i, p in ipairs(Sites) do
     lot(names[i], p.address or "Belmont Drive", "Klint", p.floors and lobby(p) or edge(p), Bays.of(p))
 end

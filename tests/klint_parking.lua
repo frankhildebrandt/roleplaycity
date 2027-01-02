@@ -9,6 +9,7 @@ local Lift = require("games.linden.klint.kcpd.lift")
 local Look = require("games.linden.character.look")
 local Parking = require("games.linden.klint.parking")
 local Sites = require("games.linden.klint.parking.sites")
+local Bays = require("games.linden.klint.parking.bays")
 
 -- Fill both banks before testing the aisle. Cars stacked at the same X/Z must stay independent.
 local function occupy(fleet,p,first)
@@ -26,9 +27,13 @@ local function occupy(fleet,p,first)
             for n=1,p.floors-1 do
                 for i=-3,3 do bay(i*2.83,5.87*s,s==1 and math.pi or 0,n) end
             end
-        else
+        elseif not p.wide then
             for i=1,p.pairs do bay(6.16*s,(i-(p.pairs+1)/2)*3.04,-s*math.pi/2) end
         end
+    end
+    for _,r in ipairs(p.wide and Bays.of(p) or {}) do
+        local u,v = Sites.localPoint(p,r.x,r.z)
+        bay(u,v,r.yaw-p.yaw)
     end
     local car = fleet.list[1]
     for v=p.road,0,-0.25 do
@@ -136,5 +141,5 @@ return function(world)
             for s=-1,1,2 do circuit(fleet,p,s) end
         end
     end
-    assert(total==174)
+    assert(total==191)
 end

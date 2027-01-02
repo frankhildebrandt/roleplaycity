@@ -30,7 +30,7 @@ local function spans(cell,across)
             return {{corner,26},{36,48}}
         end
         if z==11952 and x==240 or z==12240 and x==432 or z==11616 and x==336
-            or z==11904 and (x==-240 or x==1056) or z==12096 and x==912 then
+            or z==11904 and (x==-240 or x==1056) or z==12096 and (x==624 or x==912) then
             return {{corner,25.5},{32.5,48}}
         end
     elseif x==-240 and (z==12000 or z==12048) then

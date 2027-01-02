@@ -24,6 +24,7 @@ function Clocks.new()
             end
         end
     end
+    for _, tower in ipairs(require("games.linden.klint.townhall.tower").dials()) do towers[#towers+1] = tower end
     return setmetatable({towers = towers, meshes = {}}, Clocks)
 end
 

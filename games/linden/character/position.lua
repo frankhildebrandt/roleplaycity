@@ -7,6 +7,7 @@ local Walkways = require("games.linden.walkways.plan")
 local Seats = require("games.linden.seats")
 local Arrivals = require("games.linden.klint.airport.arrivals")
 local Clinic = require("games.linden.klint.hospital.site")
+local Townhall = require("games.linden.klint.townhall.site")
 local Pools = require("games.linden.klint.saltlight.pools")
 
 -- From the middle floor both the ascending and descending stair lanes are active.
@@ -61,6 +62,11 @@ local function pavement(x, z)
     return x, z
 end
 
+-- Rooms behind a staff door never swap with the public side.
+local function behind(floor, x, z)
+    return Clinic.internal(floor, x, z) or Townhall.internal(floor, x, z)
+end
+
 -- Prefer the exact spot. Search short rings around new obstacles or other visitors.
 local function place(world, player, players, point, floor, radius)
     if math.max(math.abs(point.x), math.abs(point.z)) > world.grid.edge then return end
@@ -68,9 +74,9 @@ local function place(world, player, players, point, floor, radius)
     player.state.floor = floor
     local peers = Levels.peers(player, players)
     local zone = Arrivals.zone(point.x, point.z)
-    local internal = Clinic.internal(floor, point.x, point.z)
+    local internal = behind(floor, point.x, point.z)
     local function stand(x, z)
-        if Arrivals.zone(x, z) ~= zone or Clinic.internal(floor, x, z) ~= internal then return end
+        if Arrivals.zone(x, z) ~= zone or behind(floor, x, z) ~= internal then return end
         if floor == 0 and view.vehicles and view.vehicles:blocked(x, z, radius) then return end
         if view.occupants and view.occupants:occupied(player, x, z, view:height(x, z), radius) then return end
         if view:blocked(x, z, radius) or not supported(view, x, z) or not vacant(peers, x, z, radius) then return end
