@@ -67,19 +67,20 @@ local function flat(face,length,h,count,gap,colors)
     face:panel(0,plinth/2,0.05,length,plinth,colors.stone)
 end
 
--- Stone strips stand between the bays. Their ends and the plinth close the corner with the front.
+-- Stone strips stand between the bays. Their ends and the plinth close the corner with the front, 5 mm before its wall.
 local function masonry(face,length,h,count,gap,door,colors)
     for i=0,count do
-        local end_ = i==0 and 0.19 or i==count and -0.19 or 0
+        local end_ = i==0 and 0.185 or i==count and -0.185 or 0
         face:box(i*gap-length/2+end_,(plinth+h)/2-0.02,0.05,0.38,h-plinth+0.04,0.14,colors.stone)
     end
     local function course(from,to)
         face:box((from+to)/2,plinth/2-0.1,0.06,to-from,plinth+0.2,0.18,colors.stone)
     end
-    if not door then return course(-length/2,length/2) end
+    local corner = length/2+0.005
+    if not door then return course(-corner,corner) end
     local x = (door-0.5)*gap-length/2
-    course(-length/2,x-1.1)
-    course(x+1.1,length/2)
+    course(-corner,x-1.1)
+    course(x+1.1,corner)
 end
 
 -- One closed wall of this length with windows, piers and a base. The frame stands in its middle and looks outwards.
