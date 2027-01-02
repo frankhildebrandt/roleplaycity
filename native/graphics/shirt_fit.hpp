@@ -43,6 +43,9 @@ struct ShirtFit {
     std::shared_ptr<const HeadField> head{};
     bool projectionOnly{};
     bool rolled{};
+    std::shared_ptr<const JacketPanel> exposed{};
+    std::shared_ptr<const JacketPanel> foundation{};
+    float conformity{};
 };
 
 namespace shirt {

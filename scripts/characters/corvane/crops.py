@@ -41,7 +41,12 @@ def line(top, model, index):
     piece.binding(piece.values["cups"], 4, STITCH)
     v = piece.values
     v["normal"] = normals(v["outer"], piece.faces)
-    v["outer"] = v["outer"] + 0.0012 * v["normal"]
+    lift = v["normal"]
+    if model.gender == "female":
+        # At the sternum the opposing normals would fold the lining across itself.
+        blend = np.clip(abs(v["x"]) / 16, 0, 1)[:, None]
+        lift = blend * lift + (1 - blend) * [0, 0, -1]
+    v["outer"] = v["outer"] + 0.0012 * lift
     v.pop("backEase")
     finish.garment(piece, model, f"topCups{index}")
 

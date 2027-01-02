@@ -31,7 +31,12 @@ def material(lib, name, part, cut):
     """Keep cloth coordinates independent of the integer mask and the lace gradient."""
     mesh = lib.meshes[name]
     sleeve = {"backEase"} if cut >= 123 and name.startswith("topTrim") else set()
-    assert SHAPED <= set(mesh["extras"]["targetNames"]) <= SHAPED | sleeve
+    bust = {"bustSmall", "bustLarge", "bustFull", "bustLift"} if lib.name.endswith("-female") else set()
+    names = set(mesh["extras"]["targetNames"])
+    assert SHAPED <= names <= SHAPED | sleeve | bust
+    # Skin trims outside the chest omit zero deltas.
+    if not name.startswith("topTrim"):
+        assert bust <= names, name
     attrs = mesh["primitives"][0]["attributes"]
     normals = lib.read(attrs["NORMAL"]).reshape(-1, 3)
     assert np.allclose(np.linalg.norm(normals, axis=1), 1)

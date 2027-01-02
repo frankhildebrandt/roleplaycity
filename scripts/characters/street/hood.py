@@ -59,7 +59,7 @@ def crown(block, jacket):
     cloth = jacket.rows[0][np.unique(jacket.faces[0])]
     tree = cKDTree(cloth[:, :3])
     head = np.zeros(cloth.shape[1])
-    head[15 + list(block.model.joints).index("head")] = 1
+    head[list(block.model.joints).index("head") - len(block.model.joints)] = 1
     lower = None
     for height, width, gap, brow, nape in PROFILE:
         positions = arc(angle if gap else angle[:-1], height, width, gap, brow, nape)

@@ -23,7 +23,7 @@ from tops.cuts import Cut, openings
 from tops.edges import fit
 from tops.sewing import sew
 from tops.tailor import cuff
-from underwear.block import Block
+from underwear.mannequin import shirt_block
 from underwear.build import pack
 from underwear.panels import BAND, CLOTH, SKIN, STITCH
 
@@ -129,7 +129,7 @@ def vinyl(block):
 def bake(body, height, output):
     model = Model(body, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
-    block = Block(model)
+    block = shirt_block(model)
     college(block)
     vinyl(block)
     pack(model.library)

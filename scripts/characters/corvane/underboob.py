@@ -43,6 +43,13 @@ def bake(room, slot, index):
     def unpadded(piece, block):
         """Keep the front flush under a short hem, including the edges around the cutouts."""
         cut = BRAS[index]
+        if block.model.gender == "female":
+            if index == 389:
+                cut = cut._replace(hem=((0, -138), (55, -131), (93, -130), *ARCH[3:]))
+            elif index == 390:
+                cut = cut._replace(windows=(shape((18, -132), (76, -124), (129, -155), (112, -181), (30, -176)),))
+            elif index == 392:
+                cut = cut._replace(hem=((0, -150), (72, -132), (99, -136), (158, -196), (230, -196)))
         carve(piece, block, cut)
         finish(piece, cut)
         thin(piece, 0.0045)

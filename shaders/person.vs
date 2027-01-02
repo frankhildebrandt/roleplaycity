@@ -90,7 +90,7 @@ void spreadTuft() {
 
 // Rigid props use the joint matrix of the hand or head and skip the morphs and bones.
 void main() {
-    bool underNet = surface == 1 && (detail.w == -64.0 || detail.w == -128.0);
+    bool underNet = surface == 1 && detail.w < 0.0;
     // Bare skin with a dark red accent ends behind underwear. The accent holds the height of its seam to the upper body.
     bool held = surface == 1 && detail.x > 0.0 && detail.yz == vec2(0.0) && abs(vertexPosition.x) < 0.28;
     vec4 point = vec4(vertexPosition, 1.0);
@@ -113,7 +113,7 @@ void main() {
             point.xyz += tip * (coat > 127 ? 0.7 * float(coat >> 7) : 1.0) * vec3(0.0012 * sign(vertexPosition.x), mix(0.0025, -0.0015, blend.x), -0.0016);
         }
         // The extra tattoo surface fills net openings behind the recessed waist of a garment. At -128 its mesh already fits.
-        if (underNet && detail.w == -64.0 && abs(point.x) < 0.28) {
+        if (underNet && (-int(detail.w) & 255) == 64 && abs(point.x) < 0.28) {
             float waist = 1.0 - smoothstep(0.06, 0.21, abs(point.y - 0.98));
             point.xz -= 0.14 * waist * (point.xz + vec2(0.0, 0.026));
         }
@@ -153,6 +153,7 @@ void main() {
     if ((underNet || stitched || held) && pass != 1) {
         float seam = held ? 2.0 * detail.x : 9.0;
         float depth = stitched ? 0.020 : 0.026 * (1.0 - smoothstep(seam - 0.030, seam, vertexPosition.y));
+        if (held && detail.x == 1.0) depth *= smoothstep(1.02, 1.10, vertexPosition.y);
         vec4 behind = viewProjection * vec4(offset + depth * normalize(offset), 1.0);
         gl_Position.z = behind.z * gl_Position.w / behind.w;
     }

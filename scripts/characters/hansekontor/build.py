@@ -8,8 +8,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from hansekontor import bar, base, club, harbour, office, pattern, stage, work
 from layers_mesh import Model
+from quantize import quantize
 from source import OUTPUT
-from underwear.block import Block
+from underwear.mannequin import shirt_block
 from underwear.build import pack
 
 
@@ -19,7 +20,7 @@ SHIRTS = work.SHIRTS | harbour.SHIRTS | bar.SHIRTS | office.SHIRTS | club.SHIRTS
 def bake(body, height, output):
     """Reuse the same skeleton, fitted seams and fabric atlas across the whole collection."""
     model = Model(body, height)
-    block = Block(model)
+    block = shirt_block(model)
     library = model.library
     library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
     assert SHIRTS.keys() == set(range(68, 98)) and base.VESTS.keys() == set(range(13, 19))
@@ -27,6 +28,8 @@ def bake(body, height, output):
         pattern.make(block, index, shirt)
     for index, cut in base.VESTS.items():
         base.make(block, index, cut)
+    if body == "female":
+        quantize(library, preserve_seams=True, morphs=("bust", "underShirt", "backEase", "underPoint"))
     pack(library)
     path = output / f"tops-hansekontor-{body}.glb"
     library.save(path)

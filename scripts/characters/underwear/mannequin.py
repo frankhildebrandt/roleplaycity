@@ -7,7 +7,8 @@ import numpy as np
 from complexion import fade
 from gltf import normals
 from layers_mesh import boundary, relax
-from source import target
+from source import shape_bust, target
+from underwear.block import Block
 from underwear.finish import fit_back, skin, targets, unit
 from underwear.panels import CLOTH, Panels
 
@@ -236,11 +237,15 @@ def refine_chest(piece, interior_rows):
     piece.material = np.asarray(out_mat, dtype=piece.material.dtype)
     piece.values = new_values
     piece.values["weights"] /= piece.values["weights"].sum(axis=1, keepdims=True)
-    piece.values["normal"] = normals(piece.points, piece.faces)
+    # Keep the shared arm, neck and waist normals at the edge of the refined patch.
+    rim = np.unique(boundary(piece.faces))
+    smooth = normals(piece.points, piece.faces)
+    smooth[rim] = piece.values["normal"][rim]
+    piece.values["normal"] = smooth
 
 
-def export_bare(block):
-    """Export the natural bare torso with original chest contours and seamless boundary blends."""
+def natural_torso(block, *, refine=True):
+    """Share the original chest contours, morphs and boundary blends between skin and fitted cloth."""
     model = block.model
     upper = model.points[model.faces, 1].mean(axis=1) > block.hip + 0.150
     patch = model.body.triangles[block.covered & upper]
@@ -256,14 +261,7 @@ def export_bare(block):
     # Start from the natural MakeHuman body, softly refined for a natural female breast contour.
     points = model.points.copy()
     if model.gender == "female":
-        count = len(model.source)
-        for name, weight in (
-            ("breast/breast-dist-decr", 0.32),
-            ("breast/breast-point-decr", 0.35),
-            ("breast/breast-volume-vert-down", 0.15),
-            ("breast/nipple-point-decr", 0.45),
-        ):
-            points += weight * target(name, count) * model.scale
+        shape_bust(points, model.scale, inside)
 
     # Blend from the tailored seam at the rim to the natural body over 45 mm.
     offset = model.points[inside, None] - model.points[rim]
@@ -287,8 +285,67 @@ def export_bare(block):
             piece.points[rows] += relief[:, None] * smooth[rows]
     else:
         piece.values.update(female_breast_deltas(model, inside, rows, len(piece.points), falloff, points))
-        refine_chest(piece, rows[falloff == 0])
-    if model.gender == "male":
+        if refine:
+            refine_chest(piece, rows[falloff == 0])
+    if model.gender == "male" or not refine:
         piece.values["normal"][rows] = normals(piece.points, piece.faces)[rows]
+    return piece, np.unique(combined)
+
+
+def export_bare(block):
+    piece, _ = natural_torso(block)
     fit_back(piece, block)
-    skin(piece, model, "torsoBare", CLOTH)
+    skin(piece, block.model, "torsoBare", CLOTH)
+
+
+BUST_TARGETS = ("bustSmall", "bustLarge", "bustFull", "bustLift")
+
+
+def shirt_block(model):
+    """Keep shirts and undershirts on the same bust morphs as the cups beneath them."""
+    block = Block(model)
+    fit_cups(block, drape=True)
+    return block
+
+
+def fit_cups(block, *, drape=False):
+    """Transfer the natural chest motion to the smooth cup block without disturbing seams or padding."""
+    if block.model.gender != "female":
+        return
+    skin, _ = natural_torso(block, refine=False)
+    points = block.values["points"]
+    ids = np.unique(block.faces[block.torso & ~block.original])
+    ids = ids[(points[ids, 2] < -0.035) & (points[ids, 1] > block.shoulder - 0.30)]
+    distance = points[ids, None] - skin.points
+    kernel = np.exp(-np.sum(distance**2, axis=2) / 0.018**2)
+    kernel /= kernel.sum(axis=1, keepdims=True)
+    if drape:
+        # Continue the fabric below the cup instead of folding it back into the chest.
+        below = fade(0.115, 0.175, block.shoulder - points[ids, 1])[:, None]
+        above = np.exp(-np.sum((distance + [0, 0.034, 0])**2, axis=2) / 0.026**2)
+        above /= above.sum(axis=1, keepdims=True)
+    for name in BUST_TARGETS:
+        delta = np.zeros_like(points)
+        delta[ids] = kernel @ skin.values[name]
+        if drape and name in ("bustLarge", "bustFull"):
+            fall = above @ skin.values[name][:, 1:]
+            delta[ids, 1:] += below * np.minimum(0, fall - delta[ids, 1:])
+        delta[np.max(abs(delta), axis=1) < 0.00006] = 0
+        block.values[name] = delta
+
+
+def fit_torso(block):
+    """Replace the tights helper above the waist while retaining the shared sleeve and waistband loops."""
+    if block.model.gender != "female":
+        return
+    piece, ids = natural_torso(block, refine=False)
+    keep = ~block.torso
+    block.faces = np.vstack((block.faces[keep], ids[piece.faces]))
+    block.uv = np.vstack((block.uv[keep], piece.uv))
+    block.legs = np.append(block.legs[keep], np.zeros(len(piece.faces), dtype=bool))
+    block.arms = np.append(block.arms[keep], np.zeros(len(piece.faces), dtype=bool))
+    block.torso = ~(block.legs | block.arms)
+    for name in (*block.values, *BUST_TARGETS):
+        if name not in block.values:
+            block.values[name] = np.zeros_like(block.model.points)
+        block.values[name][ids] = piece.values[name]

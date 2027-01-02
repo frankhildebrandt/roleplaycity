@@ -8,7 +8,7 @@ import numpy as np
 
 from atelier_assets import steady
 from quantize import corners, shares, shorts
-from tattoo_layers import Part, joined
+from tattoo_layers import Part, at_origin, joined
 from top_openings import check_join
 from torso_fit import closing
 from underwear_assets import WAISTS, border
@@ -106,6 +106,19 @@ def load(library, name):
     return part
 
 
+def covered_skin(skin, name):
+    """Keep the painted centres and their surroundings off every exposed skin triangle, even after posing."""
+    triangles = skin.uv[skin.faces]
+    for centre in ((0.43735, 0.30107), (0.32398, 0.30086)):
+        relative = triangles - centre
+        assert not at_origin(relative)[0].any(), (name, centre)
+        edges = np.roll(relative, 1, axis=1) - relative
+        length2 = np.sum(edges**2, axis=2)
+        fraction = -np.sum(relative * edges, axis=2) / np.maximum(length2, 1e-16)
+        nearest = relative + edges * np.clip(fraction, 0, 1)[:, :, None]
+        assert np.min(np.linalg.norm(nearest, axis=2)) > 6 / 2048, (name, centre)
+
+
 def underboob(row, cloth, shoulder):
     """Test the opening between the bands or below the hem, on the actual front panel."""
     sides = (-0.075, 0.075)
@@ -154,6 +167,11 @@ def check(series, body, shared):
         assert count + sum(len(load(library, trim).points) for trim in trims) < VERTICES, (row.cut, count)
         if series in ("underboob", "cutouts"):
             underboob(row, parts[0], shared.shoulder)
+            if body == "female":
+                for kind in kinds:
+                    mesh = library.meshes[kind + str(row.cut)]
+                    assert {"bustSmall", "bustLarge", "bustFull", "bustLift"} <= set(mesh["extras"]["targetNames"]), row.cut
+                covered_skin(parts[1], kinds[1] + str(row.cut))
         if series == "crops" and row.cut == MESH:
             lining = f"topCups{row.cut}"
             steady(lining, load(library, lining))
@@ -163,7 +181,10 @@ def check(series, body, shared):
             short = series != "crops" or CROPS[row.cut].cut.drop < 400
             for waist in (set(WAISTS) if short else ()):
                 variant = f"topTrim{row.cut}_{waist}"
-                check_join(library, parts[0], load(library, variant), shared.head, row.cut)
+                trim = load(library, variant)
+                check_join(library, parts[0], trim, shared.head, row.cut)
+                if body == "female" and series in ("underboob", "cutouts"):
+                    covered_skin(trim, variant)
                 used[name].add(variant)
         elif row.slot == "dress":
             assert joined(shared.head, parts[1]) in (0, 85)

@@ -231,6 +231,17 @@ int main() {
             const auto closeMove = rpc::TorsoField(closer).at({0.066f, shoulder(body) - 0.16f, -0.18f});
             check(closeMove.x < -0.012f, "sculpted spacing did not pull breast inward");
             border(closer);
+            for (float opening : {0.f, .055f, .112f}) {
+                auto shirt = closer;
+                shirt.opening = opening;
+                const auto point = rpc::Offset{.066f, shoulder(body) - .16f, -.18f};
+                check(std::abs(rpc::TorsoField(shirt).at(point).x - closeMove.x) < 1e-6f,
+                      "shirt neckline changed the support beneath it");
+                shirt = lifted;
+                shirt.opening = opening;
+                check(std::abs(rpc::TorsoField(shirt).at(point).y - rightMove.y) < 1e-6f,
+                      "shirt neckline reset the lift of one cup");
+            }
             const rpc::TorsoShape fuller{body, 0, 1.5f, 0, 1, -1, 0, 0, 0, 1.0f, 0, 1};
             const auto leftVol = rpc::TorsoField(fuller).at({-0.066f, shoulder(body) - 0.16f, -0.18f});
             const auto rightVol = rpc::TorsoField(fuller).at({0.066f, shoulder(body) - 0.16f, -0.18f});

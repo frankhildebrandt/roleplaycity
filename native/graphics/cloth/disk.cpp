@@ -25,7 +25,7 @@ template <class T> void append(Bytes& data, const T* values, size_t count) {
 }
 Bytes header(const Pattern& p, const std::string& name) {
     const auto& c = p.cut;
-    const std::string tag = "RPCM1/" + std::to_string(p.version) + "/" + std::to_string(p.body) + "/" + name +
+    const std::string tag = "RPCM3/" + std::to_string(p.version) + "/" + std::to_string(p.body) + "/" + name +
                             "/" + c.style + "/";
     Bytes data(tag.begin(), tag.end());
     const double values[] = {c.drop, c.front,   c.back, c.inside, c.outside, c.sleeve,
@@ -70,13 +70,16 @@ Result Disk::load(const Pattern& p, const std::string& name) const {
     std::shared_ptr<Mesh> m(new Mesh(name));
     if (!read(m->indices, 3000000) || m->indices.empty() || m->indices.size() % 3) return {};
     const bool skin = name.starts_with("topTrim");
-    const size_t widths[] = {3, 3, 2, 4, 4, 2, skin ? 3u : 0u, 3, 3, 3, 3, skin ? 3u : 0u};
+    const size_t widths[] = {3, 3, 2, 4, 4, 2, skin ? 3u : 0u};
+    const size_t end = 7 + (p.body == 2 ? 8 : 4) + skin;
     size_t n = 0;
     for (size_t i = 0; i < m->streams.size(); ++i) {
         auto& stream = m->streams[i];
-        if (!read(stream, 65535 * widths[i])) return {};
+        const size_t width = i < 7 ? widths[i] : i < end ? 3 : 0;
+        if (!read(stream, 65535 * width)) return {};
         if (i == 0) n = stream.size() / 3;
-        if (!n || stream.size() != n * widths[i]) return {};
+        if (skin && i >= 12 && stream.empty()) continue;
+        if (!n || stream.size() != n * width) return {};
         for (float x : stream)
             if (!std::isfinite(x)) return {};
     }

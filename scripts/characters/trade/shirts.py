@@ -11,7 +11,7 @@ from tops.collars import collar
 from tops.cuts import Cut
 from tops.sewing import garment, sew
 from tops.tailor import draft
-from underwear.block import Block
+from underwear.mannequin import shirt_block
 from underwear.finish import skin
 from underwear.panels import BAND, CLOTH, STITCH
 
@@ -116,7 +116,7 @@ def henley(shell, shoulder):
 
 def bake(model):
     """Preserve the two independent undershirt morphs and the original waist seam."""
-    block = Block(model)
+    block = shirt_block(model)
     shirt(block, 63, Cut("lapel", 453, 102, -9, 74, 0, 0.65, 12, 5, 6), bowling)
     shirt(block, 64, Cut("shirt", 470, 86, -7, 74, 0, 1.82, 10, 4, 5), western)
     tank = draft(block, Cut("scoop", 448, 98, 34, 85, 125, 0, 6, 9, 8))

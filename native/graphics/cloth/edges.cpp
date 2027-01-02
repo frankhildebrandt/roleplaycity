@@ -133,14 +133,18 @@ void Panels::turn(const Cut& c) {
     for (size_t i = size; i < vertices.size(); i++)
         vertices[i].smooth = vertices[i].smooth.unit();
 }
-void Panels::cups() {
+void Panels::cups(bool sculpted) {
     for (auto& v : vertices)
         v.field = min({v.y + 206, 150 - abs(v.x), -16 - v.y, 200 * (.4 - v.back)});
     cut(&Vertex::field, 0, Skin);
     cut(&Vertex::field, 4, Stitch);
     normals();
-    for (auto& v : vertices)
-        v.outer = v.outer + v.smooth * .0012;
+    // Ease the opposing normals into a single direction at the sternum.
+    for (auto& v : vertices) {
+        double blend = sculpted ? min(abs(v.x) / 16, 1.) : 1.;
+        auto lift = v.smooth * blend + Vec{0, 0, -1} * (1 - blend);
+        v.outer = v.outer + lift * .0012;
+    }
     for (auto& rim : loops(*this)) {
         Ring inside;
         for (auto i : rim) {

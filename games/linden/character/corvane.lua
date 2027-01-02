@@ -24,6 +24,12 @@ for _, name in ipairs(series) do
     end
 end
 
+-- These cuts carry the same bust morphs as torsoBare.
+function Corvane.sculpted(body, slot, cut)
+    local row = Corvane.cuts[slot][cut]
+    if body == 2 and row and (row.series == "underboob" or row.series == "cutouts" or row.series == "crops") then return 1 end
+end
+
 -- A one-piece fills the bra slot and brings its own lower half.
 function Corvane.body(cut)
     local row = Corvane.cuts.bra[cut]

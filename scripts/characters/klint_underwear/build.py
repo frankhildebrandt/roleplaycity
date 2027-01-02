@@ -11,6 +11,7 @@ from klint_underwear import bottoms, tops
 from layers_mesh import Model
 from source import OUTPUT
 from underwear.block import Block
+from underwear.mannequin import fit_cups
 from underwear.build import pack
 
 
@@ -19,6 +20,7 @@ def bake(body, height, output, group):
     model = Model(body, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
     block = Block(model)
+    fit_cups(block)
     for i in range((group - 1) * 15, group * 15):
         tops.bake(block, 28 + i)
         bottoms.bake(block, 42 + i)

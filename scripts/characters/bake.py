@@ -12,7 +12,7 @@ from features import SKINS, features
 from gltf import Wardrobe
 from groom import attach, clear_frames, comb, fringe_sheen, locks, parting, side_part
 from layers_shoes import Classic
-from source import DATA, OUTPUT, PACK, ROOT, Garment, Mesh, skeleton, target
+from source import DATA, OUTPUT, PACK, ROOT, Garment, Mesh, shape_bust, skeleton, target
 import visage
 
 WORK = ROOT / "build/characters"
@@ -146,6 +146,8 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
     surface = refine.face(body, convert(adult), weights, detail, deltas, joints["neck_01"][1][1])
     wardrobe.part("skin", texture=f"{gender}11.jpg", **surface)
     build = {key: value for key, value in deltas.items() if key.startswith(("build-", "fitness-"))}
+    if gender == "female":
+        shape_bust(adult)
     for i, patch in enumerate(cuffs, 1):
         patch.secondary = body.secondary
         points = convert(adult)

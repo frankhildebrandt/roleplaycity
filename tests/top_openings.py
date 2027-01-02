@@ -67,7 +67,8 @@ def check_join(lib, cloth, trim, head, top=None):
     free = ends - skin - waist
     outer, inner = (list(rings(part, free)) for part in (cloth, trim))
     sleeves = 1 if top == 54 else 2 * (top in OPEN_SLEEVES)
-    assert len(outer) == len(inner) == sleeves + (top not in BOUND_WAIST), top
+    bound = top in BOUND_WAIST or (top in (254, 263) and lib.name.endswith("-female"))
+    assert len(outer) == len(inner) == sleeves + (not bound), top
     assert sum(abs(edge[:, 0].mean()) > 0.14 for edge in outer) == sleeves, top
     assert sum(map(len, outer + inner)) == len(free), top
     if not outer:

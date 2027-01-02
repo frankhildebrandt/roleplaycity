@@ -280,6 +280,38 @@ void fringe() {
     check(std::all_of(zip.begin(), zip.begin() + 8, [](float shift) { return shift == 0; }));
     check(p[14] == .09f && zip[8] == .032f && zip[9] == .032f && normals[13] == 1);
 }
+// Side and back seams lie inside a short shirt, while the band below the hem keeps its radius.
+void ribFit() {
+    const std::vector<unsigned short> faces{0, 1, 2, 1, 3, 2, 4, 5, 6, 5, 7, 6};
+    auto layer = [&](float r, float hem, bool outer) {
+        return rpc::RibFit(1.354f, {-.10f, hem, r, .10f, hem, r, -.10f, 1.34f, r, .10f, 1.34f, r,
+                                   r, hem, -.10f, r, hem, .06f, r, 1.34f, -.10f, r, 1.34f, .06f}, faces, outer);
+    };
+    const auto band = layer(.13f, 1.08f, false);
+    auto shirt = layer(.125f, 1.20f, true);
+    shirt.cover(band, 1);
+    check(shirt.at({0, 1.25f, .125f}).z > .005f);
+    check(shirt.at({.125f, 1.25f, -.025f}).x > .005f);
+    check(shirt.at({0, 1.14f, .125f}) == rpc::Offset{});
+    auto denim = layer(.125f, 1.20f, true);
+    denim.cover(band, 0);
+    check(denim.at({0, 1.25f, .125f}).z > shirt.at({0, 1.25f, .125f}).z);
+}
+
+// A thin layer under an open jacket should leave only the seam clearance at the placket.
+void placket() {
+    auto panel = [](float depth) {
+        return rpc::JacketPanel(2, {.05f, 1.10f, -depth, .14f, 1.10f, -depth,
+                                    .05f, 1.32f, -depth, .14f, 1.32f, -depth}, {0, 1, 2, 1, 3, 2});
+    };
+    auto skin = panel(.158f), shirt = panel(.170f);
+    for (float depth : {.162f, .205f}) {
+        auto coat = panel(depth);
+        coat.settle(&shirt, .010f, &skin);
+        const float gap = depth - coat.at({.06f, 1.21f, -depth}).z - .170f;
+        check(gap > .002f && gap < .006f);
+    }
+}
 } // namespace
 
 // Run the same upper-body and figure fields as the shop's broad preset in coat_silhouettes.lua.
@@ -416,5 +448,7 @@ int main() {
     gathers(rpc::shirt::female);
     shoulders(1, rpc::shirt::male);
     shoulders(2, rpc::shirt::female);
+    ribFit();
+    placket();
     fringe();
 }

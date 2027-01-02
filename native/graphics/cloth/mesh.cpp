@@ -46,9 +46,9 @@ void Mesh::vertex(const Vertex& v, Corner corner, int role, const Block& block, 
     streams[5].push_back(skin ? 0 : role);
     streams[5].push_back(0);
     if (skin) push(streams[6], {});
-    for (int i = 0; i < (skin ? 5 : 4); ++i) {
-        auto d = i == 4 ? v.ease : v.morph[i];
-        push(streams[7 + i], {quantize(d.x), quantize(d.y), quantize(d.z)});
+    for (size_t i = 0; i < block.morphs + skin; ++i) {
+        auto d = skin && i == 4 ? v.ease : v.morph[i - (skin && i > 4)];
+        push(streams[7 + i], d);
     }
 }
 Mesh::Mesh(const Panels& p, const Block& block, const std::string& label, bool skin) : name(label) {
@@ -77,6 +77,14 @@ Mesh::Mesh(const Panels& p, const Block& block, const std::string& label, bool s
             indices.push_back(id);
         }
     }
+    // Match the baked skin, which omits morphs that never touch this cut.
+    for (size_t i = 7; i < streams.size(); ++i) {
+        auto& stream = streams[i];
+        if (std::none_of(stream.begin(), stream.end(), [](float x) { return abs(x) > 1e-7; }))
+            stream.clear();
+        else
+            std::transform(stream.begin(), stream.end(), stream.begin(), quantize);
+    }
     bind(skin);
 }
 void Mesh::bind(bool skin) {
@@ -84,7 +92,8 @@ void Mesh::bind(bool skin) {
     mesh.primitives = &primitive;
     mesh.primitives_count = 1;
     mesh.target_names = labels.data();
-    mesh.target_names_count = primitive.targets_count = skin ? 5 : 4;
+    if (!skin) std::rotate(names.begin() + 4, names.begin() + 5, names.end());
+    size_t count = 0;
     primitive.type = cgltf_primitive_type_triangles;
     primitive.attributes = attributes.data();
     primitive.attributes_count = skin ? 7 : 6;
@@ -109,11 +118,12 @@ void Mesh::bind(bool skin) {
         if (i == 5) attr.index = 1;
         if (i == 6) attr.name = detail.data();
         if (i >= 7) {
-            labels[i - 7] = names[i - 7].data();
-            targets[i - 7].attributes = &attr;
-            targets[i - 7].attributes_count = 1;
+            labels[count] = names[i - 7].data();
+            targets[count].attributes = &attr;
+            targets[count++].attributes_count = 1;
         }
     }
+    mesh.target_names_count = primitive.targets_count = count;
     auto& a = accessors.back();
     primitive.indices = &a;
     views.back().data = indices.data();

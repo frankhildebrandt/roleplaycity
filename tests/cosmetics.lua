@@ -94,15 +94,15 @@ for style = 1, Look.limits.lashes do
     if texture then assert(select(3, Cosmetics.lashes({lashes = style, lashColor = 12})) == Dyes.colors[12]) end
 end
 
--- Only a lean body shows its bones. All bare skin carries the same code above the makeup, a net stays as it is.
+-- Only a lean body shows its bones. All bare skin carries the same code above the makeup, including skin under a net.
 assert(Figure.lean(bare) == 0 and Figure.lean({build = 9, fullness = 9}) == 0 and Figure.lean({build = 9, fullness = 1}) == 4)
 assert(Figure.lean({build = 4, fullness = 5}) == 1 and Figure.lean({build = 5, fullness = 4}) == 2)
 assert(Figure.lean({build = 1, fullness = 1}) == 7)
 for body = 1, 2 do
     local slight = {body = body, build = 1, fullness = 1}
-    local parts = {{kind = 1, variant = 2^20 - 1}, {kind = 1}, {kind = 1, variant = -64}, {kind = 15, variant = 9}}
+    local parts = {{kind = 1, variant = 2^20 - 1}, {kind = 1}, {kind = 1, variant = -64}, {kind = 15, variant = 9}, {kind = 1, variant = -128}}
     for _ = 1, 2 do Cosmetics.bones(slight, parts) end
     local code = 2^20 * (body == 1 and 15 or 7)
     assert(parts[1].variant == 2^20 - 1 + code and parts[2].variant == code)
-    assert(parts[3].variant == -64 and parts[4].variant == 9)
+    assert(parts[3].variant == -64 - code and parts[4].variant == 9 and parts[5].variant == -128 - code)
 end

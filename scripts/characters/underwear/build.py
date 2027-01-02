@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dresses.pack import compact
 from layers_mesh import Model
 from source import OUTPUT
+from quantize import quantize
 from underwear import bras, briefs, finish, hems, mannequin, notions, shifts, ties, waist, weights
 from underwear.block import Block
 from underwear.panels import CLOTH, LEGS
@@ -38,6 +39,7 @@ def bake(gender, height, output, collection=False):
     if not collection:
         finish.skin(block.piece(block.arms), model, "arms", CLOTH)
         finish.waist(block)
+    mannequin.fit_cups(block)
     for index, cut in (shifts.TOPS if collection else bras.CUTS).items():
         piece = block.piece(block.torso)
         finish.prepare(piece, block)
@@ -49,6 +51,8 @@ def bake(gender, height, output, collection=False):
         finish.garment(piece, model, f"bra{index}")
         if cut.style in bras.HALTERS:
             ties.tie(piece, block).export(f"braTrim{index}")
+    for key in mannequin.BUST_TARGETS:
+        block.values.pop(key, None)
     for index, cut in (shifts.BOTTOMS if collection else briefs.CUTS).items():
         piece = block.piece(block.legs)
         weights.stride(piece, block)
@@ -70,6 +74,8 @@ def bake(gender, height, output, collection=False):
         waist.export(block)
     prefix = "underwear-shifts" if collection else "underwear"
     path = output / f"{prefix}-{gender}.glb"
+    if gender == "female" and not collection:
+        quantize(model.library, preserve_seams=True)
     pack(model.library)
     model.library.save(path)
     print(f"{path}  {path.stat().st_size / 2**20:.2f} MiB")

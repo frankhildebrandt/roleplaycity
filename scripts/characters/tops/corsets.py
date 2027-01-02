@@ -16,7 +16,7 @@ from tops.night_patterns import tailor as pointed
 from tops.sewing import garment, sew
 from tops.tailor import draft
 from tops.waists import variants
-from underwear.block import Block
+from underwear.mannequin import shirt_block
 from underwear.build import pack
 from underwear.finish import skin
 from underwear.panels import BAND, LACE, STITCH
@@ -80,7 +80,7 @@ def tailor(block, cut, index):
 def bake(body, height, output):
     model = Model(body, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
-    block = Block(model)
+    block = shirt_block(model)
     pattern = Pattern(block)
     for index, cut in CUTS.items():
         piece = tailor(block, cut, index)

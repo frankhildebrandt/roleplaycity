@@ -81,7 +81,7 @@ def openings(cut, x, y, back):
     return front + back * (rear - front), arm
 
 
-def hemline(cut, x, y, back):
+def hemline(cut, x, y, back, fitted):
     """Shape each underboob hem without ever clipping long sleeves in the bind pose."""
     side, style = abs(x), cut.style
     drop = cut.drop
@@ -90,7 +90,7 @@ def hemline(cut, x, y, back):
         rear = drop + 38
         dist = y + front + back * (rear - front)
     elif style == "ub_scallop":
-        asym = 46 * fade(-40, 145, -x) * (1 - back)
+        asym = (23 if fitted else 46) * fade(-40, 145, -x) * (1 - back)
         arch = -10 * np.exp(-((side - 76) / 48) ** 2) * (1 - back)
         scallop = 4.5 * np.cos(0.11 * x) * (1 - back)
         dist = y + drop + asym + arch + scallop + 28 * back
@@ -110,6 +110,8 @@ def hemline(cut, x, y, back):
         dist = y + drop + 22 * np.exp(-(side / 95) ** 2) * (1 - back) - 18 * back
     else:
         dist = y + drop
+    if fitted and drop < 200:
+        dist = np.maximum(dist - 23 * (1 - back) * fade(18, 58, side), y + 118 + 10 * fade(106, 151, side))
     return np.maximum(dist, side - 227)
 
 
@@ -143,14 +145,14 @@ def shape_piece(piece, block, cut):
         v["outer"] = points + 0.001 * ease[:, None] * outward
 
 
-def cutouts(piece, cut):
+def cutouts(piece, cut, fitted):
     """Cut interior underboob windows and ladder slits cleanly with refined front geometry."""
     style = cut.style
     if style == "ub_window_halter":
-        refine_front(piece, 138, -200, -108, step=8)
+        refine_front(piece, 138, -200, -108, step=10 if fitted else 8)
         v = piece.values
         x, y = abs(v["x"]), v["y"]
-        top_edge = -122 - 22 * (x / 118) ** 2
+        top_edge = -116 - 8 * (x / 118) ** 2 if fitted else -122 - 22 * (x / 118) ** 2
         bot_edge = -188
         side_edge = 114
         dx = np.maximum(0, x - (side_edge - 18))
@@ -164,12 +166,12 @@ def cutouts(piece, cut):
         refine_front(piece, 132, -194, -93, step=13)
         v = piece.values
         x, y = abs(v["x"]), v["y"]
-        top_edge = -124 - 14 * (x / 116) ** 2
+        top_edge = -116 - 8 * (x / 116) ** 2 if fitted else -124 - 14 * (x / 116) ** 2
         bot_edge = -178
         inside = np.minimum.reduce((top_edge - y, y - bot_edge, 112 - x))
         window(piece, -inside, 7)
     elif style == "ub_ladder":
-        refine_front(piece, 128, -335, -45, step=17)
+        refine_front(piece, 128, -335, -45, step=19 if fitted else 17)
         v = piece.values
         half = np.interp(v["y"], [-325, -55], [108, 14])
         tri = np.maximum.reduce((abs(v["x"]) - half, -322 - v["y"], v["y"] + 54))
@@ -224,14 +226,17 @@ def draft(block, cut):
         arm = sleeve
     else:
         arm = np.maximum(arm, np.minimum(-y - 168, 214 - abs(x)))
-    hem = hemline(cut, x, y, back)
+    fitted = block.model.gender == "female"
+    if fitted and cut.style == "ub_one_shoulder":
+        neck = np.maximum(neck, -78 - y - 180 * back)
+    hem = hemline(cut, x, y, back, fitted)
     v = piece.values
     v.update(x=x, y=y, back=back, neck=neck, arm=arm, hem=hem)
     shape_piece(piece, block, cut)
     tailor.waist(piece, block.hip)
     for edge in ("hem", "arm", "neck"):
         piece.cut(v[edge], SKIN)
-    cutouts(piece, cut)
+    cutouts(piece, cut, fitted)
     bands(piece, cut)
     if cut.style in ("ub_ladder", "ub_band_window"):
         thin(piece, 0.0045)
@@ -248,14 +253,15 @@ def fit_and_sew(piece, model, cut):
         arm *= 1 - fade(180, 218, abs(v["x"])) * fade(0.20, 0.84, v["sleeve"])
     arm *= np.maximum(fade(-250, -190, v["y"]), fade(210, 250, abs(v["x"])))
     bind = np.maximum(arm, neck)
-    if cut.style != "ub_sweatshirt":
+    free = cut.style == "ub_sweatshirt" and model.gender == "male"
+    if not free:
         hem = fade(50, 4, v["hem"]) * fade(245, 196, abs(v["x"]))
         bind = np.maximum(bind, hem)
     room = 0.003 * fade(320, 250, abs(v["x"]))
     offset = v["outer"] - piece.points
     excess = np.maximum(0, np.linalg.norm(offset, axis=1) - room - thickness)
     v["outer"] -= (bind * excess)[:, None] * unit(offset)
-    cup_room(piece, model, depth=0.012 if cut.style == "ub_shirt" else 0.020)
+    cup_room(piece, model)
 
     shell = sewing.surface(piece, model)
     band_verts = np.unique(piece.faces[piece.material == BAND])
@@ -264,7 +270,7 @@ def fit_and_sew(piece, model, cut):
         fields = [f for f in ("neck", "arm", "hem", "window", "slit") if f in v]
         edge = min(fields, key=lambda field: np.median(abs(v[field][rim])))
         role = BAND if np.isin(rim, band_verts).mean() > 0.5 else STITCH
-        if edge == "hem" and cut.style == "ub_sweatshirt":
+        if edge == "hem" and free:
             edges.open_rim(shell, piece, rim, thickness, role, lining=role, tilt=edges.hem_tilt(piece, rim))
             overlap.append(np.maximum(v["hem"] - 42, abs(v["x"]) - 196))
             continue
@@ -298,8 +304,11 @@ def decorate(shell, block, cut, piece):
             front.button(-x_off, y - depth, 0.005, 0.007)
     elif style == "ub_wrap":
         t = np.linspace(0, 1, 16)
-        edge = np.column_stack((0.002 + 0.064 * t, y - 0.102 - 0.026 * t))
-        fold = edge - np.column_stack((0.010 + 0.012 * np.sin(t * np.pi), 0.008 * (1 - t)))
+        edge = np.column_stack((0.002 + 0.064 * t, y - 0.102 - (0.009 if block.model.gender == "female" else 0.026) * t))
+        width = 0.008 * (1 - t)
+        if block.model.gender == "female":
+            width = 0.014 - 0.008 * t
+        fold = edge - np.column_stack((0.010 + 0.012 * np.sin(t * np.pi), width))
         front.patch(fold, edge, CLOTH, 0.005, 4)
         front.tape(edge, 0.010, BAND, 0.008)
     elif style == "ub_laced":

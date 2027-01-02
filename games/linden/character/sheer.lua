@@ -60,10 +60,10 @@ local function silhouette(look, upper, under)
     local top, bottom = Underwear.library(look.body, "bra", upper.cut), Underwear.library(look.body, under.slot or "briefs", under.cut)
     local base = Underwear.library(look.body)
     add(base, "arms", tone, false)
-    add(top, "torso" .. upper.cut, tone, false)
+    add(top, upper.natural and "torsoBare" or "torso" .. upper.cut, tone, false)
     if bottom:has("waist" .. under.cut) then add(bottom, "waist" .. under.cut, tone, false) end
     add(bottom, "legs" .. under.cut, tone, false)
-    add(top, "bra" .. upper.cut, upper.dye, upper.visible)
+    if not upper.natural then add(top, "bra" .. upper.cut, upper.dye, upper.visible) end
     add(bottom, "briefs" .. under.cut, under.dye, under.visible)
     for _, piece in ipairs({upper, under}) do
         if piece.extra then add(piece.rig, piece.extra, piece.color, true, piece.front, piece.shape) end
@@ -83,7 +83,7 @@ end
 
 local function signature(half)
     return table.concat({half.slot or "", half.cut, half.dye, tostring(half.visible), half.extra or "", half.color or "",
-        tostring(half.front), half.shape or ""}, ":")
+        tostring(half.front), half.shape or "", tostring(half.natural)}, ":")
 end
 
 local foundation = Materials.foundation
@@ -222,7 +222,11 @@ function Sheer.skin(look, parts, add, lowerSkin, tone, targets, animated, photoO
     local chest, hips = Openwork.exposed(look, worn)
     local belly = Underwear.bellyShows(look) and (waist or parts.trim)
     local peeks = belly and not hips and (worn.skirt or worn.bottom or worn.shorts)
-    if belly and (peeks or parts.hips) then belly.accent = seams[look.body] end
+    if belly and (peeks or parts.hips) then
+        -- A single skin panel can sit behind both a bra and a waistband.
+        local both = belly.accent == 0xff0000
+        belly.accent = both and 0xfe0000 or seams[look.body]
+    end
     if not chest and not hips and not peeks then return end
     local fitted = hang(look, parts, targets)
     local function sew(name, file, kind, color, shape, library)
@@ -239,6 +243,14 @@ function Sheer.skin(look, parts, add, lowerSkin, tone, targets, animated, photoO
     local upper = lining(look, chest, true, worn, sew)
     local under = lining(look, hips, false, worn, sew)
     targets.underShirt = recess(targets, parts.hips, fitted)
+    local natural = chest and look.body == 2 and (chest == "bra" or chest == "top" or chest == "vest")
+    if natural then
+        targets.sculpted, upper.natural = 1, true
+        if upper.shape == "nipple" then
+            upper.rig, upper.extra, upper.shape = Underwear.library(look.body), "torsoBare", "bandeau"
+            if not worn.bra then upper.color = tones[look.skin] end
+        end
+    end
     local texture = layered(lowerSkin(), look, targets, animated, upper, under, photoOwner)
     local rig, shape = Underwear.library(look.body), look.build .. look.fitness
     -- Negative multiples of 64 mark skin below cloth without enabling freckles or facial hair. The shader insets the first.
@@ -248,7 +260,8 @@ function Sheer.skin(look, parts, add, lowerSkin, tone, targets, animated, photoO
         return part
     end
     if chest then
-        skin("torso17")
+        skin(natural and "torsoBare" or "torso17")
+        targets.sculpted = nil
         skin("arms")
     end
     if not waist then

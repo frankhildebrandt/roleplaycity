@@ -4,6 +4,7 @@ import numpy as np
 
 from underwear import bras, briefs, finish, stockings, tangas, weights
 from underwear.block import Block
+from underwear.mannequin import fit_cups
 from underwear.panels import BAND, BUTTON, LEGS, STITCH
 from underwear.shifts import INSERT
 
@@ -50,6 +51,7 @@ def shorts(block):
 
 def bake(model):
     block = Block(model)
+    fit_cups(block)
     bustier(block)
     shorts(block)
     stockings.feet(model)

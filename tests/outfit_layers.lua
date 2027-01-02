@@ -9,7 +9,8 @@ local tailored = {coat = true, jacket = true, bottom = true}
 local function rig(path)
     local function part(_, name, targets)
         return {hangs = function() end, hem = function() return name == "top2" and 0.07 or 0.2 end, name = name, path = path, back = targets.backEase, tuck = targets.underShirt,
-                ankle = targets.tucked, glasses = targets.glasses, opening = targets.opening}
+                ankle = targets.tucked, glasses = targets.glasses, opening = targets.opening,
+                foundation = targets.foundation, conformity = targets.conformity}
     end
     return {part = part, has = function() return false end, pose = function() return path end}
 end
@@ -182,7 +183,10 @@ local function necklines(body)
     look.swim, look.dress, look.coat, look.top, look.bra = 5, 23, 6, 22, 15
     local function check(opening, garment, legs, coat)
         local worn = fit(look, garment .. " " .. (legs or "bottom2 bottomLegs2") .. " footwear anklesSock" .. (coat or ""))
-        for name in garment:gmatch("%S+") do assert(worn[name].mesh.opening == opening, name) end
+        for name in garment:gmatch("%S+") do
+            local expected = body == 2 and name == "bra15" and 1 or opening
+            assert(worn[name].mesh.opening == expected, name)
+        end
     end
     check(1, "swim5 swimEdge5 swimTrim5", "swimLegs5")
     look.swim = 1
@@ -223,7 +227,7 @@ local function studio(look)
     assert(chosen.torsoBare.mesh ~= cover.torso17.mesh and chosen.briefs5.mesh ~= cover.briefs5.mesh)
     -- Outside the studio default mode uses torsoBare on both rigs, with a minimal bandeau on body 2.
     assert(chosen.torsoBare.kind == 1 and chosen.arms.kind == 1 and chosen.waist5.kind == 1)
-    assert((chosen.torsoBare.variant == -128) == (look.body == 2))
+    assert((chosen.torsoBare.variant < 0 and -chosen.torsoBare.variant % 2^20 == 128) == (look.body == 2))
     look.picking = true
     local pick = fit(look, expected)
     assert(pick.torso17.mesh == cover.torso17.mesh and pick.briefs5.mesh == cover.briefs5.mesh)

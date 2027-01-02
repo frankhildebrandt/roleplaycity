@@ -256,14 +256,31 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     }
     if (fit.harness && !fit.bed) grip = std::make_shared<Cinch>(shape.body, positions, indices);
     if (fit.cinch) gather(positions, normals, joints, weights, fit);
-    if (lining) panel = std::make_shared<JacketPanel>(shape.body, positions, indices);
+    if (fit.foundation) fit.foundation->cover(positions, normals, indices, fit.conformity);
+    if (!fit.jacket && fit.exposed && fit.under) {
+        JacketPanel cloth(shape.body, positions, indices, true);
+        cloth.settle(fit.under.get(), 0, fit.exposed.get());
+        fitField(positions, normals, cloth);
+    }
+    const bool bra = shape.body == 2 && fit.fitted && shape.sculpted >= 1;
+    if (lining || bra || (shape.body == 2 && fit.shirt) || (shape.sculpted >= 1 && mesh.name && std::string_view(mesh.name) == "torsoBare"))
+        panel = std::make_shared<JacketPanel>(shape.body, positions, indices);
+    if (bra) panel->measureWrap(positions, indices, false);
+    if (panel && fit.foundation) panel->include(*fit.foundation);
     if (fit.jacket && fit.allowance > 0) {
         JacketPanel drape(shape.body, positions, indices, true);
-        drape.settle(fit.under.get(), fit.allowance);
-        // Keep the original zipped endpoint. Closing the jacket gradually spends the extra room.
+        drape.settle(fit.under.get(), fit.allowance, fit.exposed.get());
+        // Keep outward clearance when closing and check the new position across the chest.
         for (size_t i = 0; i < positions.size() / 3; ++i) {
             const float* p = &positions[3 * i];
-            uv[2 * i + 1] -= drape.at({p[0], p[1], p[2]}).z;
+            const float shift = drape.at({p[0], p[1], p[2]}).z;
+            float& zip = uv[2 * i + 1];
+            zip -= fit.exposed ? std::max(0.f, shift) : shift;
+            if (fit.exposed && p[2] < -.08f) {
+                const Offset closed{p[0] + uv[2 * i], p[1], p[2] + shift + zip};
+                const float surface = std::max(fit.exposed->at(closed).z, fit.under ? fit.under->at(closed).z : 0.f);
+                if (surface > 0) zip -= std::clamp(closed.z + surface + .006f, 0.f, .045f);
+            }
         }
         fitField(positions, normals, drape);
     }

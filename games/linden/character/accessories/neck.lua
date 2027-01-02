@@ -35,6 +35,7 @@ local depths = {
         {32, 42, 48, 56, 76, 91, 101, 105, 115},
         {32, 42, 48, 56, 84, 105, 121, 133, 149},
         {32, 42, 48, 56, 95, 124, 129, 139, 141},
+        {32, 47, 56, 65, 84, 98, 109, 113, 123},
     },
 }
 local offsets = {
@@ -151,7 +152,10 @@ local function neckline(look, upper)
     end
     if Coats.closed[look.coat] then return look.coat <= 10 and 9 or 10 end
     if (look.dress or 1) > 1 or (look.costume or 1) > 1 or (look.swim or 1) > 1 then return upper end
-    if (look.top or 1) > 1 then return Tops.openings[look.top] and 8 or 4 end
+    if (look.top or 1) > 1 then
+        if Tops.openings[look.top] then return 8 end
+        return look.body == 2 and 11 or 4
+    end
     if look.outfit == 2 or look.outfit == 3 or look.outfit == 8 then return 8 end
     return look.outfit or upper
 end

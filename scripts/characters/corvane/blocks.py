@@ -19,6 +19,7 @@ from source import OUTPUT
 from tops.halters import nape
 from tops.sewing import sew
 from tops.tailor import hip_weights
+from underwear.mannequin import BUST_TARGETS, fit_torso
 from underwear.panels import BAND, STITCH
 
 
@@ -27,13 +28,14 @@ def rows(file, data, dtype="<f8"):
     file.write(np.asarray(data, dtype).tobytes())
 
 
-def attributes(values, model, bones):
-    return np.column_stack((values["points"], *(values[key] for key in model.deltas),
+def attributes(values, model, bones, bust=()):
+    return np.column_stack((values["points"], *(values[key] for key in (*model.deltas, *bust)),
                             values["weights"][:, bones]))
 
 
 def block_file(room, body):
     block, model = room.block, room.model
+    fit_torso(block)
     piece = block.piece(block.values["points"][block.faces, 1].mean(axis=1) > block.hip - 0.115)
     v = piece.values
     v["x"] = piece.points[:, 0] * 175 / block.width
@@ -42,11 +44,12 @@ def block_file(room, body):
     arms = [i for i, name in enumerate(model.joints) if name.startswith(("upperarm", "lowerarm", "hand"))]
     outward = relax(v["normal"], piece.faces, 5)
     assert list(model.deltas) == ["build-decr", "fitness-decr", "build-incr", "fitness-incr"]
+    bust = BUST_TARGETS if body == "female" else ()
     with (OUTPUT / f"block-{body}.bin").open("wb") as file:
-        file.write(b"RPC1")
+        file.write(b"RPC2" if body == "female" else b"RPC1")
         rows(file, bones, "u1")
         rows(file, [model.joints[key] for key in ("pelvis", "upperarm_r", "lowerarm_r", "hand_r")])
-        rows(file, np.column_stack((attributes(v, model, bones), v["normal"], outward, v["weights"][:, arms].sum(1))))
+        rows(file, np.column_stack((attributes(v, model, bones, bust), v["normal"], outward, v["weights"][:, arms].sum(1))))
         rows(file, piece.faces, "<u2")
         rows(file, piece.uv)
         pattern = room.waists
@@ -78,9 +81,11 @@ def notions(room, body, bones, shirt):
     data = np.vstack(shell.rows)[start:]
     smooth = normals(np.vstack(shell.rows)[:, :3], np.vstack(shell.faces + 3 * shell.outside))[start:]
     roles = np.vstack(shell.trim[first:])[:, 0]
+    start_weights = 3 * (1 + len(room.model.deltas) + (len(BUST_TARGETS) if body == "female" else 0))
     with (OUTPUT / f"notions-{cut.style}-{body}.bin").open("wb") as file:
-        file.write(b"RPC1")
-        rows(file, np.column_stack((data[:, :15], data[:, 15 + bones], smooth)), "<f4")
+        file.write(b"RPC2" if body == "female" else b"RPC1")
+        samples = np.column_stack((data[:, :start_weights], data[:, start_weights + bones], smooth))
+        rows(file, samples, "<f8" if body == "female" else "<f4")
         rows(file, np.column_stack((faces, roles)), "<u2")
 
 

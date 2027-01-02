@@ -14,6 +14,7 @@ from layers_mesh import Model
 from quantize import quantize
 from source import OUTPUT
 from underwear.build import pack
+from underwear.mannequin import fit_cups, fit_torso
 
 HEIGHTS = {"male": 1.81, "female": 1.70}
 PACKS = 5
@@ -29,10 +30,18 @@ def bake(series, number, rig, output):
     model = Model(rig, HEIGHTS[rig])
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
     room = Workroom(model)
+    if series in ("underboob", "cutouts", "crops"):
+        fit_torso(room.block)
+    elif "bra" in module.SLOTS:
+        fit_cups(room.block)
     for slot, cuts in module.SLOTS.items():
+        current = room
+        if series == "lounge" and slot == "top":
+            current = Workroom(model)
+            fit_cups(current.block, drape=True)
         for index in share(cuts, number):
             try:
-                module.bake(room, slot, index)
+                module.bake(current, slot, index)
             except Exception as error:
                 raise RuntimeError(f"{series} {rig} {slot} {index}") from error
     quantize(model.library)

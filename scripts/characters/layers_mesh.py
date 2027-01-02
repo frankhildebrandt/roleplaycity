@@ -6,7 +6,7 @@ import numpy as np
 
 from features import proportions
 from gltf import Wardrobe
-from source import DATA, Garment, Mesh, skeleton, target
+from source import DATA, Garment, Mesh, shape_bust, skeleton, target
 
 
 def boundary(faces):
@@ -100,6 +100,8 @@ class Model:
         self.shoes = shoes.mesh
         self.shoes.positions = self.convert(fitted)
         self.points = self.convert(self.adult)
+        if gender == "female":
+            shape_bust(self.points, self.scale, sorted(body.groups["helper-tights"]))
         self.deltas = {name: delta * self.scale for name, delta in self.shapes.items()}
         eyes = self.convert(Garment("eyes/high-poly").fit(self.adult))
         joints, self.weights = skeleton(body, self.points, eyes)
