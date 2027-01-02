@@ -54,9 +54,9 @@ function Carried.free(e, id)
     return true
 end
 
-function Carried.fault(e)
+function Carried.fault(e, stored)
     for _, root in ipairs(roots) do
-        local fault = e[root] and Bags.fault(e[root])
+        local fault = e[root] and Bags.fault(e[root], stored)
         if fault then return fault end
     end
 end

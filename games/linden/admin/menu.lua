@@ -2,7 +2,8 @@ local Catalog = require("games.linden.admin.catalog")
 local Draw = require("games.linden.admin.draw")
 local Panel = require("games.linden.ui.panel")
 local Bank = require("games.linden.economy.ui.bank")
-local Packages = require("games.linden.packages.panel")
+-- These tabs draw and control themselves.
+local parts = {[5] = require("games.linden.packages.panel"), [6] = require("games.linden.creations.panel")}
 local Menu = {}
 Menu.__index = Menu
 
@@ -18,6 +19,11 @@ local messages = {
     owned = "Schon vorhanden.", limit = "Die Geldbörse ist voll.",
     changed = "Bestand aktualisiert. Bitte erneut prüfen.",
     full = "Zu wenig Platz in deinen Taschen.", error = "Speichern fehlgeschlagen.",
+    created = "Angelegt. Alle sehen den Gegenstand sofort.", edited = "Gespeichert.",
+    withdrawn = "Zurückgezogen. Vorhandene Stücke bleiben.", restored = "Wieder freigegeben.",
+    retired = "Zurückgezogen. Es gibt keine neuen Stücke.", fixed = "Maße und Gewicht stehen seit der ersten Ausgabe fest.",
+    unsaved = "Wird noch gespeichert. Versuche es gleich noch einmal.",
+    offline = "Ohne Datenbank gesperrt. Nichts geändert.", exhausted = "Alle Nummern sind vergeben.",
 }
 
 function Menu.new(hud, view)
@@ -44,7 +50,7 @@ function Menu:sync(view)
         self.pending, self.clipboard = nil, nil
     end
     if self.pending and clock.now() - self.started > 4 then self.note = "Keine Antwort. Menü erneut öffnen." end
-    self.list = self.tab == 1 and Catalog.session(a) or self.tab == 2 and Catalog.goods
+    self.list = self.tab == 1 and Catalog.session(a) or self.tab == 2 and Catalog.inventory(view.inbox)
         or self.tab == 3 and Catalog.presets or Catalog.garage(view)
     if self.tab ~= 3 then self.index = math.min(self.index, math.max(1, #self.list)) end
 end
@@ -94,14 +100,18 @@ function Menu:control(view)
     local a = view.inbox.admin
     self:sync(view)
     if not window.focused() then return end
+    local part = parts[self.tab]
+    if part and part.back and input.pressed(key.escape) and part.back(self) then return end
     if input.pressed(key.escape) or input.pressed(key.f5) then
         if self.packs then self.packs.confirm = nil end
         return true
     end
     if self.pending then return input.clicked(0) and Panel.hit(Draw.layout(self, a).back, input.position()) end
-    if input.pressed(key.tab) or input.pressed(key.right) then return self:select(self.tab+1) end
-    if input.pressed(key.left) then return self:select(self.tab-1) end
-    if self.tab == 5 then return Packages.control(self, Draw.layout(self, a)) end
+    if not (part and part.keeps and part.keeps(self)) then
+        if input.pressed(key.tab) or input.pressed(key.right) then return self:select(self.tab+1) end
+        if input.pressed(key.left) then return self:select(self.tab-1) end
+    end
+    if part then return part.control(self, Draw.layout(self, a), view) end
     if self.tab == 3 then Bank.type(self) end
     local wheel = input.wheel()
     if input.pressed(key.up) or wheel > 0 then return self:move(-1) end
@@ -112,7 +122,8 @@ end
 
 function Menu:draw(view)
     self:sync(view)
-    if self.tab == 5 then return Packages.draw(self, Draw.layout(self, view.inbox.admin), Catalog.tabs) end
+    local part = parts[self.tab]
+    if part then return part.draw(self, Draw.layout(self, view.inbox.admin), Catalog.tabs, self.tab, view) end
     Draw.menu(self, view.inbox.admin)
 end
 

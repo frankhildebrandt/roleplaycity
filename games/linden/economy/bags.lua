@@ -21,16 +21,16 @@ function Bags.copy(thing)
     return copy
 end
 
--- The weight of everything in a bag counts for whatever holds the bag.
-function Bags.weight(thing)
+-- The weight of everything in a bag counts for whatever holds the bag. With "listed" only the fixed list counts.
+function Bags.weight(thing, listed)
     local good = Goods[thing.id]
-    if not thing.slots then return good.grams * thing.count end
-    return (good and good.grams or 0) + Bags.load(thing)
+    if not thing.slots then return listed and good.created and 0 or good.grams * thing.count end
+    return (good and good.grams or 0) + Bags.load(thing, listed)
 end
 
-function Bags.load(bag)
+function Bags.load(bag, listed)
     local grams = 0
-    for _, thing in pairs(bag.slots) do grams = grams + Bags.weight(thing) end
+    for _, thing in pairs(bag.slots) do grams = grams + Bags.weight(thing, listed) end
     return grams
 end
 
@@ -46,19 +46,24 @@ function Bags.accepts(bag, id, slot)
     return bag.id ~= "worn" or not slot or wearable(id, slot)
 end
 
--- Explain what is wrong with a container or anything inside it. Nothing is wrong in the usual case.
-function Bags.fault(bag)
-    if not Space.map(bag) then return "full" end
+-- Explain what is wrong with a container or anything inside it. Nothing is wrong in the usual case. Whatever has been
+-- saved once must stay readable, so with "stored" the articles of the project leadership lie wherever they are. Their
+-- size and weight can be unknown for a while.
+function Bags.fault(bag, stored)
+    local map, crowded = Space.map(bag)
+    if not map or crowded and not stored then return "full" end
     for slot, thing in pairs(bag.slots) do
-        if not Bags.accepts(bag, thing.id, slot) then return "unfit" end
+        local good = Goods[thing.id]
+        local lenient = stored and good.created
+        if not lenient and not Bags.accepts(bag, thing.id, slot) then return "unfit" end
         if not thing.slots then
-            if thing.count < 1 or thing.count > (Goods[thing.id].stack and Luggage.stack or 1) then return "full" end
+            if thing.count < 1 or thing.count > ((good.stack or lenient) and Luggage.stack or 1) then return "full" end
         else
-            local fault = Bags.fault(thing)
+            local fault = Bags.fault(thing, stored)
             if fault then return fault end
         end
     end
-    if Bags.load(bag) > Luggage[bag.id].load then return "heavy" end
+    if Bags.load(bag, stored) > Luggage[bag.id].load then return "heavy" end
 end
 
 -- Complete the stacks of an article. Returns the units left over.

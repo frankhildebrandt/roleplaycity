@@ -26,6 +26,7 @@ local Errands = require("games.linden.errands.service")
 local Parcels = require("games.linden.errands.parcels")
 local Sale = require("games.linden.ownership.sale")
 local Tenancy = require("games.linden.tenancy.service")
+local Creations = require("games.linden.creations.service")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
 Exchange.__index = Exchange
@@ -33,6 +34,10 @@ Exchange.__index = Exchange
 function Exchange.new(sim, send, database)
     if database then
         database:migrate(Schema)
+    end
+    -- Nothing that holds goods is read before this.
+    local creations = Creations.new(sim, send, database)
+    if database then
         Duty.load(sim.world, database)
         sim.world.deeds:load(database)
         sim.world.leases:load(database)
@@ -47,6 +52,7 @@ function Exchange.new(sim, send, database)
         records = Records.new(sim, send, directory, history, database), garage = Garage.new(sim, send, database),
         jobs = Jobs.new(sim, send, directory),
         directory = directory, board = Board.new(send, database), hotline = Hotline.new(sim, send), turn = 0,
+        creations = creations,
     }, Exchange)
     self.police = Police.new(self, database)
     self.records.police = self.police
@@ -107,6 +113,7 @@ end
 
 function Exchange:join(player)
     player.credits, player.refill = 6, self.sim.tick
+    self.creations:join(player)
     if not player.managed or player.created then connect(self, player) end
     Ink.join(self, player)
     if self.sim.game.id == "linden" then Economy.join(self, player) end

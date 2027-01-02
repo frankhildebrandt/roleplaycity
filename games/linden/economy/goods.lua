@@ -1,5 +1,7 @@
 -- Append only, at the very end of this file. Saved profiles name every article and every bag by its place in this list, so
--- nothing may ever move to another one.
+-- nothing may ever move to another one. The numbers from creations/numbers.lua belong to the project leadership.
+local Extras = require("games.linden.creations.extras")
+local Numbers = require("games.linden.creations.numbers")
 local Goods = {
     {id = "water", name = "Mineralwasser", price = 125, grams = 520, h = 2, drink = 42},
     {id = "apple", name = "Apfel", price = 85, grams = 160, food = 12, drink = 5},
@@ -100,10 +102,24 @@ end
 -- The parcels of Bulkhead Freight.
 Goods[#Goods+1] = luggage.parcel
 
-for index, good in ipairs(Goods) do
+local function complete(index, good)
     good.index, good.w, good.h = index, good.w or 1, good.h or 1
     good.meal = (good.food or good.drink or good.kind == "Alkohol") and true
-    Goods[good.id] = good
+    return good
 end
 
-return Goods
+for index, good in ipairs(Goods) do Goods[good.id] = complete(index, good) end
+
+-- Every number of the project leadership stands for an article, even before anybody knows more about it. So no piece can
+-- make a profile unreadable, and it goes back into the profile unchanged. creations/register.lua fills in the rest.
+local function created(goods, key)
+    local index = Numbers.index(key)
+    if not index then return end
+    local id = Numbers.id(index)
+    local good = {id = id, name = "Unbekannter Gegenstand", grams = 0, price = 0, created = true}
+    for field, value in pairs(Extras[id] or {}) do good[field] = value end
+    goods[index], goods[id] = complete(index, good), good
+    return good
+end
+
+return setmetatable(Goods, {__index = created})

@@ -47,6 +47,7 @@ function Admin.execute(sim, player, data)
     if mode then return Flight.set(sim, player, mode) end
     local model = data:match("^vehicle ([1-9]%d?)$")
     if model then return Vehicles.spawn(sim, player, tonumber(model)) end
+    if data:sub(1, 6) == "goods " then return sim.service.creations:receive(player, data:sub(7)) end
     return Grants.apply(sim, player, data)
 end
 
@@ -73,7 +74,8 @@ function Admin.receive(server, player, data)
     if not Admin.authorize(server, player) then return end
     local sim, a = server.sim, player.admin
     local wasProtected = a.immortal
-    reply(server, player, Admin.execute(sim, player, data))
+    local status = Admin.execute(sim, player, data)
+    if status then reply(server, player, status) end
     if wasProtected ~= a.immortal and player.economy.effect then Conditions.resume(sim.service, player) end
 end
 

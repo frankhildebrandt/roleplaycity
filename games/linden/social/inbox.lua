@@ -19,6 +19,7 @@ local Cars = require("games.linden.ownership.inbox")
 local Homes = require("games.linden.tenancy.inbox")
 local Stage = require("games.linden.dancing.stage")
 local Errands = require("games.linden.errands.inbox")
+local Creations = require("games.linden.creations.inbox")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
@@ -40,7 +41,7 @@ end
 function Inbox:inherit(previous)
     self.number, self.closet, self.calls, self.world = previous.number, previous.closet, previous.calls, previous.world
     self.contacts, self.order, self.lines = previous.contacts, previous.order, previous.lines
-    self.homes = previous.homes
+    self.homes, self.created = previous.homes, self.created or previous.created
     self.homes.rings, self.homes.reply = {}, nil
 end
 
@@ -158,7 +159,7 @@ end
 actions.post = message
 actions.board = Feed.receive
 actions.case = Cases.receive
-for _, part in ipairs({Phonebook, Log, Files, Garage, Jobs, Nearby, Police, Cars, Homes, Stage, Errands}) do
+for _, part in ipairs({Phonebook, Log, Files, Garage, Jobs, Nearby, Police, Cars, Homes, Stage, Errands, Creations}) do
     for name, action in pairs(part.actions) do actions[name] = action end
 end
 

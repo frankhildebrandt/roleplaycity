@@ -2,6 +2,7 @@ local Cart = require("games.linden.economy.cart")
 local Economy = require("games.linden.economy.service")
 local Record = require("games.linden.economy.record")
 local Money = require("games.linden.economy.money")
+local Numbers = require("games.linden.creations.numbers")
 local Grants = {limit = 1000000}
 
 local function cash(e, text)
@@ -17,10 +18,14 @@ function Grants.apply(sim, player, action)
     local verb, revision, value = action:match("^(%a+) (%d+) ([%w_]+)$")
     if verb ~= "item" and verb ~= "cash" then return "invalid" end
     if revision ~= tostring(player.economy.revision) then return "changed" end
+    local creations = sim.service.creations
+    local refusal = verb == "item" and creations:refuse(value)
+    if refusal then return refusal end
     local draft = Record.copy(player.economy)
     local status = verb == "item" and Cart.grant(draft, value) or cash(draft, value)
     if status ~= "added" and status ~= "paid" then return status end
     if not Economy.commit(sim, player, draft) then return "error" end
+    if Numbers.index(value) then creations:issued(player, value) end
     return status
 end
 
