@@ -1,3 +1,4 @@
+local Bumper = require("games.linden.vehicles.coachwork.bumper")
 local Marks = require("games.linden.vehicles.damage.marks")
 local Zones = require("games.linden.vehicles.damage.zones")
 local bonnet = require("games.linden.vehicles.damage.bonnet")
@@ -68,14 +69,24 @@ local function bumper(g, point, width, paint)
     section(0.79, -0.17, 0.176, 0.066)
 end
 
+-- The height of the bumper and the colour of its skin. A car without one tears its low nose or its tail instead.
+local function skin(s, front, paint)
+    local c = s.coach
+    if not c then return s.plateY, paint end
+    if front and c.snout then return (c.low + c.snout.split)/2, paint end
+    if not front and c.stern then return (c.stern.low + c.stern.bar)/2, paint end
+    return (c.bumper.low + c.bumper.high)/2, Bumper.color(c, paint)
+end
+
 local function endPanel(g, s, sign, stage, paint, detail)
     local front = sign < 0
     local z = front and s.frontZ or s.rearZ
+    local height, color = skin(s, front, paint)
     local function point(x, y, d)
-        return {sign*x, (s.coach and (s.coach.bumper.low + s.coach.bumper.high)/2 or s.plateY)+y, z+sign*d}
+        return {sign*x, height+y, z+sign*d}
     end
     local w = s.stripeX
-    if stage == 3 then bumper(g, point, w, paint) end
+    if stage == 3 then bumper(g, point, w, color) end
     if detail then
         local function corner(x, y, d)
             return point(x+w*0.51, y, d)

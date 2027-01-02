@@ -5,7 +5,7 @@ local rubber, lining, chrome, gloss = 0x171d20, 0x3c4549, 0x3dd9dedd, 0x3d0d1113
 -- The cabin: every window lies in a frame that runs over into the pillars and the roof. Places on the side count Z and
 -- the height, on the windscreen X and the height. At the tail X counts to the left, so that every window runs
 -- counterclockwise. All end up on the same surface.
-local House = {}
+local House = {rubber = rubber, lining = lining}
 
 -- Steps of the rubber seal from the metal to the glass: the way inwards and the depth.
 local seal = {{0,0.001}, {0.004,-0.004}, {0.02,0.003}}
@@ -123,7 +123,7 @@ local function doors(body)
 end
 
 -- The pillar beside the windscreen goes around the corner up to the joint of the door.
-local function windscreen(body)
+function House.windscreen(body)
     local s, hull = body.shape, body.hull
     local line = s.doors[1].pane
     local lean = (line[2]-line[1]) / (s.lintel-s.belt)
@@ -132,7 +132,7 @@ local function windscreen(body)
         return {hull:locate(line[1] + lean*(y-s.belt) - offset, y), t}
     end
     local loops = {}
-    for k, step in ipairs(body.near and Joint.half or {{0,0}}) do
+    for k, step in ipairs(body.near and not s.soft and Joint.half or {{0,0}}) do
         local low, high = corner(s.belt, step[1], 0), corner(s.lintel+0.01, step[1], 1)
         local loop = Outline.round({{0,0}, low, high, {0,1}}, 0, 0, body.bends, pieces, true)
         share(body, loop, 2, line, -step[1], true)
@@ -142,13 +142,25 @@ local function windscreen(body)
     local foot, head = hull:foot(1), hull:head(1)
     local shape = {{0,foot[2]}, {foot[1],foot[2]}, {head[1],head[2]}, {0,head[2]}}
     local glass = smaller(body, shape, s.windscreen.margins, s.windscreen.round, pieces, true)
-    window(body, loops, glass, locator(body, -1), 0)
+    window(body, loops, glass, locator(body, -1), 0, {color = s.screen or s.canopy})
     local low, high = glass(pane[1]+0.02)[1], glass(pane[1]+0.02)
     local function at(x, y)
         local v, t = hull:pane(-1, x, y)
         return hull:at("house", v, t, pane[2])
     end
     Glass.screen(body.g, at(foot[1]-s.windscreen.margins[2], low[2]), at(head[1]-s.windscreen.margins[2], high[#high][2]))
+end
+
+-- Plain metal instead of a window. Below a dark canopy it belongs to the glass.
+local function blind(body, loops)
+    local middle, n = {}, #loops[1]
+    for i = 1, n do middle[i] = {0, 0} end
+    for _, p in ipairs(loops[#loops]) do
+        for i = 1, n do middle[i] = {middle[i][1] + p[1]/n, middle[i][2] + p[2]/n} end
+    end
+    loops[#loops+1] = middle
+    body:ring("house", loops, body.shape.canopy or body.paint)
+    body:ring("house", {body.sink(middle, 0.034), body.sink(loops[1], 0.034)}, lining)
 end
 
 -- The small window behind the doors.
@@ -159,6 +171,7 @@ local function quarter(body)
     local shape = {{q[1],s.belt}, {q[4],s.belt}, {q[3],hull.eaves(q[3])}, {q[2]-0.005,hull.eaves(q[2])}}
     local loops, line = jointed(body, shape, {false,false,false,true}, pieces, place), s.doors[#s.doors].pane
     for k, loop in ipairs(loops) do share(body, loop, 4, {line[3],line[4]}, Joint.half[k][1]) end
+    if q.blind then return blind(body, loops) end
     window(body, loops,
         smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place, nil, {bright = s.bright})
 end
@@ -181,7 +194,7 @@ end
 
 -- The rear pillar reaches around the corner to the rear window. The tailgate of a hatchback carries this window and has
 -- a joint around it.
-local function tail(body)
+function House.tail(body)
     local s, hull = body.shape, body.hull
     local q, g, foot = s.quarter, s.hatch, hull:foot(4)[2]
     local edges = not s.boot and {true,true,false}
@@ -215,8 +228,8 @@ local function tail(body)
     window(body, joint, smaller(body, shape, g.margins, g.round, pieces, true), rear, 5)
 end
 
--- The metal between the doors and the gutter.
-local function cantrail(body)
+-- The metal between the doors and the gutter. Fabric has no joint to the windows.
+function House.cantrail(body)
     local s, hull, rows, inner = body.shape, body.hull, {}, {}
     local pieces = body:steps(4, 2)
     for i = 0, #s.doors*pieces do
@@ -224,7 +237,7 @@ local function cantrail(body)
         local z = pane[4] + (pane[2]-pane[4]) * (-i % pieces) / pieces
         if i == 0 then z = pane[2] end
         local row = {}
-        for _, step in ipairs(body.near and Joint.half or {{0,0}}) do
+        for _, step in ipairs(body.near and not s.soft and Joint.half or {{0,0}}) do
             local v, t = hull:locate(z, s.lintel + step[1])
             row[#row+1] = {v, t, sink = step[2]}
         end
@@ -232,16 +245,16 @@ local function cantrail(body)
         rows[i+1] = row
         inner[i+1] = {{row[1][1], row[1][2], sink = 0.034}, {row[#row][1], 1, sink = 0.034}}
     end
-    body:skin("house", rows, body.paint)
+    body:skin("house", rows, s.canopy or body.paint)
     body:skin("house", inner, lining, true)
 end
 
 function House.build(body)
-    windscreen(body)
+    House.windscreen(body)
     doors(body)
     quarter(body)
-    tail(body)
-    cantrail(body)
+    House.tail(body)
+    House.cantrail(body)
 end
 
 return House

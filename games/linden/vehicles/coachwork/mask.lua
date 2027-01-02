@@ -2,17 +2,6 @@ local Ends = require("games.linden.vehicles.coachwork.ends")
 local Lamps = require("games.linden.vehicles.coachwork.lamps")
 local dark, rubber, rib, blur = 0x0d1215, 0x171d20, 0x3d3a464d, 0x20282d
 
--- A rib across the dark ground of the mask, with its ends open behind the lamps.
-local function bar(body, to, y, half, depth, color)
-    local rows, count = {}, body:steps(4, 1)
-    for i = 0, count do
-        local u = body.hull:across(-1, to*i/count)
-        local function at(h, sink) return body.hull:at("wall", u, y+h, sink) end
-        rows[i+1] = {at(-half, depth), at(-half, 0.3*depth), at(half, 0.3*depth), at(half, depth)}
-    end
-    body:grid(rows, color)
-end
-
 -- The dark ground with its lamps side by side. Each lamp takes the field up to the middle of the next gap.
 local function ground(body, m, inner)
     local lamps = {unpack(m.lamps or {})}
@@ -33,7 +22,7 @@ local function ground(body, m, inner)
 end
 
 -- A nose whose grille and headlamps share one dark recess across the whole width. "ribs" lists the bars between the
--- lamps: their height and half their thickness. From afar they blur into one grey.
+-- lamps: their height, half their thickness and maybe a colour. From afar they blur into one grey.
 return function(body)
     local s, m = body.shape, body.shape.mask
     local side = s.bonnet.front - body:steps(0.0105, 0)
@@ -43,5 +32,5 @@ return function(body)
         {corners = Ends.box(0, m.low, m.side, m.high), radius = m.round}, true)
     local to = ground(body, m, inner)
     if not body.near then return end
-    for _, r in ipairs(m.ribs) do bar(body, to - 0.012, r[1], r[2], m.depth, rib) end
+    for _, r in ipairs(m.ribs) do Ends.rib(body, -1, to - 0.012, r[1], r[2], m.depth, r[3] or rib) end
 end

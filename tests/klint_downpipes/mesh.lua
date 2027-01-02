@@ -45,7 +45,7 @@ function Mesh:box(x,y,z,w,h,d,color,yaw,pitch,roll)
     elseif h==3.36 and d==0.16 or h==3.34 and d==0.39 or h==0.28 and d==0.48 then kind="shutter"
     elseif w==0.43 and h==0.7 and d==0.26 then kind="meter"
     elseif h==0.21 and d==1.35 then kind="canopy"
-    elseif h==2.94 and d==0.22 then kind="door frame"
+    elseif h==2.3 and d==0.22 then kind="wing window"
     elseif h==2.55 and d==0.11 then kind="window frame"
     elseif M.isPane(color) then kind="pane"
     elseif color==M.soil+0x594734 then kind="planter"

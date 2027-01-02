@@ -16,6 +16,12 @@ function Masonry.onto(self,e,from,to,low,high,near,far,method,color)
 end
 local onto = Masonry.onto
 
+-- Remember a visible rectangle of wall for whoever dresses the room in front of it.
+local function face(self,space,e,from,to,side,depth,low,high,before,after)
+    if not self.parts or to-from<0.005 or high-low<0.005 then return end
+    self.faces[#self.faces+1] = {space=space,wall=e,from=from,to=to,side=side,depth=depth,low=low,high=high,before=before,after=after}
+end
+
 local function interval(at,sign,length)
     return math.min(at,at+sign*length),math.max(at,at+sign*length)
 end
@@ -44,6 +50,7 @@ function Masonry.span(self,e,from,to,low,high,floor)
                 if side<0 then far=0 else near=0 end
             end
             onto(self,e,from,to,low,high,near,far,"part",wall)
+            face(self,space,e,from,to,side,Corners.reach(e,side),low,high)
             if floor then trims(self,space,e,from,to,side,Corners.reach(e,side),low,high) end
         end
     end
@@ -58,12 +65,15 @@ local function corner(self,c,low,high)
     onto(self,c.flat,left,right,low,high+Masonry.sill,back-c.z,front-c.z,"solid")
     trims(self,ahead,c.flat,left,right,c.sz,c.d,low,high,c.sx<0,c.sx>0)
     trims(self,aside,c.upright,back,front,c.sx,c.w,low,high)
+    face(self,ahead,c.flat,left,right,c.sz,c.d,low,high,c.sx<0,c.sx>0)
+    face(self,aside,c.upright,back,front,c.sx,c.w,low,high)
 end
 
 local function cap(self,p,low,high)
     local e = p.wall
-    local face = {upright=not e.upright,at=p.sign<0 and e.from or e.to}
-    trims(self,p.space,face,e.at+p.near,e.at+p.far,p.sign,0,low,high,p.before,p.after)
+    local line = {upright=not e.upright,at=p.sign<0 and e.from or e.to}
+    trims(self,p.space,line,e.at+p.near,e.at+p.far,p.sign,0,low,high,p.before,p.after)
+    face(self,p.space,line,e.at+p.near,e.at+p.far,p.sign,0,low,high,p.before,p.after)
 end
 
 -- Fill the outer quarter where two walls meet and lead the skirting around every end. Top returns the height of a wall.

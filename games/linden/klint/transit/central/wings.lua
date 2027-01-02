@@ -41,6 +41,20 @@ local function escape(k,n)
     end
 end
 
+-- Steel frames divide the shop glass between two stone piers.
+local function shopfront(k,w,step,count)
+    k:box(0,1.84,0,w-0.8,2.88,0.11,pane)
+    for i = 1,count do
+        local x = (i-(count+1)/2)*step
+        for s = -1,1 do Paint.face(k,x+s*(step-0.44)/2,1.84,0.072,s==0 and 0.07 or 0.12,2.88,iron) end
+    end
+    for i = 0,count do
+        k:box((i-count/2)*step,1.9,0.085,0.32,3.76,0.35,stone)
+    end
+    k:box(0,2.52,0.09,w-1.45,0.12,0.12,iron)
+    k:box(0,0.44,0.07,w-0.28,0.72,0.22,stone)
+end
+
 local function facade(k,w,n,seed)
     local count = math.floor(w/2.63)
     local step = (w-1.42)/count
@@ -51,21 +65,14 @@ local function facade(k,w,n,seed)
             local color = (i*3+j*5+seed)%11 < 2 and room or pane
             Paint.face(k,x,y,0.039,1.53,2.13,iron)
             Paint.face(k,x,y,0.064,1.31,1.86,color)
-            if k.detail < 2 then
-                k:box(x,y-1.08,0.09,1.79,0.128,0.26,sill)
-                Paint.face(k,x,y+0.14,0.076,1.42,0.096,iron)
-                if seed == 2 then Paint.face(k,x,y,0.078,0.069,1.94,iron) end
-            end
+            if k.detail < 2 then k:box(x,y-1.08,0.09,1.79,0.128,0.26,sill)
+            else Paint.face(k,x,y-1.08,0.1,1.79,0.128,sill) end
+            Paint.face(k,x,y+0.14,0.076,1.42,0.096,iron)
+            if seed == 2 then Paint.face(k,x,y,0.078,0.069,1.94,iron) end
         end
     end
-    k:box(0,1.84,0,w-0.8,2.88,0.11,pane)
+    shopfront(k,w,step,count)
     k:box(0,3.54,0.26,w,0.43,0.74,green)
-    if k.detail > 1 then return end
-    for i = 0,count do
-        k:box((i-count/2)*step,1.9,0.085,0.32,3.76,0.35,stone)
-    end
-    k:box(0,2.52,0.09,w-1.45,0.12,0.12,iron)
-    k:box(0,0.44,0.07,w-0.28,0.72,0.22,stone)
 end
 
 local function kiosk(k)
@@ -101,7 +108,6 @@ local function building(k,d,n,style)
     end
     k:box(0,h+1.24,-d/3,4.86,2.04,3.92,stone)
     k:box(0,h+2.28,-d/3,5.04,0.21,4.09,slate)
-    if k.detail > 1 then return end
     if style < 3 then escape(k:at(-5,0,0,-90),n) end
     if d == 24 then kiosk(k:at(5,0,0,90)) end
 end

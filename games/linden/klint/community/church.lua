@@ -47,7 +47,21 @@ local function glass(k,x,z)
     end
 end
 
+-- What the street shows of the church from every distance.
+function Church.relief(k)
+    cross(k,5.29,0.4,3.15,brass)
+    for s=-1,1,2 do
+        glass(k,s*4.4,0.086)
+        for i=0,2 do
+            local x = s*(7.3+i*1.65)
+            k:box(x,3.9,0.24,0.44,7.09,0.69,0xb88b6d)
+            k:box(x,4.44,0.62,0.15,3.31,0.09,0x01ffc978)
+        end
+    end
+end
+
 function Church.draw(k,b)
+    Church.relief(k)
     Hall.drawPews(k,b)
     Fittings.niche(k)
     Fittings.altar(k:at(0,0,-21.75))
@@ -60,15 +74,8 @@ function Church.draw(k,b)
         Fittings.leftBooks(k)
         Fittings.votives(k:at(-9.3,0,-5.9,180))
     end
-    cross(k,5.29,0.4,3.15,brass)
     cross(k,4.19,-24.58,4.68,oak)
     for s=-1,1,2 do
-        glass(k,s*4.4,0.086)
-        for i=0,2 do
-            local x = s*(7.3+i*1.65)
-            k:box(x,3.9,0.24,0.44,7.09,0.69,0xb88b6d)
-            k:box(x,4.44,0.62,0.15,3.31,0.09,0x01ffc978)
-        end
         for i=0,3 do
             local z = -6.8-i*5.2
             k:rod(s*11.74,3.94,z,s*8,6.94,z,0.24,oak,4)

@@ -1,9 +1,10 @@
 local M = require("games.linden.scenery.materials")
-local Basins = {}
 local pi, sin, cos = math.pi, math.sin, math.cos
 local granite, joint = M.rock + 0x7f807b, M.concrete + 0x494944
 local bronze = M.iron + 0x423e32
 local lime = M.concrete + 0xada793
+local walk = {radius = 43.5, sides = 96, top = 0.038, color = M.gravel+0x9f907c}
+local Basins = {walk = walk}
 
 -- Overlapping chords fill the pool without a square invisible wall at its corners.
 function Basins.populate(cell, x, z, radius)
@@ -33,7 +34,7 @@ function Basins.reservoir(k, cx, cz)
     for i = offset, offset+23 do
         local a, b = i*pi/48, (i+1)*pi/48
         local u, v, s, t = sin(a), cos(a), sin(b), cos(b)
-        k:tri(0,0.038,0, 43.5*u,0.038,43.5*v, 43.5*s,0.038,43.5*t, M.gravel+0x9f907c)
+        k:tri(0,walk.top,0, walk.radius*u,walk.top,walk.radius*v, walk.radius*s,walk.top,walk.radius*t, walk.color)
         k:tri(0,0.29,0, 38*u,0.29,38*v, 38*s,0.29,38*t, 0x03335154)
         local wall = k:at(0,0,0,(i+0.5)*3.75)
         wall:box(0,0.29,37.66, 2.5,0.58,0.65,joint)

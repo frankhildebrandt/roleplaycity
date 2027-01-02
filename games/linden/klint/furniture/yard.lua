@@ -35,7 +35,7 @@ end
 function Yard.lights(renderer,cell,power)
     local p = cell.yardLight
     if power<=0 or not p or p.fallen then return end
-    renderer:light(p.x+Yard.reach*math.sin(p.yaw),Yard.height-0.3,p.z+Yard.reach*math.cos(p.yaw),8.5,0xffcf98,power*1.7,true)
+    renderer:light(p.x+Yard.reach*math.sin(p.yaw),Yard.height-0.3,p.z+Yard.reach*math.cos(p.yaw),7,0xffcf98,power*2.4,true)
 end
 
 return Yard

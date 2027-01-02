@@ -45,9 +45,9 @@ local spread = Ends.spread
 
 -- A field of the nose or the tail with an opening in it. Both follow the same corners, so the metal runs evenly from
 -- one to the other. Returns the loops of the opening for the part that fills it. The field may lie at another depth and
--- have a colour of its own.
+-- have a colour of its own. "pieces" counts the parts of each edge.
 function Ends.opening(body, sign, field, hole, open, depth, color)
-    local pieces = body.near and {4,5,4,5} or {1,1,1,1}
+    local pieces = body.near and (hole.pieces or {4,5,4,5}) or hole.far or {1,1,1,1}
     local steps = body:steps(hole.steps or 3, hole.steps and 2 or 1)
     local function loop(corners, margin, radius) return Outline.round(corners, margin, radius, steps, pieces, open) end
     local outer, inner = loop(field, 0, 0), loop(hole.corners, 0, hole.radius)
@@ -73,12 +73,23 @@ function Ends.patch(body, sign, corners, depth, color)
     body:grid(patch(corners, body:steps(math.max(1, math.ceil(wide/0.05)), 1), 1, place), color, sign > 0)
 end
 
--- A raised glass: the field and its four edges.
-function Ends.lens(body, sign, corners, height, color)
+-- A rib across a dark ground at some depth, with its ends open.
+function Ends.rib(body, sign, to, y, half, depth, color)
+    local rows, count = {}, body:steps(math.ceil(to/0.15), 1)
+    for i = 0, count do
+        local u = body.hull:across(sign, to*i/count)
+        local function at(h, sink) return body.hull:at("wall", u, y+h, sink) end
+        rows[i+1] = {at(-half, depth), at(-half, 0.3*depth), at(half, 0.3*depth), at(half, depth)}
+    end
+    body:grid(rows, color, sign > 0)
+end
+
+-- A raised glass: the field and its four edges, which reach down to the depth of its "root".
+function Ends.lens(body, sign, corners, height, color, root)
     Ends.patch(body, sign, corners, -height, color)
     if not body.near then return end
     local edge = Outline.round(corners, 0, 0, 1, {1,1,1,1})
-    Ends.ring(body, sign, {body.sink(edge, 0.004), body.sink(edge, -height)}, color)
+    Ends.ring(body, sign, {body.sink(edge, root or 0.004), body.sink(edge, -height)}, color)
 end
 
 local function box(x1, y1, x2, y2)
@@ -91,16 +102,21 @@ function Ends.corners(field)
     return type(field[1]) == "table" and field or box(unpack(field))
 end
 
--- The skin of the nose leaves out the grille and the lamps.
+-- The skin of the nose leaves out the lamps and the grille, if there is one.
 function Ends.nose(body)
     local s, hull = body.shape.nosepiece, body.hull
     local side = body.shape.bonnet.front - body:steps(Joint.edge, 0)
     plate(body, -1, spread(0, side, body:steps(6, 2)), {body.shape.low, body.shape.low + 0.095, s.low})
     local top = hull.top(body.shape.front)
     local g = s.grille
+    local lamps = box(s.split, s.low, side, top)
+    if not g then
+        plate(body, -1, spread(0, s.split, body:steps(3, 1)), spread(s.low, top, body:steps(5, 1)))
+        return nil, lamps
+    end
     local corners = {{0,g.low}, {g.foot,g.low}, {g.half,g.high}, {0,g.high}}
     local grille = Ends.opening(body, -1, box(0, s.low, s.split, top), {corners = corners, radius = 0.022}, true)
-    return grille, box(s.split, s.low, side, top)
+    return grille, lamps
 end
 
 -- The joint beside the tailgate runs up between the lamps and leans out towards the window.

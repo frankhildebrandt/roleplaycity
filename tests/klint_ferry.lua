@@ -1,5 +1,6 @@
 local Game = require("games.linden")
 local Atlas = require("games.linden.island.atlas")
+local Collision = require("engine.world.collision")
 local Ferry = require("games.linden.klint.ferry")
 local world = require("engine.world").new(Game.layout)
 local rider = Game.spawn(1, "Nora")
@@ -43,6 +44,20 @@ walk(434.6, 3601)
 walk(432, 3606)
 board(Ferry[1])
 board(Ferry[2])
+
+-- Water stops anyone on foot, so only the solid bodies count here.
+local function obstructed(x, z, radius)
+    return world:solids(x-radius, z-radius, x+radius, z+radius, function(box) return Collision.overlaps(box, x, z, radius) end)
+end
+
+-- Dolphins and rubbing timbers stand on the quay side. The seaward half of the berth stays open water.
+local port = Ferry[2]
+for _, x in ipairs({-19.2, -10.9, -6, 6, 10.9, 19.2}) do
+    assert(obstructed(port.x+x, port.z-(math.abs(x) > 11 and 20.4 or math.abs(x) > 7 and 18.75 or 19.5), 0.1))
+end
+for x = -40, 40, 2 do
+    for z = 30, 60, 2 do assert(not obstructed(port.x+x, port.z-z, 0.9), "The ferry needs open water") end
+end
 
 -- Exercise the ordinary use packet and the large position jump in both directions.
 if not net then return end

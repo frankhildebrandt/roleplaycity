@@ -76,12 +76,13 @@ function Community.draw(g,cell,detail)
     local k = Frame.new(g,origin,site,detail)
     local b,first = cell.communityBlock,g:vertexCount()
     Shell.draw(k,cell,b,site)
-    if detail<2 then
-        for _,box in ipairs(site.boxes) do k:box(unpack(box)) end
-        for _,pane in ipairs(site.panes) do glaze(k,unpack(pane)) end
-        site.design.draw(k,site)
-    end
-    if detail<3 then g:wallUV(first,k.x,k.y,k.z-b.d/2,b.w,b.d) end
+    if detail==3 then return end
+    if detail==2 then site:facade(k)
+    else for _,box in ipairs(site.boxes) do k:box(unpack(box)) end end
+    for _,pane in ipairs(site.panes) do glaze(k,unpack(pane)) end
+    if detail<2 then site.design.draw(k,site)
+    elseif site.design.relief then site.design.relief(k) end
+    g:wallUV(first,k.x,k.y,k.z-b.d/2,b.w,b.d)
 end
 
 function Community.label(fonts,cell)

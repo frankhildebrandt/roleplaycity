@@ -2,7 +2,7 @@ local Ends = require("games.linden.vehicles.coachwork.ends")
 local Glass = require("games.linden.vehicles.glass")
 local Outline = require("games.linden.vehicles.coachwork.outline")
 local chrome, mirror, rubber, black = 0x3dd9dedd, 0x3deef2f4, 0x14191c, 0x0c1013
-local tints = {red = 0xa81f19, amber = 0xe58420, white = 0xdcdad2, smoke = 0x4a1512, clear = 0x9a8f80}
+local tints = {red = 0xa81f19, amber = 0xe58420, white = 0xdcdad2, smoke = 0x4a1512, clear = 0xd6d3ca}
 local Lamps = {}
 
 -- What a mirrored bowl shows: the sky in its lower half, the road in its upper half and a dark ground around the bulb.
@@ -50,7 +50,7 @@ local function single(body, field, s, depth, color)
     local at = Ends.opening(body, -1, field, hole, false, depth, color)
     if not body.near then
         rings(body, at, unit, {{0,0}, {0.12,0}}, chrome)
-        return rings(body, at, unit, {{0.12,0}, {0.999,0.01}}, mirror)
+        return rings(body, at, unit, {{0.12,0}, {0.999,0.01}}, s.glass or mirror)
     end
     rings(body, at, unit, {{0,0}, {0.03,-0.011}, {0.09,-0.012}, {0.13,0.004}}, chrome)
     rings(body, at, unit, {{0.13,0.004}, {0.2,0.03}, {0.4,0.054}, {0.7,0.068}, {0.999,0.072}}, mirror)
@@ -76,19 +76,20 @@ end
 -- the outer end and one clear cover over everything.
 local function band(body, field)
     local s, floor = body.shape.headlamp, 0.05
-    local at = Ends.opening(body, -1, field, {corners = s.corners, radius = s.round})
+    local at = Ends.opening(body, -1, field, {corners = s.corners, radius = s.round, pieces = s.pieces})
+    local rim = s.dark and rubber or chrome
     local function fill(corners, depth, color) Ends.patch(body, -1, corners, depth, color) end
     if not body.near then
-        Ends.ring(body, -1, {at(0,0), at(0.01,0.004)}, chrome)
+        Ends.ring(body, -1, {at(0,0), at(0.01,0.004)}, rim)
         fill(inset(s.corners, 0.01), 0.004, black)
         for _, u in ipairs(s.units) do fill(Ends.box(u[1]-0.8*u[3], u[2]-0.8*u[3], u[1]+0.8*u[3], u[2]+0.8*u[3]), 0.001, tints.white) end
         return fill(s.amber, 0.001, tints.clear)
     end
-    Ends.ring(body, -1, {at(0,0), at(0.002,-0.003), at(0.006,-0.003), at(0.008,0.003)}, chrome)
+    Ends.ring(body, -1, {at(0,0), at(0.002,-0.003), at(0.006,-0.003), at(0.008,0.003)}, rim)
     Ends.ring(body, -1, {at(0.008,0.003), at(0.012,floor)}, black)
     fill(inset(s.corners, 0.008), floor, black)
     for _, unit in ipairs(s.units) do bowl(body, unit, floor) end
-    fill(s.line, 0.008, 0x3df4f6f8)
+    if s.line then fill(s.line, 0.008, 0x3df4f6f8) end
     fill(s.amber, 0.011, tints.clear)
     fill(inset(s.corners, 0.006), 0.001, Glass.clear)
 end

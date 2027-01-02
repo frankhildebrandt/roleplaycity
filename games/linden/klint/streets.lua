@@ -154,12 +154,12 @@ end
 
 function Street.lights(renderer, cell, power)
     if power <= 0 or not cell.lamp then return end
-    local function shine(post,dx,dz)
-        renderer:light(post.x+3.4*dx,6.28,post.z+3.4*dz,12,0xffbb78,power*1.38,true)
+    local function shine(post,dx,dz,radius,strength)
+        renderer:light(post.x+3.4*dx,6.28,post.z+3.4*dz,radius,0xffbb78,power*strength,true)
     end
     local signal = cell.signal
-    shine(cell.lamp,signal and signal.s or 0,signal and signal.c or cell.sz)
-    if cell.sideLamp then shine(cell.sideLamp,cell.sx,0) end
+    shine(cell.lamp,signal and signal.s or 0,signal and signal.c or cell.sz,12,1.38)
+    if cell.sideLamp then shine(cell.sideLamp,cell.sx,0,9,2.14) end
 end
 
 return Street

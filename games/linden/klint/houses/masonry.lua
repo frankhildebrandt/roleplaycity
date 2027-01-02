@@ -5,6 +5,9 @@ local iron, bronze = M.iron+0x353c3e, M.iron+0x806444
 local stone, render, brick = M.exterior(M.concrete), M.exterior(M.plaster), M.exterior(M.brick)
 local limestone, ash, buff = stone+0xb5a991, stone+0x595850, render+0xc1ac89
 
+-- Bricks of another batch close the windows that nobody needs any more.
+Masonry.infill = brick+0x6a5347
+
 -- The street wall, upper storeys and exposed structure age differently. A field is the panel between the windows of two
 -- storeys, which joins them to tall slots between piers in the colour of the wall. A belt is the number of storeys from one course to the next.
 local schemes = {

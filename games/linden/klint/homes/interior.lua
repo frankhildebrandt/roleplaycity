@@ -2,7 +2,9 @@ local Ahead = require("games.linden.klint.homes.ahead")
 local Cabin = require("games.linden.klint.homes.cabin")
 local Covers = require("games.linden.klint.homes.covers")
 local Doors = require("games.linden.scenery.doors")
+local Dressing = require("games.linden.klint.homes.dressing")
 local Frame = require("games.linden.scenery.coast.frame")
+local Glow = require("games.linden.klint.homes.dressing.glow")
 local glaze = require("games.linden.scenery.glazing")
 local Kinds = require("games.linden.klint.homes.kinds")
 local Level = require("games.linden.klint.homes.level")
@@ -78,15 +80,17 @@ local function build(self,room)
         local level = Storeys.get(self.world.objects,room.b,room.n)
         coroutine.yield()
         local mesh = Geometry.new()
-        local parts,coats = Level.shape(room.b,room.n)
+        local parts,coats,faces = Level.shape(room.b,room.n)
         for i,p in ipairs(parts) do
             mesh:box(p[1],p[2],p[3],p[4],p[5],p[6],p[7])
             if i%400==0 then coroutine.yield() end
         end
         for _,c in ipairs(coats) do glaze(Frame.new(mesh,{x=0,z=0},c),0,0,0,c.w,c.h,0.02) end
+        Dressing.draw(mesh,level,faces,self.world.objects,coroutine.yield)
         mesh:upload()
         room.batches = {}
         self.models:fill(room.batches,level.items,coroutine.yield)
+        room.glow = Glow.of(level)
         room.mesh,room.level = mesh,level
         return true
     end)
@@ -178,8 +182,9 @@ function Interior:lights(renderer)
             local b = room.b
             for _,l in ipairs(room.level.lamps) do
                 local x,z = b:point(l.x,l.z)
-                renderer:light(x,b.y+l.y,z,l.range,0xffdfb4,0.48,true)
+                renderer:light(x,b.y+l.y,z,l.range,0xffdfb4,l.space.unit and 0.6 or 0.68,true)
             end
+            for _,l in ipairs(room.glow) do renderer:light(l.x,l.y,l.z,l.range,0xffc890,l.gain,true) end
         end
     end
 end

@@ -1,65 +1,70 @@
 # Cabrios in Lindenholm
 
-Der **Sielbrand** ist ein tiefer Sportroadster mit schmalen Lichtkanten,
-Haubenschlitzen, Schalensitzen und zwei Überrollbügeln. Beim **Strandhafer**
-ziehen sich die hellen Zierleisten über die gewölbten Kotflügel. Ovale
-Leuchten, umlaufende Chromstoßfänger und ein Radio mit Senderskala prägen
-das Küstencabrio. Der Sielbrand trägt das Zeichen von Sielwerk, der Strandhafer das
-der Reetwerft, siehe [Autohersteller](reklame.md#autohersteller). Beide Modelle
-entstehen vollständig aus Lua-Geometrie.
+Der **Sielbrand** ist ein flacher Zweisitzer mit kurzer runder Nase, hohen
+Kotflügeln und breiter Hüfte. Hinter der Tür sitzt ein dunkler Lufteinlass,
+hinter den Schalensitzen stehen zwei Überrollbügel. Der **Strandhafer** ist ein
+gestreckter Viersitzer mit langer Haube, zwei Paar Rundleuchten in einer dunklen
+Maske, hellem Scheibenrahmen und cremefarbenem Verdeck. Die Rückbank ist nur
+gezeichnet, im Spiel sitzen in beiden Wagen zwei Personen. Der Sielbrand trägt
+das Zeichen von Sielwerk, der Strandhafer das der Reetwerft, siehe
+[Autohersteller](reklame.md#autohersteller).
+
+Beide kommen aus dem [Karosseriebau](karosserie.md). Ihre Formen stehen in
+[sielbrand.lua](../games/linden/vehicles/coachwork/models/sielbrand.lua) und
+[strandhafer.lua](../games/linden/vehicles/coachwork/models/strandhafer.lua),
+Radstand, Sitze und Farben in
+[convertibles](../games/linden/vehicles/convertibles/init.lua).
 
 ## Das Verdeck
 
-Die [Dachmechanik](../games/linden/vehicles/convertibles/roof.lua) bekommt
-den linearen Fortschritt einer dreisekündigen Bewegung. Bei `t = 0` sitzt die
-Dachhaut am Windschutzscheibenrahmen. Der hintere Bügel schwenkt nach hinten
-und führt die Dachhaut über die Kopfstützen. Im letzten Teil der Bewegung
-sinkt das Paket mit der Ablage um 15,7 cm ins Heck. Bei `t = 1` ist das
-Verdeck verstaut. Für den Rückweg läuft derselbe Wert abwärts.
+Mit dem Feld `soft` bekommt ein Modell ein Verdeck statt eines festen Dachs. Die
+Dateien liegen unter [coachwork/open](../games/linden/vehicles/coachwork/open/init.lua):
+
+| Datei | Aufgabe |
+| --- | --- |
+| `soft.lua` | Die Maße des geschlossenen Verdecks über derselben Karosserie |
+| `frame.lua` | Scheibenrahmen mit Querholm und Dichtung |
+| `tub.lua`, `hoops.lua` | Offener Innenraum, Verdeckkasten und Überrollbügel |
+| `shell.lua` | Stoff mit Spriegelnähten, Heckscheibe und Seitenscheiben |
+| `cover.lua` | Lackierter Deckel über dem Kasten |
+| `pieces.lua`, `fold.lua` | Schnitt an den Gelenken und Bewegung der Teile |
+
+`spec.roof(renderer, cache, car, pitch, roll, level, t, paint, accent)` bekommt
+den linearen Fortschritt einer dreisekündigen Bewegung. Bei `t = 0` ist das
+Verdeck zu. Zuerst fahren die Seitenscheiben herunter und der hintere Bügel hebt
+sich. Darunter öffnet der Deckel. Der hintere Teil kippt in den Kasten, der
+mittlere bleibt waagerecht darauf liegen und der vordere klappt darüber. Dann
+schließt der Deckel. Bei `t = 1` wird nur noch er gezeichnet. Für den Rückweg
+läuft derselbe Wert abwärts. Eine Seitenscheibe fährt auch herunter, bevor ihre
+Tür öffnet.
+
+Der Cache gilt je Modell, Farbkombination und Detailstufe. Nur der erste Aufruf
+erzeugt die Teile, danach ändern sich allein Ort und Drehung.
 
 | Modell | Länge × Breite mit Spiegeln | Höhe geschlossen | Platz nach oben beim Öffnen, ab Boden |
 | --- | --- | --- | --- |
-| Sielbrand | 4,12 × 2,14 m | 1,53 m | 1,88 m |
-| Strandhafer | 4,48 × 2,12 m | 1,61 m | 2,11 m |
+| Sielbrand | 4,12 × 2,14 m | 1,53 m | 2,02 m |
+| Strandhafer | 4,48 × 2,12 m | 1,61 m | 2,40 m |
 
 Die Höhen gelten auf ebener Straße. Die Kollisionshöhe `height` beschreibt
 den geschlossenen Wagen. Dachaufbauten können den Schwenkweg versperren.
 
-## Modell und Anbauteile
-
-`require("games.linden.vehicles.convertibles")` liefert die Modelle
-[`roadster`](../games/linden/vehicles/convertibles/roadster.lua) und
-[`cabrio`](../games/linden/vehicles/convertibles/cabrio.lua).
-Alle Maße sind in Metern. Vorne liegt bei negativem Z. Die Radmitten liegen
-bei `±track, radius, ±axle`. `seatY` verschiebt die ganze Figur.
-
-- `spec.build(g, level, paint, accent)` baut Karosserie, Leuchten, Spiegel,
-  Sitze und Armaturenbrett. Direkt danach glättet der Fahrzeugrenderer mit
-  `g:smooth(spec.smooth)` die gemeinsamen Kanten. Die Winkelgrenzen betragen
-  33° beim Sielbrand und 42° beim Strandhafer. Räder, Lenkrad, Anzeigen,
-  Kennzeichen und aktive Lichtquellen kommen aus der gemeinsamen Darstellung.
-- `spec.decal(g, level, colour)` setzt den optionalen Akzent am Schweller.
-  Für Folien und Kennungen bleiben die zwölf Zentimeter um `stripeY` frei.
-- `spec.roof(renderer, cache, car, pitch, roll, level, t, paint, accent)`
-  nutzt einen Cache je Modell, Farbkombination und Detailstufe. Nur beim
-  ersten Aufruf werden die Dachsegmente erzeugt, geglättet und hochgeladen.
-  Danach ändern sich allein ihre Position und Drehung. In der Fernansicht
-  verdeckt das feste Heck die Ablage, die beiden Gelenkteile bewegen sich weiter.
-
-| Dreiecke für Karosserie und Dach | Nah | Mittel und Schatten | Fern |
+| Dreiecke für Karosserie und Verdeck | Nah | Mittel und Schatten | Fern |
 | --- | ---: | ---: | ---: |
-| Sielbrand | 5 274 | 1 282 | 236 |
-| Strandhafer | 5 932 | 1 414 | 236 |
+| Sielbrand | 17 902 | 2 248 | 248 |
+| Strandhafer | 19 500 | 2 494 | 248 |
 
 ## Prüfen
 
-`luajit tests/convertibles.lua` prüft die Montageflächen, freie Sicht von
-beiden Sitzen, Reifenabstände, Rundungen, Dreieckszahlen und die Verbindung
-der beiden Dachgelenke beim Öffnen und Schließen auf geneigtem Untergrund.
+`luajit tests/convertibles.lua` prüft Höhe und Breite des geschlossenen Verdecks,
+ob es gefaltet unter den Deckel passt, die Gelenke auf geneigtem Untergrund, die
+Schrittweite je Bild und die Seitenscheiben. `luajit tests/coachwork.lua` prüft
+die Haut samt geschlossenem Verdeck, den Platz der Räder, Lampen, Kennzeichen und
+die Sicht.
 
 Der [Grafiktest](../tests/convertibles_graphics.lua) läuft mit dem
 `check3d`-Eintrag `convertibles` im unsichtbaren Fenster. Die Aufrufe
-`./build/roleplaycity check3d convertibles 0 decal`, `check3d convertibles 1`
-und `check3d convertibles 2` zeigen die drei Stufen mit Standardrädern und
-neutralen Kennzeichen. Die Bilder unter `build/` zeigen unter anderem
-Cockpit, Dachbewegung, Seitenlicht und die Silhouette aus der Entfernung.
+`./build/roleplaycity check3d convertibles 0`, `check3d convertibles 1`
+und `check3d convertibles 2` zeigen die drei Stufen. Die Bilder unter `build/`
+zeigen unter anderem Cockpit, Dachbewegung, Seitenlicht und die Silhouette aus
+der Entfernung.

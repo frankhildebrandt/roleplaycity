@@ -74,6 +74,18 @@ local function belt(body)
     body:grid(rows, s.bright and chrome or black)
 end
 
+-- An air intake in the side between four places {Z, height}, with a painted blade along its rear edge.
+local function gills(body)
+    local a, b, c, d = unpack(body.shape.gills)
+    body:block("wall", {a, b, c, d}, 0.02, 0.008, black)
+    for i = 1, 3 do
+        local t = i/4
+        local x, y, u, v = a[1]+(d[1]-a[1])*t, a[2]+(d[2]-a[2])*t, b[1]+(c[1]-b[1])*t, b[2]+(c[2]-b[2])*t
+        body:block("wall", {{x+0.02,y}, {u-0.01,v}, {u-0.01,v+0.012}, {x+0.02,y+0.012}}, 0.002, 0.013, 0x3d3a464d)
+    end
+    body:block("wall", {{b[1]-0.006,b[2]}, {b[1]+0.016,b[2]}, {c[1]+0.016,c[2]}, {c[1]-0.006,c[2]}}, 0.008, 0.02, body.paint)
+end
+
 -- A round flap on the right rear wing.
 local function flap(body)
     local z, y, r = unpack(body.shape.flap)
@@ -108,6 +120,18 @@ local function plates(body)
     g:box(0, s.plateRear, s.rearZ-0.001, 0.52, 0.116, 0.004, 0xfff8de)
 end
 
+-- The track of a sliding door behind its opening: the height and both ends.
+local function track(body)
+    local y, from, to = unpack(body.shape.track)
+    local rows, count = {}, body:steps(8, 2)
+    for i = 0, count do
+        local function at(h, depth) return body.hull:at("wall", from + (to-from)*i/count, y+h, depth) end
+        rows[i+1] = body.near and {at(-0.011,0.002), at(-0.009,-0.005), at(0.009,-0.005), at(0.011,0.002)}
+            or {at(-0.011,-0.005), at(0.011,-0.005)}
+    end
+    body:grid(rows, black)
+end
+
 -- One tailpipe, or a second one on the other side.
 local function exhaust(body)
     local s = body.shape
@@ -122,7 +146,8 @@ end
 function Fittings.build(body, flank)
     if body.shape.stripe then stripe(body, flank) end
     plates(body)
-    belt(body)
+    if not body.shape.soft then belt(body) end
+    if body.shape.track then track(body) end
     if not body.near then
         local m = body.shape.mirror
         for side = -1, 1, 2 do body.g:box(side*m[1], m[2], m[3]-0.05, m.width, m.height, 0.09, m.painted and body.paint or black) end
@@ -131,8 +156,9 @@ function Fittings.build(body, flank)
     looking(body)
     handles(body)
     flap(body)
+    if body.shape.gills then gills(body) end
     vents(body)
-    if not body.shape.electric then exhaust(body) end
+    if not (body.shape.electric or body.shape.stern) then exhaust(body) end
 end
 
 return Fittings

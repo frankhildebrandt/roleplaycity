@@ -101,7 +101,7 @@ function Front.draw(k,p)
     end
     k:bevel(0,2.75,0.12,2.6,0.16,0.36,iron,0.015)
     if not ruby then canopy(k,b) end
-    Threshold.draw(k,p)
+    if k.detail<2 then Threshold.draw(k,p) end
     local metal = b.mark=="record" and iron or brass
     local rear = k:at(0,0,-12-p.extra)
     for s=-1,1,2 do rear:bevel(s*0.965,1.205,0.084,0.12,2.39,0.06,metal,0.011) end

@@ -11,7 +11,7 @@ local gates = {{-4.15,-5.3,0.84,0.42},{2.97,-4.58,0.12,0.84},{6.85,-5.43,0.3,0.1
 
 -- A slider at the end of the counter leads behind the bar. A hinged leaf at the end of the lobby leads past the coats to the booth.
 function Staff.doors(site)
-    local leaf = Leaves.one(site.world,"rubyrooms","personaltuer","PERSONAL",width)
+    local leaf = Leaves.one(site.world,"rubyrooms","personaltuer","STAFF",width)
     Doors.place(site,leaf,{x=-5.5,z=-5.31},-1)
     Doors.place(site,leaf,{x=2.3,z=-3.42,yaw=90},0)
     local doors = site.world.slidingDoors

@@ -54,12 +54,11 @@ function Hospitality.draw(g,cell,detail)
     local k = Frame.new(g,detail==3 and horizon or cell,p,detail)
     local first = g:vertexCount()
     block(k,Fine(cell,p.house),p)
-    if detail<2 then
-        Front.draw(k,p)
-        Interior.draw(k,p)
-    end
+    if detail>2 then return end
+    Front.draw(k,p)
+    if detail==2 then Front.backdrop(k) else Interior.draw(k,p) end
     local b = p.house
-    if detail<3 then g:wallUV(first,b.x-cell.x,b.y,b.z-cell.z,b.w,b.d) end
+    g:wallUV(first,b.x-cell.x,b.y,b.z-cell.z,b.w,b.d)
 end
 
 function Hospitality.lights(renderer,cell,power)

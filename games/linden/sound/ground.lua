@@ -58,7 +58,8 @@ local function streets(x, z)
     local lift, material = Walk.surface(x, z)
     local height, lane = Backstreets:surface(x, z)
     if lane and height > lift then lift, material = height, lane end
-    if lift > 0 then return (material == M.road or material == M.asphalt) and "asphalt" or "paving" end
+    if lift > 0 then return material == M.gravel and "gravel"
+        or (material == M.road or material == M.asphalt) and "asphalt" or "paving" end
     return Park.surface(x, z) or Airfield.surface(x, z) or Beach.surface(x, z) or Estate.surface(x, z)
         or Tides.surface(x, z) or Saltlight.surface(x, z)
 end
