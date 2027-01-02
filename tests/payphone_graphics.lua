@@ -8,17 +8,19 @@ local folder = "payphone/"
 assert(os.ensureDirectory("build/payphone"))
 me.created = true
 
-local function stand(player, site, ahead, aside, turn)
+-- In front of a telephone, with the eyes on it.
+local function stand(player, site, ahead, aside)
     local c, s = math.cos(site.yaw), math.sin(site.yaw)
     player.x, player.z = site.x + ahead*s + (aside or 0)*c, site.z + ahead*c - (aside or 0)*s
-    player.yaw, player.state.floor = site.yaw + (turn or math.pi), 0
+    player.yaw, player.state.floor = site.yaw, 0
     test.sim.interest:update(player)
     world.occupants:update(player)
 end
 
-local function look(yaw, capture)
-    client.camera.yaw = yaw
+-- The camera turns behind a figure that has just moved far. Only then can it look past the shoulder, "aside" in radians.
+local function look(aside, capture)
     step(nil, folder .. capture)
+    client.camera.yaw = aside - me.yaw
     step(nil, folder .. capture)
 end
 
@@ -44,14 +46,14 @@ end
 if arg[3] == "orte" then return end
 for i, site in ipairs({Sites.walls[1], Sites.walls[2], Sites.walls[5]}) do
     stand(me, site, 1.1)
-    look(site.yaw + (i == 2 and -math.pi or 0) + 0.6, "wand-" .. i)
+    look(0.6, "wand-" .. i)
 end
 local klint
 for _, item in ipairs(world.grid:at(-240, 11712).furniture) do if item.kind == "phone" then klint = item end end
 stand(me, klint, 1.1)
-look(klint.yaw + 0.5, "klint")
+look(0.5, "klint")
 hour = 23
-look(klint.yaw + 0.5, "klint-nacht")
+look(0.5, "klint-nacht")
 hour = 14.5
 
 -- The keys, a wrong number and a call.
@@ -70,7 +72,7 @@ require("games.linden.payphone.terms").price = 0
 service:receive(me, "booth dial " .. guest.number)
 step(nil, folder .. "klingelt")
 test.remote("pick " .. test.peer.call.key)
-look(klint.yaw + 2.2, "gespraech")
+look(2.2, "gespraech")
 window.resize(560, 420)
 step(nil, folder .. "gespraech-klein")
 window.resize(1280, 800)
