@@ -18,7 +18,7 @@ def drill():
     d = ImageDraw.Draw(image)
     d.rectangle((4, 4, 427, 97), outline=WHITE, width=3)
     lettering(d, 216, 53, "ÜBUNG   W 02", 53)
-    return image.quantize(32)
+    return image.quantize(32, method=Image.Quantize.MEDIANCUT)
 
 
 def watchtower(m):
