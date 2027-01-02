@@ -84,13 +84,6 @@ function Frames.window(g, bottom, top, inside, color, r, count)
     cutout(g, math.abs(x), height/2, r, count, point, color, 0.035, back)
 end
 
-function Frames.side(g, x, first, last, low, high, radius, color)
-    local function point(u, v)
-        return {x, (low+high)/2+v, (first+last)/2+(x < 0 and u or -u)}
-    end
-    cutout(g, (last-first)/2, (high-low)/2, radius, 4, point, color, 0)
-end
-
 -- Wrap a painted cowl around the two angled mirror panes.
 function Frames.mirror(g, x, y, z, yaw, paint, trim)
     local c, s = math.cos(yaw), math.sin(yaw)

@@ -33,18 +33,34 @@ Die [Karosserien](../games/linden/vehicles/transit/init.lua) entstehen in Lua au
 
 Die Flotte ergänzt Räder, Kennzeichen, Lenkrad, Zifferblätter, Zeiger und aktive Lampen. Die Karosserie enthält die festen Leuchten und die Lenksäule. Die Fenster sind in den beiden näheren Stufen offen. Aus der Ferne schließen getönte Flächen die Kabine. Die Radkästen bleiben in allen drei Stufen ausgeschnitten.
 
+## Aufbau des Busses
+
+Der Bus entsteht im [Karosseriebau](karosserie.md) auf derselben Hülle wie die Pkw. Alle Kurven und Plätze stehen in [shape.lua](../games/linden/vehicles/transit/bus/shape.lua), daneben liegt je Baugruppe eine Datei. Die Einstiege gibt es nur rechts, deshalb baut [half.lua](../games/linden/vehicles/transit/bus/half.lua) jede Seite für sich und spiegelt die linke.
+
+| Datei | Inhalt |
+| --- | --- |
+| [nose.lua](../games/linden/vehicles/transit/bus/nose.lua), [tail.lua](../games/linden/vehicles/transit/bus/tail.lua) | Stoßfänger, Leuchten, Frontscheibe, Motorklappe, Heckscheibe |
+| [flank.lua](../games/linden/vehicles/transit/bus/flank.lua), [arch.lua](../games/linden/vehicles/transit/bus/arch.lua), [window.lua](../games/linden/vehicles/transit/bus/window.lua) | Seitenwand mit Klappen, Radhäuser, verklebte Scheiben |
+| [doors.lua](../games/linden/vehicles/transit/bus/doors.lua) | zwei Einstiege mit je zwei Flügeln, die [shapes.lua](../games/linden/vehicles/doors/shapes.lua) ausschneidet |
+| [roof.lua](../games/linden/vehicles/transit/bus/roof.lua), [mirrors.lua](../games/linden/vehicles/transit/bus/mirrors.lua) | Dach mit Klimagerät und Luken, hängende Spiegel |
+| [saloon.lua](../games/linden/vehicles/transit/bus/saloon.lua), [seats.lua](../games/linden/vehicles/transit/bus/seats.lua), [rails.lua](../games/linden/vehicles/transit/bus/rails.lua), [cabin.lua](../games/linden/vehicles/transit/bus/cabin.lua) | Boden, Decke, Sitze, Haltestangen, Fahrerplatz |
+| [display.lua](../games/linden/vehicles/transit/bus/display.lua) | Linienanzeigen hinter dem Glas |
+| [far.lua](../games/linden/vehicles/transit/bus/far.lua) | vereinfachter Bus für die Ferne |
+
+Die fertige Form bleibt je Stufe im Speicher. Ein anderer Lack oder eine andere Linie ändert nur Farben und Anzeigen.
+
 ## Rundungen
 
-Am Bus laufen die Rundungen der Stoßfänger bis in die Seitenwände. Die Frontscheibe sitzt in der Rundung der A-Säulen, damit der Fahrer seitlich am Spiegel vorbeisehen kann. Das Dach wölbt sich über die Ecken. Beim Lkw bleiben der Koffer, der Kühlergrill und die rechteckigen Leuchten kantig. Fahrerhaus, Stoßfängerenden und Windabweiser folgen weicheren Profilen.
+Beim Lkw bleiben der Koffer, der Kühlergrill und die rechteckigen Leuchten kantig. Fahrerhaus, Stoßfängerenden und Windabweiser folgen weicheren Profilen.
 
-Die Radläufe haben im Nahbereich 24 Segmente und eine gewölbte Einfassung. In den beiden weiteren Stufen genügen zehn und fünf Segmente. Nach dem Aufbau glättet die Flotte mit `g:smooth(spec.smooth)` die Normalen an gemeinsamen Kanten. Beide Modelle verwenden 40 Grad. Bei größeren Winkeln oder Farbwechseln bleibt eine scharfe Kante erhalten.
+Die Radläufe haben im Nahbereich 24 Segmente und eine gewölbte Einfassung. In den beiden weiteren Stufen genügen zehn und fünf Segmente. Der Bus kommt dort mit acht und vier aus. Nach dem Aufbau glättet die Flotte mit `g:smooth(spec.smooth)` die Normalen an gemeinsamen Kanten. Der Lkw verwendet 40 Grad, der Bus 34. Bei größeren Winkeln oder Farbwechseln bleibt eine scharfe Kante erhalten.
 
 ## Prüfen
 
-`luajit tests/transit.lua` baut alle drei Karosserien mit Standardfarben und mit einer zweiten Lackierung. Der Test prüft Geometriegrenzen, freie Sicht, Radkästen, Montageflächen und Dreieckszahlen. An den Dachbögen und Stoßfängern misst er die Abweichung vom elliptischen Profil und die Winkel zwischen benachbarten Flächennormalen. Die Werte gelten für die Karosserie ohne die gemeinsam gezeichneten Teile.
+`luajit tests/transit.lua` baut alle drei Karosserien mit Standardfarben und mit einer zweiten Lackierung. Der Test prüft Geometriegrenzen, freie Sicht, Radkästen, Montageflächen und Dreieckszahlen. Am Bus vergleicht er die [Außenhaut](../tests/transit_hull.lua) mit der Hülle und sucht Löcher. An Dachbögen und Stoßfängern des Lkw misst er die Abweichung vom elliptischen Profil und die Winkel zwischen benachbarten Flächennormalen. Die Werte gelten für die Karosserie ohne die gemeinsam gezeichneten Teile.
 
 | Modell | Nah | Mittel und Schatten | Fern |
 | --- | ---: | ---: | ---: |
 | Boddengut 72 | 5 318 | 1 898 | 348 |
 | Boddengut 72 R | 5 092 | 1 844 | 290 |
-| Dünensprung 86 | 7 842 | 2 278 | 312 |
+| Dünensprung 86 | 23 507 | 3 161 | 482 |

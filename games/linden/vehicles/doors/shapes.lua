@@ -69,13 +69,14 @@ local function ambulance()
     return list
 end
 
--- Two leaves per entrance, each turning around its own post.
-local function bus()
-    local list = {}
-    for _, z in ipairs({{-3.84, -2.768}, {0.207, 1.581}}) do
+-- Two leaves per entrance, each turning around its own post. Their glass reaches almost down to the step.
+local function bus(s)
+    local list, low, high = {}, unpack(s.coach.leaf)
+    for _, z in ipairs(s.coach.portals) do
         local middle = (z[1] + z[2]) / 2
         for i, half in ipairs({{z[1], middle}, {middle, z[2]}}) do
-            local leaf = panel({half[1], half[1]}, {half[2], half[2]}, 0.46, {2.19, 2.19}, 1.035)
+            local leaf = panel({half[1], half[1]}, {half[2], half[2]}, low, {high, high}, 1.035)
+            leaf.top = low + 0.1
             list[#list+1] = door("leaf", rad(i == 1 and -84 or 84), half[1], half[2], 1.12, {leaf})
         end
     end

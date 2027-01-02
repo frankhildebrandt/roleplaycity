@@ -1,5 +1,3 @@
-local bus = require("games.linden.vehicles.transit.bus")
-
 -- A rounded strip must follow its ellipse and keep each normal within smoothing range of its neighbour.
 local function quarter(g, axis, sign, center, radius, tolerance, probe)
     local last
@@ -27,17 +25,8 @@ end
 return function(g, level)
     local t, tolerance = g.spec, level == 0 and 0.006 or 0.021
     for s = -1, 1, 2 do
-        local y, center, radius
-        if t == bus then
-            bumper(g, s, -1, 0.934,1.165,-3.911,t.frontZ,tolerance)
-            bumper(g, s, 1, 0.985,1.165,3.976,t.rearZ,tolerance)
-            assert(g:edge(3,-1,s*1.015,1.11) < -4.087, "Square windscreen corner")
-            assert(g:edge(3,-1,s*1.015,1.81) > t.seatZ, "Wide windscreen pillar")
-            y, center, radius = 2.694, 1.018, 0.145
-        else
-            bumper(g, s, -1, 0.828,1.067,-3.088,t.frontZ,tolerance)
-            y, center, radius = 2.583, 0.936, 0.112
-        end
+        bumper(g, s, -1, 0.828,1.067,-3.088,t.frontZ,tolerance)
+        local y, center, radius = 2.583, 0.936, 0.112
         quarter(g, 1, s, s*center, s*radius, level == 0 and 0.02 or 0.035, function(u)
             return g:edge(1,s,y+u*(t.roofY-y),t.roofZ)
         end)

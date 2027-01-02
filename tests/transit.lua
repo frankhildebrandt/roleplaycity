@@ -3,6 +3,7 @@ package.path = "./?.lua;./?/init.lua;" .. package.path
 local transit = require("games.linden.vehicles.transit")
 local Mesh = require("tests.transit_mesh")
 local curves = require("tests.transit_curves")
+local hull = require("tests.transit_hull")
 
 local function flush(actual, expected)
     assert(math.abs(actual-expected) < 0.001, ("Expected mount at %.4f, got %.4f"):format(expected,actual))
@@ -78,9 +79,13 @@ local function check(spec, budgets)
         local g = Mesh.new(spec, level)
         clearance(g, spec, level)
         if level < 2 then
-            curves(g, level)
             windows(g, spec)
-            mounts(g, spec)
+            if spec == transit.bus then
+                hull(g, level)
+            else
+                curves(g, level)
+                mounts(g, spec)
+            end
         end
         local wrapped = Mesh.new(spec, level, 0x121667, 0x91e4bf)
         assert(g.colors[spec.paint] and g.colors[spec.accent])
@@ -95,7 +100,7 @@ end
 
 check(transit.truck, {5500, 1950, 350})
 check(transit.ambulance, {5500, 1950, 350})
-check(transit.bus, {8000, 2350, 350})
+check(transit.bus, {24000, 3200, 490})
 -- Every destination must fit the bus at all viewing distances, including the longer return route.
 local checked = {}
 for _, spot in ipairs(require("games.linden.klint.transit.bus")) do
@@ -103,7 +108,7 @@ for _, spot in ipairs(require("games.linden.klint.transit.bus")) do
     if not checked[display] then
         for level = 0, 2 do
             local mesh = Mesh.new(transit.bus, level, display.paint, display.accent, display)
-            assert(mesh.faces <= ({8200, 2500, 640})[level+1] and mesh.colors[0x01df9227])
+            assert(mesh.faces <= ({24000, 3400, 740})[level+1] and mesh.colors[0x01df9227])
         end
         checked[display] = true
     end
