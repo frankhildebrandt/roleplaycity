@@ -57,7 +57,7 @@ local function connect(name, record, accepted)
 end
 
 local name = "U_0123456789-ABC"
-local full = name .. "\nreset\nteam\nsupport\nmoderation\ndevelopment\nleadership"
+local full = name .. "\nreset\nteam\nsupport\nmoderation\ndevelopment\nleadership\ngamemaster"
 connect("Anna")
 for _, bad in ipairs({
     "", "Anna\n", "Anna\0", "A nna", string.rep("a", 17), "Ben", "Anna\nreset!", "Anna\nreset\n",

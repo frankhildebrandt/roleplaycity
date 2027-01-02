@@ -39,8 +39,8 @@ func TestTeamGrantsWhitelistInGame(t *testing.T) {
 		}
 		path := filepath.Join(x.gate.admissions, files[0].Name())
 		return officer.play(ctx, x.edge.URL, func(ctx context.Context, _ int) error {
-			// The whitelist and the reset grant are no team roles.
-			for _, roles := range [][]string{{"111"}, {"999", "333"}} {
+			// The whitelist, the reset grant and the direction of scenes let nobody in.
+			for _, roles := range [][]string{{"111"}, {"999", "333"}, {"1234"}} {
 				x.roles.Store(roles)
 				if got := x.gate.grant(ctx, officer.Name, guest.Name); got != roleRefused || calls != 0 {
 					t.Fatal("only the team may grant", roles, got)

@@ -3,6 +3,7 @@ local Permissions = {}
 -- Each permission must explicitly list its allowed roles. No role inherits access.
 local grants = {
     adminMenu = {"leadership"},
+    directScene = {"gamemaster"},
     postPhoto = {"leadership"},
     airportDoors = {"team"},
     leaveAirport = {"whitelist"},

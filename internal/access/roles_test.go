@@ -26,6 +26,7 @@ func TestOptionalTeamRoleIDs(t *testing.T) {
 		{"moderation", &cfg.ModerationRoleID},
 		{"development", &cfg.DevelopmentRoleID},
 		{"leadership", &cfg.LeadershipRoleID},
+		{"gamemaster", &cfg.GameMasterRoleID},
 		{"whitelist", &cfg.WhitelistRoleID},
 	}
 	invalid := []string{"team", "0", "041", "+41", "41 ", "18446744073709551616", cfg.ClientID, cfg.GuildID, cfg.ResetRoleID}
@@ -57,10 +58,10 @@ func TestOptionalTeamRoleIDs(t *testing.T) {
 
 func TestTeamRolesAtLoginAndDuringPlay(t *testing.T) {
 	x := newIsland(t, 40*time.Millisecond)
-	x.roles.Store([]string{"888", "111", "999", "666", "333", "555", "444", "555", "777"})
+	x.roles.Store([]string{"888", "111", "999", "1234", "666", "333", "555", "444", "555", "777"})
 	session := x.player(42)
 	user, ok := x.gate.sessions.get(session.Token, false)
-	if !ok || user.admission() != session.Name+"\nreset\nteam\nsupport\nmoderation\ndevelopment\nleadership\nwhitelist" {
+	if !ok || user.admission() != session.Name+"\nreset\nteam\nsupport\nmoderation\ndevelopment\nleadership\ngamemaster\nwhitelist" {
 		t.Fatal("login must keep only verified roles, once each, in admission order")
 	}
 
@@ -84,6 +85,8 @@ func TestTeamRolesAtLoginAndDuringPlay(t *testing.T) {
 		awaitAdmission(t, path, session.Name)
 		x.roles.Store([]string{"333", "666"})
 		awaitAdmission(t, path, session.Name+"\nreset\nmoderation")
+		x.roles.Store([]string{"1234"})
+		awaitAdmission(t, path, session.Name+"\ngamemaster")
 		x.roles.Store([]string{"999"})
 		awaitAdmission(t, path, session.Name+"\nwhitelist")
 		x.roles.Store([]string{"111"})

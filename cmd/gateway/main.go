@@ -45,6 +45,7 @@ func main() {
 		ModerationRoleID:  os.Getenv("RPC_DISCORD_MODERATION_ROLE"),
 		DevelopmentRoleID: os.Getenv("RPC_DISCORD_DEVELOPMENT_ROLE"),
 		LeadershipRoleID:  os.Getenv("RPC_DISCORD_LEADERSHIP_ROLE"),
+		GameMasterRoleID:  os.Getenv("RPC_DISCORD_GAMEMASTER_ROLE"),
 		WhitelistRoleID:   os.Getenv("RPC_DISCORD_WHITELIST_ROLE"),
 		IdentityKey:       data,
 		GameAddress:       "127.0.0.1:27180",

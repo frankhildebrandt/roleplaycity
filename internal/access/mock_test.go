@@ -48,7 +48,7 @@ func newIsland(t *testing.T, recheck time.Duration) *island {
 		BaseURL: edge.URL, ClientID: "11", GuildID: "22", GameAddress: game.LocalAddr().String(),
 		AdmissionsDir: t.TempDir(), IdentityKey: []byte("synthetic-profile-key-for-tests!"),
 		ResetRoleID: "333", TeamRoleID: "444", SupportRoleID: "555",
-		ModerationRoleID: "666", DevelopmentRoleID: "777", LeadershipRoleID: "888", WhitelistRoleID: "999",
+		ModerationRoleID: "666", DevelopmentRoleID: "777", LeadershipRoleID: "888", GameMasterRoleID: "1234", WhitelistRoleID: "999",
 	}
 	gate, err := New(cfg)
 	if err != nil {

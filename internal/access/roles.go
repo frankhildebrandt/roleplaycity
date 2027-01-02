@@ -18,6 +18,7 @@ func (c Config) teamRoles() ([]teamRole, error) {
 		{"moderation", c.ModerationRoleID},
 		{"development", c.DevelopmentRoleID},
 		{"leadership", c.LeadershipRoleID},
+		{"gamemaster", c.GameMasterRoleID},
 		{"whitelist", c.WhitelistRoleID},
 	} {
 		if role.id == "" {
