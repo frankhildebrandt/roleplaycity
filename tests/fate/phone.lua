@@ -21,7 +21,12 @@ sim.tick = sim.tick + 10
 assert(Characters.request(sim, sim.players[2], "start 41 " .. Holdings.basic(emil.state.look) .. " Mika Ost") == "saved")
 local mika = sim.players[2]
 assert(mika.number ~= number and phone.number == mika.number and not next(phone.contacts) and phone.profile == "Mika Ost")
-assert(not phone.mail.address and service.directory.numbers[number], "The number stays with the dead")
+assert(not phone.mail.address)
+
+-- The old figure keeps its number, so nobody else gets it and its data can still be found for a deletion on request.
+assert(service.directory.figures["Emil:0"].number == number and service.directory.figures["Emil:1"].number == mika.number)
+assert(service.profile.names[number] == "Möwe" and service.mail.addresses[number] == "moewe")
+assert(#service.messages.books[number][nora.number] == 1)
 
 -- Nobody learns from the phone that somebody is dead, and nothing reaches the next figure.
 sim.tick = sim.tick + 600
