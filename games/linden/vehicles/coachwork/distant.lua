@@ -62,6 +62,7 @@ local function openings(body)
     Ends.patch(body, 1, s.stern.recess.corners, -0.003, dark)
     Ends.patch(body, 1, s.stern.panel.corners, -0.003, dark)
     Ends.patch(body, 1, Ends.box(0, s.low, half, s.stern.low), -0.003, dark)
+    if s.taillamp.lid then Ends.patch(body, 1, s.taillamp.lid, -0.006, 0xa81f19) end
     local function at(z, y) return hull:at("wall", z, y, -0.02) end
     body:quad(at(m.mouth - 0.1, m.low), at(m.mouth - 0.06, m.high), at(m.mouth, m.high), at(m.mouth, m.low), dark)
 end
@@ -98,7 +99,7 @@ return function(body)
     local lamp = s.headlamp
     local r = lamp.radius and 0.85*lamp.radius
     local w = lamp.width and 0.85*lamp.width or r
-    Ends.patch(body, -1, r and Ends.box(lamp.x-w, lamp.y-r, lamp.x+w, lamp.y+r) or lamp.corners, -0.004, 0xdde8e7)
+    Ends.patch(body, -1, r and Ends.box(lamp.x-w, lamp.y-r, lamp.x+w, lamp.y+r) or lamp.corners, lamp.wing and -0.02 or -0.004, 0xdde8e7, lamp.wing and "wing")
     Ends.patch(body, 1, Ends.corners(s.taillamp.red), -0.004, 0xa81f19)
     if s.snout then Ends.patch(body, -1, s.snout.mouth.corners, -0.004, dark) end
     if s.stern then openings(body) end

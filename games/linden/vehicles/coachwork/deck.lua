@@ -1,5 +1,6 @@
 local Joint = require("games.linden.vehicles.coachwork.joint")
 local Bed = require("games.linden.vehicles.coachwork.bed")
+local Ends = require("games.linden.vehicles.coachwork.ends")
 local boot = require("games.linden.vehicles.coachwork.boot")
 local lid = require("games.linden.vehicles.coachwork.lid")
 -- Everything that lies on top: the rounded edge all around, the bonnet with both wings, the cowl and the
@@ -54,6 +55,18 @@ local function tail(body)
     return result
 end
 
+-- The corners of the wing along the bonnet as shares of its length.
+local function shares(body, columns)
+    local s, hull, list = body.shape.bonnet, body.hull, {0}
+    local _, first = hull:rim(hull:across(-1, s.front))
+    for _, column in ipairs(columns) do
+        local t = (select(2, hull:rim(column.edge))[3]-first[3]) / (s.rear-first[3])
+        if t > list[#list] + 1e-6 and t < 0.98 and column.sink == 0 then list[#list+1] = t end
+    end
+    list[#list+1] = 1
+    return list
+end
+
 -- The wing keeps the columns of the flank up to the joint of the bonnet.
 local function wing(body, columns, gap)
     local s, hull, rows = body.shape.bonnet, body.hull, {}
@@ -70,27 +83,33 @@ local function wing(body, columns, gap)
     body:skin("deck", rows, body.paint, true)
 end
 
--- The cowl fills the way from the bonnet to the foot of the windscreen.
+-- The cowl fills the way from the bonnet to the foot of the windscreen. One in its own colour shares the corners of this
+-- foot and covers the far side of the joint at the bonnet.
 local function cowl(body, gap)
     local s, hull, rows = body.shape.bonnet, body.hull, {}
     local _, rim = hull:rim(s.rear)
-    local count = body:steps(8, 2)
-    for i = 0, count do
-        local foot = hull:foot(2*i/count)
+    local own, places = body.shape.cowl, Ends.spread(0, 2, body:steps(8, 2))
+    if body.brim then
+        places = Ends.spread(0, 1, 5)
+        for i = 1, body.bends do places[#places+1] = 1 + (hull:locate(body.shape.doors[1].pane[1], body.shape.belt)-1)*i/body.bends end
+    end
+    for i, v in ipairs(places) do
+        local foot = hull:foot(v)
         local x = rim[1] * foot[1]/hull:foot(2)[1]
         local start = hull:deck(x, s.rear + gap)
-        rows[i+1] = {start, foot}
+        rows[i] = {start, foot}
+        if own and body.near then rows[i] = {{x, start[2] - 0.012, s.rear}, {x, start[2] + 0.002, s.rear}, foot} end
     end
-    body:grid(rows, body.shape.canopy or body.paint)
+    body:grid(rows, body.shape.cowl or body.shape.canopy or body.paint)
 end
 
 function Deck.build(body, flank)
     local front = middle(body, -1, body.shape.bonnet.front, body.shape.bonnet.plain and body:steps(10, 3) or body:steps(6, 2))
-    edge(body, front, true)
+    edge(body, front, true, body.stencil and 2)
     edge(body, flank, false, body.shape.dense and 2)
     local rear, s = tail(body), body.shape.bonnet
     edge(body, rear)
-    lid(body, front, s.front, s.side, s.rear)
+    lid(body, front, s.front, s.side, s.rear, body.brim and shares(body, flank))
     if body.shape.bed then Bed.build(body, flank, rear)
     elseif body.shape.boot then boot(body, flank, rear) end
     wing(body, flank, s.plain and 0 or body:steps(Joint.edge, 0))

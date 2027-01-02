@@ -4,7 +4,8 @@ local dark, carbon, rubber, rib, satin, soot = 0x0d1215, 0x3d1b2227, 0x171d20, 0
 local red, amber, white = 0xa81f19, 0xe58420, 0xdcdad2
 -- The open tail of a sports car from top to bottom: a dark recess with lamps like blades in front of it, a painted bar,
 -- a dark panel for the plate and the tailpipes, and a diffuser between both corners. The fields share ten steps across
--- the tail, of which eight belong to the diffuser.
+-- the tail, of which eight belong to the diffuser. A "lid" of the lamps joins both sides in one red
+-- band, "panel" is the dark ground of its outer ends. A "skirt" leads the dark sill around the corner to the diffuser.
 local Stern = {}
 
 -- A dark field with a rubber edge below the metal. "lower" and "upper" bound the field around it, "side" ends it after
@@ -20,9 +21,11 @@ end
 
 local function lamps(body, depth)
     local s = body.shape.taillamp
+    if s.panel then Ends.lens(body, 1, s.panel, 0.002, rubber) end
     for _, lens in ipairs({{s.red, red}, {s.amber, amber}, {s.white, white}}) do
         Ends.lens(body, 1, lens[1], 0.006, lens[2], depth)
     end
+    if s.lid then Ends.lens(body, 1, s.lid, 0.006, red, depth) end
 end
 
 -- The roof of the diffuser at a part of its length, as Y and Z.
@@ -68,7 +71,10 @@ function Stern.build(body)
     local s, hull = body.shape.stern, body.hull
     recess(body, s.recess, s.bar, hull.top(body.shape.rear), hull.reach, 10)
     recess(body, s.panel, s.low, s.bar, s.diffuser.half, 8)
-    Ends.plate(body, 1, Ends.spread(s.diffuser.half, hull.reach, body:steps(2, 1)), Ends.spread(body.shape.low, s.bar, body:steps(5, 1)))
+    local low, sill = body.shape.low, s.skirt and body.shape.sill
+    local rows = Ends.spread(sill or low, s.bar, body:steps(5, 1))
+    if sill then table.insert(rows, 1, low) end
+    Ends.plate(body, 1, Ends.spread(s.diffuser.half, hull.reach, body:steps(2, 1)), rows, sill and function(_, k) return k == 1 and body.plastic or body.paint end)
     lamps(body, s.recess.depth)
     diffuser(body)
     if body.near then pipes(body) end

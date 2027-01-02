@@ -61,16 +61,17 @@ function Ends.opening(body, sign, field, hole, open, depth, color)
     end
 end
 
-function Ends.ring(body, sign, loops, tint)
-    return body:ring("wall", Ends.onto(body, sign, loops), tint, sign > 0)
+-- "surface" names another one than the wall.
+function Ends.ring(body, sign, loops, tint, surface)
+    return body:ring(surface or "wall", Ends.onto(body, sign, loops), tint, sign > 0)
 end
 
--- A field between four corners that follows the wall at some depth.
-function Ends.patch(body, sign, corners, depth, color)
+-- A field between four corners that follows the wall at some depth. It needs several "rows" where the metal bends upwards.
+function Ends.patch(body, sign, corners, depth, color, surface, rows)
     local hull = body.hull
-    local function place(x, y) return hull:at("wall", hull:across(sign, x), y, depth) end
+    local function place(x, y) return hull:at(surface or "wall", hull:across(sign, x), y, depth) end
     local wide = math.abs(corners[2][1]-corners[1][1])
-    body:grid(patch(corners, body:steps(math.max(1, math.ceil(wide/0.05)), 1), 1, place), color, sign > 0)
+    body:grid(patch(corners, body:steps(math.max(1, math.ceil(wide/0.05)), 1), rows or 1, place), color, sign > 0)
 end
 
 -- A rib across a dark ground at some depth, with its ends open.

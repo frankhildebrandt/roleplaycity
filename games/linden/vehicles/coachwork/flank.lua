@@ -102,11 +102,13 @@ function Flank.columns(body)
 end
 
 -- The rows of all columns follow both edges of the channel, so those stay sharp. From afar its upper edge stands for
--- the crease as well.
+-- the crease as well. Where the nose is lower than the channel, one that "yields" moves its rows below the crease.
 local function banks(body, z, fold, add, from)
     local hull, s = body.hull, body.shape
     local low, high = hull:banks(z)
     low, high = (low-s.low) / (fold-s.low), (high-s.low) / (fold-s.low)
+    local squeeze = s.scoop.yields and math.min(1, 0.92/high) or 1
+    low, high = low*squeeze, high*squeeze
     if body.near then add((from+low)/2) end
     for _, v in ipairs(body.near and {0, 0.3*s.scoop.bed, 0.6*s.scoop.bed, s.scoop.bed, 1-s.scoop.lip, 1-0.5*s.scoop.lip, 1}
         or {0, s.scoop.bed, 1}) do add(low + (high-low)*v) end
@@ -114,7 +116,7 @@ end
 
 -- The heights at which a column crosses the joint below the doors, the crease and the top. Neighbours keep the same
 -- heights as long as they can, those above a wheel move closer together.
-local function heights(body, column)
+function Flank.heights(body, column)
     local hull, s, near = body.hull, body.shape, body.near
     local z = select(2, hull:plan(column.high))
     local low, high, fold = column.low[2], hull.top(z), hull.crease(z)
@@ -187,7 +189,7 @@ function Flank.build(body, columns)
     local rows, fold = {}, body.shape.cladding and body:steps(3, 2) or 0
     for i, column in ipairs(columns) do
         local row = hem(body, column)
-        local list, high = heights(body, column)
+        local list, high = Flank.heights(body, column)
         for _, step in ipairs(list) do
             local t = (step[1]-column.low[2]) / (high-column.low[2])
             local way = column.wheel and (t + t*t)/2 or t
@@ -197,9 +199,10 @@ function Flank.build(body, columns)
         rows[i] = row
     end
     local foot = body.shape.rocker and 3 + body:steps(#Joint.full, 0) or fold
+    local from = body.shape.rocker == "rear" and -body.hull.axle or -1/0
     body:skin("wall", rows, function(i, k)
         if columns[i].mouth then return Joint.color end
-        return k < fold and liner or k < foot and body.plastic or body.paint
+        return k < fold and liner or k < foot and columns[i].low[1] > from and body.plastic or body.paint
     end)
 end
 

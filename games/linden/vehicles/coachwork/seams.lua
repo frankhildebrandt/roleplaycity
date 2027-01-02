@@ -53,8 +53,10 @@ return function(body)
         end
         return
     end
+    local corner = hull:across(-1, s.bonnet.front - (s.bonnet.plain and 0 or Joint.edge))
+    local rise = hull.top(s.headlamp.wing and select(2, hull:plan(corner)) or s.front) - s.low
     strip("wall", 8, function(t, side)
-        return hull:across(-1, s.bonnet.front - (s.bonnet.plain and 0 or Joint.edge)) - 0.006*side, s.low + (hull.top(s.front)-s.low)*t
+        return corner - 0.006*side, s.low + rise*t
     end, body.paint, false, s.bonnet.plain and 0.005)
     if s.soft then return end
     local function pillar(low, high, top)

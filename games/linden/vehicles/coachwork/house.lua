@@ -46,13 +46,14 @@ local function along(loop, post, color, other)
 end
 
 -- A window: its frame, the seal, the glass and the lining towards the cabin. "flat" is the middle line of a pane that
--- spans the whole width. "look" may give the metal around it a colour, make its frame bright and the post at one of its
--- edges black.
+-- spans the whole width; the pillars beside it bend, and so does their lining on a "sealed" body. "look" may give the
+-- metal around it a colour, make its frame bright and the post at one of its edges black.
 local function window(body, outer, glass, place, flat, look)
     local function at(margin) return place(glass(margin)) end
     local loops, edge = {unpack(outer)}, at(0)
     local rim = loops[#loops]
-    for _, loop in ipairs(body.blend(rim, edge, flat == 0 and body:steps(6, 3) or body:steps(2, 1))) do loops[#loops+1] = loop end
+    local pillar = flat == 0 and (body.shape.sealed and body:steps(4, 1) or body:steps(6, 3))
+    for _, loop in ipairs(body.blend(rim, edge, pillar or body:steps(2, 1))) do loops[#loops+1] = loop end
     loops[#loops+1] = edge
     look = look or {}
     body:ring("house", loops, along(edge, look.post, look.color or body.paint, gloss))
@@ -65,7 +66,10 @@ local function window(body, outer, glass, place, flat, look)
     body:ring("house", rings, function(i, k) return k == 1 and frame(i) or rubber end)
     local inner = at(pane[1])
     glaze(body, inner, flat)
-    body:ring("house", {body.sink(inner, pane[2]), body.sink(outer[1], 0.034)}, lining)
+    local inside = {body.sink(inner, pane[2])}
+    for _, loop in ipairs(pillar and body.brim and body.blend(inner, outer[1], 3) or {}) do inside[#inside+1] = body.sink(loop, 0.034) end
+    inside[#inside+1] = body.sink(outer[1], 0.034)
+    body:ring("house", inside, lining)
 end
 
 -- Loops of a joint around the shape of a door. Only the named edges have one. Without edges there is a single loop.
@@ -122,6 +126,28 @@ local function doors(body)
     end
 end
 
+local function pick(loop, key, value)
+    local list = {}
+    for _, p in ipairs(loop) do
+        if p[key] == value then list[#list+1] = p end
+    end
+    return list
+end
+
+-- On a "sealed" body the pillar turns around the corner of the car beside the rounded corners of the glass. The edges
+-- below and above the glass stay on the flat front, so no field runs askew around the bend.
+local function turn(body, loop)
+    local low, high, count = pick(loop, "corner", 2), pick(loop, "corner", 3), body.bends
+    for i = 1, count do
+        for _, p in ipairs({low[i], high[count+2-i]}) do
+            p[1], p.sink = 1 + (p[1]-1)*(i-1)/count, 0
+        end
+    end
+    local below, above = pick(loop, "edge", 1), pick(loop, "edge", 3)
+    for i, p in ipairs(below) do p[1] = i/(#below+1) end
+    for i, p in ipairs(above) do p[1] = 1 - i/(#above+1) end
+end
+
 -- The pillar beside the windscreen goes around the corner up to the joint of the door.
 function House.windscreen(body)
     local s, hull = body.shape, body.hull
@@ -137,6 +163,7 @@ function House.windscreen(body)
         local loop = Outline.round({{0,0}, low, high, {0,1}}, 0, 0, body.bends, pieces, true)
         share(body, loop, 2, line, -step[1], true)
         for _, p in ipairs(loop) do p.sink = (p.edge == 2 or p.corner) and p[1] > 1 and step[2] or 0 end
+        if body.brim then turn(body, loop) end
         loops[k] = loop
     end
     local foot, head = hull:foot(1), hull:head(1)
@@ -173,7 +200,7 @@ local function quarter(body)
     for k, loop in ipairs(loops) do share(body, loop, 4, {line[3],line[4]}, Joint.half[k][1]) end
     if q.blind then return blind(body, loops) end
     window(body, loops,
-        smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place, nil, {bright = s.bright})
+        smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place, nil, {color = q.dark and s.frames, bright = s.bright})
 end
 
 -- Loops between both edges of the rear pillar. Most of them lie on the bend between the side and the tail, evenly
@@ -199,7 +226,7 @@ function House.tail(body)
     local q, g, foot = s.quarter, s.hatch, hull:foot(4)[2]
     local edges = not s.boot and {true,true,false}
     local side, rear = locator(body), locator(body, 1)
-    local pieces = body.near and {5,3,5} or {2,1,2}
+    local pieces = body.brim and {7,3,5} or body.near and {5,3,5} or {2,1,2}
     local shape = {{0,g.top}, {-g.head,g.top}, {-g.foot,foot}, {0,foot}}
     local function two(loop)
         local part = {}
@@ -245,7 +272,7 @@ function House.cantrail(body)
         rows[i+1] = row
         inner[i+1] = {{row[1][1], row[1][2], sink = 0.034}, {row[#row][1], 1, sink = 0.034}}
     end
-    body:skin("house", rows, s.canopy or body.paint)
+    body:skin("house", rows, s.canopy or s.quarter.dark and s.frames or body.paint)
     body:skin("house", inner, lining, true)
 end
 

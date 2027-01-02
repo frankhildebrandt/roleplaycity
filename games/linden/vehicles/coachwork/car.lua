@@ -10,13 +10,13 @@ local function middle(field)
     return x, y
 end
 
--- Where a field lies on the nose (-1) or the tail (1) or on the bumper there, as x, y, z, width and height.
-local function place(hull, sign, field, bumper)
+-- Where a field lies on the nose (-1) or the tail (1), on the wing or on the bumper there, as x, y, z, width and height.
+local function place(hull, sign, field, bumper, surface)
     local corners = Ends.corners(field)
     local x, y = middle(corners)
     local u = hull:across(sign, x)
-    local p = bumper and Bumper.at(hull, u, y, -0.01) or hull:at("wall", u, y, -0.004)
-    return {p[1], y, p[3], corners[2][1]-corners[1][1], corners[3][2]-corners[2][2]}
+    local p = bumper and Bumper.at(hull, u, y, -0.01) or hull:at(surface or "wall", u, y, -0.004)
+    return {p[1], surface and p[2] or y, p[3], corners[2][1]-corners[1][1], corners[3][2]-corners[2][2]}
 end
 
 -- Complete a car whose "coach" names its curves: the mounts of lights, plates and door lettering follow the metal, and
@@ -25,10 +25,11 @@ return function(s)
     local c, hull = s.coach, Body.hull(s)
     local lamp, first, last = c.headlamp, c.doors[1], c.doors[#c.doors]
     local unit = lamp.units and lamp.units[1] or {lamp.x, lamp.y}
-    s.lightX, s.lightY = unit[1], unit[2]
-    s.lightZ = hull:at("wall", hull:across(-1, unit[1]), unit[2], 0.002)[3]
+    local surface = lamp.wing and "wing"
+    local p = hull:at(surface or "wall", hull:across(-1, unit[1]), unit[2], 0.002)
+    s.lightX, s.lightY, s.lightZ = surface and p[1] or unit[1], surface and p[2] or unit[2], p[3]
     s.tailX, s.tailY, s.tailZ = unpack(place(hull, 1, c.taillamp.red))
-    s.indicators = {place(hull, -1, lamp.amber or c.bumper.indicator, not lamp.amber), place(hull, 1, c.taillamp.amber)}
+    s.indicators = {place(hull, -1, lamp.amber or c.bumper.indicator, not lamp.amber, surface), place(hull, 1, c.taillamp.amber)}
     s.frontZ = Bumper.at(hull, hull:across(-1, 0), s.plateY, 0)[3] - 0.006
     s.rearZ = hull:wall(hull:across(1, 0), s.plateRear)[3] + 0.004
     if c.soft then s.roof = Open.roof(s)

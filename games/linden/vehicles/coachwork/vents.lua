@@ -2,12 +2,13 @@ local patch = require("games.linden.vehicles.coachwork.patch")
 local dark, slat = 0x3d0d1113, 0x3d2c373d
 
 -- Dark outlets in the metal, each between four corners on its "surface". The corners run counterclockwise as seen from
--- outside, and "slats" counts the blades that stand up towards the last edge.
+-- outside, and "slats" counts the blades that stand up towards the last edge. On a bent surface "lift" raises an outlet
+-- above the metal.
 return function(body)
     for _, vent in ipairs(body.shape.vents) do
-        local corners = vent.corners
+        local corners, lift = vent.corners, vent.lift or 0
         local function at(depth)
-            return function(a, b) return body.hull:at(vent.surface, a, b, depth) end
+            return function(a, b) return body.hull:at(vent.surface, a, b, depth - lift) end
         end
         body:grid(patch(corners, body:steps(5, 1), body:steps(3, 1), at(body:steps(-0.0015, -0.004))), dark)
         local function edge(from, to, t) return {from[1] + (to[1]-from[1])*t, from[2] + (to[2]-from[2])*t} end
