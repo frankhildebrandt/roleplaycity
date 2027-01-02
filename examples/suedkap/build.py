@@ -1,6 +1,7 @@
 """Generate and import the furnishings of the villa garden and its football lounge."""
 
 import argparse
+from functools import partial
 from pathlib import Path
 import sys
 
@@ -37,6 +38,7 @@ RECIPES = {
     "fanlounge_spirale": spiral,
     "fanlounge_lampion": lantern,
     "fanlounge_spielplan": schedule,
+    "fanlounge_spielplan_en": partial(schedule, artwork=partial(p.fixtures, "FOOTBALL SUMMER 2026 · FIXTURES", "GROUP")),
     "fanlounge_leinwand": canvas,
     "fanlounge_beamer": projector,
     "fanlounge_partybox": speaker,

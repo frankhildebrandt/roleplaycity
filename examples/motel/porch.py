@@ -75,8 +75,8 @@ def door(m):
         m.disk(BRASS, (0, 0, h), .044, .218, sides=10, last=1)
 
 
-def mat(m):
-    m.box(CEDAR, (0, 0, .0085), (1.09, .526, .017), .004, top=surfaces.welcome)
+def mat(m, artwork=surfaces.welcome):
+    m.box(CEDAR, (0, 0, .0085), (1.09, .526, .017), .004, top=artwork)
     for z in (-.251, .251):
         m.box(WALNUT, (0, z, .017), (1.048, .014, .005), last=0)
     for x in (-.533, .533):

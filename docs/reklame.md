@@ -28,6 +28,8 @@ einziges großes Plakat für einen Betrieb aus der Nachbarschaft hängen.
   Produkte der Inselmarken behalten ihre deutsche Verpackung. Ständer und Tische
   in den Modeläden nennen Größen statt Preise, weil sich mehrere Läden ein Modell teilen.
   Büros außerhalb der Polizei nutzen `klint_laptop`, `klint_files` und `klint_form`.
+  `klint_laptop` steht auch in den Wohnungen und am Empfang von The Layover.
+  Fußmatte und Gästebuch kommen aus [examples/motel/english.py](../examples/motel/english.py).
 
 ## Ladenfarben und Zeichen
 

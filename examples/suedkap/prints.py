@@ -140,19 +140,19 @@ def cushion():
 
 
 @cache
-def fixtures():
+def fixtures(title="FUSSBALL-SOMMER 2026 · SPIELPLAN", group="GRUPPE"):
     """A fixture list for the summer on the island, ready to be filled in with a pen."""
     image = Image.new("RGB", (768, 460), "#16141F")
     pen = ImageDraw.Draw(image)
     for i in range(460):
         pen.line((256, i, 511, i), (38 + i//7, 26, 62 + i//12))
-    text(pen, 384, 27, "FUSSBALL-SOMMER 2026 · SPIELPLAN", 27, "#F6F2E6", "sans", width=650)
+    text(pen, 384, 27, title, 27, "#F6F2E6", "sans", width=650)
     accents = ("#C5151F", "#2E7F76", "#D08A1D", "#3E5E9E")
     for side in range(2):
         for i in range(6):
             x, y = 16 + side*500 + (i % 2)*124, 56 + (i//2)*132
             pen.rectangle((x, y, x+114, y+17), accents[i % 4])
-            text(pen, x+57, y+9, f"GRUPPE {'ABCDEFGHIJKL'[side*6+i]}", 12, "#FFFFFF", "sans")
+            text(pen, x+57, y+9, f"{group} {'ABCDEFGHIJKL'[side*6+i]}", 12, "#FFFFFF", "sans")
             for row in range(6):
                 top = y + 21 + row*16
                 pen.rectangle((x, top, x+114, top+12), "#EDEAE2" if row % 2 else "#DAD6CD")

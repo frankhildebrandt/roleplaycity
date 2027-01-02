@@ -24,8 +24,8 @@ local function reception(place,r)
     end
     for i=-1,1 do place("tresenmodul",x,z+i*2.13,90) end
     place("motel_glocke",x+0.15,z-0.5,90,1.085)
-    place("motel_gaestebuch",x+0.05,z+0.35,90,1.085)
-    place("autohaus_terminal",x-0.1,z-1.4,90,1.085)
+    place("motel_gaestebuch_en",x+0.05,z+0.35,90,1.085)
+    place("klint_laptop",x-0.1,z-1.4,-90,1.085)
     place("motel_schluesselbrett",r.x1+0.14,z,90,1.5)
     for side=-1,1,2 do place("krankenhaus_gruenpflanze",r.x1+0.7,z+side*3.25) end
 end

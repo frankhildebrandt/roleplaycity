@@ -13,6 +13,6 @@ return function(place)
     place("krankenhaus_gruenpflanze",3.9,-4.71,0,0,0.86)
     for _,x in ipairs({-2.77,7.23}) do
         place("eigenheim_wegleuchte",x,2.26)
-        place("baudi_hof_lavendel",x,1.43,0,0,0.68)
+        place("eigenheim_kraeutertopf",x,1.43)
     end
 end
