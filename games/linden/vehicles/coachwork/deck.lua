@@ -119,7 +119,7 @@ local function cowl(body, gap)
 end
 
 function Deck.build(body, flank)
-    local front = middle(body, -1, body.shape.bonnet.front, body.shape.bonnet.plain and body:steps(10, 3) or body:steps(6, 2))
+    local front = middle(body, -1, body.shape.bonnet.front, body.shape.bonnet.plain and body:steps(10, body.shape.bonnet.fold and 4 or 3) or body:steps(6, 2))
     edge(body, front, true, body.stencil and 2)
     edge(body, flank, false, body.shape.dense and 2)
     local rear, s = tail(body), body.shape.bonnet

@@ -55,13 +55,15 @@ local function arches(body)
     end
 end
 
--- The band of the tail lamps in two pieces, as the tail bends between the middle and the corner.
+-- The band of the tail lamps. One that reaches around the bend of the tail needs two pieces.
 local function band(body, lid)
-    local flat, low, high = body.hull.flat, lid[1][2], lid[4][2]
-    for _, x in ipairs({{0, flat}, {flat, lid[2][1]}}) do Ends.patch(body, 1, Ends.box(x[1], low, x[2], high), -0.02, red) end
+    local flat, low, high, finish = body.hull.flat, lid[1][2], lid[4][2], lid[2][1]
+    local pieces = finish > flat + 0.05 and {{0, flat}, {flat, finish}} or {{0, finish}}
+    for _, x in ipairs(pieces) do Ends.patch(body, 1, Ends.box(x[1], low, x[2], high), -0.02, red) end
 end
 
--- The dark places of a sports car: its open tail with the band of its lamps and the mouth behind the door.
+-- The dark places of a sports car: its open tail with the band of its lamps and the mouth behind the door. A channel with
+-- a "tone" of its own is dark over its whole length.
 local function openings(body)
     local s, hull = body.shape, body.hull
     local m, half = s.scoop, s.stern.diffuser.half
@@ -71,7 +73,10 @@ local function openings(body)
     if s.taillamp.lid then band(body, s.taillamp.lid) end
     if not m then return end
     local function at(z, y) return hull:at("wall", z, y, -0.02) end
-    body:quad(at(m.mouth - 0.1, m.low), at(m.mouth - 0.06, m.high), at(m.mouth, m.high), at(m.mouth, m.low), dark)
+    local low, high = hull:banks(m.mouth)
+    local a, b, from, to = m.mouth - 0.1, m.mouth - 0.06, low, high
+    if m.tone then a, b, from, to = m.from, m.from, hull:banks(m.from) end
+    body:quad(at(a, from), at(b, to), at(hull:lip(high), high), at(hull:lip(low), low), dark)
 end
 
 -- The outline of the car for the far distance: the same hull with few corners and tinted windows. Wide corners of the
