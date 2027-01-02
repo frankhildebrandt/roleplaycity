@@ -40,6 +40,12 @@ local function split(w, a)
     end
 end
 
+local function sabre(w, a)
+    for s = -1, 1, 2 do
+        arm(w, a, {0.14,0.034,s*0.036-0.03,0.205}, {0.42,0.03,s*0.066+0.035,0.245}, {w.tip,0.042,s*0.088+0.17,0.288}, "cut", w.bright, w.paint, 0.085, 5)
+    end
+end
+
 -- The wheel each model leaves the factory with, in garage order without the cycles. See rims.lua for the fields,
 -- "tone" is the colour of the metal and "caliper" that of the brake. "cap" gives depth and size of the maker's sign.
 local wheels = {
@@ -56,7 +62,7 @@ local wheels = {
     [11] = {bore = 0.57, count = 10, cap = {0.293, 0.14}, draw = Pressed.rim({at = 0.475, high = 0.018, wide = 0.042}, Pressed.domed), tone = 0xe6dcc4, lip = 0x3de9e8e2},
     [16] = {bore = 0.735, count = 5, cap = {0.254, 0.062}, draw = split, lock = {0.20,0.20}, tone = 0x9aa2a7, caliper = 0xe0a81c},
     [17] = {bore = 0.60, count = 10, cap = {0.218, 0.075}, draw = Pressed.rim({at = 0.475, high = 0.034, wide = 0.05}, Pressed.bolted), tone = 0xb4babb},
-    [18] = {bore = 0.735, count = 5, cap = {0.254, 0.062}, draw = split, lock = {0.20,0.20}, tone = 0x9aa2a7, caliper = 0xf2b632},
+    [18] = {bore = 0.74, count = 5, cap = {0.252, 0.085}, draw = sabre, hub = {0.225,0.19,5}, tone = 0x3a4247, caliper = 0xf2b632},
     [19] = {bore = 0.735, count = 5, cap = {0.254, 0.062}, draw = split, lock = {0.20,0.20}, tone = 0x9aa2a7, caliper = 0xf2b632},
     [20] = {bore = 0.735, count = 5, cap = {0.254, 0.062}, draw = split, lock = {0.20,0.20}, tone = 0x9aa2a7, caliper = 0xf2b632},
 }

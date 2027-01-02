@@ -1,9 +1,10 @@
 local Ends = require("games.linden.vehicles.coachwork.ends")
 local Loft = require("games.linden.vehicles.custom.loft")
 local dark, carbon, rubber, rib, satin, soot = 0x0d1215, 0x3d1b2227, 0x171d20, 0x3d2c373d, 0x3d8f989c, 0x0c1013
-local red, amber, white = 0xa81f19, 0xe58420, 0xdcdad2
+local red, amber, white, smoke = 0xa81f19, 0xe58420, 0xdcdad2, 0x4a1512
 -- The open tail of a sports car from top to bottom: a dark recess with lamps like blades in front of it, a painted bar,
--- a dark panel for the plate and the tailpipes, and a diffuser between both corners. The fields share ten steps across
+-- a dark panel for the plate and the tailpipes, and a diffuser between both corners, whose lower part is dark up to an
+-- "apron". The fields share ten steps across
 -- the tail, of which eight belong to the diffuser.
 local Stern = {}
 
@@ -18,9 +19,10 @@ local function recess(body, m, lower, upper, side, steps)
     for _, y in ipairs(m.ribs or {}) do Ends.rib(body, 1, m.reach, y, 0.0035, m.depth, rib) end
 end
 
+-- A "lid" carries the red light on to the middle of the car.
 local function lamps(body, depth)
     local s = body.shape.taillamp
-    for _, lens in ipairs({{s.red, red}, {s.amber, amber}, {s.white, white}}) do
+    for _, lens in ipairs({{s.amber, s.smoked and smoke or amber}, {s.white, white}, {s.red, red}, s.lid and {s.lid, red}}) do
         Ends.lens(body, 1, lens[1], 0.006, lens[2], depth)
     end
 end
@@ -55,12 +57,16 @@ local function diffuser(body)
     end
 end
 
+-- One tailpipe on each side, or two that stand "pair" metres apart.
 local function pipes(body)
-    local x, y = unpack(body.shape.pipe)
-    local z = body.hull:wall(body.hull:across(1, x), y)[3]
-    for side = -1, 1, 2 do
-        body.g:tube(side*x,y,z-0.14, side*x,y,z+0.022, 0.05,0.053,18,satin)
-        body.g:tube(side*x,y,z+0.0215, side*x,y,z+0.0235, 0.046,0.046,18,soot)
+    local middle, y = unpack(body.shape.pipe)
+    local half = (body.shape.pipe.pair or 0) / 2
+    for _, x in ipairs(half > 0 and {middle-half, middle+half} or {middle}) do
+        local z = body.hull:wall(body.hull:across(1, x), y)[3]
+        for side = -1, 1, 2 do
+            body.g:tube(side*x,y,z-0.14, side*x,y,z+0.022, 0.05,0.053,18,satin)
+            body.g:tube(side*x,y,z+0.0215, side*x,y,z+0.0235, 0.046,0.046,18,soot)
+        end
     end
 end
 
@@ -68,7 +74,12 @@ function Stern.build(body)
     local s, hull = body.shape.stern, body.hull
     recess(body, s.recess, s.bar, hull.top(body.shape.rear), hull.reach, 10)
     recess(body, s.panel, s.low, s.bar, s.diffuser.half, 8)
-    Ends.plate(body, 1, Ends.spread(s.diffuser.half, hull.reach, body:steps(2, 1)), Ends.spread(body.shape.low, s.bar, body:steps(5, 1)))
+    local corner, low = Ends.spread(s.diffuser.half, hull.reach, body:steps(2, 1)), body.shape.low
+    if s.apron then
+        Ends.plate(body, 1, corner, {low, s.apron}, body.plastic)
+        low = s.apron
+    end
+    Ends.plate(body, 1, corner, Ends.spread(low, s.bar, body:steps(5, 1)))
     lamps(body, s.recess.depth)
     diffuser(body)
     if body.near then pipes(body) end

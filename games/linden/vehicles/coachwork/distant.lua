@@ -1,6 +1,6 @@
 local Bumper = require("games.linden.vehicles.coachwork.bumper")
 local Ends = require("games.linden.vehicles.coachwork.ends")
-local glass, dark = 0x1550707c, 0x12181b
+local glass, dark, red = 0x1550707c, 0x12181b, 0xa81f19
 
 local function house(body)
     local hull, cabin = body.hull, {}
@@ -55,13 +55,15 @@ local function arches(body)
     end
 end
 
--- The dark places of a sports car: its open tail and the mouth behind the door.
+-- The dark places of a sports car: its open tail with the band of its lamps and the mouth behind the door.
 local function openings(body)
     local s, hull = body.shape, body.hull
     local m, half = s.scoop, s.stern.diffuser.half
     Ends.patch(body, 1, s.stern.recess.corners, -0.003, dark)
     Ends.patch(body, 1, s.stern.panel.corners, -0.003, dark)
     Ends.patch(body, 1, Ends.box(0, s.low, half, s.stern.low), -0.003, dark)
+    if s.taillamp.lid then Ends.patch(body, 1, s.taillamp.lid, -0.006, red) end
+    if not m then return end
     local function at(z, y) return hull:at("wall", z, y, -0.02) end
     body:quad(at(m.mouth - 0.1, m.low), at(m.mouth - 0.06, m.high), at(m.mouth, m.high), at(m.mouth, m.low), dark)
 end
@@ -99,7 +101,7 @@ return function(body)
     local r = lamp.radius and 0.85*lamp.radius
     local w = lamp.width and 0.85*lamp.width or r
     Ends.patch(body, -1, r and Ends.box(lamp.x-w, lamp.y-r, lamp.x+w, lamp.y+r) or lamp.corners, -0.004, 0xdde8e7)
-    Ends.patch(body, 1, Ends.corners(s.taillamp.red), -0.004, 0xa81f19)
+    Ends.patch(body, 1, Ends.corners(s.taillamp.red), -0.004, red)
     if s.snout then Ends.patch(body, -1, s.snout.mouth.corners, -0.004, dark) end
     if s.stern then openings(body) end
     bumpers(body)
