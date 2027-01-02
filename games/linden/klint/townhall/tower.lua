@@ -15,7 +15,7 @@ local function ring(k,y,out,h,color)
 end
 
 local function clock(k,s)
-    local sides = k.detail<2 and 40 or 16
+    local sides = k.detail<2 and 40 or 12
     k:rod(0,0,0,0,0,0.1,dial.r+0.22,s.stone,sides)
     k:rod(0,0,0.1,0,0,0.14,dial.r,M.backlit+0xefe3c6,sides)
     if k.detail>1 then return end
