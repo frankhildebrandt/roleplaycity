@@ -42,7 +42,8 @@ end
 -- The published steps keep their place and their text. The jobs came without pay, whatever the defaults say by now.
 local function order()
     local names = {"records.schema", "garage.schema", "jobs.schema", false, "police.schema", "ownership.schema", false,
-                   "ownership.sale.schema", "tenancy.schema", "jobs.extras_schema", "fate.schema", "treasury.schema"}
+                   "ownership.sale.schema", "tenancy.schema", "jobs.extras_schema", "fate.schema",
+                   "social.profile.schema", "social.messages.schema", "social.mail.schema", "social.numbers.schema", "treasury.schema"}
     for i, name in ipairs(names) do
         assert(not name or Schema[i + 1] == require("games.linden." .. name), name)
     end

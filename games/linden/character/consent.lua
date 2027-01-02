@@ -1,6 +1,6 @@
 -- Who accepted the rules of the server, above all that anybody may stream. The answer belongs to the account, so a new
 -- figure does not ask again. A higher version asks everybody once more.
-local Consent = {version = 1}
+local Consent = {version = 2}
 Consent.__index = Consent
 
 function Consent.new(database)
