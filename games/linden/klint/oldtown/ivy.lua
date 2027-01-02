@@ -6,7 +6,7 @@ local rows,tufts = 8,5
 local function reach(seed,i,y,top)
     if y<3.7 then return 0.28+(seed+i*5)%4*0.06 end
     local t = (y-3.7)/(top-3.7)
-    return 0.3+1.5*(1-t)^0.6+(seed+i*i*7)%5*0.11
+    return 0.25+1.15*(1-t)^0.6+(seed+i*i*7)%5*0.08
 end
 
 -- Returns a pen for counter-clockwise triangles measured from the overgrown corner, mirrored for a corner on the left.
@@ -23,8 +23,8 @@ end
 local function fringe(tri,seed,i,width,y,step)
     for n=1,tufts do
         local roll = seed+i*13+n*29
-        local x,height = width*(0.35+0.2*n)-0.1,y-step*(roll%7)/7
-        local size,turn = 0.2+roll%4*0.07,roll%11*0.57
+        local x,height = width*(0.25+0.16*n),y-step*(roll%7)/7
+        local size,turn = 0.17+roll%4*0.06,roll%11*0.57
         local function corner(a) return x-math.cos(turn+a)*size,height+math.sin(turn+a)*size end
         local x1,y1 = corner(0)
         local x2,y2 = corner(2.3)

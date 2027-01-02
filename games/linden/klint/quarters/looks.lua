@@ -37,9 +37,12 @@ return {
     ["29 East Cut Avenue"]={wall=render+0xb0786a, trim=cream, base=stone+0x80695c, frame=stone+0xbcae92, piers=2},
 
     -- Limewash on Chain Street.
-    ["3 Chain Street"]={wall=render+0xb58d63, trim=stone+0xd8cba8, base=render+0x74503f, frame=iron+0x353c3e, belt=2},
-    ["5 Chain Street"]={wall=render+0x9f6a5b, trim=stone+0xd8cba8, base=render+0xa98a5a, frame=iron+0x353c3e, belt=2},
-    ["6 Chain Street"]={wall=render+0x6f9088, trim=stone+0xd8cba8, base=render+0x3c5f5a, frame=iron+0x353c3e, belt=2},
+    ["3 Chain Street"]={wall=render+0xb58d63, trim=stone+0xd8cba8, base=render+0x74503f, frame=iron+0x353c3e, belt=2,
+        metal=iron+0x5a3a2f},
+    ["5 Chain Street"]={wall=render+0x9f6a5b, trim=stone+0xd8cba8, base=render+0xa98a5a, frame=iron+0x353c3e, belt=2,
+        metal=iron+0x3f4f4a},
+    ["6 Chain Street"]={wall=render+0x6f9088, trim=stone+0xd8cba8, base=render+0x3c5f5a, frame=iron+0x353c3e, belt=2,
+        metal=iron+0x8a6a3c},
 
     -- Dark timber tones and pale tile around Ravenmere Drive and Pilot Avenue.
     ["32 Ravenmere Drive"]={wall=brick+0x4b4543, trim=iron+0x4a3d36, base=iron+0x38302c, frame=iron+0x57483e, piers=1},
