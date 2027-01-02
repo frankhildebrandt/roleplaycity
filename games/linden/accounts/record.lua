@@ -1,21 +1,26 @@
 local limit = require("engine.profiles").limit
+local Holdings = require("games.linden.accounts.holdings")
 local Money = require("games.linden.economy.money")
 local Text = require("games.linden.social.text")
 local Wire = require("games.linden.records.wire")
 -- The account of an organisation as one text record: the balance in cents, the wages that people have earned but not
 -- received yet, and the latest entries of the cash book. Wages count in cents times seconds of a whole pay interval, so a
 -- second of work needs no rounding. They belong to a pseudonym, like the bank account of every figure that it plays.
+-- A business adds its holdings.
 local Record = {balance = 999999999999, entries = 1000, wages = 1e15, text = 160}
 local header = "^account1 (%d+) (%d+)\n()"
 
 function Record.new()
-    return {revision = 0, balance = 0, wages = {}, entries = {}}
+    local account = {revision = 0, balance = 0, wages = {}, entries = {}}
+    Holdings.begin(account)
+    return account
 end
 
 -- A booking changes a copy, which only counts once it is saved. Entries never change, so both share them.
 function Record.copy(account)
     local copy = {revision = account.revision, balance = account.balance, wages = {}, entries = {unpack(account.entries)}}
     for owner, wage in pairs(account.wages) do copy.wages[owner] = {sum = wage.sum, name = wage.name} end
+    Holdings.copy(account, copy)
     return copy
 end
 
@@ -75,6 +80,7 @@ end
 -- Returns nothing if the record became too long.
 function Record.encode(account)
     local lines = {("account1 %d %.0f"):format(account.revision, account.balance)}
+    Holdings.write(lines, account)
     wages(lines, account)
     for _, entry in ipairs(account.entries) do
         lines[#lines + 1] = Wire.row("entry", entry.id, entry.time, entry.cents, ("%.0f"):format(entry.balance), entry.figure,
@@ -85,7 +91,18 @@ function Record.encode(account)
     return #data <= limit and data or nil
 end
 
-local kinds = {}
+-- The record of an account that is about to be saved. If it became too long, the oldest entries of the cash book make room,
+-- so a long history never stops a booking. The latest one stays, because the next number follows from it.
+function Record.fit(account)
+    local data = Record.encode(account)
+    while not data and #account.entries > 1 do
+        account.entries = {unpack(account.entries, math.min(50, #account.entries - 1) + 1)}
+        data = Record.encode(account)
+    end
+    return data
+end
+
+local kinds = setmetatable({}, {__index = Holdings.kinds})
 
 function kinds.wage(account, owner, sum, name)
     sum = tonumber(sum)

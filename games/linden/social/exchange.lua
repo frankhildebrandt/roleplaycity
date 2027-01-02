@@ -1,5 +1,6 @@
 local nearby = require("games.linden.social.nearby")
 local Text = require("games.linden.social.text")
+local Bills = require("games.linden.business.bills")
 local Calls = require("games.linden.social.calls")
 local Ink = require("games.linden.tattoos.service")
 local Economy = require("games.linden.economy.service")
@@ -10,6 +11,7 @@ local Combat = require("games.linden.combat")
 local Directory = require("games.linden.social.directory")
 local Board = require("games.linden.social.board")
 local Hotline = require("games.linden.social.hotline")
+local Companies = require("games.linden.business")
 local Consent = require("games.linden.character.consent")
 local History = require("games.linden.social.history")
 local Schema = require("games.linden.social.schema")
@@ -26,6 +28,7 @@ local Road = require("games.linden.ownership.road")
 local Errands = require("games.linden.errands.service")
 local Parcels = require("games.linden.errands.parcels")
 local Sale = require("games.linden.ownership.sale")
+local Till = require("games.linden.business.till")
 local Tenancy = require("games.linden.tenancy.service")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
@@ -56,6 +59,7 @@ function Exchange.new(sim, send, database)
         sim.world.exchange, self.accounts, self.ground = self, Accounts.new(sim.profiles), Ground.new(sim.profiles, function(entries)
             return Parcels.sift(entries, self.errands.void)
         end)
+        self.companies = Companies.new(self.accounts, sim)
         self.tenancy = Tenancy.new(self)
     end
     if database then sim.world.roster:adopt() end
@@ -100,6 +104,7 @@ local function connect(self, player)
     end
     self.records:join(player)
     self.jobs:tell(player)
+    Bills.tell(self, player)
     self.police:join(player)
     Ownership.join(self, player)
     if self.tenancy then self.tenancy:join(player) end
@@ -468,6 +473,7 @@ function Exchange:update()
     self.turn = (self.turn + 1) % Exchange.shares
     if self.ground then self:look(self.turn) end
     if self.accounts then self.accounts:update(self.sim.tick) end
+    if self.companies and self.sim.tick % 30 == 0 then Till.update(self) end
     self.police:update()
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)

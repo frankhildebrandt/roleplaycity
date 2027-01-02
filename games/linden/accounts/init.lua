@@ -10,6 +10,11 @@ function Accounts.new(sessions)
     return setmetatable({sessions = sessions, list = {}, earned = {}, unreadable = {}, saving = 0}, Accounts)
 end
 
+-- The name of the account that belongs to a job.
+function Accounts.key(job)
+    return "$" .. job.id
+end
+
 local function load(self, key)
     local data, err
     if self.sessions then data, err = self.sessions.store:read(key) end
@@ -19,7 +24,7 @@ local function load(self, key)
     self.unreadable[key] = clock.now() + Accounts.patience
 end
 
--- The account with this key, "$" and the number of a job or a word. Only to look at, see `book` for changes.
+-- The account with this key, see Accounts.key, or "$" and a word. Only to look at, see `book` for changes.
 function Accounts:open(key)
     if not self.list[key] and clock.now() >= (self.unreadable[key] or 0) then self.list[key] = load(self, key) end
     return self.list[key]
@@ -29,28 +34,51 @@ local function store(self, key, data)
     return not self.sessions or self.sessions.store:write(key, data)
 end
 
--- Let `change` work on a copy of the account and save it, with a player together with the draft of the own economy. The new
--- state only counts afterwards. Returns why it failed, which is also what `change` returns to refuse.
-function Accounts:book(key, change, player, draft)
+-- Let `change` work on a copy of the account. Returns the copy with its record, or nothing and why it failed, which is also
+-- what `change` returns to refuse.
+local function propose(self, key, change)
     local account = self:open(key)
-    if not account then return "error" end
+    if not account then return nil, "error" end
     local copy = Record.copy(account)
     local reason = change(copy)
-    if reason then return reason end
+    if reason then return nil, reason end
     copy.revision = account.revision + 1
-    local data = Record.encode(copy)
-    if not data then return "full" end
+    local data = Record.fit(copy)
+    if not data then return nil, "full" end
     assert(Record.decode(data), "An account would be unreadable")
+    return {account = copy, data = data}
+end
+
+-- Change an account and save it, with a player together with the draft of the own economy. The new state only counts
+-- afterwards. Returns why it failed.
+function Accounts:book(key, change, player, draft)
+    local proposal, reason = propose(self, key, change)
+    if not proposal then return reason end
     local saved
     if player then
         saved = book({[player] = draft}, function()
-            return not self.sessions or self.sessions:saveWith(player, key, data)
+            return not self.sessions or self.sessions:saveWith(player, key, proposal.data)
         end)
     else
-        saved = store(self, key, data)
+        saved = store(self, key, proposal.data)
     end
     if not saved then return "error" end
-    self.list[key], self.earned[key] = copy, nil
+    self.list[key], self.earned[key] = proposal.account, nil
+end
+
+-- Change two accounts together, each with its own function. Returns why it failed.
+function Accounts:pair(first, change, second, other)
+    local drafts = {}
+    for key, edit in pairs({[first] = change, [second] = other}) do
+        local draft, reason = propose(self, key, edit)
+        if not draft then return reason end
+        drafts[key] = draft
+    end
+    if self.sessions and not self.sessions.store:writePair(first, drafts[first].data, second, drafts[second].data) then
+        return "error"
+    end
+    self.list[first], self.list[second] = drafts[first].account, drafts[second].account
+    self.earned[first], self.earned[second] = nil, nil
 end
 
 -- Count work that an account owes somebody, see Record.earn. That happens every second, so it is saved only now and then.
@@ -65,7 +93,7 @@ end
 function Accounts:flush()
     local ok = true
     for key in pairs(self.earned) do
-        local data = Record.encode(self.list[key])
+        local data = Record.fit(self.list[key])
         if data and store(self, key, data) then self.earned[key] = nil else ok = false end
     end
     if not ok then io.stderr:write("Could not save the wages of an account\n") end

@@ -6,11 +6,11 @@ local Rights = require("games.linden.jobs.rights")
 local Roster = require("games.linden.jobs.roster")
 local Shift = require("games.linden.jobs.shift")
 local Wire = require("games.linden.records.wire")
-local Jobs = {}
+local Jobs = {pause = 180}
 Jobs.__index = Jobs
 
 local requests, changes = {}, {}
-for _, name in ipairs({"people", "editing", "estate"}) do
+for _, name in ipairs({"people", "editing", "estate", "company", "funds"}) do
     local part = require("games.linden.jobs." .. name)
     for verb, handler in pairs(part.requests) do requests[verb] = handler end
     for verb, handler in pairs(part.changes) do changes[verb] = handler end
@@ -28,6 +28,26 @@ local function role(self, player)
     return player.rank and "member" or nil
 end
 
+-- The account of a job that runs as a business. Only the island has accounts.
+function Jobs:business(job)
+    local exchange = self.world.exchange
+    return exchange and exchange.companies:of(job)
+end
+
+-- After a booking everybody with a tablet in hand who may look into the business asks again for what is on screen. A busy
+-- counter books several times a second, so the changes of `pause` ticks go together.
+local function refresh(self)
+    if self.sim.tick < (self.fresh or 0) then return end
+    self.fresh = self.sim.tick + Jobs.pause
+    for id in pairs(self.world.exchange and self.world.exchange.companies:changed() or {}) do
+        for _, player in pairs(self.sim.players) do
+            if player.device == 2 and (player.jobs == "admin" or Shift.rank(player, self.jobs.list[id])) then
+                self.send(player.id, "jobs stale")
+            end
+        end
+    end
+end
+
 -- Tell a tablet when its owner gains or loses the app, and unlock what nobody is left to unlock.
 function Jobs:update()
     for _, player in pairs(self.sim.players) do
@@ -38,19 +58,20 @@ function Jobs:update()
         end
     end
     self.world.locks:release(self.sim.players)
+    refresh(self)
 end
 
-local function describe(player, rank)
+local function describe(self, player, rank)
     local job = rank.job
     return Wire.row(rank.id, job.id, job.base, rank.pay, rank.grade, Shift.works(player, job) and 1 or 0, Rights.write(rank.rights),
-        job.name, rank.title)
+        self:business(job) and 1 or 0, job.name, rank.title)
 end
 
 -- The own jobs for phone, tablet and doors. The first one counts for everything on duty. With the number of a job in
 -- `news` its owner also gets a notice about it. Only this player ever learns about all of them.
 function Jobs:tell(player, news)
     local rows = {"job " .. Wire.row(news or 0, table.concat(self.world.locks:of(player), ","))}
-    Shift.find(player, function(rank) rows[#rows + 1] = describe(player, rank) end)
+    Shift.find(player, function(rank) rows[#rows + 1] = describe(self, player, rank) end)
     self.send(player.id, table.concat(rows, "\n"))
 end
 

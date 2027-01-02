@@ -28,10 +28,10 @@ function Catalog:load(database)
         local id = tonumber(row[1])
         self.list[id] = {id = id, name = row[2], base = tonumber(row[3]), revision = 0, ranks = {}}
     end
-    for _, row in ipairs(database:read("SELECT id, job, title, pay, grade, rights, extra FROM job_ranks ORDER BY job, place")) do
+    for _, row in ipairs(database:read("SELECT id, job, title, pay, grade, rights, extra, business FROM job_ranks ORDER BY job, place")) do
         local id, job = tonumber(row[1]), self.list[tonumber(row[2])]
         local rank = Rank.new(job, {id = id, title = row[3], pay = tonumber(row[4]), grade = tonumber(row[5]),
-                                    rights = Rights.read(row[6] .. "," .. row[7], job.base) or {}})
+                                    rights = Rights.read(table.concat(row, ",", 6, 8), job.base) or {}})
         job.ranks[#job.ranks + 1], self.ranks[id] = rank, rank
     end
 end
@@ -76,20 +76,20 @@ local function after(list)
     return last + 1
 end
 
--- A number that was never used, so an old entry of the log can not turn up in a new job.
-local function unused(self)
+-- The number of the next job. It was never used, so neither an old entry of the log nor an old business can turn up there.
+function Catalog:unused()
     local id = after(self.list)
     for _, entry in ipairs(self.register.list) do id = math.max(id, entry.job + 1) end
+    while self.claimed and self.claimed(id) do id = id + 1 end
     return id
 end
 
 local function storeRank(self, rank)
-    local rights, extra = Rights.columns(rank.rights)
-    self:write([[INSERT INTO job_ranks (id, job, place, title, pay, grade, rights, extra)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    self:write([[INSERT INTO job_ranks (id, job, place, title, pay, grade, rights, extra, business)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
         ON CONFLICT (id) DO UPDATE SET place = excluded.place, title = excluded.title, pay = excluded.pay,
-        grade = excluded.grade, rights = excluded.rights, extra = excluded.extra]],
-        rank.id, rank.job.id, rank:place(), rank.title, rank.pay, rank.grade, rights, extra)
+        grade = excluded.grade, rights = excluded.rights, extra = excluded.extra, business = excluded.business]],
+        rank.id, rank.job.id, rank:place(), rank.title, rank.pay, rank.grade, Rights.columns(rank.rights))
 end
 
 local function storeJob(self, job)
@@ -101,7 +101,7 @@ local function touch(job) job.revision = job.revision + 1 end
 
 -- Create a job with one rank, so somebody can join it at once.
 function Catalog:create(name, base, by)
-    local job = {id = unused(self), name = name, base = base, revision = 0, ranks = {}}
+    local job = {id = self:unused(), name = name, base = base, revision = 0, ranks = {}}
     self.list[job.id] = job
     storeJob(self, job)
     self:note(by, job, {subject = "Job", after = "Angelegt"})
