@@ -1,12 +1,13 @@
 local Finish = require("games.linden.klint.homes.finish")
+local Heater = require("games.linden.klint.homes.dressing.things.heater")
 local Kinds = require("games.linden.klint.homes.kinds")
 local M = require("games.linden.scenery.materials")
-local shade = require("games.linden.klint.homes.dressing.walls").shade
+local shade = require("games.linden.klint.homes.dressing.shade")
 local P = require("games.linden.scenery.traces.paint")
 local Walls = require("games.linden.klint.homes.walls")
 local Windows = {}
 local draw = {}
-local brass,steel,radiator = M.lacquer+0xa98a55,M.iron+0x4b4f50,M.lacquer+0xe6e1d6
+local brass,steel = M.lacquer+0xa98a55,M.iron+0x4b4f50
 local sheets = {0xcfc8b4,0xc3bba5,0xd6d0bf}
 
 -- Cloth in soft folds between two marks.
@@ -111,15 +112,24 @@ local function casing(k,o,trim)
     k:box(0,o.low-0.065,0.011,2*o.half+0.1,0.07,0.022,trim)
 end
 
--- Ribs below the sill with a valve and two pipes into the floor.
-local function heater(k,o)
+-- The space in front of an opening.
+local function front(side,o,w,deep,low,high)
+    local middle = o.face+(side.nx+side.nz)*(deep/2+0.01)
+    return {x=side.upright and middle or o.at,z=side.upright and o.at or middle,
+        w=side.upright and deep or w,d=side.upright and w or deep,low=low,high=high}
+end
+
+-- Whatever stands this close in front of the opening would end up in the cloth. Drapes beside a door only ask for that.
+local function covered(places,side,o,low,high,deep,free)
+    return not (free or places.open)(places,front(side,o,2*math.max(o.left,o.right),deep,low,high))
+end
+
+-- Heating below the sill, as wide as the window allows. It takes its place on the wall.
+local function heater(places,side,o,k)
     local w,high = math.min(1.3,2*o.half-0.1),math.min(0.56,o.low-0.24)
-    if w<0.5 or high<0.3 then return end
-    local count = math.floor(w/0.075)
-    for i=1,count do k:box((i-(count+1)/2)*0.075,0.12+high/2,0.06,0.052,high,0.07,radiator) end
-    for _,y in ipairs({0.17,0.07+high}) do k:box(0,y,0.06,count*0.075,0.045,0.05,radiator) end
-    for s=-1,1,2 do k:rod(s*(count*0.0375+0.03),0,0.06,s*(count*0.0375+0.03),0.18,0.06,0.011,radiator,6) end
-    k:box(count*0.0375+0.03,0.19,0.07,0.045,0.045,0.06,0xd9d4c8)
+    if w<0.5 or high<0.3 or covered(places,side,o,0.05,o.low-0.1,0.14) then return end
+    Heater(k,w,high)
+    places.taken[#places.taken+1] = front(side,o,w+0.2,0.16,0.05,o.low-0.1)
 end
 
 -- The wall between an opening and the next corner, door or window on both sides, at most the width of a curtain.
@@ -134,13 +144,6 @@ local function beside(places,side,o)
     for _,d in ipairs(side.taken) do keep(d.low,d.high) end
     for _,w in ipairs(side.windows) do keep(w.low,w.high,true) end
     return o.half+math.max(0,math.min(width,left)),o.half+math.max(0,math.min(width,right))
-end
-
--- Whatever stands this close in front of the opening would end up in the cloth. Drapes beside a door only ask for that.
-local function covered(places,side,o,low,high,deep,free)
-    local middle,w = o.face+(side.nx+side.nz)*(deep/2+0.01),2*math.max(o.left,o.right)
-    return not (free or places.open)(places,{x=side.upright and middle or o.at,z=side.upright and o.at or middle,
-        w=side.upright and deep or w,d=side.upright and w or deep,low=low,high=high})
 end
 
 local function inside(places,list)
@@ -186,7 +189,7 @@ function Windows.draw(places,look,class,dice)
         if o then
             o.low,o.high = entry.source.low-level.y,entry.source.high-level.y
             casing(k,o,trim)
-            if o.low>0.5 and not covered(places,entry.side,o,0.05,o.low-0.1,0.14) then heater(k,o) end
+            heater(places,entry.side,o,k)
             if not Kinds[space.kind].common and space.kind~="kitchen" then
                 local kind = look.curtain
                 local hung = kind=="drapes" or kind=="short" or kind=="sheet"

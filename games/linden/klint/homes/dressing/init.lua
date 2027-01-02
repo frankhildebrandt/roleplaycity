@@ -8,6 +8,7 @@ local Kinds = require("games.linden.klint.homes.kinds")
 local Layouts = require("games.linden.klint.homes.layouts")
 local Places = require("games.linden.klint.homes.dressing.places")
 local styles = require("games.linden.klint.homes.dressing.styles")
+local Tenants = require("games.linden.klint.homes.dressing.tenants")
 local Tops = require("games.linden.klint.homes.dressing.tops")
 local Walls = require("games.linden.klint.homes.walls")
 local Cladding = require("games.linden.klint.homes.dressing.walls")
@@ -28,10 +29,15 @@ local function designed(b) return b.site.facade=="layover" end
 
 local function belongings(places,items,class,dice)
     for _,item in ipairs(items) do
-        if item.room==places.space then Tops.draw(places,item,class,dice) end
+        if item.room==places.space then
+            Tops.draw(places,item,class,dice)
+            Tenants.bed(places:model(item),item.shape.id,class,dice)
+        end
     end
-    Hung.room(places,class,dice)
-    Floors.beside(places,class,dice)
+    if not Tenants.room(places,class,dice) then
+        Hung.room(places,class,dice)
+        Floors.beside(places,class,dice)
+    end
     if class~="slum" then Floors.rug(places,dice) end
 end
 

@@ -1,7 +1,7 @@
 local Faces = require("games.linden.klint.homes.dressing.faces")
 local Finish = require("games.linden.klint.homes.finish")
 local M = require("games.linden.scenery.materials")
-local shade = require("games.linden.klint.homes.dressing.walls").shade
+local shade = require("games.linden.klint.homes.dressing.shade")
 local Ceiling = {}
 local beam,plaster = M.planks+0x5b4230,0xece7dc
 

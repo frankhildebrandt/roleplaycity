@@ -29,6 +29,13 @@ function Places:frame(x,z,yaw,lift)
     return Frame.new(self.mesh,{x=0,z=0},{x=x,y=self.level.y+(lift or 0),z=z,yaw=yaw})
 end
 
+-- The frame of a piece of furniture.
+function Places:model(item)
+    local b = self.level.building
+    local x,z = b:locate(item.x,item.z)
+    return self:frame(x,z,item.yaw-b.yaw,item.y-b.y-self.level.y)
+end
+
 local function clear(list,box)
     for _,e in ipairs(list) do if touches(e,box) then return false end end
     return true
@@ -67,17 +74,27 @@ function Places:wall(side,along,half,low,high,deep)
     return self:frame(upright and face or along,upright and along or face,side.yaw)
 end
 
--- Somewhere on the four walls, a bit beside the middle so that things do not line up.
-function Places:hang(dice,half,low,high,deep)
+-- Somewhere on the four walls, a bit beside the middle so that things do not line up, or as close to a corner as possible.
+function Places:hang(dice,half,low,high,deep,corner)
     local first = dice:roll(4)
     for turn=0,3 do
         local side = self.room.sides[(first+turn)%4+1]
         local middle = (side.low+side.high)/2+dice:between(-0.15,0.15)*(side.high-side.low)
+        if corner then middle = dice:chance(50) and side.low+half+casing or side.high-half-casing end
         for i=0,math.ceil((side.high-side.low)/step) do
             local k = self:wall(side,middle+(i%2==0 and 1 or -1)*math.ceil(i/2)*step,half,low,high,deep)
             if k then return k end
         end
     end
+end
+
+-- One piece of a collection that knows its own sizes. What stands on the floor prefers a corner, marks need to know the
+-- colour of their wall.
+function Places:fit(dice,things,name,wall)
+    local half,low,high,deep = unpack(things.sizes[name])
+    local k = self:hang(dice,half,low,high,deep,low==0)
+    if k then things[name](k,dice,wall) end
+    return k~=nil
 end
 
 -- A free rectangle of floor as close to the middle of the room as possible. The frame turns the longer side along X.

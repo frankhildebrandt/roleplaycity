@@ -1,20 +1,9 @@
 local Faces = require("games.linden.klint.homes.dressing.faces")
 local Finish = require("games.linden.klint.homes.finish")
+local shade = require("games.linden.klint.homes.dressing.shade")
 local Walls = {}
 local strip,upright = Faces.strip,Faces.upright
 local treatments = {}
-
--- Move a colour without touching its material.
-local function shade(color,amount)
-    local result,place = color-color%0x1000000,1
-    for _=1,3 do
-        local part = math.floor(color/place)%256
-        result = result+math.max(0,math.min(255,math.floor(part*(1+amount))))*place
-        place = place*256
-    end
-    return result
-end
-Walls.shade = shade
 
 function treatments.plain() end
 

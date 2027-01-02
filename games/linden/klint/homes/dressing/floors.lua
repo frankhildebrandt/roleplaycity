@@ -5,7 +5,7 @@ local rugs = {living=wide,bed=wide,study=wide,hall={{3,0.75},{2.2,0.7},{1.5,0.65
 local beside = {
     hall={"shoes","umbrellas"},bed={"basket","shoes"},bath={"basket"},
 }
-local poor = {hall={"empties"},bed={"papers","empties"},living={"empties","papers","bucket"},bath={"bucket"},kitchen={"empties"}}
+local poor = {hall={"empties"},living={"empties","papers","bucket"},bath={"bucket"},kitchen={"empties"}}
 
 -- The largest rug that lies flat between the furniture.
 function Floors.rug(places,dice)
@@ -34,11 +34,13 @@ function Floors.beside(places,class,dice)
     local list = (class=="slum" and poor or beside)[places.space.kind]
     if not list or class=="reich" then return end
     for _,thing in ipairs(list) do
-        if dice:chance(65) then
-            local k = places:hang(dice,0.36,0,0.5,0.5)
-            if k then Floor[thing](k,dice) end
-        end
+        if dice:chance(65) then Floors.low(places,dice,thing) end
     end
+end
+
+function Floors.low(places,dice,thing)
+    local k = places:hang(dice,0.36,0,0.5,0.5)
+    if k then Floor[thing](k,dice) end
 end
 
 return Floors

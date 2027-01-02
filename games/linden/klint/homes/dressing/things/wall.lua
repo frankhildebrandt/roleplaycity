@@ -1,3 +1,4 @@
+local Cloth = require("games.linden.klint.homes.dressing.things.cloth")
 local M = require("games.linden.scenery.materials")
 local P = require("games.linden.scenery.traces.paint")
 local Table = require("games.linden.klint.homes.dressing.things.table")
@@ -80,18 +81,6 @@ function Wall.rail(k,dice)
     end
 end
 
--- A coat on its hook: shoulders, sleeves and a hem that falls a little wider.
-local function coat(k,x,long,color,line)
-    k:tube(x,1.71,0.07,x,1.6,0.08,0.03,0.08,10,color)
-    k:tube(x,1.6,0.08,x,1.35,0.085,0.08,0.07,10,color)
-    k:tube(x,1.35,0.085,x,1.66-long,0.09,0.07,0.1,10,color)
-    for s=-1,1,2 do
-        k:tube(x+s*0.045,1.63,0.08,x+s*0.088,1.53,0.085,0.04,0.045,7,color)
-        k:tube(x+s*0.088,1.53,0.085,x+s*0.1,1.08,0.1,0.045,0.033,7,line)
-    end
-    k:rod(x,1.58,0.162,x,1.7-long,0.188,0.005,line,4)
-end
-
 -- Coats of different length, a hat and a scarf.
 function Wall.coats(k,dice)
     k:box(0,1.72,0.012,0.96,0.1,0.024,wood)
@@ -102,7 +91,7 @@ function Wall.coats(k,dice)
         k:rod(x,1.7,0.02,x,1.74,0.08,0.009,brass,5)
         if i==1 or dice:chance(75) then
             local color = dice:pick(cloth)
-            coat(k,x,dice:between(0.6,0.95),color,color-0x0a0a0a)
+            Cloth.coat(k,x,dice:between(0.6,0.95),color,color-0x0a0a0a)
         end
     end
     k:post(0.28,1.85,0.1,0.13,0.012,0x6b543c,0.13,12)

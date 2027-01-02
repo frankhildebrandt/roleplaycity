@@ -64,12 +64,6 @@ local function bare(places,k,x,z,y)
     return places:open({x=k.x+x*k.c+z*k.s,z=k.z+z*k.c-x*k.s,w=0.2,d=0.2,low=y+0.03,high=y+0.2})
 end
 
-local function frame(places,item)
-    local b = places.level.building
-    local x,z = b:locate(item.x,item.z)
-    return places:frame(x,z,item.yaw-b.yaw,item.y-b.y-places.level.y),item.scale or 1
-end
-
 -- Every board holds something else, the one that the dice leave out stays empty.
 local function fill(k,shelf,space,dice)
     local half,back,room,boards = unpack(shelf)
@@ -83,7 +77,7 @@ function Tops.draw(places,item,class,dice)
     local id = item.shape.id
     local top,shelf = tops[id],shelves[id]
     if not top and not shelf then return end
-    local k,scale = frame(places,item)
+    local k,scale = places:model(item),item.scale or 1
     if shelf then return fill(k,shelf,places.space,dice) end
     local height = top[1]*scale
     for i=2,#top do
