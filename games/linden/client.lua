@@ -174,6 +174,7 @@ return {
     settings = require("games.linden.settings"),
     photos = require("games.linden.photos"),
     pause = require("games.linden.pause"),
+    restart = require("games.linden.restart"),
     sound = require("games.linden.sound"),
     view = require("games.linden.view"),
     packages = require("games.linden.packages.runtime"),

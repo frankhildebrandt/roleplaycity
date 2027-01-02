@@ -66,6 +66,9 @@ function Session:receive(channel, data, onVoice)
         elseif self.id and self.game.environment and data:sub(1, 4) == "env " then
             local sample = self.game.environment.decode(data:sub(5), self.environment, clock.now())
             if sample then self.environment = sample end
+        elseif self.id and data:match("^restart") then
+            local seconds = tonumber(data:match("^restart (%d+)$"))
+            self.restartAt = seconds and clock.now() + seconds
         elseif self.id and self.photos and data:sub(1, 6) == "photo " then
             self.photos:receive(data:sub(7), clock.now())
         elseif self.id and self.packages and data:sub(1, 6) == "packs " then

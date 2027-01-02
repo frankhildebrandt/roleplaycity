@@ -138,7 +138,10 @@ function Draw.review(photo, session)
     local w = l.close.x - l.title.x - l.title.w - 24
     local info = confirm and "Lindenbote  ·  #bilder-aus-dem-spiel" or
         ("PNG    %d × %d    ·    Bilder / RoleplayCity"):format(last.w,last.h)
-    label(fonts.bold, info, l.close.x-12-w/2, l.title.cy, l.small and 13 or 16, confirm and amber or mint,w,"center")
+    -- In a small window the notice of a restart takes this room.
+    if not (l.small and session.restartAt) then
+        label(fonts.bold, info, l.close.x-12-w/2, l.title.cy, l.small and 13 or 16, confirm and amber or mint,w,"center")
+    end
     local darkroom = not confirm and photo.darkroom
     local tray = darkroom and Tray.new(l)
     local r = tray and tray.photo or l.review

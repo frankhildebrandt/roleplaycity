@@ -9,6 +9,7 @@ import (
 	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -23,29 +24,58 @@ import (
 )
 
 type publisher struct {
-	root  string
-	key   ed25519.PrivateKey
-	auth  authenticate
-	ready func(release.Build) bool
-	mu    sync.Mutex
+	root    string
+	players string // file with the player count of the game server
+	key     ed25519.PrivateKey
+	auth    authenticate
+	ready   func(release.Build) bool
+	mu      sync.Mutex
 }
 
 func main() {
+	p, err := start("/srv/roleplaycity", "/run/roleplaycity-game/players")
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Fatal(p.server().ListenAndServe())
+}
+
+// start clears up first, so that what an earlier process left behind goes even if the key or GitHub is unavailable.
+func start(root, players string) (*publisher, error) {
+	p := &publisher{root: root, players: players, ready: ready}
+	p.clear()
 	seed, err := os.ReadFile(filepath.Join(os.Getenv("CREDENTIALS_DIRECTORY"), "signing"))
 	if err != nil || len(seed) != ed25519.SeedSize {
-		log.Fatal("Missing signing credential")
+		return nil, errors.New("missing signing credential")
 	}
 	ctx := oidc.ClientContext(context.Background(), &http.Client{Timeout: 12 * time.Second})
 	provider, err := oidc.NewProvider(ctx, issuer)
 	if err != nil {
-		log.Fatal("Could not load GitHub issuer metadata")
+		return nil, errors.New("could not load GitHub issuer metadata")
 	}
-	p := publisher{root: "/srv/roleplaycity", key: ed25519.NewKeyFromSeed(seed), auth: github(provider, "https://roleplaycity.hildebrandt.io"), ready: ready}
+	p.key, p.auth = ed25519.NewKeyFromSeed(seed), github(provider, "https://roleplaycity.hildebrandt.io")
+	return p, nil
+}
+
+// clear removes the notice, the upload and the unpacked files of a process that ended during a release.
+func (p *publisher) clear() {
+	p.withdraw()
+	for _, pattern := range []string{".upload-*", "releases/.staging-*"} {
+		paths, _ := filepath.Glob(filepath.Join(p.root, pattern))
+		for _, path := range paths {
+			if err := os.RemoveAll(path); err != nil {
+				log.Printf("Could not clear up: %v", err)
+			}
+		}
+	}
+}
+
+// The write timeout covers the upload, unpacking, the notice, and the health checks of the switch and of a rollback.
+func (p *publisher) server() *http.Server {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /deploy", p.offer)
 	mux.HandleFunc("POST /deploy", p.receive)
-	server := &http.Server{Addr: "127.0.0.1:27781", Handler: mux, MaxHeaderBytes: 32768, ReadHeaderTimeout: 8 * time.Second, ReadTimeout: 4 * time.Minute, WriteTimeout: 6 * time.Minute, IdleTimeout: 30 * time.Second}
-	log.Fatal(server.ListenAndServe())
+	return &http.Server{Addr: "127.0.0.1:27781", Handler: mux, MaxHeaderBytes: 32768, ReadHeaderTimeout: 8 * time.Second, ReadTimeout: 4 * time.Minute, WriteTimeout: 15 * time.Minute, IdleTimeout: 30 * time.Second}
 }
 
 func (p *publisher) receive(w http.ResponseWriter, r *http.Request) {
@@ -104,7 +134,7 @@ func (p *publisher) receive(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid release date", 500)
 		return
 	}
-	if err = p.install(archive, build, old); err != nil {
+	if err = p.install(r.Context(), archive, build, old); err != nil {
 		log.Printf("Release %s failed: %v", build.Revision, err)
 		http.Error(w, "Release failed. Check service logs.", 500)
 		return

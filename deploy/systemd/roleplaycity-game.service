@@ -16,6 +16,9 @@ StateDirectoryMode=0700
 Environment=RPC_PROFILES=/var/lib/roleplaycity-game
 Environment=RPC_ADMISSIONS=/run/roleplaycity-sessions
 Environment=RPC_READY_FILE=/run/roleplaycity-game/ready
+# The publisher reads the player count and announces a restart. Neither path can be written by the gateway.
+Environment=RPC_PLAYERS_FILE=/run/roleplaycity-game/players
+Environment=RPC_RESTART_FILE=/srv/roleplaycity/restart
 # Optional. RPC_DATABASE in this file connects the server to PostgreSQL.
 EnvironmentFile=-/etc/roleplaycity/game.env
 ExecStart=/srv/roleplaycity/current/server/roleplaycity-server --host 127.0.0.1 --port 27180

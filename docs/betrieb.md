@@ -6,7 +6,7 @@
 
 Ändere beispielsweise eine Platzierung in `games/linden/` und lege ein zugehöriges Modell unter `assets/` ab. Probiere den Stand zuerst in der [Bauansicht](bauen.md) aus. Nimm die fertigen Laufzeitdateien in Git auf. Arbeitsdateien aus Blender, lokale Entwürfe und unversionierte Änderungen bleiben auf deinem Rechner.
 
-Der [Workflow](../.github/workflows/build.yml) prüft Pull Requests und Änderungen auf `main` sowie `checks/lindenholm`. Auf `checks/lindenholm` lassen sich alle drei Plattformen mit demselben Commit vorab testen. Der Veröffentlichungsschritt läuft ausschließlich auf `main` und nur mit bestandenen Tests. Hat genau dieser Commit den Lauf auf `checks/lindenholm` bestanden, übernimmt `main` dessen geprüfte Pakete ohne neuen Build. Dafür den Prüfzweig ohne Merge-Commit nach `main` vorspulen, höchstens drei Tage nach dem Lauf. Sonst baut und testet `main` selbst, das dauert rund eine halbe Stunde. **Ein Versionswechsel beendet die laufenden Sitzungen.** Der jetzige Server hält die Welt im Arbeitsspeicher. Eine laufende Szene sollte deshalb vor dem Push abgeschlossen sein.
+Der [Workflow](../.github/workflows/build.yml) prüft Pull Requests und Änderungen auf `main` sowie `checks/lindenholm`. Auf `checks/lindenholm` lassen sich alle drei Plattformen mit demselben Commit vorab testen. Der Veröffentlichungsschritt läuft ausschließlich auf `main` und nur mit bestandenen Tests. Hat genau dieser Commit den Lauf auf `checks/lindenholm` bestanden, übernimmt `main` dessen geprüfte Pakete ohne neuen Build. Dafür den Prüfzweig ohne Merge-Commit nach `main` vorspulen, höchstens drei Tage nach dem Lauf. Sonst baut und testet `main` selbst, das dauert rund eine halbe Stunde. **Ein Versionswechsel beendet die laufenden Sitzungen.** Der jetzige Server hält die Welt im Arbeitsspeicher. Ist jemand online, kündigt das Spiel den Neustart [fünf Minuten vorher](#ankündigung-vor-dem-neustart) an. Eine laufende Szene sollte trotzdem vor dem Push abgeschlossen sein.
 
 | Ergebnis | Ziel |
 | --- | --- |
@@ -132,6 +132,49 @@ journalctl -u roleplaycity-publish -u roleplaycity-activate -u roleplaycity-game
 **Lua error** im Journal des Spielservers nennt Datei und Zeile, aber keine Namen und keine Inhalte. Kam der Fehler aus einer Nachricht, trennt der Server nur diese Verbindung und behält den zuletzt gespeicherten Stand der Figur. Beim zweiten Fehler derselben Person wartet sie 30 Sekunden auf die nächste Anmeldung, danach doppelt so lange bis höchstens zehn Minuten. Ein Fehler in der Simulation beendet den Server mit einem Fehlercode. Vorher speichert er alle Figuren, die Autos auf der Straße und die offenen Änderungen an der Datenbank. Danach startet systemd ihn neu.
 
 Vergleiche `revision` mit dem Commit des grünen Builds. Bei einem Fehler in der Spielwelt veröffentliche die Korrektur oder den Revert als **neuen Commit**. Bereits aktualisierte Launcher lehnen eine ältere Versionsnummer ab. Eine serverseitige Rückkehr zum Vorgänger stellt verlorene Spielsitzungen nicht wieder her.
+
+### Ankündigung vor dem Neustart
+
+Der Empfänger packt das Paket aus, signiert und prüft es. Erst danach fragt er, wie viele Leute spielen. Ist niemand online, schaltet er sofort um. Sonst steht im Spiel **Update in 5 Minuten, der Server startet kurz neu**, in kleinen Fenstern und im Fotomodus nur der erste Teil. Der Hinweis zählt herunter, niemand kann ihn schließen, und wer später beitritt, sieht ihn auch. Auf gespeicherten Fotos fehlt er. Nach fünf Minuten schaltet der Empfänger um. Gehen vorher alle, wartet er nicht weiter.
+
+Empfänger und Spielserver verständigen sich über zwei kleine Dateien. Darin stehen nur Zahlen. Es gibt dafür keinen Weg über das Netz, das Gateway oder das Spiel, und das Gateway darf in keinen der beiden Ordner schreiben.
+
+| Datei | Schreibt | Inhalt |
+| --- | --- | --- |
+| `/run/roleplaycity-game/players` | Spielserver, jede Sekunde und sofort beim ersten und letzten Spieler | Anzahl der Spieler und Uhrzeit in Unix-Sekunden |
+| `/srv/roleplaycity/restart` | Empfänger, nur während der Ankündigung | Geplanter Neustart in Unix-Sekunden |
+
+| Fall | Was passiert |
+| --- | --- |
+| Die Anzahl fehlt, ist unlesbar oder älter als zehn Sekunden | Umschalten ohne Warten, auch mitten in der Ankündigung. So geht es mit einem älteren oder abgestürzten Spielserver weiter. |
+| Workflow abgebrochen oder Verbindung beim Warten verloren | Der Livegang endet, der laufende Stand bleibt aktiv, der Hinweis verschwindet. Den Job danach neu starten. |
+| Verbindung nach dem Umschalten verloren, Antwort unvollständig oder 502, 503, 504 vom Proxy | Der Empfänger bringt Start und Prüfung zu Ende. `publish.py` fragt bis zu vier Minuten lang `/healthz` ab. Erfolg heißt, dass dort Commit und Sequenz dieses Laufs stehen. Ein älterer Build desselben Commits zählt nicht. |
+| Gesundheitsprüfung schlägt fehl | Der vorherige Stand startet wieder, der Hinweis ist schon weg. |
+| Empfänger während der Ankündigung neu gestartet | Der Livegang ist abgebrochen. Der neue Prozess entfernt beim Start zuerst den Zeitpunkt, `.upload-*` und `releases/.staging-*`. Ein schon vorbereiteter Release-Ordner verschwindet beim nächsten erfolgreichen Livegang. |
+| Ein Zeitpunkt bleibt liegen | Ein neu gestarteter Spielserver übergeht ihn. Ein laufender nimmt den Hinweis eine Minute nach dem Zeitpunkt weg. |
+| Zweiter Livegang kurz danach | GitHub lässt ihn warten, bis der erste fertig ist. Danach gibt er eine eigene Ankündigung. Kommt trotzdem ein Paket an, antwortet der Empfänger mit 409. |
+
+Den Spielserver während der Ankündigung nicht von Hand stoppen. Der Empfänger hält ihn dann für abgestürzt und schaltet sofort um.
+
+Ein Livegang mit Ankündigung dauert rund fünf Minuten länger. Diese Grenzen gehören zusammen:
+
+| Schritt | Grenze | Wo |
+| --- | --- | --- |
+| Hochladen | 4 min | `ReadTimeout` im [Empfänger](../cmd/publisher/main.go) |
+| Ankündigung | 5 min | `noticePeriod` in [notice.go](../cmd/publisher/notice.go) |
+| Gesundheitsprüfung, bei Rollback zweimal | je 35 s | `ready` in [activate.go](../cmd/publisher/activate.go) |
+| Hochladen bis Antwort | 15 min | `WriteTimeout` im Empfänger |
+| Letztes Byte bis Antwort | 12 min | `ANSWER` in [publish.py](../deploy/publish.py) |
+| Ganzer Job | 25 min | `timeout-minutes` im [Workflow](../.github/workflows/build.yml) |
+
+Auch Caddy muss die stille Verbindung so lange offen halten. In der Serverkonfiguration darf `write_timeout` fehlen oder mindestens 15 Minuten betragen, `read_timeout` mindestens 5 Minuten. Im `reverse_proxy` für `/deploy` gilt für `response_header_timeout` und `read_timeout` dasselbe wie für `write_timeout`. Ohne Angabe setzt Caddy hier keine Grenze. Das GitHub-Token prüft der Empfänger beim Eintreffen der Anfrage, also vor dem Hochladen. Die Wartezeit verbraucht seine Gültigkeit nicht.
+
+```sh
+cat /run/roleplaycity-game/players
+journalctl -u roleplaycity-publish --since '15 minutes ago' | grep -i restart
+```
+
+Ankündigung und Zählung brauchen den neuen Empfänger und die beiden Variablen `RPC_PLAYERS_FILE` und `RPC_RESTART_FILE` aus der [Unit des Spielservers](../deploy/systemd/roleplaycity-game.service). Fehlt eines davon, schaltet der Livegang wie früher sofort um. Zuerst beides installieren, danach veröffentlichen. Der erste Livegang trifft noch auf den alten Spielserver und wartet deshalb nicht. Wird `publish.py` auf einen Stand ohne Ankündigung zurückgesetzt, vorher auch den alten Empfänger wieder installieren, denn das ältere Skript wartet nur fünfeinhalb Minuten auf die Antwort.
 
 ## Installation und Schlüssel
 

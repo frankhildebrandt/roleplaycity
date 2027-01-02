@@ -24,7 +24,8 @@ function Server.new(game, config)
     local packages = admin and game.packages and config.profiles and config.profiles.directory
         and require("engine.packages.server").new(game.packages, config.profiles.directory)
     return setmetatable({
-        host = host, sim = sim, database = config.database, admissions = admissions, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
+        host = host, sim = sim, database = config.database, admissions = admissions, restarts = config.restarts,
+        pending = {}, nextTick = clock.now(), nextEnvironment = 0,
         characters = config.characters and game.characters,
         admin = admin, packages = packages, grants = grants, faults = Faults.new(),
         photos = admin and require("engine.photos.server").new(net.pictures and net.pictures()),
@@ -86,6 +87,7 @@ function Server:receive(id, channel, data)
             if sim.environment then
                 self.host:send(id, Protocol.events, true, "env " .. sim.environment:packet())
             end
+            if self.restarts and self.restarts.at then self.host:send(id, Protocol.events, true, self.restarts:packet()) end
             if sim.service then sim.service:join(sim.players[id]) end
             if self.admin then self.admin.sync(self, joined) end
             if self.packages then self.packages:join(self.host, id) end
@@ -168,6 +170,11 @@ function Server:update()
     if self.photos then self.photos:update(self, now) end
     if self.grants then self.grants:update(now) end
     if self.database then self.database:update() end
+    if self.restarts then
+        self.restarts:update(self.sim.count, now, function(packet)
+            for id in pairs(self.sim.players) do self.host:send(id, Protocol.events, true, packet) end
+        end)
+    end
     self.nextTick = math.max(self.nextTick, now - 0.1)
     local snapshot, objects = false, false
     while self.nextTick <= now do

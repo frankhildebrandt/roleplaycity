@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"crypto/ed25519"
 	"encoding/hex"
 	"encoding/json"
@@ -19,7 +20,8 @@ import (
 	"github.com/frankhildebrandt/roleplaycity/internal/release"
 )
 
-func (p *publisher) install(archive *os.File, build release.Build, old *release.Info) error {
+// install prepares the release, gives the players notice and switches. Until then a canceled upload changes nothing.
+func (p *publisher) install(ctx context.Context, archive *os.File, build release.Build, old *release.Info) error {
 	releases := filepath.Join(p.root, "releases")
 	if err := os.MkdirAll(releases, 0755); err != nil {
 		return err
@@ -58,7 +60,13 @@ func (p *publisher) install(archive *os.File, build release.Build, old *release.
 	if err = os.Rename(stage, target); err != nil {
 		return err
 	}
-	if err = p.selectRelease(target); err == nil && p.ready(build) {
+	if err = p.warn(ctx); err != nil {
+		p.withdraw()
+		return errors.Join(fmt.Errorf("canceled before the switch: %w", err), os.RemoveAll(target))
+	}
+	err = p.selectRelease(target)
+	p.withdraw()
+	if err == nil && p.ready(build) {
 		prune(releases, target, previous)
 		return nil
 	}

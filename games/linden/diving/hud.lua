@@ -24,14 +24,15 @@ local function direction(view, spot)
     return offset < 0 and "links" or "rechts"
 end
 
-local function heading(fonts, edge, title, caption)
+local function heading(fonts, view, edge, title, caption)
     local w = window.size()
     edge = edge or w
     local span = min(edge-30, math.max(fonts.bold:width(title,18,0), fonts.body:width(caption,15,0))+40)
     local center = min(w/2, edge-span/2-15)
-    overlay.rect(center-span/2, 18, span, 62, 12, 0xd60d2932)
-    Panel.label(fonts.bold, title, center, 38, 18, paper, span-22, "center")
-    Panel.label(fonts.body, caption, center, 61, 15, mint, span-22, "center")
+    local y = 18 + (view.lowered or 0)
+    overlay.rect(center-span/2, y, span, 62, 12, 0xd60d2932)
+    Panel.label(fonts.bold, title, center, y+20, 18, paper, span-22, "center")
+    Panel.label(fonts.body, caption, center, y+43, 15, mint, span-22, "center")
 end
 
 local function discover(fonts, view, edge)
@@ -41,10 +42,10 @@ local function discover(fonts, view, edge)
         if not site then return end
         local p, label = site.dive, site.name
         if d < 11 and state.depth > p.depth - 3 then
-            return heading(fonts, edge, label, observations[site.id])
+            return heading(fonts, view, edge, label, observations[site.id])
         end
         local bearing = d < 3 and "an der Boje" or ("Boje %d m %s"):format(floor(d+0.5), direction(view,p))
-        return heading(fonts, edge, label, bearing.."  ·  Grund bei "..meters(p.depth))
+        return heading(fonts, view, edge, label, bearing.."  ·  Grund bei "..meters(p.depth))
     end
     if state.ragdoll or state.car then return end
     local rack = Stations.near(me, 10)
@@ -53,7 +54,7 @@ local function discover(fonts, view, edge)
     if Stations.rental(me) then
         hint = state.tank and "E  ·  Set zurückgeben" or "E  ·  Tauchset kostenlos leihen"
     end
-    heading(fonts, edge, "Kielgrund  ·  "..rack.site.name, hint)
+    heading(fonts, view, edge, "Kielgrund  ·  "..rack.site.name, hint)
 end
 
 local function gauge(fonts, x, y, width, name, fill, color)
