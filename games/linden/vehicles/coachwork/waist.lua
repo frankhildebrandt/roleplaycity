@@ -12,10 +12,11 @@ function Waist.new(shape)
     end
 end
 
--- The distances below the crease at which the mesh follows the hollow, from the bottom up.
-function Waist.rows(shape, near)
-    local rows = {}
-    for i, t in ipairs(near and {1, 0.68, 0.38, 0.14} or {0.8, 0.33}) do rows[i] = t * shape.reach end
+-- The distances below the crease at which the mesh follows the hollow, from the bottom up. They share
+-- the "room" above the sill where it is narrow.
+function Waist.rows(shape, near, room)
+    local rows, reach = {}, math.min(shape.reach, room)
+    for i, t in ipairs(near and {1, 0.68, 0.38, 0.14} or {0.8, 0.33}) do rows[i] = t * reach end
     return rows
 end
 
