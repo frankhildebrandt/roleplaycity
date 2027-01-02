@@ -16,6 +16,17 @@ function Doors.write(car, id, state)
     car.doors = (car.doors or 0) + (state - Doors.read(car, id)) * 4^(id-1)
 end
 
+-- The same number without the doors that are only open, so whole doors count as 0.
+function Doors.broken(car)
+    local sum, rest, place = 0, car.doors or 0, 1
+    while rest > 0 do
+        local state = rest % 4
+        if state >= Doors.jammed then sum = sum + state * place end
+        rest, place = floor(rest / 4), place * 4
+    end
+    return sum
+end
+
 -- People get through a door that opens and through a hole.
 function Doors.usable(car, id)
     return not id or Doors.read(car, id) ~= Doors.jammed

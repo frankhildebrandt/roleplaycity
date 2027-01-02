@@ -196,6 +196,9 @@ local function request(exchange, player, here, data)
     if action:sub(1, 5) == "haul " then
         return require("games.linden.ownership.service").haul(exchange, player, action, draft, commit)
     end
+    if action:sub(1, 5) == "deal " then
+        return require("games.linden.ownership.sale").accept(exchange, player, action, draft, commit)
+    end
     if Actions.busy(player, uses[action:match("^%a+")]) then return "busy" end
     if action:sub(1,5) == "rent " then
         return require("games.linden.klint.rental.service").request(exchange.sim, player, action, draft, commit)

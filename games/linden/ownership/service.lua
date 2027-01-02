@@ -14,11 +14,12 @@ local models = require("games.linden.vehicles.catalog")
 local nearby = require("games.linden.social.nearby")
 local Ownership = {}
 
+-- The numbers of everybody with a borrowed key. Their names are in the contacts of the owner, if at all.
 local function holders(exchange, deed)
     local list = {}
     for figure in pairs(deed.keys) do
         local phone = exchange.directory.figures[figure]
-        if phone then list[#list + 1] = phone.number .. " " .. phone.name end
+        if phone then list[#list + 1] = phone.number end
     end
     table.sort(list)
     return list

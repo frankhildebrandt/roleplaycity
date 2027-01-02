@@ -1,10 +1,12 @@
 local Alias = require("games.linden.gamemaster.alias")
 local Bags = require("games.linden.economy.bags")
+local Condition = require("games.linden.replication.condition")
 local Game = require("games.linden")
 local Holdings = require("tests.holdings")
 local Kit = require("tests.luggage")
 local Requests = require("tests.fuzz.requests")
 local Scene = require("tests.gamemaster.scene")
+local Tuning = require("games.linden.vehicles.tuning")
 -- Nothing of value gets into a guest role or out of it, whatever the guest and the people around it ask for.
 math.randomseed(162)
 local s = Scene.new()
@@ -17,7 +19,19 @@ for id = 1, 4 do
 end
 s:grant(1, {gamemaster = true, leadership = true, moderation = true})
 assert(s:inbox(1).admin)
+
+-- Ben gives a car away. The offer to the own figure ends with the role, and the guest gets none.
+local deed = sim.world.deeds:issue("Ben:0", 2, Tuning.stock, Condition.new, "osttor")
+local function offer(peer)
+    s:ask(2, "save " .. peer.number .. " Bekannt")
+    s:ask(2, ("deal offer %s 0 %s"):format(peer.number, deed.plate))
+    return crowd[2].deal
+end
+s:ask(1, "save " .. crowd[2].number .. " Ben")
+assert(offer(crowd[1]) and crowd[1].bid and s:inbox(1).cars.bid)
 s:direct("run role 40 " .. Holdings.basic(crowd[2].state.look) .. " Jonte Ahlers", "started")
+assert(not crowd[2].deal and not s:inbox(1).cars.bid)
+assert(not offer(crowd[1]) and not crowd[1].bid and s:inbox(2).cars.reply)
 assert(not s:inbox(1).admin, "The admin tools stay with the own figure")
 local own = s.f.store:read("Test")
 
@@ -32,6 +46,7 @@ local function check(request)
     assert(guest.guest and owns(guest) == 0, request)
     assert(not guest.rank and not guest.rental and not guest.jobCar and not guest.admin, request)
     assert(s.f.store:read("Test") == own and not s.f.store:read(guest.name), request)
+    for _, entry in pairs(sim.world.deeds.plates) do assert(not Alias.is(entry.owner), request) end
     for _, car in ipairs(sim.world.vehicles.list) do
         assert(not (car.keys and car.keys[guest.number]) and car.owner ~= guest.number, request)
     end

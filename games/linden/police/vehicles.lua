@@ -13,14 +13,15 @@ local function keeper(world, car)
     return person.number or "", person.characterName or person.name, car.keeper and "rent" or "key"
 end
 
-local function entry(plate, model, yard, number, name, role)
-    return {plate = plate, model = model, yard = yard, number = number, name = name, role = role}
+local function entry(plate, model, yard, number, name, role, sales)
+    return {plate = plate, model = model, yard = yard, number = number, name = name, role = role, sales = sales or 0}
 end
 
-local function owned(directory, deed)
+-- A private car also knows how often it changed hands.
+local function owned(world, directory, deed)
     local owner = directory.figures[deed.owner]
     return entry(deed.plate, models[deed.kind].name, deed.impound and Impound.name or "", owner and owner.number or "",
-        owner and owner.name or "", owner and "owner" or "")
+        owner and owner.name or "", owner and "owner" or "", #world.deeds.history:of(deed.plate))
 end
 
 -- Towed cars come first, then everything by its plate.
@@ -31,7 +32,7 @@ return function(world, directory)
             list[#list + 1] = entry(Registration.read(car), car.spec.name, car.impound and car.impound.yard or "", keeper(world, car))
         end
     end
-    for _, deed in pairs(world.deeds.plates) do list[#list + 1] = owned(directory, deed) end
+    for _, deed in pairs(world.deeds.plates) do list[#list + 1] = owned(world, directory, deed) end
     table.sort(list, function(a, b)
         if (a.yard ~= "") ~= (b.yard ~= "") then return a.yard ~= "" end
         return a.plate < b.plate

@@ -11,7 +11,7 @@ local Screen = {title = "Rookfold Files", label = "Rookfold", kind = "Dienstakte
 
 local pages = {}
 for _, name in ipairs({"overview", "calls", "people", "person", "note", "phone", "list", "record", "edit", "ticket", "jail",
-                        "register", "exhibits", "exhibit", "yard", "tow", "chat", "log"}) do
+                        "register", "keepers", "exhibits", "exhibit", "yard", "tow", "chat", "log"}) do
     pages[name] = require("games.linden.devices.files." .. name)
 end
 

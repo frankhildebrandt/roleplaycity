@@ -1,9 +1,11 @@
 -- Which figure owns which car and who else has a key. The plate names a car for good. While it is on the road, `car` is
 -- its place in the fleet, otherwise it waits in its garage. `arrives` is the Unix time at which a driver of Berth brings it
--- there, and `hauls` holds these cars. A towed car has the reason and the lock of the police in `impound`.
+-- there, and `hauls` holds these cars. A towed car has the reason and the lock of the police in `impound`. `history` knows
+-- who sold a car to whom. `job` is the last change of the owner on its way to the database.
 local Dealers = require("games.linden.ownership.dealers")
 local Garages = require("games.linden.ownership.garages")
 local Impound = require("games.linden.ownership.impound")
+local History = require("games.linden.ownership.sale.history")
 local Registration = require("games.linden.vehicles.registration")
 local Tuning = require("games.linden.vehicles.tuning")
 local Condition = require("games.linden.replication.condition")
@@ -13,7 +15,7 @@ local Register = {}
 Register.__index = Register
 
 function Register.new()
-    return setmetatable({plates = {}, road = {}, hauls = {}}, Register)
+    return setmetatable({plates = {}, road = {}, hauls = {}, history = History.new()}, Register)
 end
 
 -- An update can withdraw a part or close a garage. Such a car leaves its garage as the factory built it or waits at the
@@ -33,10 +35,11 @@ function Register:load(database)
         if tonumber(arrives) > 0 then deed.arrives, self.hauls[deed] = tonumber(arrives), true end
     end
     for _, row in ipairs(database:read("SELECT plate, figure FROM car_keys")) do self.plates[row[1]].keys[row[2]] = true end
+    self.history = History.load(database)
 end
 
 local function write(self, ...)
-    if self.database then self.database:write(...) end
+    return self.database and self.database:write(...)
 end
 
 -- Nobody pays for a change that a restart would forget.
@@ -55,7 +58,7 @@ function Register:issue(owner, kind, code, condition, garage)
     local deed = {plate = free(self), owner = owner, kind = kind, code = code, condition = Condition.write(condition), doors = 0,
                   garage = garage, keys = {}}
     self.plates[deed.plate] = deed
-    write(self, [[INSERT INTO cars (plate, owner, kind, code, condition, doors, garage) VALUES ($1, $2, $3, $4, $5, $6, $7)
+    deed.job = write(self, [[INSERT INTO cars (plate, owner, kind, code, condition, doors, garage) VALUES ($1, $2, $3, $4, $5, $6, $7)
         ON CONFLICT DO NOTHING]], deed.plate, owner, kind, code, deed.condition, deed.doors, garage)
     return deed
 end
@@ -98,6 +101,20 @@ end
 function Register:revoke(deed, figure)
     deed.keys[figure] = nil
     write(self, "DELETE FROM car_keys WHERE plate = $1 AND figure = $2", deed.plate, figure)
+end
+
+-- Whether the database still has to hear who owns a car. Nobody can sell it before that.
+function Register.pending(deed)
+    return deed.job and not deed.job.done
+end
+
+-- A paid sale gives the car to the buyer and ends every key. Returns the job of the database, if there is one.
+function Register:sell(sale)
+    local deed = self.plates[sale.plate]
+    deed.owner, deed.keys = sale.buyer, {}
+    self.history:add(sale)
+    deed.job = write(self, History.statement, sale.id, sale.plate, sale.seller, sale.buyer, sale.sellerName, sale.buyerName, sale.at)
+    return deed.job
 end
 
 -- A new figure of the same account keeps its money and its cars. Borrowed keys stay behind.
