@@ -101,6 +101,15 @@ inline void strap(Offset& p, const Arm& arm, bool female) {
     p.y -= across * std::max(0.f, p.y - arm.shoulder.y - room);
 }
 
+// Press the sides of a folded hood onto the slope beside the neck. The collar of a jacket stands just above it.
+// Plain shirts already lie below this line.
+inline void foldHood(Offset& p, const Arm& arm, bool female) {
+    const float across = fade(.090f, .105f, p.x) * fade(.165f, .140f, p.x);
+    const float back = std::clamp(p.z, 0.f, .07f);
+    const float room = (female ? .079f : .093f) - .25f * (p.x - .11f) - 5 * back * back;
+    p.y -= across * std::max(0.f, p.y - arm.shoulder.y - room);
+}
+
 // The front rests on the fitted bra or swim top. Fade the underarm and waist folds
 // out before they can pull that panel behind its stationary underlayer.
 inline float chestSupport(const Offset& p, const Arm& arm) {
@@ -209,6 +218,7 @@ inline void tuckShirt(std::vector<float>& positions, int body, const ShirtFit& f
         if (fit.shirt) {
             const float ridge = fade(.067f, .103f, p.x) * fade(.028f, .076f, p.y - arm.shoulder.y);
             p.y -= .008f * ridge;
+            if (sleeve > 0) shirt::foldHood(p, arm, body == 2);
             if (!fit.cropped) p.y += .016f * fade(.08f, .12f, p.x) * fade(arm.hip + .085f, arm.hip + .040f, p.y);
         }
         if (sleeve > 0 && p.x > arm.shoulder.x - .03f) {
