@@ -52,7 +52,7 @@ end
 -- The felt and ball are scenery. Visitors can enter at the tee and walk between the kerbs.
 local function lane(k, item)
     local tint = balls[item.seed%#balls+1]
-    k:box(0,-0.01,0, 2.48,0.074,8.4,0x268358)
+    k:box(0,-0.01,0, 2.48,0.074,8.38,0x268358)
     for s = -1, 1, 2 do k:box(s*1.193,0.058,0, 0.126,0.171,8.4,cream) end
     k:box(0,0.058,-4.132, 2.26,0.171,0.136,cream)
     k:post(0,0.038,-3.264, 0.029,1.366,cream,nil,4)
