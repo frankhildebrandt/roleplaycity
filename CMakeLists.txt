@@ -259,7 +259,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff k
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles faults fuzz_client economy
               cape
               baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings crash_report hair hair_picker beards body_hair
-              hair_motion wetness prop_catalog gestures gesture_switches gesture_hitch dances dancing dancing_network pole_dance
+              hair_motion wetness prop_catalog gestures gesture_switches gesture_hitch dances dance_weight dancing dancing_network pole_dance
               avenue_crowns sea swell gardens alleys influence combat aid consume litter night_hatch police summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
               outfit_layers separates wardrobe_fit arrivals skin_photos workwear

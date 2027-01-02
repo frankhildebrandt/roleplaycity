@@ -1,4 +1,4 @@
-# Neue Fassaden, ein Rathaus und Sportwagen von Tordalk in Klint
+# Ein Rathaus, Tonstudios und Sportwagen in Klint, dazu sechs neue Tanzfassungen
 
 **Fahrzeuge**
 • **Halcyon Motors** in 17 Ravenmere Drive verkauft drei Sportwagen der neuen Marke **Tordalk**: Säbler, Sterntaucher und Skua.
@@ -9,3 +9,10 @@
 • Die Häuser haben neue Fassaden mit Naturstein, Ziegeln, Simsen und Balkonen. Hinter den Fenstern seht ihr Zimmer mit Jalousien und Vorhängen.
 • Straßen zeigen Fahrspuren, Risse und Flicken. Bei Regen läuft das Wasser am Bordstein zu den Gullys.
 • Bäume haben lockere Kronen und mehr Arten, darunter Platanen und Ginkgos.
+
+**Tänze**
+• Sechs Tänze sind neu ausgearbeitet: **Tresenblick**, **Samtschritt**, **Laufschritt**, **Drehstand**, **Bodenwelle** und **Bogenlauf**.
+
+**Kleidung**
+• Bei vielen Kombinationen kommt keine Haut mehr durch den Stoff.
+• Das gestreifte Shirt sitzt sauber.

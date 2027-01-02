@@ -75,14 +75,14 @@ def palms(front, back):
 
 
 def beach(front, back):
-    leaf(front, back, 26, 83, 87, round_tip=6)
+    leaf(front, back, 26, 84, 87, round_tip=6)
     lattice(front, 0, 21, 107, 181, 3)
     pocket(front, 72, 258, 81, 94)
 
 
 SHIRTS = {
     203: Shirt(Cut("wrap", 435, 72, 39, 93, 0, .48, 9, 17, 18), 14, 11, apricot, flare(9, 26, 14, 16)),
-    204: Shirt(Cut("bandeau", 431, 65, 119, 0, 0, 0, 7, 17, 21), 9, 6, shells, flare(8, 24, 10)),
+    204: Shirt(Cut("bandeau", 431, 66, 119, 0, 0, 0, 7, 17, 21), 9, 6, shells, flare(8, 24, 10)),
     205: Shirt(Cut("halter_high", 451, -39, 105, 61, 93, 0, 11, 17, 11), 9, 16, leaf_top, sash(286, .16, 21)),
     206: Shirt(Cut("halter_v", 464, 109, 118, 63, 90, 0, 12, 13, 14), 12, 14, hibiscus, flare(6, 21, 8, 14)),
     207: Shirt(Cut("fringe", 430, 62, 71, 98, 137, 0, 11, 12, 14), 13, 16, rays, yoke(156, .56, BAND)),

@@ -47,14 +47,14 @@ void deform(std::vector<float>& positions, std::vector<float>& normals, const cg
 
 // Set the garment's rise on the neutral block. Both layers then receive the same body changes.
 void fitWaist(const cgltf_mesh& mesh, std::vector<float>& targets, int body,
-              std::vector<float>& positions, std::vector<float>& normals) {
+              std::vector<float>& positions, std::vector<float>& normals, float inset) {
     for (size_t i = 0; i < targets.size(); ++i) {
         const std::string_view name(mesh.target_names[i]);
         if (targets[i] <= 0 || (name != "underShirt" && name != "backEase")) continue;
         deform(positions, normals, mesh.primitives[0].targets[i], targets[i]);
         targets[i] = 0;
     }
-    rpc::flattenWaist(positions, body);
+    rpc::flattenWaist(positions, body, inset);
 }
 
 // Free panels store the height of the hip as their negative first coordinate. Other cloth returns zero.
@@ -154,7 +154,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     if (const auto* data = cgltf_find_accessor(&part, cgltf_attribute_type_texcoord, 1))
         secondary = unpack(data, base->count, cgltf_type_vec2);
     if (fit.shirt) lowest = shirt::hemRise(positions, shape.body);
-    const bool lining = fit.sleeve != 0 && !fit.armwear;
+    const bool lining = fit.sleeve != 0 && !fit.armwear && !(fit.skin && fit.sleeve > 0);
     std::vector<float> mask, fringe;
     for (size_t a = 0; a < part.attributes_count; ++a) {
         const auto& attribute = part.attributes[a];
@@ -195,7 +195,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     tuckShirt(positions, shape.body, fit, fit.armwear && looseWidth ? std::span(mask) : std::span<float>{});
     if (lining) jacketLining(positions, mask, shape.body);
     const float hem = fit.over && looseWidth ? shirt::hemWidth(positions, {}, shape.body) : 0;
-    if (fit.covered) fitWaist(mesh, targets, shape.body, positions, normals);
+    if (fit.covered) fitWaist(mesh, targets, shape.body, positions, normals, fit.skin ? shirt::inset : 0);
     if (fit.snug) fitField(positions, normals, SnugWaist(shape.body));
     if (fit.rolled) fitField(positions, normals, RolledWaist(shape.body));
     for (size_t i = 0; i < targets.size(); ++i)

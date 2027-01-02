@@ -14,6 +14,9 @@ from garments_fit import CUTS, separate, trousers, upper, work_jacket
 from gltf import Wardrobe
 from source import OUTPUT
 
+# Shirts that rest on the shoulder with less than 5 mm of room above the skin.
+CLOSE = (4, 6)
+
 
 def dense(document, data, index):
     """Read a dense attribute emitted by gltf.Wardrobe."""
@@ -87,6 +90,9 @@ class Library(Wardrobe):
         for name, accessors in original.get("skin", {}).items():
             part, = next(mesh for mesh in self.document["meshes"] if mesh["name"] == name)["primitives"]
             part["attributes"]["WEIGHTS_0"], part["indices"] = accessors
+        for name, accessor in original.get("shoulders", {}).items():
+            part, = next(mesh for mesh in self.document["meshes"] if mesh["name"] == name)["primitives"]
+            part["attributes"]["POSITION"] = accessor
         self.binary = bytearray(self.source[:original["bytes"]])
         for key in keys:
             del self.document[key][original[key]:]
@@ -132,6 +138,25 @@ class Library(Wardrobe):
         ease_shoulder(points, joints, np.unique(faces), self.read(attributes["JOINTS_0"]), weights, short=True)
         attributes["WEIGHTS_0"] = self.accessor(weights)
         part["indices"] = self.accessor(faces.reshape(-1, 1), "<u2")
+
+    def recess_shoulder(self, name, sources):
+        """Lower the skin below a close shoulder seam, so a raised arm cannot push it through.
+
+        The seam shared with the head stays."""
+        part, = next(mesh for mesh in self.document["meshes"] if mesh["name"] == name)["primitives"]
+        attributes = part["attributes"]
+        sources[name] = attributes["POSITION"]
+        points = self.read(attributes["POSITION"]).copy()
+        normals = self.read(attributes["NORMAL"]).astype("<f4")
+        normals /= np.linalg.norm(normals, axis=1, keepdims=True)
+        head, = next(mesh for mesh in self.document["meshes"] if mesh["name"] == "skin")["primitives"]
+        head = self.read(head["attributes"]["POSITION"])[np.unique(self.read(head["indices"]))]
+        seam = np.array([np.linalg.norm(head - point, axis=1).min() for point in points])
+        x = abs(points[:, 0])
+        depth = 0.010 * fade(0.066, 0.092, x) * fade(0.240, 0.190, x)
+        depth *= fade(0.20, 0.55, normals[:, 1]) * fade(0, 0.018, seam)
+        points -= normals * depth[:, None]
+        attributes["POSITION"] = self.accessor(points, bounds=True)
 
     def split_skin(self, shoulder):
         """Allow either the head or both hands to stay visible, sharing every skin and morph attribute."""
@@ -197,6 +222,9 @@ class Library(Wardrobe):
         sources = self.document["extras"]["garments"]["skin"] = {}
         for i in SHORT:
             self.ease_skin(f"trim{i}", joints, sources)
+        sources = self.document["extras"]["garments"]["shoulders"] = {}
+        for i in CLOSE:
+            self.recess_shoulder(f"trim{i}", sources)
         self.split_skin(joints["upperarm_r"][1])
 
 

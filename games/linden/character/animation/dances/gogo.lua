@@ -82,16 +82,13 @@ local circles = Routine.new{
 local podiumBounce = Routine.new{
     id = 74, label = "Podestwippe", note = "Schnelles Hüftwippen auf den Ballen, die Arme ziehen rhythmisch seitlich hoch.",
     form = "open", cue = 4, beats = 4, flow = 0.7, shape = "open", trail = 0.04,
-    steps = {
-        {0.5, 0.24, 0.02, turn = 0.30, span = 0.7},
-        {2.0, 0.24, 0.02, turn = 0.30, heel = 0.38, span = 0.7},
-    },
-    arms = {{0, Arms.side}, {1, Arms.sideHigh}, {2, reach}, {3, Arms.sideLow}},
+    carry = {out = 0.154, turn = 0.3},
+    arms = {{0, Arms.open}, {1, Arms.rise}, {2, reach}, {3, Arms.drift}},
     move = function(p, beat)
         local side, bounce = rock(beat, 4, 0.1), hit(beat, 0.1)
         p.transfer, p.sway = 0.96 * side, 0.14 * side
         p.dip, p.bow = 0.052 + 0.028 * bounce, 0.02 - 0.04 * bounce
-        p.chest, p.twist, p.lean = -0.22 * side, 0.14 * side, 0.12 * side
+        p.chest, p.twist, p.lean = -0.22 * side, 0.14 * side, -0.12 * side
         p.pitch, p.yaw, p.roll = 0.04 + 0.04 * bounce, 0.18 * side, 0.06 * side
         p.smile, p.brow = 0.44, 0.18 + 0.08 * bounce
     end,
@@ -106,12 +103,12 @@ local crossStep = Routine.new{
         {2.0, 0.24, -0.06, turn = 0.30, heel = 0.20, lift = 0.05, span = 0.7},
         {3.5, 0.18, 0.02, turn = 0.26, lift = 0.05, span = 0.7},
     },
-    arms = {{0.5, Arms.side}, {2.0, Arms.sideHigh}, {4.0, guard}, {6.0, Arms.side}},
+    arms = {{0.5, Arms.open}, {2.0, Arms.rise}, {4.0, guard}, {6.0, Arms.open}},
     move = function(p, beat)
         local side, pulse = rock(beat, 8, 6.0), hit(beat, 0.15)
         p.transfer, p.sway = 0.78 * side, 0.12 * side
         p.dip, p.bow = 0.046 + 0.022 * pulse, 0.04 - 0.04 * pulse
-        p.chest, p.twist, p.lean = -0.24 * side, 0.16 * side, 0.09 * side
+        p.chest, p.twist, p.lean = -0.24 * side, 0.16 * side, -0.09 * side
         p.pitch, p.yaw, p.roll = 0.04, 0.16 * side, 0.05 * side
         p.smile, p.brow = 0.46, 0.18 + awake(beat)
     end,
@@ -121,16 +118,13 @@ local crossStep = Routine.new{
 local highPump = Routine.new{
     id = 76, label = "Hochzug", note = "Beide Arme im Takt nach oben pumpen, dazu federnde Knie und Fersenakzente.",
     form = "high", cue = 4, beats = 4, flow = 0.75, shape = "open", trail = 0.04, release = 0.47,
-    steps = {
-        {0.5, 0.22, 0.02, turn = 0.28, span = 0.65},
-        {2.0, 0.22, 0.02, turn = 0.28, heel = 0.36, span = 0.65},
-    },
-    arms = {{0.2, Arms.bent}, {1.2, Arms.high}, {2.2, Arms.sideHigh}, {3.2, Arms.high}, shift = 0},
+    carry = {out = 0.146, turn = 0.28},
+    arms = {{0.2, Arms.bent}, {1.2, Arms.high}, {2.2, Arms.rise}, {3.2, Arms.high}, shift = 0},
     move = function(p, beat)
         local side, up = sway(beat, 4, 0.1), hit(beat, 0.15)
         p.transfer, p.sway = 0.68 * side, 0.10 * side
-        p.dip, p.bow = 0.048 - 0.032 * up, 0.04 - 0.10 * up
-        p.chest, p.twist, p.lean = -0.16 * side, 0.10 * side, 0.08 * side
+        p.dip, p.bow = 0.066 - 0.032 * up, 0.04 - 0.10 * up
+        p.chest, p.twist, p.lean = -0.16 * side, 0.10 * side, -0.08 * side
         p.pitch, p.yaw, p.roll = 0.04 + 0.10 * up, 0.12 * side, 0.04 * side
         p.smile, p.brow = 0.50, 0.20 + 0.10 * up
     end,
@@ -144,12 +138,12 @@ local lowPulse = Routine.new{
         {0.5, 0.28, 0.02, turn = 0.36, span = 0.7},
         {2.0, 0.28, 0.02, turn = 0.36, heel = 0.22, span = 0.7},
     },
-    arms = {{0, down}, {1, guard}, {2, Arms.sideLow}, {3, through}},
+    arms = {{0, down}, {1, guard}, {2, Arms.drift}, {3, through}},
     move = function(p, beat)
         local side, beatHit = sway(beat, 4, 0.1), hit(beat, 0.15)
         p.transfer, p.sway = 0.72 * side, 0.12 * side
         p.dip, p.bow = 0.105 + 0.030 * beatHit, 0.10 + 0.04 * beatHit
-        p.chest, p.twist, p.lean = -0.20 * side, 0.14 * side, 0.09 * side
+        p.chest, p.twist, p.lean = -0.20 * side, 0.14 * side, -0.09 * side
         p.pitch, p.yaw, p.roll = -0.02 - 0.04 * beatHit, 0.14 * side, 0.05 * side
         p.smile, p.brow, p.squint = 0.36, 0.14 + awake(beat), 0.14
     end,
@@ -159,7 +153,7 @@ local lowPulse = Routine.new{
 local fanSway = Rhythm.curve(8, {0.1, -0.82, 1.6, 0.84, 3.6, -0.82, 5.4, 0.84, 7.2, -0.50})
 local armFan = Routine.new{
     id = 78, label = "Armfächer", note = "Abwechselnd große Armbögen über die Schultern zu kräftigen Ausfallschritten.",
-    form = "high", cue = 4, beats = 8, flow = 0.85, shape = "open", trail = 0.05,
+    form = "high", cue = 4, beats = 8, flow = 0.85, shape = "open", trail = 0.05, release = 0.48,
     steps = {
         {0.5, 0.30, 0.02, turn = 0.40, span = 0.75},
         {4.0, 0.16, 0.02, turn = 0.26, span = 0.75},
@@ -176,7 +170,7 @@ local armFan = Routine.new{
         local side, pulse = fanSway(beat), hit(beat, 0.1)
         p.transfer, p.sway = side, 0.10 * side
         p.dip, p.bow = 0.050 + 0.022 * math.abs(side) - 0.014 * pulse, 0.02 - 0.08 * pulse
-        p.chest, p.twist, p.lean = -0.18 * side, 0.12 * side, 0.09 * side
+        p.chest, p.twist, p.lean = -0.18 * side, 0.12 * side, -0.09 * side
         p.pitch, p.yaw, p.roll = 0.04 + 0.08 * pulse, 0.16 * side, 0.05 * side
         p.smile, p.brow = 0.46, 0.20 + awake(beat)
     end,
@@ -192,13 +186,13 @@ local stageKick = Routine.new{
         {2.8, 0.14, 0.34, turn = 0.14, up = 0.22, heel = 0.50, lift = 0, span = 0.55},
         {3.5, 0.18, 0.02, turn = 0.24, span = 0.6},
     },
-    arms = {{0.5, guard}, {2.2, Arms.sideHigh}, {4.0, Arms.side}, {6.2, Arms.high}},
+    arms = {{0.5, guard}, {2.2, Arms.rise}, {4.0, Arms.open}, {6.2, Arms.high}},
     move = function(p, beat)
         local side = rock(beat, 8, 6.2)
         local strike = hit(beat / 4, 0.65)
         p.transfer, p.sway = 0.74 * side, 0.08 * side
         p.dip, p.bow = 0.046 - 0.024 * strike + 0.014 * hit(beat, 0.15), 0.06 - 0.14 * strike
-        p.chest, p.twist, p.lean = -0.20 * side, 0.12 * side, 0.07 * side
+        p.chest, p.twist, p.lean = -0.20 * side, 0.12 * side, -0.07 * side
         p.pitch, p.yaw, p.roll = 0.04 + 0.08 * strike, 0.14 * side, 0.04 * side
         p.smile, p.brow = 0.48, 0.18 + 0.10 * strike
     end,
