@@ -158,10 +158,11 @@ function People.aid(self, officer, person)
         if person.dead then return "dead" end
         if self.sim.players[person.id] ~= person or not nearby(self.sim.world, officer, person) then return "far" end
         if Shift.base(officer) ~= 1 then return "rights" end
+        if not self:rescues(person) and Medics.ready(self.sim, person) then return "medic" end
         local state = officer.state
         if state.car or state.carry or state.ragdoll or state.cuffs then return "busy" end
     end
-    local reason = possible() or Medics.ready(self.sim, person) and "medic" or self:begin(officer, "aid", 8, possible, function()
+    local reason = self:begin(officer, "aid", 8, possible, function()
         person.economy.rest = 1
         if person.faint then person.faint.doomed = nil end
         self:note(officer, "Erste Hilfe", self:called(person))
