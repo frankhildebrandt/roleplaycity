@@ -29,6 +29,12 @@ figures[2], figures[3] = "Ben", "Ria"
 -- A full world gives up a figure without a connection, never one with it.
 assert(hear("connect", 3) == 1)
 
+-- Until then nothing for that figure arrives at the new connection.
+figures[1] = {absent = 5}
+assert(not links:send(1, 1, true, "secret") and #sent == 1)
+figures[1] = "Tom"
+assert(links:send(1, 1, true, "welcome") and #sent == 2)
+
 -- Nobody hears from a connection the server has closed, and its number is free again.
 links:disconnect(3)
 links:disconnect(3)

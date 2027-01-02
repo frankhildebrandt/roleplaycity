@@ -50,6 +50,7 @@ local function count(...)
     return total
 end
 
+local robberies = server.sim.service.robbery
 local robber, ben = join("Ben", -108, 81.2)
 local victim, ida = join("Ida", -108, 80)
 pocket(ben, {})
@@ -57,7 +58,7 @@ pocket(ida, {haze = 5})
 victim:action("emote:10")
 await(function() return ida.state.emote == 10 end, "the raised hands")
 robber:action("app raid search " .. ida.id)
-await(function() return ben.frisked == ida end, "the search")
+await(function() return robberies.robbers[ben.number] and robberies.robbers[ben.number].searched end, "the search")
 for _ = 1, 20 do server:update() end
 robber:action("app raid take " .. ida.id .. " pocket haze")
 await(function() return server.sim.service.police:working(ben) end, "the theft")
@@ -74,7 +75,27 @@ assert(server.sim.service.police:working(ben) or count(ben) == 5)
 await(function() return count(ben) == 5 end, "the loot")
 assert(count(ida) == 0)
 
+-- The world is full, and a stranger gets the number of Ida. She stays until somebody may really come in.
+local function knock(data)
+    server:handle("connect", slot)
+    assert(server.sim.players[slot] == ida)
+    if data then server:handle("data", slot, require("engine.protocol").events, data) end
+end
+knock()
+server:handle("data", slot, require("engine.protocol").movement, "x")
+server:handle("disconnect", slot)
+assert(server.sim.players[slot] == ida and not server.pending[slot])
+server.admissions = {name = function() end, refresh = function() end}
+knock()
+assert(not server.pending[slot])
+server.admissions = {name = function() return "Tom" end, allows = function() return false end, refresh = function() end}
+knock("join nonsense")
+assert(server.sim.players[slot] == ida and not server.pending[slot])
+server.admissions = nil
+local knocks = server.sim.count
+
 local again, back = join("Ida", -108, 80)
+assert(server.sim.count == knocks)
 assert(back ~= ida and not back.absent and count(back) == 0 and count(ben, back) == 5)
 local figures = 0
 for _, player in pairs(server.sim.players) do figures = figures + (player.name == "Ida" and 1 or 0) end

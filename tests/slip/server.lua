@@ -8,10 +8,11 @@ local State = require("games.linden.state")
 local s = Scene.new()
 local sim, ben, ida, doctor = s.sim, s.ben, s.ida, s.doctor
 
--- Try without the pause and without the reach of the last attempt.
+-- Try without the pause and without the reach of the last attempt. "bag" is a container or a place like "pocket 1".
 local function slip(player, peer, bag, id, count)
+    id = id or "haze"
     s.f.sent, player.nextSlip, player.state.activity = {}, nil, nil
-    s.sim.service:receive(player, ("slip %d %s %d"):format(peer.id, type(bag) == "string" and bag or Kit.at(bag, id), count or 0))
+    s.sim.service:receive(player, ("slip %d %s %d %s"):format(peer.id, type(bag) == "string" and bag or Kit.at(bag, id), count or 0, id))
     local answer = s.f.sent[#s.f.sent]
     assert(answer[1] == player.id)
     return answer[2]
@@ -85,7 +86,7 @@ ida.state.car = 3
 refused("far", ben, ida, "pocket 1")
 ida.state.car = nil
 s.f.store.failed = true
-refused("error", ben, ida, "pocket 1")
+refused("error", ben, ida, ben.economy.pocket, "haze")
 s.f.store.failed = nil
 slip(ben, ida, "pocket 30")
 s:change(ben, function(e) Kit.pack(e, {apple = 1}) end)
@@ -95,10 +96,10 @@ s.sim.service:receive(ben, "slip nonsense")
 assert(s.f.sent[#s.f.sent][2] == "slip refused invalid")
 -- A failed attempt costs a moment as well, so nobody can flood the server with them.
 assert(slip(ben, ida, "pocket 30") == "slip refused changed")
-s.sim.service:receive(ben, ("slip %d pocket 30 0"):format(ida.id))
+s.sim.service:receive(ben, ("slip %d pocket 30 0 haze"):format(ida.id))
 assert(s.f.sent[#s.f.sent][2] == "slip refused wait")
 assert(slip(ben, ida, Kit.worn(ben.economy, "back"), "apple") == "slip done Apfel")
-s.sim.service:receive(ben, ("slip %d pocket 1 0"):format(ida.id))
+s.sim.service:receive(ben, ("slip %d pocket 1 0 haze"):format(ida.id))
 assert(s.f.sent[#s.f.sent][2] == "slip refused wait")
 
 -- Full means no room in pockets and closed bags. Neither a hand nor the open holster gives anything away.
@@ -111,9 +112,33 @@ mine, hers = Scene.content(ben), Scene.content(ida)
 refused("full", ben, ida, ben.economy.pocket, "pistol")
 refused("full", ben, ida, ben.economy.pocket, "haze")
 
+-- What everybody sees in a hand or in the open holster has to go into a bag first. A holster inside a bag shows nothing.
+s:stock(ida, {})
+s:stock(ben, {})
+s:change(ben, function(e)
+    Kit.wear(e, "hip", Kit.fill("holster", {pistol = 1}))
+    Kit.wear(e, "left", Bags.article("apple"))
+    assert(not Bags.stow(Kit.pack(e, {}), Kit.fill("holster", {pistol = 1})))
+end)
+mine, hers = Scene.content(ben), Scene.content(ida)
+refused("seen", ben, ida, Kit.worn(ben.economy, "hip"), "pistol")
+refused("seen", ben, ida, ben.economy.worn, "apple")
+local inner = Kit.worn(ben.economy, "back")
+for _, thing in pairs(inner.slots) do inner = thing.slots and thing or inner end
+assert(inner.id == "holster" and slip(ben, ida, inner, "pistol") == "slip done Pistole")
+
+-- Another article has come into the place since the other one looked.
+s:stock(ben, {spark = 2})
+mine, hers = Scene.content(ben), Scene.content(ida)
+refused("changed", ben, ida, "pocket 1", "haze", 1)
+
 -- Two people and one last free field: one of them gets rid of the thing, the other one keeps it.
-s:change(ida, function(e) e.pocket.slots[next(e.pocket.slots)] = nil end)
+s:change(ida, function(e)
+    e.pocket = Kit.fill("pocket", {spirit = 16})
+    e.pocket.slots[next(e.pocket.slots)] = nil
+end)
 s:change(ida, function(e) assert(not Bags.stow(e.pocket, Bags.article("apple"))) end)
+s:stock(ben, {haze = 5})
 s:stock(doctor, {spark = 3})
 s:put(doctor, ida.x, ida.z - 1)
 local first, second = slip(ben, ida, ben.economy.pocket, "haze"), slip(doctor, ida, doctor.economy.pocket, "spark")

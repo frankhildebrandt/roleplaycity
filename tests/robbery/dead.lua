@@ -29,6 +29,6 @@ for _, step in ipairs({"search %d", "tie %d 1", "take %d pocket haze"}) do
     assert(s:raid(ben, step:format(ida.id)) == "dead", step)
 end
 s.f.sent = {}
-sim.service:receive(ben, ("slip %d pocket 1 1"):format(ida.id))
+sim.service:receive(ben, ("slip %d pocket 1 1 ziptie"):format(ida.id))
 assert(s:heard(ben, "refused", "slip") == "offline")
 assert(Scene.content(ida) == content)

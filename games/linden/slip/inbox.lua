@@ -5,6 +5,7 @@ local refusals = {
     wait = "Warte einen Moment, bevor du es wieder versuchst.", offline = "Die Person ist nicht mehr da.",
     far = "Geh näher heran.", busy = "Das geht gerade nicht.", changed = "Das hast du dort nicht mehr.",
     bag = "Ganze Taschen gehen nur über den Handel.", full = "Da passt nichts mehr hinein.",
+    seen = "Steck es zuerst in eine Tasche. So sieht es jeder.",
     error = "Speichern fehlgeschlagen. Nichts zugesteckt.", invalid = "Das geht hier nicht.",
 }
 

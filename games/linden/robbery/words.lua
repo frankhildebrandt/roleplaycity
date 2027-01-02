@@ -21,6 +21,9 @@ Words.told = {
     stopped = "Die Person hat Stopp gesagt. Die Szene ist beendet.",
 }
 
+-- After a lost connection.
+Words.scene = "Der Überfall läuft noch."
+
 Words.titles = {tie = "Person fesseln", cut = "Fesseln lösen", frisk = "Person durchsuchen", rob = "Sachen nehmen",
                 loose = "Fesseln lösen"}
 

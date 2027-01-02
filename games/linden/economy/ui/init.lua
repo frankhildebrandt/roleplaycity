@@ -116,6 +116,7 @@ end
 
 -- A menu or a drag still names the old field once somebody else has changed the open bag, so both end.
 local function follow(ui)
+    if ui.menu and ui.menu.valid and not ui.menu.valid() then ui.menu = nil end
     local ground = ui.state and ui.state.ground
     local seen = ground and ground.key .. "." .. tostring(ui.state.groundRevision)
     if seen ~= ui.seen then ui.drag, ui.menu, ui.seen = nil, nil, seen end

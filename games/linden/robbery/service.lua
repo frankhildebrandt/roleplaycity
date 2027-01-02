@@ -12,7 +12,6 @@ local Levels = require("games.linden.levels")
 local Newcomers = require("games.linden.robbery.newcomers")
 local People = require("games.linden.police.people")
 local Record = require("games.linden.economy.record")
-local Reach = require("games.linden.handover.reach")
 local Seizure = require("games.linden.police.seizure")
 local Shift = require("games.linden.jobs.shift")
 local Surrender = require("games.linden.robbery.surrender")
@@ -78,11 +77,19 @@ local function work(player, person)
     elseif not state.activity then Acts.begin(player, 1) end
 end
 
+-- What somebody does to this person, or nothing. Turning to somebody else forgets it, and so does the end of the scene.
+local function hold(self, player, person)
+    local entry = self.robbers[player.number]
+    return entry and entry.victim == person.number and entry or nil
+end
+
 -- Remember by the number of the figures who was part of a scene, so a reconnect does not forget it. Somebody who only cuts
 -- a tie is no robber.
 local function touch(self, player, person, title)
     self.victims[person.number] = self.sim.tick
-    if title ~= "cut" then self.robbers[player.number] = {tick = self.sim.tick, victim = person.number} end
+    if title == "cut" then return end
+    local entry = hold(self, player, person) or {victim = person.number}
+    entry.tick, self.robbers[player.number] = self.sim.tick, entry
 end
 
 -- Start a step that everybody sees. Its reason to go on is checked all the time.
@@ -147,7 +154,7 @@ end
 function verbs.search(self, player, person)
     local function check() return helpless(self, player, person) end
     local reason = begin(self, player, person, "frisk", Robbery.search, check, function()
-        player.frisked = person
+        hold(self, player, person).searched = true
         inventory(self, player, person)
     end)
     if not reason then send(self, person, "told search") end
@@ -182,7 +189,8 @@ end
 function verbs.take(self, player, person, data)
     local key, good = data:match("^([%w_%-]+) ?([%a%-]*)$")
     if not key then return "invalid" end
-    if player.frisked ~= person then return "search" end
+    local entry = hold(self, player, person)
+    if not entry or not entry.searched then return "search" end
     local function check() return helpless(self, player, person) end
     local reason = begin(self, player, person, "rob", Robbery.take, check, function() return rob(self, player, person, key, good) end)
     if not reason then send(self, person, "told take") end
@@ -231,7 +239,6 @@ local function stop(self, player)
     if not victim(self, player) or not player.state.tie and self.ledger:calms(player.number) then return end
     if player.state.tie then self.ties:free(player) end
     for other, person in pairs(self.at) do if person == player then self.police:stop(other) end end
-    for _, other in pairs(self.sim.players) do if other.frisked == player then other.frisked = nil end end
     self.ledger:stop(player.number)
     self.victims[player.number] = nil
     dismiss(self, player)
@@ -263,6 +270,10 @@ function Robbery:receive(player, data)
     if reason then send(self, player, "refused " .. reason) end
 end
 
+local function around(a, b)
+    return Levels.same(a, b) and (a.x - b.x)^2 + (a.z - b.z)^2 < Robbery.near^2
+end
+
 -- Whether the figure of somebody who lost the connection stays in the world: in the middle of a robbery, with somebody else
 -- around, and for two minutes at most.
 function Robbery:holds(player)
@@ -270,20 +281,42 @@ function Robbery:holds(player)
     if player.absent and not recent(self, player.absent) then return false end
     if not robber(self, player) and (self.ledger:calms(player.number) or not victim(self, player)) then return false end
     for _, other in pairs(self.sim.players) do
-        if other ~= player and not other.absent and Levels.same(player, other)
-            and (other.x - player.x)^2 + (other.z - player.z)^2 < Robbery.near^2 then return true end
+        if other ~= player and not other.absent and around(player, other) then return true end
     end
     return false
 end
 
+-- Everybody in the world by number, also those without a connection.
+local function figures(self)
+    local list = {}
+    for _, player in pairs(self.sim.players) do if player.number then list[player.number] = player end end
+    return list
+end
+
+-- What a search has found names the person by their place on the server, which is another one after a reconnect.
+local function remind(self, player)
+    local list = figures(self)
+    for number, entry in pairs(self.robbers) do
+        local thief, person = list[number], list[entry.victim]
+        if entry.searched and thief and person and (thief == player or person == player) then inventory(self, thief, person) end
+    end
+end
+
+-- Whoever comes back into a scene goes on where the connection broke: with raised hands, and with the word "Stopp".
 function Robbery:join(player)
     self.ties:join(player)
+    local state, before, tick = player.state, player.before, self.victims[player.number]
+    player.before = nil
+    if before and before.number == player.number and Surrender.is(before.state) then
+        state.emote, state.wave = before.state.emote, before.state.wave
+    end
+    if recent(self, tick) then send(self, player, "scene " .. math.ceil(Robbery.scene - (self.sim.tick - tick) / 60)) end
+    remind(self, player)
 end
 
 function Robbery:leave(player)
     self.newcomers:leave(player)
     self.at[player] = nil
-    for _, other in pairs(self.sim.players) do if other.frisked == player then other.frisked = nil end end
 end
 
 function Robbery:purge(number)
@@ -293,12 +326,24 @@ function Robbery:purge(number)
     self.victims[number], self.robbers[number] = nil, nil
 end
 
+-- A scene is over some time after its last step. Whoever goes away before that has to search again.
+local function forget(self)
+    for number, tick in pairs(self.victims) do if not recent(self, tick) then self.victims[number] = nil end end
+    local list = figures(self)
+    for number, entry in pairs(self.robbers) do
+        local thief, person = list[number], list[entry.victim]
+        if not recent(self, entry.tick) then self.robbers[number] = nil
+        elseif not thief or not person or not around(thief, person) then entry.searched = nil end
+    end
+end
+
 -- Get up again as soon as the work has ended for any reason.
 function Robbery:update()
     for player in pairs(self.at) do
         if not self.police:working(player) then player.state.tend, self.at[player] = nil, nil end
     end
     if self.sim.tick % 30 ~= 0 then return end
+    forget(self)
     for _, player in ipairs(self.ties:update()) do send(self, player, "told slipped") end
     if self.sim.tick % 60 == 0 then self.newcomers:update() end
 end

@@ -1,4 +1,5 @@
 -- Slipping on the screen. The sender reads one short line, and the client of the receiver shows nothing at all.
+local Bags = require("games.linden.economy.bags")
 local Desk = require("tests.trade.desk")
 local Inbox = require("games.linden.social.inbox")
 local Kit = require("tests.luggage")
@@ -15,7 +16,7 @@ d:click(d:field("haze"), 1)
 d:choose("Zustecken")
 assert(d:offers("Alle 5 Stück") and d:offers("Die Hälfte · 2 Stück") and d:offers("1 Stück"))
 d:choose("Die Hälfte")
-assert(d:last() == ("slip %d pocket %d 2"):format(ida.id, slot) or d:last():find("^econ view"))
+assert(d:last() == ("slip %d pocket %d 2 haze"):format(ida.id, slot) or d:last():find("^econ view"))
 d:step()
 d:step()
 assert(d:reads("Zugesteckt: 2 × Hafennebel") and Kit.count(ida.economy.pocket, "haze") == 2 and d:field("haze").count == 3)
@@ -59,6 +60,24 @@ s:put(ida, ben.x, ben.z - 40)
 d:step()
 menu(d:field("apple"))
 assert(not d:offers("Zustecken") and not d:offers("Handeln") and not d:layout().deal)
+
+-- The menu with the numbers closes once the only person it is about has gone, and what everybody sees has no entry at all.
+s:put(ida, ben.x, ben.z - 1)
+d:step()
+menu(d:field("haze"))
+d:choose("Zustecken")
+assert(d:offers("1 Stück"))
+s:put(ida, ben.x, ben.z - 1.8)
+d:step()
+d:step()
+assert(not d:ui().menu)
+s:change(ben, function(e) Kit.wear(e, "left", Bags.article("bread")) end)
+s:put(ida, ben.x, ben.z - 1)
+d:ui():refresh()
+d:step()
+d:step()
+menu(d:layout().places.left)
+assert(d:offers("Handeln") and not d:offers("Zustecken"))
 ida.state.cuffs = nil
 d:press(key.escape)
 
@@ -77,7 +96,7 @@ d:step()
 local before, sound, receipt = d:screen(), d.client.hud.tone, inbox.economy
 ida.nextSlip = nil
 s.f.sent = {}
-d:ida(("slip %d %s 2"):format(ben.id, Kit.at(ida.economy.pocket, "spark")))
+d:ida(("slip %d %s 2 spark"):format(ben.id, Kit.at(ida.economy.pocket, "spark")))
 assert(Kit.count(ben.economy.pocket, "spark") == 2)
 d:step()
 for _, entry in ipairs(s.f.sent) do assert(entry[1] ~= ben.id, entry[2]) end
@@ -95,7 +114,7 @@ assert(not inbox.alert and d.client.hud.tone == sound and #inbox.notices == 0)
 
 -- Every answer of the server has a sentence, and none of them says more about the bags of the other person.
 local phone = Inbox.new()
-for _, reason in ipairs({"wait", "offline", "far", "busy", "changed", "bag", "full", "error", "invalid"}) do
+for _, reason in ipairs({"wait", "offline", "far", "busy", "changed", "bag", "seen", "full", "error", "invalid"}) do
     phone.aidNote = nil
     phone:receive("slip refused " .. reason)
     assert(phone.aidNote, reason)

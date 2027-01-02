@@ -1,6 +1,7 @@
 -- Slipping somebody a single thing or a part of a stack without asking and without them noticing. Only the sender gets an
 -- answer. The other one finds the thing in their bags, and neither a message nor the state of anybody tells who it was.
--- Others around see the same short reach as at a door, whether it worked or not.
+-- Others around see the same short reach as at a door, whether it worked or not. What they already see in a hand or in the
+-- open holster would vanish in front of them, so it has to go into a bag first.
 local Account = require("games.linden.handover.account")
 local Acts = require("games.linden.activities")
 local Exhibits = require("games.linden.police.exhibits")
@@ -29,7 +30,7 @@ local function move(player)
 end
 
 local function slip(self, player, data)
-    local id, key, slot, count = data:match("^(%d%d?%d?) ([%w_%-]+) ([1-9]%d?%d?) (%d%d?%d?)$")
+    local id, key, slot, count, good = data:match("^(%d%d?%d?) ([%w_%-]+) ([1-9]%d?%d?) (%d%d?%d?) (%w+)$")
     if not id then return "invalid" end
     if self.sim.tick < (player.nextSlip or 0) then return "wait" end
     player.nextSlip = self.sim.tick + Service.retry * 60
@@ -37,8 +38,10 @@ local function slip(self, player, data)
     local reason = hindered(self, player, peer)
     if reason then return reason end
     local draft = Record.copy(player.economy)
-    local _, thing = Transfer.find(draft, key, tonumber(slot))
-    if thing and thing.slots then return "bag" end
+    local _, thing, seen = Transfer.find(draft, key, tonumber(slot))
+    if not thing or thing.id ~= good then return "changed" end
+    if thing.slots then return "bag" end
+    if seen then return "seen" end
     local serials = self.exchange.police.firearms:serials(player, draft)
     local package = Transfer.take(draft, serials, key, tonumber(slot), tonumber(count))
     if not package then return "changed" end

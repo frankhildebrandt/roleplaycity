@@ -114,7 +114,7 @@ function People.seize(self, officer, person, data)
     if self.exhibits:full() then return "room" end
     if self.exhibits:offline() then return "error" end
     local draft = Record.copy(person.economy)
-    local entries = key and Seizure.take(draft, self.firearms:serials(person, draft), key, good)
+    local entries = key and Seizure.confiscate(draft, self.firearms:serials(person, draft), key, good)
     if not entries then return "gone" end
     for _, entry in ipairs(entries) do
         entry.person, entry.origin, entry.officer = person.number, self:called(person), self:called(officer)

@@ -57,7 +57,7 @@ end
 function Server:receive(id, channel, data)
     local sim = self.sim
     local player = sim.players[id]
-    if not player then
+    if not player or self.pending[id] then
         if channel ~= Protocol.events or not self.pending[id] then return end
         local name = Protocol.readJoin(sim.game, data)
         if self.admissions and (not name or not self.admissions:allows(self, id, name)) then
@@ -70,6 +70,7 @@ function Server:receive(id, channel, data)
             self.host:disconnect(id)
             return
         end
+        if name and player then sim:leave(id) end
         if name and sim:join(id, name) then
             self.pending[id] = nil
             sim.players[id].snapshots = Snapshots.new()
@@ -127,10 +128,10 @@ function Server:receive(id, channel, data)
     end
 end
 
--- A new connection only gets the number of a figure without one if no other is left, see engine/links.lua.
+-- A new connection only gets the number of a figure without one if no other is left, see engine/links.lua. The figure
+-- stays until somebody may really take its place.
 function Server:handle(event, id, channel, data)
     if event == "connect" then
-        if self.sim.players[id] then self.sim:leave(id) end
         local name = self.admissions and self.admissions:name(self.host, id)
         if self.admissions and not name then
             self.host:disconnect(id)
@@ -148,11 +149,12 @@ end
 -- A Lua error while handling a message only ends the connection it came from.
 function Server:expel(id, trace, data)
     local now, player = clock.now(), self.sim.players[id]
+    if player and player.absent then player = nil end
     local name = player and player.name or self.pending[id] and data and Protocol.readJoin(self.sim.game, data)
     self.faults:report(trace, now)
     if name then self.faults:blame(name, now) end
     self.pending[id] = nil
-    self.sim:expel(id, name)
+    if player or not self.sim.players[id] then self.sim:expel(id, name) end
     self.host:disconnect(id)
 end
 

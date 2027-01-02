@@ -10,11 +10,12 @@ local Record = require("games.linden.economy.record")
 local Seizure = require("games.linden.police.seizure")
 local Transfer = {}
 
--- The container, the thing in this slot and whether everybody sees it there. Locker and ground are not on the person.
+-- The container, the thing in this slot and whether everybody sees it there, in a hand or in the open holster. Locker and
+-- ground are not on the person.
 function Transfer.find(e, key, slot)
     local bag, root = Carried.container(e, key)
     if root ~= "pocket" and root ~= "worn" then return end
-    return bag, bag.slots[slot], bag == e.worn
+    return bag, bag.slots[slot], Carried.shown(e, bag)
 end
 
 local function codes(serials, thing)

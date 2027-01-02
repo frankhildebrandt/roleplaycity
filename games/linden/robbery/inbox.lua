@@ -20,6 +20,14 @@ function actions.told(inbox, lines)
     inbox.police:say(Words.told[word])
 end
 
+-- Somebody who lost the connection is back in a scene that goes on for some more seconds.
+function actions.scene(inbox, lines)
+    local left = tonumber(lines[1]:match("^%d+$"))
+    if not left then return end
+    inbox.raided = clock.now() + math.min(left, Raid.scene) - Raid.scene
+    inbox.police:say(Words.scene)
+end
+
 function actions.bags(inbox, lines) inbox.police.bags = Police.contents(lines) end
 
 -- The list in the phone keeps what is gone, also for somebody who was unconscious.

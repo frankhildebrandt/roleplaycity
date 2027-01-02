@@ -27,6 +27,8 @@ Stell dich zu Fuß und mit freien Händen direkt vor die Person. Steht dort **Z 
 
 Eine [tote Figur](charaktertod.md) kann niemand ausrauben. Ihre Sachen bleiben bei ihr.
 
+Was du beim Durchsuchen gefunden hast, gilt für diese eine Person, solange du in ihrer Nähe bleibst, und höchstens bis zwei Minuten nach dem letzten Schritt. Danach durchsuchst du sie erneut. [Pakete mit Auftrag](auslieferung.md) kannst du mitnehmen und selbst abgeben.
+
 **F** bricht ab, ebenso Weggehen. Haben deine Taschen keinen Platz, bleibt alles bei der Person. Pistolen behalten ihre Seriennummer, das [Register](polizeiarbeit.md#register-und-erlaubnisse) nennt danach dich.
 
 Kabelbinder und Seil verkauft [Thornvane](waffen.md) auf Klint. Das Seil gibt es auch in der alten Seilerei im [Gängeviertel](gaengeviertel.md).
@@ -35,7 +37,7 @@ Gelöste Fesseln hinterlassen einen Rest am Boden, den die Polizei als [Spur](po
 
 ## Verbindung verloren
 
-Wer mitten in einem Überfall die Verbindung verliert, bleibt bis zu zwei Minuten in der Welt stehen, solange jemand im Umkreis von 25 Metern ist. Das gilt für beide Seiten. Die Szene läuft weiter. Nur die Zeit der Figur steht still: Sie wird nicht hungriger, und wer bewusstlos ist, wacht weder auf noch stirbt er. Wer zurückkommt, übernimmt die Figur so, wie sie gerade ist, auch mit Fesseln. Nach einem **Stopp** dürfen alle sofort gehen.
+Wer mitten in einem Überfall die Verbindung verliert, bleibt bis zu zwei Minuten in der Welt stehen, solange jemand im Umkreis von 25 Metern ist. Das gilt für beide Seiten. Die Szene läuft weiter. Nur die Zeit der Figur steht still: Sie wird nicht hungriger, und wer bewusstlos ist, wacht weder auf noch stirbt er. Wer zurückkommt, macht am selben Ort weiter, mit erhobenen Händen oder Fesseln, und auch die Durchsuchung gilt noch. Nur ein Schritt, der gerade lief, beginnt von vorn. Nach einem **Stopp** dürfen alle sofort gehen.
 
 Jede genommene Sache wechselt in einem einzigen Schritt von einer Figur zur anderen. Sie ist danach auf genau einer Seite, auch bei einem Abbruch oder Neustart.
 

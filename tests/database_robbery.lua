@@ -89,7 +89,7 @@ local function slip(connect, store)
     s.police.firearms:follow(ben)
     local serial = s.police.firearms:of(ben.number)[1].serial
     s:put(ben, ida.x, ida.z + 1)
-    s.sim.service:receive(ben, ("slip %d %s 0"):format(ida.id, Scene.key(ben, "pistol")))
+    s.sim.service:receive(ben, ("slip %d %s 0 pistol"):format(ida.id, Scene.key(ben, "pistol")))
     assert(Scene.total("pistol", ida) == 1)
     stop(s, database)
 

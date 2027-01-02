@@ -26,6 +26,11 @@ function Carried.each(e, visit)
     end
 end
 
+-- Whether everybody sees what lies in this container: in a hand, on the body or in the open holster at the hip.
+function Carried.shown(e, bag)
+    return bag == e.worn or bag == e.worn.slots[Luggage.places.hip]
+end
+
 -- The bag and the slot of the first article of this kind.
 function Carried.find(e, id)
     local place

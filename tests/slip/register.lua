@@ -11,7 +11,7 @@ s.sim.service.witness = function(entry) entries[#entries + 1] = entry end
 
 local function slip(player, peer, bag, id)
     player.nextSlip, player.state.activity = nil, nil
-    s.sim.service:receive(player, ("slip %d %s 0"):format(peer.id, Kit.at(bag, id)))
+    s.sim.service:receive(player, ("slip %d %s 0 %s"):format(peer.id, Kit.at(bag, id), id))
     assert(s.f.sent[#s.f.sent][2] == "slip done Pistole", s.f.sent[#s.f.sent][2])
     arms:follow(ben)
     arms:follow(ida)

@@ -42,10 +42,10 @@ function Links:poll(timeout)
     return event, id, channel, data
 end
 
--- Nothing arrives at a figure without a connection.
+-- Nothing arrives at a figure without a connection, and nothing for it at somebody who only waits for its number.
 function Links:send(id, ...)
-    local slot = self.slots[id]
-    return slot ~= nil and self.host:send(slot, ...)
+    local slot, figure = self.slots[id], self.figures[id]
+    return slot ~= nil and not (figure and figure.absent) and self.host:send(slot, ...)
 end
 
 -- The host reports no end of a connection that the server closes itself.

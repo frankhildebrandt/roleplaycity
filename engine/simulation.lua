@@ -16,15 +16,18 @@ function Simulation.new(game, profiles)
     return self
 end
 
--- Whoever comes back takes over from the figure that waited for them.
+-- Whoever comes back takes over from the figure that waited for them. Returns that figure.
 local function relieve(self, name)
     for id, player in pairs(self.players) do
-        if player.absent and player.name == name then self:leave(id) end
+        if player.absent and player.name == name then
+            self:leave(id)
+            return player
+        end
     end
 end
 
 function Simulation:join(id, name)
-    relieve(self, name)
+    local before = relieve(self, name)
     if self.players[id] or self.count >= self.game.capacity then return end
     if self.count == 0 and self.game.updateDoors then
         self.game.updateDoors(self.world, self.players, 0, self.game.radius)
@@ -32,7 +35,7 @@ function Simulation:join(id, name)
     local player = self.game.spawn(id, name)
     if self.profiles and not self.profiles:join(self, player) then return end
     if self.game.arrive then self.game.arrive(self.world, player, self.players) end
-    player.voiceBudget = 6
+    player.voiceBudget, player.before = 6, before
     self.players[id] = player
     self.interest:update(player)
     self.count = self.count + 1

@@ -128,7 +128,7 @@ assert(d:reads("Z    ·    Bewusstlose Person"))
 ida.state.cuffs = 2
 d:press(Z)
 d:step()
-assert(d:rows() == "Nochmals durchsuchen", d:rows())
+assert(d:rows() == "Sachen nehmen | Nochmals durchsuchen", d:rows())
 d:press(Z)
 ida.state.cuffs = nil
 

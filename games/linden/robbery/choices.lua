@@ -52,6 +52,7 @@ function Choices.person(list, view, person)
     local state, id = person.state, person.id
     if not state.cuffs then ties(list, view, id) end
     local _, bags = view.inbox.police:about(id)
+    if bags then list[#list + 1] = {text = "Sachen nehmen", page = "loot"} end
     list[#list + 1] = {text = bags and "Nochmals durchsuchen" or "Durchsuchen", app = "raid", send = "search " .. id,
                        page = "loot"}
     if state.tie then list[#list + 1] = {text = "Fesseln lösen", send = "cut " .. id, app = "raid"} end
