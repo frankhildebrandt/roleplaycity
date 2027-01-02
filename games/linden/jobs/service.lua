@@ -113,11 +113,13 @@ function Jobs:receive(player, data)
     elseif changes[verb] then self.send(player.id, "jobs done") end
 end
 
--- Whoever starts over with a new figure leaves the jobs of the old one.
+-- Whoever starts over with a new figure leaves the jobs of the old one. Leaders read its name in the log, so this happens
+-- while the directory still knows it.
 function Jobs:retire(player)
     local figure = player.name .. ":0"
+    local entry = self.directory.figures[figure]
     for _, rank in ipairs(self.roster:ranks(figure)) do
-        self.roster:dismiss(figure, rank.job, player.name, {name = "Neuanfang der Figur", account = player.name})
+        self.roster:dismiss(figure, rank.job, entry and entry.name or Roster.unnamed, {name = "Neuanfang der Figur", account = player.name})
     end
 end
 

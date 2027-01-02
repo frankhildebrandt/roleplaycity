@@ -37,6 +37,6 @@ end
 parking[#parking+1] = {x = 279.9, z = 2, yaw = 180, kind = 16}
 for _, car in ipairs(require("games.linden.klint.parked")) do parking[#parking+1] = car end
 -- The ambulances of both hospitals. Only the clinic drives them.
-parking[#parking+1] = {x = 649, z = 11809.45, yaw = -90, kind = 17, base = 2, marked = true, name = "Klint Hospital"}
-parking[#parking+1] = {x = -156.5, z = -118.9, yaw = 0, kind = 17, base = 2, name = "Klinik"}
+parking[#parking+1] = {x = 649, z = 11809.45, yaw = -90, kind = 17, station = 2, marked = true, name = "Klint Hospital"}
+parking[#parking+1] = {x = -156.5, z = -118.9, yaw = 0, kind = 17, station = 2, name = "Klinik"}
 return parking
