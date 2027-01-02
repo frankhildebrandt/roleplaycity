@@ -42,7 +42,7 @@ local function single()
     local log, err = send(server, host, 1, "app boom")
     assert(not err and not sim.players[1] and sim.players[2] and sim.count == 1 and host.closed[1] == 1, err)
     assert(f.store:read("Anna") == saved and not f.sim.profiles.saved.Anna)
-    assert(log:find("^Lua error: %./tests/faults/connection%.lua:%d+: message withheld\nstack traceback:\n"), log)
+    assert(log:find("^Lua error: %./tests[/\\]faults[/\\]connection%.lua:%d+: message withheld\nstack traceback:\n"), log)
     assert(not log:find("secret") and not log:find("Anna") and not log:find("boom") and select(2, log:gsub("Lua error", "")) == 1)
     sim:step()
     f.inbox[1], f.inbox[2] = Game.inbox.new(), Game.inbox.new()
@@ -132,6 +132,9 @@ local function wording()
     assert(trace(function() return ("x"):rep({}) end):find("(number expected, got table)", 1, true))
     for _, bad in ipairs({"Nora West", "a/b.lua:1: Nora", {}, 7, "bad argument #1 to 'x' (Nora)"}) do
         assert(trace(function() error(bad, 0) end):find("message withheld$"))
+    end
+    for _, source in ipairs({"@./tests/faults/x.lua", "@./tests\\faults\\x.lua"}) do
+        assert(trace(assert(loadstring("error('x')", source))):find(source:sub(2) .. ":1: message withheld", 1, true))
     end
     local chunk = assert(loadstring("error('x')", "private text\nmore"))
     assert(not select(2, xpcall(chunk, Faults.trace)):find("private"))

@@ -165,20 +165,32 @@ end
 
 local checks = {29, 46}
 for cut = 149, #Footwear.names do checks[#checks + 1] = cut end
--- "footwear heels 1" and "footwear heels 2" check one body each, so that CTest can run both at the same time.
-local bodies = arg and arg[3] == "heels" and arg[4] and {tonumber(arg[4]) or 0} or {1, 2}
+-- "footwear heels 2 1 3" checks the first of three parts of body 2, so that CTest can run them at the same time.
+local split = arg and arg[3] == "heels" and arg[4]
+local bodies = split and {tonumber(arg[4]) or 0} or {1, 2}
+local part, parts = split and tonumber(arg[5]) or 1, split and tonumber(arg[6]) or 1
+assert(part >= 1 and part <= parts, "Expected a part and the number of parts")
+local jobs, done = 0, 0
+
+-- Deal the checks out to the parts in turn.
+local function deal(check, ...)
+    jobs = jobs + 1
+    if (jobs - part) % parts ~= 0 then return end
+    check(...)
+    done = done + 1
+end
+
 for _, body in ipairs(bodies) do
     assert(body == 1 or body == 2, "Expected body 1 or 2")
-    for height = 1, 9 do standing(body, height) end
+    for height = 1, 9 do deal(standing, body, height) end
     for _, cut in ipairs({19, 29, 30, 42, 46, 162, 164, 170, 174, 182}) do
-        for _, speed in ipairs({1.55, 3.25, 5.8, 7.6}) do move(body, cut, speed) end
+        for _, speed in ipairs({1.55, 3.25, 5.8, 7.6}) do deal(move, body, cut, speed) end
     end
     for _, cut in ipairs(checks) do
-        for _, height in ipairs({1, 5, 9}) do chair(body, height, cut) end
+        for _, height in ipairs({1, 5, 9}) do deal(chair, body, height, cut) end
         for _, grade in ipairs({-0.3, -0.15, 0.15, 0.3}) do
-            for _, speed in ipairs({1.55, 3.25}) do slope(body, cut, grade, speed) end
+            for _, speed in ipairs({1.55, 3.25}) do deal(slope, body, cut, grade, speed) end
         end
     end
 end
-local fits = #bodies * 9 * #Footwear.names
-print("PASS heels | " .. fits .. " standing and seated fits, hands, head, knees, stride, slopes, gestures and camera")
+print(("PASS heels | %d of %d checks: fits, hands, head, knees, stride, slopes, gestures and camera"):format(done, jobs))

@@ -293,7 +293,8 @@ add_test(NAME textile_lua COMMAND roleplaycity test textile)
 set_tests_properties(textile_lua PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur tops
                      klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
-                     klint klint_skyline klint_downpipes doors coastline traces stege inselgut gardens alleys motel
+                     klint klint_skyline klint_saltlight_login klint_saltlight_rest klint_downpipes police server-fuzz_spots
+                     doors coastline traces stege inselgut gardens alleys motel
                      headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos motion
                      PROPERTIES TIMEOUT ${long_suite_timeout})
 set_tests_properties(${realtime_suites} PROPERTIES RUN_SERIAL ON)
@@ -318,11 +319,15 @@ if(Python3_Interpreter_FOUND)
 endif()
 
 foreach(body 1 2)
-    add_test(NAME footwear-heels-${body} COMMAND roleplaycity test footwear heels ${body})
+    foreach(part 1 2 3)
+        add_test(NAME footwear-heels-${body}-${part} COMMAND roleplaycity test footwear heels ${body} ${part} 3)
+        list(APPEND footwear_suites footwear-heels-${body}-${part})
+    endforeach()
     add_test(NAME footwear-wardrobe-${body} COMMAND roleplaycity test footwear wardrobe ${body})
+    list(APPEND footwear_suites footwear-wardrobe-${body})
 endforeach()
 # Start the longest suites first, otherwise they leave the other cores idle at the end.
-set_tests_properties(footwear-heels-1 footwear-heels-2 footwear-wardrobe-1 footwear-wardrobe-2
+set_tests_properties(${footwear_suites}
                      PROPERTIES COST 100 TIMEOUT ${long_suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set(native_suites torso-shape figure-shape shirt-fit clipping head-field textile lamp_grid lamps body-lod crop photo-samples photo-develop)
 if(TARGET lamp-shadow-edges-test)
