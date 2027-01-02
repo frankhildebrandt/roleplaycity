@@ -13,6 +13,7 @@
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 #include <thread>
 
 namespace {
@@ -41,6 +42,19 @@ bool ensureDirectory(const std::string& path) {
     std::error_code error;
     fs::create_directories(path, error);
     return !error && fs::is_directory(path, error);
+}
+
+// The names of the plain files in a directory, in no order. Nothing if it cannot be read.
+sol::optional<sol::table> listFiles(const std::string& path, sol::this_state state) {
+    sol::table names = sol::state_view(state).create_table();
+    std::error_code error;
+    fs::directory_iterator entry(path, error), end;
+    while (!error && entry != end) {
+        if (entry->is_regular_file(error)) names.add(entry->path().filename().string());
+        if (!error) entry.increment(error);
+    }
+    if (error) return sol::nullopt;
+    return names;
 }
 
 double elapsedSeconds() {
@@ -90,6 +104,7 @@ int run(int argc, char** argv) {
                            "watchShutdown", &watchShutdown, "stopping", [] { return stopping != 0; });
     lua["os"]["replace"] = &replacePath;
     lua["os"]["ensureDirectory"] = &ensureDirectory;
+    lua["os"]["files"] = &listFiles;
     rpc::bindTransport(lua);
     rpc::bindCodec(lua);
     rpc::bindPhysics(lua);

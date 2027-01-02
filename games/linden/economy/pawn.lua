@@ -1,4 +1,5 @@
 local Bags = require("games.linden.economy.bags")
+local Flows = require("games.linden.treasury.flows")
 local Goods = require("games.linden.economy.goods")
 local Money = require("games.linden.economy.money")
 local Places = require("games.linden.economy.places")
@@ -24,7 +25,7 @@ function Pawn.sell(e, here, bag, slot)
     if price == 0 then return "invalid" end
     if e.cash + price > Money.limit then return "limit" end
     Bags.take(bag, slot, true)
-    e.cash = e.cash + price
+    Flows.change(e, "cash", price, "pawn")
     return "sold"
 end
 

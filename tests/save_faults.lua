@@ -30,7 +30,7 @@ local function misplaced()
         player.economy.cash = player.economy.cash + 700
         player[field] = field == "x" and math.huge or 9.42
         local cash = player.economy.cash
-        local log = logged(function() sim:leave(1) end)
+        local log = logged(function() sim:leave(1) end):gsub("Money without a source: 700 cents\n", "")
         player = assert(sim:join(1, "Jule"))
         assert(player.economy.cash == cash, "Money is lost with the place")
         assert(player.x == x and player.z == z and player.yaw == yaw)

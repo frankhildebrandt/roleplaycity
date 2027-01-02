@@ -1,5 +1,6 @@
 local Locations = require("games.linden.klint.rental.locations")
 local Fleet = require("games.linden.admin.fleet")
+local Flows = require("games.linden.treasury.flows")
 local Money = require("games.linden.economy.money")
 local Tariff = require("games.linden.klint.rental.tariff")
 local Impound = require("games.linden.police.impound")
@@ -45,7 +46,8 @@ local function finish(sim,p,station,draft,commit,quote)
     if car and (car.keeper~=p or car.driver or not Locations.parked(car,station)) then return "park" end
     local bill = Tariff.bill(draft.lease,math.floor(clock.unix()))
     if quote~=tostring(bill.credit) then return "changed" end
-    draft.bank, draft.lease = draft.bank+bill.credit,nil
+    Flows.change(draft,"bank",bill.credit,"rental")
+    draft.lease = nil
     if draft.bank<0 then return "funds" end
     if not Money.valid(draft.bank) then return "limit" end
     if not commit(sim,p,draft) then return "error" end
@@ -71,7 +73,7 @@ function Rental.request(sim,p,action,draft,commit)
     local cost = rate.deposit+rate.daily
     if quote~=tostring(cost) then return "changed" end
     if draft.bank<cost then return "funds" end
-    draft.bank = draft.bank-cost
+    Flows.change(draft,"bank",-cost,"rental")
     draft.lease = {kind=kind,start=math.floor(clock.unix()),meters=0}
     return rent(sim,p,kind,draft,commit)
 end

@@ -25,6 +25,11 @@ function Tickets:write(sql, ...)
     if self.database then self.database:write(sql, ...) end
 end
 
+-- A payment has to wait while the database cannot remember it.
+function Tickets:offline()
+    return self.database ~= nil and self.database.failed == true
+end
+
 function Tickets:issue(person, counts, discount, officer, writer)
     local cents, minutes = Offences.total(counts, discount)
     local ticket = {id = self.serial + 1, person = person, offences = Offences.write(counts), cents = cents, minutes = minutes,
