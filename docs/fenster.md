@@ -107,6 +107,19 @@ Entwurf Fensterbänder haben, weil sich die Wohnungen dahinter nach deren Achsen
   bleibt alles, wie es war.
 - [units.lua](../games/linden/klint/houses/units.lua) entscheidet je Fenster über Klimagerät, Bretter und Ablaufspur.
 
+### Erdgeschosse an der Straße
+
+[plan.lua](../games/linden/klint/houses/front/plan.lua) lost für jedes Haus aus dem Seed eine feste Reihe aus Läden,
+Rollläden, Haustüren, Glasbausteinen, zugemauerten Fenstern und Lüftungsgittern. Alle Entfernungen zeichnen denselben Plan.
+Der Anstrich kann die Farbe aus dem Entwurf des Hauses ersetzen und reicht bis in die Skyline. Häuser mit eigenem Laden oder
+Schmuck behalten ihre Fenster.
+
+- Diese Läden sind Kulisse. Ein Scherengitter oder Rollladen schließt jeden Eingang, damit er sich von den begehbaren
+  Läden unterscheidet.
+- Was am Gehweg hinzukommt, hängt flach an der Wand oder liegt bündig im Boden. Kollision und Wege bleiben gleich.
+- Eine neue Art von Feld kommt in [bays.lua](../games/linden/klint/houses/front/bays.lua) dazu, ihre Häufigkeit in die
+  Lostöpfe am Anfang von `plan.lua`.
+
 ## Rahmen, Sprossen und Gardinen
 
 `Kit:window` und `Kit:framed` zeichnen ein Fenster aus zwei Dreiecken. Rahmen und Sprossen malt
