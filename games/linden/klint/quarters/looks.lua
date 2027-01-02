@@ -9,19 +9,19 @@ return {
     -- Glazed brick, green fire escapes and two tiled eaves along Pier Road.
     ["33 Pier Road"]={wall=brick+0xa88c56, trim=cream, base=stone+0x7d7460, frame=iron+0x26574b, paint=iron+0x2a5f51,
         metal=iron+0x2f6a59, lintel="keystone", ground="timber", cornice="tiled"},
-    ["35 Pier Road"]={wall=brick+0x7e4a3c, trim=iron+0xb3ab92, base=iron+0x8d866f, frame=iron+0x3a3f3c, paint=iron+0x56473a},
-    ["37 Pier Road"]={wall=brick+0x8a5f4d, trim=sand, base=stone+0x6f5d4f, frame=iron+0xc3b898, paint=iron+0x632f28,
+    ["35 Pier Road"]={wall=brick+0x795146, trim=iron+0xb3ab92, base=iron+0x8d866f, frame=iron+0x3a3f3c, paint=iron+0x56473a},
+    ["37 Pier Road"]={wall=brick+0x89604f, trim=sand, base=stone+0x6f5d4f, frame=iron+0xc3b898, paint=iron+0x632f28,
         metal=iron+0x3a4643, lintel="hood", ground="timber"},
     ["38 Pier Road"]={wall=render+0xbcae88, trim=iron+0x87907e, base=iron+0x5a6659, frame=iron+0x3d3029, paint=iron+0x4a5f57},
     ["40 Pier Road"]={wall=brick+0xaaa48f, trim=stone+0x8a8674, base=brick+0x777263, frame=iron+0x26574b, paint=iron+0x2a5f51,
         lintel="flat", ground="timber", crown="cornice"},
     ["45 Pier Road"]={wall=brick+0x93a08a, trim=cream, base=stone+0x6b7365, frame=iron+0x3d3029, paint=iron+0x6b3129,
         metal=iron+0x33564c, lintel="arch", ground="timber", cornice="tiled"},
-    ["49 Pier Road"]={wall=brick+0x6f4a3e, trim=cream, base=stone+0x80735f, frame=iron+0xc3b898, paint=iron+0x8a5a2a,
+    ["49 Pier Road"]={wall=brick+0x6e4b40, trim=cream, base=stone+0x80735f, frame=iron+0xc3b898, paint=iron+0x8a5a2a,
         lintel="pediment", ground="timber", crown="pediment"},
 
     -- Painted brick and joiners' shopfronts on Anchor Street.
-    ["129 Anchor Street"]={wall=brick+0x7d5342, trim=stone+0x9c937f, lintel="arch", paint=iron+0x1e4a3a},
+    ["129 Anchor Street"]={wall=brick+0x7b5647, trim=stone+0x9c937f, lintel="arch", paint=iron+0x1e4a3a},
     ["131 Anchor Street"]={wall=brick+0x5b3b33, trim=iron+0xbdb291, base=iron+0x24405a, frame=iron+0x24405a, paint=iron+0x24405a,
         ground="strip"},
     ["133 Anchor Street"]={wall=brick+0xc4bba3, trim=stone+0x8b8474, base=brick+0xc4bba3, frame=iron+0x7a2f28, paint=iron+0x7a2f28,
@@ -29,11 +29,11 @@ return {
 
     -- Lime render in earth colours with pale stone along East Cut Avenue.
     ["12 East Cut Avenue"]={wall=render+0xb98a5a, trim=cream, base=stone+0x86745c, frame=render+0xcbb58c, piers=1},
-    ["14 East Cut Avenue"]={wall=brick+0x8a5a48, trim=cream, base=stone+0x77695a, frame=stone+0xa8977a, piers=1},
+    ["14 East Cut Avenue"]={wall=brick+0x875e4e, trim=cream, base=stone+0x77695a, frame=stone+0xa8977a, piers=1},
     ["16 East Cut Avenue"]={wall=render+0xa9695a, trim=cream, base=stone+0x7c6455, frame=render+0xb97c69, piers=1},
     ["18 East Cut Avenue"]={wall=render+0xc2b083, trim=stone+0x9a8768, base=stone+0x85765c, frame=stone+0x9a8768, piers=2},
     ["23 East Cut Avenue"]={wall=render+0xbf9a55, trim=cream, base=stone+0x7f7058, frame=render+0xcdb078, piers=1},
-    ["25 East Cut Avenue"]={wall=brick+0xa9865c, trim=sand, base=brick+0x72503f, frame=brick+0x72503f, piers=1},
+    ["25 East Cut Avenue"]={wall=brick+0xa9865c, trim=sand, base=brick+0x715142, frame=brick+0x715142, piers=1},
     ["29 East Cut Avenue"]={wall=render+0xb0786a, trim=cream, base=stone+0x80695c, frame=stone+0xbcae92, piers=2},
 
     -- Limewash on Chain Street.
@@ -57,6 +57,6 @@ return {
         field=render+0x93664f},
     ["47 East Cut Avenue"]={wall=stone+0xa9a594, trim=stone+0xd0c7b0, base=stone+0x5f6462, frame=stone+0x8a877a, piers=1,
         field=iron+0xb08a42},
-    ["49 East Cut Avenue"]={wall=brick+0x9c6a54, trim=stone+0xd0c7b0, base=brick+0x583c34, frame=brick+0x7d5545, piers=1,
+    ["49 East Cut Avenue"]={wall=brick+0x9a6d59, trim=stone+0xd0c7b0, base=brick+0x583c34, frame=brick+0x7c5748, piers=1,
         field=iron+0x547c76},
 }

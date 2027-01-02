@@ -11,10 +11,10 @@ local Paints = {}
 -- owner had them painted. Party walls towards the alley stay in the brick they were built with.
 Paints.finishes = {
     clay={
-        {wall=brick+0x7c4b3d, trim=brownstone, frame=black, base=brownstone, paint=black},
-        {wall=brick+0x946553, trim=limestone, frame=white, base=brick+0x946553, paint=navy},
-        {wall=brick+0x8a5644, trim=brick+0x5b382f, frame=green, base=brick+0x6b4035, paint=green},
-        {wall=brick+0x6f3a30, trim=stone+0xa19580, frame=cream, base=stone+0x8a7f6d, paint=oxblood},
+        {wall=brick+0x785146, trim=brownstone, frame=black, base=brownstone, paint=black},
+        {wall=brick+0x826c60, trim=limestone, frame=white, base=brick+0x826c60, paint=navy},
+        {wall=brick+0x785a4f, trim=brick+0x5b382f, frame=green, base=brick+0x6b4035, paint=green},
+        {wall=brick+0x61403a, trim=stone+0xa19580, frame=cream, base=stone+0x8a7f6d, paint=oxblood},
     },
     ochre={
         {wall=brick+0xa98d63, trim=stone+0x7f6a4e, frame=black, base=stone+0x6d5d49, paint=oxblood},
@@ -43,14 +43,14 @@ Paints.finishes = {
         {wall=brick+0x6b7d80, trim=stone+0xb9b5a8, frame=cream, base=stone+0x565d5d, paint=iron+0x28444a},
     },
     oxide={
-        {wall=salt+0x7d4a3c, trim=salt+0x54352d, frame=black, base=salt+0x5b3a30, paint=iron+0x6a3f2d},
-        {wall=salt+0x8a6150, trim=stone+0x8e8472, frame=green, base=stone+0x716757, paint=green},
-        {wall=salt+0x6b4337, trim=limestone, frame=cream, base=salt+0x6b4337, paint=navy},
+        {wall=salt+0x785146, trim=salt+0x54352d, frame=black, base=salt+0x5b3a30, paint=iron+0x6a3f2d},
+        {wall=salt+0x786055, trim=stone+0x8e8472, frame=green, base=stone+0x716757, paint=green},
+        {wall=salt+0x614740, trim=limestone, frame=cream, base=salt+0x614740, paint=navy},
     },
     charcoal={
         {wall=brick+0x3f3f40, trim=stone+0x56564f, frame=white, base=brick+0x35373a, paint=iron+0x7b6a45},
         {wall=brick+0x4e3e38, trim=limestone, frame=black, base=stone+0x453b35, paint=oxblood},
-        {wall=brick+0x55504a, trim=brick+0x7b4f3f, frame=cream, base=brick+0x45413d, paint=green},
+        {wall=brick+0x55504a, trim=brick+0x785346, frame=cream, base=brick+0x45413d, paint=green},
     },
     zinc={
         {wall=iron+0xa8a492, trim=iron+0xbdb8a4, frame=black, base=iron+0x77776a, paint=black, party=brick+0x6c4c40},
@@ -62,7 +62,7 @@ Paints.finishes = {
 
 -- Alley walls were never meant to be seen: common brick of many kilns, sometimes whitewashed or tarred.
 Paints.party = {
-    brick+0x6b4f45, brick+0x8a6a58, brick+0x4f403b, salt+0x705648, brick+0x93806a, brick+0xa9a290, brick+0x6a6a68,
+    brick+0x6b4f45, brick+0x7c6a60, brick+0x4f403b, salt+0x705648, brick+0x93806a, brick+0xa9a290, brick+0x6a6a68,
     salt+0x5c4038, render+0x8f8672,
 }
 

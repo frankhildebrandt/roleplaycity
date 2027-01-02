@@ -1,3 +1,4 @@
+local Clapboard = require("games.linden.klint.homes.facade.clapboard")
 local Sills = require("games.linden.klint.homes.facade.sills")
 local M = require("games.linden.scenery.materials")
 local Openings = require("games.linden.klint.homes.openings")
@@ -108,15 +109,6 @@ local function shutters(k,face,o,left,right,color)
     end
 end
 
--- Boards cover the corners of a timber house, and a frieze runs below the eaves.
-local function boards(k,face,low,high,colors)
-    local half = face.span/2
-    for s=-1,1,2 do
-        local at = s<0 and -half or half-0.16
-        put(k,face,at,at+0.16,low,high,colors.trim,0.03)
-    end
-end
-
 -- Walled-up windows divide a long stretch of wall without rooms behind it, where the colours name their bricks.
 local function blind(k,b,face,from,to,colors)
     if not colors.blind or face.name=="front" then return end
@@ -151,7 +143,7 @@ end
 -- Close by a doorway is a real hole, from afar it is a painted door.
 function Skin.face(k,b,level,face,low,high,colors,shop)
     local at,half = face.from or -face.span/2,face.to or face.span/2
-    local wall = colors.wall
+    local wall = colors.timber and Clapboard.tone(colors.wall,k.detail) or colors.wall
     local list = Skin.holes(b,level,face,shop)
     for i,o in ipairs(list) do
         put(k,face,at,o.from,low,high,wall)
@@ -170,7 +162,9 @@ function Skin.face(k,b,level,face,low,high,colors,shop)
     end
     put(k,face,at,half,low,high,wall)
     blind(k,b,face,at,half,colors)
-    if colors.timber and k.detail<2 then boards(k,face,low,high,colors) end
+    if colors.timber and k.detail<2 then
+        Clapboard.draw(k,b,face,list,low,high,colors,function(...) put(k,face,...) end)
+    end
     if k.detail==0 and level==0 and face.name=="front" and not b.host then Sills.draw(k,b,colors) end
 end
 
