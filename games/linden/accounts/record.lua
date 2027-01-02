@@ -72,14 +72,18 @@ local function wages(lines, account)
     end
 end
 
+-- Entries never change, so the line of each is only worked out once.
+local function line(entry)
+    entry.line = entry.line or Wire.row("entry", entry.id, entry.time, entry.cents, ("%.0f"):format(entry.balance), entry.figure,
+        entry.name, entry.purpose)
+    return entry.line
+end
+
 -- Returns nothing if the record became too long.
 function Record.encode(account)
     local lines = {("account1 %d %.0f"):format(account.revision, account.balance)}
     wages(lines, account)
-    for _, entry in ipairs(account.entries) do
-        lines[#lines + 1] = Wire.row("entry", entry.id, entry.time, entry.cents, ("%.0f"):format(entry.balance), entry.figure,
-            entry.name, entry.purpose)
-    end
+    for _, entry in ipairs(account.entries) do lines[#lines + 1] = line(entry) end
     lines[#lines + 1] = ""
     local data = table.concat(lines, "\n")
     return #data <= limit and data or nil
@@ -116,6 +120,12 @@ function Record.decode(data)
         if not read or not read(account, unpack(fields, 2)) then return end
     end
     return Record.encode(account) == data and account or nil
+end
+
+-- Whether a change can be read again. All entries but the latest were read or checked before.
+function Record.sound(account)
+    return Record.decode(Record.encode({revision = account.revision, balance = account.balance, wages = account.wages,
+                                        entries = {account.entries[#account.entries]}})) ~= nil
 end
 
 return Record

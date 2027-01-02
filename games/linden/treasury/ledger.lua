@@ -17,22 +17,28 @@ local function complain(text)
     io.stderr:write(text .. "\n")
 end
 
--- The money in the record on the disk, or false. Nothing if the disk does not answer. The first look also puts the name
--- on the list for the audit.
+-- Put a name on the list for the audit.
+local function enter(self, name)
+    if not self.seen[name] then self.seen[name], self.names[#self.names + 1] = true, name end
+end
+
+-- The money in the record on the disk, or false. Nothing if the disk does not answer.
 local function known(self, name)
     if self.worth[name] == nil then
+        enter(self, name)
         local data, err = self.store:read(name)
         if err then return end
         self.worth[name] = data and Worth.read(name, data) or false
-        if not self.seen[name] then self.seen[name], self.names[#self.names + 1] = true, name end
     end
     return self.worth[name]
 end
 
--- The books on the disk. A damaged record is put aside, and the next count starts from what is there.
+-- The books on the disk, or nothing if it does not answer. A damaged record is put aside, and the next count starts from
+-- what is there.
 local function opened(self)
     if self.book then return self.book end
-    local data = self.store:read(Ledger.key)
+    local data, err = self.store:read(Ledger.key)
+    if err then return end
     self.book = data and Book.decode(data)
     if self.book then return self.book end
     if data then
@@ -55,6 +61,7 @@ end
 -- them, so after a Lua error it reads them again.
 local function post(self, records, worths, notes)
     local before, old, fresh = opened(self), {}, false
+    if not before then return false end
     local book = before
     if next(notes) then
         book = Book.copy(before)
@@ -68,7 +75,9 @@ local function post(self, records, worths, notes)
         fresh = fresh or not old[name]
     end
     local saved = save(self, records, fresh)
-    for name, worth in pairs(worths) do self.worth[name] = saved and worth or old[name] end
+    for name, worth in pairs(worths) do
+        if saved then self.worth[name] = worth else self.worth[name] = old[name] end
+    end
     self.book = saved and book or before
     return saved
 end
@@ -112,18 +121,26 @@ function Ledger:writePair(a, first, b, second) return put(self, {{a, first}, {b,
 function Ledger:writeAll(records) return put(self, {unpack(records)}) end
 function Ledger:read(name) return self.store:read(name) end
 
--- Count all records, also of those who are away, and compare the sum with the books. The first count opens them.
-local function census(self, names)
+-- Count all records, also of those who are away, and compare the sum with the books. The first count opens them. It waits
+-- until the disk answers for every record, or the money of somebody would seem to be gone.
+local function census(self)
+    if not self.listed then
+        local names = self.store.names and self.store:names()
+        if not names then return end
+        for _, name in ipairs(names) do if counts(name) then enter(self, name) end end
+        self.listed = true
+    end
     local sum = 0
-    for _, name in ipairs(names) do
-        if counts(name) then sum = sum + Worth.total(known(self, name)) end
+    for _, name in ipairs(self.names) do
+        local worth = known(self, name)
+        if worth == nil then return end
+        sum = sum + Worth.total(worth)
     end
     local book = opened(self)
-    local change = sum - Book.net(book.all)
-    if change == 0 then return end
-    if not next(book.all) then return post(self, {}, {}, {opening = change}) end
-    lost(self, change)
-    post(self, {}, {}, {unknown = change})
+    if not book then return end
+    local change, first = sum - Book.net(book.all), not book.all.opening
+    self.counted = change == 0 and not first or post(self, {}, {}, {[first and "opening" or "unknown"] = change})
+    if self.counted and change ~= 0 and not first then lost(self, change) end
 end
 
 -- Wrap a store. One that cannot write several records in one step gets no books, and one that cannot list its records is
@@ -134,20 +151,22 @@ function Ledger.new(store)
     for _, method in ipairs({"keep", "recover", "path"}) do
         if store[method] then self[method] = function(_, ...) return store[method](store, ...) end end
     end
-    local names = store.names and store:names()
-    if names then census(self, names) end
+    census(self)
     return self
 end
 
--- Compare the next record with what the ledger knows of it. Returns the difference if somebody else changed it.
+-- Compare the next record with what the ledger knows of it. Returns the difference if somebody else changed it. A count
+-- that could not finish comes first.
 function Ledger:audit()
+    if not self.counted then census(self) end
     if #self.names == 0 then return end
     self.cursor = self.cursor % #self.names + 1
     local name = self.names[self.cursor]
+    if self.worth[name] == nil then return end
     local data, err = self.store:read(name)
     if err then return end
     local found = data and Worth.read(name, data) or false
-    local change = Worth.total(found) - Worth.total(known(self, name))
+    local change = Worth.total(found) - Worth.total(self.worth[name])
     if change == 0 then return end
     lost(self, change)
     post(self, {}, {[name] = found}, {unknown = change})
@@ -164,6 +183,7 @@ function Ledger:circulation()
     return sum
 end
 
+-- Nothing while the disk does not answer. `counted` tells whether they include everybody.
 function Ledger:books()
     return opened(self)
 end

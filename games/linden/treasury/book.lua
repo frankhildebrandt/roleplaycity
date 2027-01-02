@@ -42,10 +42,28 @@ local function add(flows, source, cents)
     flow[side], flows[source] = flow[side] + math.abs(cents), flow
 end
 
--- Count cents that came in or, as a negative sum, went out. A clock that was set back stays with the latest day.
+-- A clock that ran far ahead leaves days that are still to come. Their sums belong to today.
+local function correct(book, today, tomorrow)
+    local ahead = {}
+    while book.days[1] and book.days[#book.days].day > tomorrow do ahead[#ahead + 1] = table.remove(book.days) end
+    if #ahead == 0 then return end
+    local last = book.days[#book.days]
+    local entry = {day = today, flows = {}}
+    if last and last.day >= today then entry = {day = last.day, flows = copied(table.remove(book.days).flows)} end
+    for _, other in ipairs(ahead) do
+        for source, flow in pairs(other.flows) do
+            add(entry.flows, source, flow[1])
+            add(entry.flows, source, -flow[2])
+        end
+    end
+    table.insert(book.days, entry)
+end
+
+-- Count cents that came in or, as a negative sum, went out. A clock that was set back by hours stays with the latest day.
 function Book.add(book, source, cents, unix)
-    if cents == 0 then return end
-    local today, last = Book.day(unix), book.days[#book.days]
+    local today = Book.day(unix)
+    correct(book, today, Book.day(unix + 86400))
+    local last = book.days[#book.days]
     if not last or last.day < today then
         last = {day = today, flows = {}}
         table.insert(book.days, last)
@@ -87,8 +105,9 @@ function Book.decode(data)
     book.revision = tonumber(revision)
     for line in data:sub(start):gmatch("([^\n]*)\n") do
         local label, source, came, went = line:match("^(%w+)\t(%l+)\t(%d+)\t(%d+)$")
+        if not label or label ~= "all" and not label:find("^%d+$") then return end
         local day, last = tonumber(label), book.days[#book.days]
-        if not label or not day and label ~= "all" then return end
+        if day and last and day < last.day then return end
         if day and (not last or last.day ~= day) then
             last = {day = day, flows = {}}
             table.insert(book.days, last)

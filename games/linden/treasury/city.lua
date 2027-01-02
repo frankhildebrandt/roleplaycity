@@ -28,7 +28,7 @@ function City.change(exchange, player, cents)
 end
 
 -- A crash right after a payment can leave its bill open in the database. Numbers of deleted bills come back, so the time
--- has to fit as well.
+-- has to fit as well. This writes to the database, so everything has to be read by then.
 function City.recall(exchange)
     local account, tickets = exchange.accounts:open(City.key), exchange.records.tickets
     for _, entry in ipairs(account and account.entries or {}) do

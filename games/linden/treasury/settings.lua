@@ -47,13 +47,23 @@ function Settings:set(by, id, before, value, sure)
     store(self, by, rate, value, 0)
 end
 
+-- The number of the change that a rate stands at. Taking one back leads to the one before.
+local function standing(self, id)
+    local stack = {}
+    for _, entry in ipairs(self.log.list) do
+        if entry.rate == id and entry.reverts == 0 then stack[#stack + 1] = entry.id
+        elseif entry.rate == id then table.remove(stack) end
+    end
+    return stack[#stack]
+end
+
 -- Take a change back, as long as nobody has changed the same rate since.
 function Settings:undo(by, number)
     for _, entry in ipairs(self.log.list) do
         if entry.id == number then
             local rate = Rates.byID[entry.rate]
             if not rate or not Rates.valid(rate, entry.before) then return "gone" end
-            if Rates.value(rate) ~= entry.after or entry.before == entry.after then return "changed" end
+            if Rates.value(rate) ~= entry.after or standing(self, rate.id) ~= number then return "changed" end
             if offline(self) then return "offline" end
             return store(self, by, rate, entry.before, number)
         end

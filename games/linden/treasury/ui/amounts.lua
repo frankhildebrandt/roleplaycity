@@ -54,6 +54,7 @@ function Log.action(_, row)
     if not row then return nil, nil, "Wähle eine Änderung, um sie zurückzunehmen." end
     local item = row.item
     local rate = Rates.byID[item.rate]
+    if item.reverts > 0 then return "Zurücknehmen", nil, "Das ist schon eine Rücknahme. Ändere den Betrag bei Bedarf neu." end
     if not rate or Rates.value(rate) ~= item.after then return "Zurücknehmen", nil, "Der Betrag wurde seitdem wieder geändert." end
     return "Zurücknehmen", "undo " .. item.id, ("%s: wieder %s statt %s."):format(rate.title, Style.amount(rate, item.before),
         Style.amount(rate, item.after))

@@ -114,9 +114,10 @@ function Profiles:write(name, data)
     return path ~= nil and valid(data) and self:recover() and publish(path, data)
 end
 
--- The names of all characters and accounts on the disk. Nothing if the directory cannot be listed.
+-- The names of all characters and accounts on the disk, including those of an open journal. Nothing if the directory
+-- cannot be listed.
 function Profiles:names()
-    local files, names = os.files and os.files(self.directory), {}
+    local files, names = os.files and self:recover() and os.files(self.directory), {}
     if not files then return end
     for _, file in ipairs(files) do
         local key, word = file:match("^profile%-(%x+)%.txt$"), file:match("^account%-(%w+)%.txt$")

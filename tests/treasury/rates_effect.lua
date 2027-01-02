@@ -1,0 +1,99 @@
+-- A new amount counts from the next moment on, without a restart: parcels, towing, transfers, fines, rent and new figures.
+local Condition = require("games.linden.replication.condition")
+local Errands = require("tests.errands.scene")
+local Garages = require("games.linden.ownership.garages")
+local Impound = require("games.linden.ownership.impound")
+local Lots = require("games.linden.berth.lots")
+local Money = require("games.linden.economy.money")
+local Ownership = require("games.linden.ownership.service")
+local Rent = require("games.linden.tenancy.rent")
+local Road = require("games.linden.ownership.road")
+local Scene = require("tests.treasury.rates_scene")
+local Stock = require("games.linden.klint.homes.stock")
+local Transfer = require("games.linden.berth.transfer")
+local Tuning = require("games.linden.vehicles.tuning")
+local shift = require("tests.shift")
+local s = Scene.new()
+local f, world = s.f, s.sim.world
+local cem, chief = s:join(2, "Cem"), s:join(3, "Mira")
+
+-- The sum leaves the account of the figure and lies in the till of the city.
+local function pays(action, cents)
+    local bank, till = cem.economy.bank, s:city().balance
+    f:action(cem, action, "paid")
+    assert(cem.economy.bank == bank - cents and s:city().balance == till + cents, action)
+end
+
+-- A parcel that is already on the way brings the new pay, and the board hands out more of them.
+local errands = setmetatable({f = f}, Errands)
+errands:board(cem)
+errands:ask(cem, "look", "offers 3 ")
+errands:take(cem, "kcpd", "taken kcpd")
+s:ask("set parcel 3600 5000", "done")
+s:ask("set parcels 3 5", "done")
+errands:ask(cem, "look", "offers 4 ")
+errands:visit(cem, "kcpd")
+local cash = cem.economy.cash
+errands:ask(cem, "deliver", "paid kcpd 1 5000")
+assert(cem.economy.cash == cash + 5000 and s:balanced().parcels[1] == 5000)
+
+-- A car in the yard: the old price is refused, the new one gets it back.
+local deed = world.deeds:issue("Cem:0", 2, Tuning.stock, Condition.new, "osttor")
+Road.bring(world, deed, assert(Road.room(world, Garages.osttor, 2)))
+Ownership.tow(s.service, deed, "parken", false)
+s:ask("set tow.parken 8000 9500", "done")
+cem.x, cem.z = Impound.x, Impound.z
+f:action(cem, "redeem 8000 " .. deed.plate, "changed")
+pays("redeem 9500 " .. deed.plate, 9500)
+
+-- Berth takes its new basic price for the same way.
+Road.store(world, deed, "osttor")
+local before = Transfer.quote(Garages.osttor, Lots.civic)
+s:ask("set haul.base 1500 2500", "done")
+f:action(cem, ("haul civic %d %s"):format(before, deed.plate), "changed")
+pays(("haul civic %d %s"):format(before + 1000, deed.plate), before + 1000)
+
+-- A notice keeps the fine of its day, the next one has the new one.
+shift(chief, 5)
+s.service.records.units:update()
+local tickets = s.service.records.tickets
+local function ticket()
+    f:send(chief, "file ticket " .. cem.number .. " 0 tempo:1")
+    return tickets.list[#tickets.list]
+end
+local old = ticket()
+s:ask("set fine.tempo 9000 12000", "done")
+local new = ticket()
+assert(old ~= new and old.cents == 9000 and new.cents == 12000)
+pays("fine " .. old.id, 9000)
+pays("fine " .. new.id, 12000)
+f:action(cem, "fine " .. new.id, "settled")
+
+-- The next month of a flat costs what the city asks for now.
+local flat
+for _, building in ipairs(Stock.all()) do
+    for _, unit in ipairs(building.units) do if unit.category == "mittel" then flat = unit end end
+end
+world.leases:sign("Cem:0", flat, Scene.now)
+before = Rent.quote(flat)
+s:ask("set rent.basic 6000 9000", "done")
+s:ask("set rent.mittel 800 1200", "done")
+f:action(cem, ("home %d extend"):format(before), "changed")
+local cents = Rent.quote(flat)
+assert(math.abs(cents - 9000 - flat.area * 1200) <= Rent.step / 2 and cents > before)
+pays(("home %d extend"):format(cents), cents)
+
+-- Only figures that come into being from now on get the new welcome, and the books know where it came from.
+local welcome = s:balanced().welcome[1]
+assert(welcome == 3 * (Money.cash + Money.bank))
+s:ask("set welcome.cash 50000 70000", "done")
+s:ask("set welcome.bank 500000 0 sure", "done")
+local otto = s:join(4, "Otto")
+assert(otto.economy.cash == 70000 and otto.economy.bank == 0)
+assert(s:balanced().welcome[1] == welcome + 70000)
+
+-- Who was here before gets nothing again after a new login.
+local sum = cem.economy.cash + cem.economy.bank
+s.sim:leave(cem.id)
+cem = s:join(2, "Cem")
+assert(cem.economy.cash + cem.economy.bank == sum and s:balanced().welcome[1] == welcome + 70000)

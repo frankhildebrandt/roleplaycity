@@ -27,6 +27,7 @@ local Errands = require("games.linden.errands.service")
 local Parcels = require("games.linden.errands.parcels")
 local Sale = require("games.linden.ownership.sale")
 local Tenancy = require("games.linden.tenancy.service")
+local City = require("games.linden.treasury.city")
 local Treasury = require("games.linden.treasury.service")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
@@ -57,10 +58,11 @@ function Exchange.new(sim, send, database)
         sim.world.exchange, self.accounts, self.ground = self, Accounts.new(sim.profiles), Ground.new(sim.profiles, function(entries)
             return Parcels.sift(entries, self.errands.void)
         end)
-        self.tenancy = Tenancy.new(self)
         self.treasury = Treasury.new(self, database)
+        self.tenancy = Tenancy.new(self)
     end
     if database then sim.world.roster:adopt() end
+    if self.treasury then City.recall(self) end
     Sale.start(self, database)
     return self
 end

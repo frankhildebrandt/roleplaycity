@@ -14,8 +14,8 @@ local Wire = require("games.linden.records.wire")
 local Treasury = {spans = {1, 7, 30}, lines = 50}
 Treasury.__index = Treasury
 
+-- Only reads from the database, because a server has to read everything before its first change.
 function Treasury.new(exchange, database)
-    City.recall(exchange)
     return setmetatable({exchange = exchange, settings = Settings.new(database)}, Treasury)
 end
 
@@ -89,11 +89,12 @@ end
 
 local function overview(self)
     local store, now = ledger(self), clock.unix()
-    if not store then return end
+    if not store or not store:books() then return end
     local book, sum, calendar = store:books(), store:circulation(), Book.calendar(now, 30)
     local account, owed = city(self)
     local difference = sum.cash + sum.bank + sum.till - Book.net(book.all)
-    local rows = {Wire.row("now", calendar[1], whole(sum.cash), whole(sum.bank), whole(sum.till), whole(difference))}
+    local rows = {Wire.row("now", calendar[1], whole(sum.cash), whole(sum.bank), whole(sum.till),
+        store.counted and whole(difference) or "open")}
     if account then rows[2] = Wire.row("city", account.revision, whole(account.balance), whole(owed)) end
     for _, alert in ipairs(Alerts.list(book, now, account and math.max(0, owed - account.balance) or 0)) do
         if alert.kind == "unknown" then rows[#rows + 1] = Wire.row("alert", "unknown", alert.day, whole(alert.came), whole(alert.went))
@@ -187,7 +188,7 @@ end
 -- Tell the project lead once about money that no source explains, also if it turned up before they came.
 local function warn(self, store)
     local book = store:books()
-    local last = book.days[#book.days]
+    local last = book and book.days[#book.days]
     local flow = last and last.day == Book.day(clock.unix()) and last.flows.unknown
     local mark = flow and last.day .. " " .. whole(flow[1]) .. " " .. whole(flow[2])
     if not mark then return end

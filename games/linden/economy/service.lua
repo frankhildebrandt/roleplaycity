@@ -115,6 +115,7 @@ local function fine(exchange, player, draft, id)
     local bill = records.tickets:bill(player.number, tonumber(id))
     if not bill then return "settled" end
     if draft.bank < bill.cents then return "funds" end
+    if records.tickets:offline() then return "error" end
     local reason = City.charge(exchange, player, draft, bill.cents, City.fine:format(bill.id))
     if reason then return reason end
     records:settle(player, bill)

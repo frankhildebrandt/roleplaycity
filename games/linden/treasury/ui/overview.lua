@@ -69,14 +69,16 @@ end
 
 function Overview.draw(_, fonts, area, view, small)
     local today = view.days[view.day] or {came = 0, went = 0}
-    local sum, exact = view.cash + view.bank + view.till, view.difference == 0
+    local sum = view.cash + view.bank + view.till
+    local check = {title = "Abgleich", value = "Stimmt", detail = "Bücher und Umlauf gleich"}
+    if not view.difference then check.value, check.detail, check.warning = "Offen", "Nicht alle Dateien gelesen", true
+    elseif view.difference ~= 0 then check.value, check.detail, check.warning = Style.euros(view.difference), "Abweichung zum Umlauf", true end
     area = Overview.tiles(fonts, area, {
         {title = "Geld im Umlauf", value = Style.round(sum), detail = "Organisationen " .. Style.round(view.till)},
         {title = "Bei Figuren", value = Style.round(view.cash + view.bank), detail = "davon bar " .. Style.round(view.cash)},
         {title = "Heute", value = (today.came < today.went and "- " or "+ ") .. Style.round(math.abs(today.came - today.went)),
          detail = "+ " .. Style.round(today.came) .. "  - " .. Style.round(today.went)},
-        {title = "Abgleich", value = exact and "Stimmt" or Style.euros(view.difference), warning = not exact,
-         detail = exact and "Bücher und Umlauf gleich" or "Abweichung zum Umlauf"},
+        check,
     }, small)
     Chart.draw(fonts, hints(fonts, area, view.alerts, small), view, small)
 end
