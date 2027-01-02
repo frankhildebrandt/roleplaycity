@@ -5,6 +5,7 @@ local Journal = require("games.linden.tattoos.journal")
 local Lineage = require("games.linden.character.lineage")
 local Office = require("games.linden.fate.office")
 local Ownership = require("games.linden.ownership.service")
+local Payroll = require("games.linden.jobs.payroll")
 local Recovery = require("games.linden.economy.recovery")
 local Register = require("games.linden.fate.register")
 local Succession = require("games.linden.character.succession")
@@ -63,11 +64,11 @@ local function release(self, player)
     self:tell(player)
 end
 
--- Take away the job, the flat and the keys, and lock the cars. Only what is still there reaches the database.
+-- Take away the jobs, the flat and the keys, and lock the cars. Only what is still there reaches the database.
 local function strip(self, entry)
     local jobs = self.exchange.jobs
-    if jobs.roster.list[entry.figure] then
-        jobs:assign(entry.figure, nil, entry.person, {name = "Tod der Figur", account = entry.account})
+    for _, rank in ipairs(jobs.roster:ranks(entry.figure)) do
+        jobs:dismiss(entry.figure, rank.job, entry.person, {name = "Tod der Figur", account = entry.account})
     end
     Ownership.seal(self.exchange, entry.figure)
     self.exchange.tenancy:clear(entry.figure)
@@ -145,9 +146,11 @@ function Fate:die(player, cause)
     return true
 end
 
--- What follows from a death: the log, the estate, and the tattoos and the cupboard that wait beside the record of the figure.
+-- What follows from a death: the log, the estate, the wage that nobody gets any more, and the tattoos and the cupboard that
+-- wait beside the record of the figure.
 function Fate:settle(former)
     close(self, Lineage.figure(former), former.characterName, former.name, former.dead.cause)
+    Payroll.forfeit(self.exchange.accounts, former)
     local label = "dead-" .. former.dead.at
     if self.sim.profiles then Journal.archive(self.sim.profiles.store, former, label) end
     self.exchange.tenancy.cupboards:archive(former.name, label)

@@ -73,13 +73,13 @@ Was die Polizei auf der Straße tut, steht unter [Polizeiarbeit](polizeiarbeit.m
 
 ## Werkstatt
 
-Die Mechaniker von **Tiefgang 12** arbeiten in der 23 Pilot Avenue auf Klint. Den Dienst beginnen und beenden sie mit **E** im Büro hinter der Halle. Sie behalten ihre eigene Kleidung. Im Dienst erscheint auf dem Tablet die App [Tiefgang 12](autos.md#umbauten-durch-die-werkstatt), und in Autos öffnet **K** den Umbau. Am Rechner im Büro öffnet **F** die App. Alles endet mit dem Dienst.
+Die Mechaniker von **Tiefgang 12** arbeiten in der 23 Pilot Avenue auf Klint. Den Dienst beginnen und beenden sie mit **E** im Büro hinter der Halle. Sie behalten ihre eigene Kleidung, deshalb sieht ihnen niemand den Dienst an. Im Dienst erscheint auf dem Tablet die App [Tiefgang 12](autos.md#umbauten-durch-die-werkstatt), und in Autos öffnet **K** den Umbau. Am Rechner im Büro öffnet **F** die App. Alles endet mit dem Dienst.
 
 Zum Start liest die Werkstatt ab Stufe 4 das ganze [Protokoll](autos.md#protokoll). Alles andere darf jede Stufe. Auch die Werkstatt hat einen eigenen Funkkanal. Dienstakten führt sie nicht.
 
 ## Ränge
 
-Mit diesen Rängen startet ein neuer Server. Namen, Reihenfolge, Rechte und Zuschlag ändert die Serverleitung in der App [Jobs](jobs.md).
+Mit diesen Rängen startet ein neuer Server. Namen, Reihenfolge, Rechte und Lohn ändert die Serverleitung in der App [Jobs](jobs.md).
 
 | Stufe | Polizei | Klinik | Werkstatt |
 | ---: | --- | --- | --- |

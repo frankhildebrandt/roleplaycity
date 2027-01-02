@@ -145,14 +145,16 @@ local function issue(owner) return deeds:issue(owner, 1, "-", Dealers.condition(
 local own, other = issue(figure), issue(Lineage.figure(p))
 deeds:grant(own, Lineage.figure(p))
 deeds:grant(other, figure)
-jobs:assign(figure, jobs.jobs.ranks[2], "Emil", {name = "Test", account = "-"})
-assert(q.rank)
+for _, rank in ipairs({jobs.jobs.ranks[2], jobs.jobs.ranks[7]}) do
+    jobs:assign(figure, rank, "Emil", {name = "Test", account = "-"})
+end
+assert(q.rank == jobs.jobs.ranks[2] and q.others[1] == jobs.jobs.ranks[7])
 q.state.duty = q.rank:dress()
 sim.service.directory:keep(p.phone, number, "Emil")
 f:advance(1)
 assert(q.dead and q.dead.cause == "wound" and q.economy.rest == 1 and inbox().dead and s:heard(q, "fate") == "dead")
 assert(deeds.plates[own.plate].owner == figure and not next(own.keys) and not next(other.keys))
-assert(not jobs.roster.list[figure] and not q.rank and q.state.duty == 2, "The body keeps its uniform")
+assert(#jobs.roster:ranks(figure) == 0 and not q.rank and #q.others == 0 and q.state.duty == 2, "The body keeps its uniform")
 local entry = sim.service.fates.register:death(figure)
 assert(entry.person == "Emil West" and entry.cause == "wound" and sim.service.directory.numbers[number].dead == entry)
 

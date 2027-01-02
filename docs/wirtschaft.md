@@ -103,7 +103,7 @@ Drücke im Spiel eine belegte Ziffer, um **ein Stück** zu verwenden. Die Leiste
 
 ## Geld und Zahlungen
 
-Neue und bestehende Profile bekommen einmalig **500 € Bargeld** und **5.000 € Bankguthaben**. Für jeweils **30 volle Minuten Onlinezeit** gehen **100 € Grundgehalt** auf das Konto. Wer einen [Job](jobs.md#gehalt) hat, bekommt den Zuschlag des Rangs obendrauf. Auch angebrochene Minuten und Sekunden bleiben beim Abmelden erhalten. Die Zeit läuft während der aktiven Spielsitzung ab der abgeschlossenen Registrierung. Es gibt keine Offline-Zahlung. Die Anzeige unter **Gehalt** schätzt die verbleibende Zeit. Verbindlich ist die Gutschrift des Servers.
+Neue und bestehende Profile bekommen einmalig **500 € Bargeld** und **5.000 € Bankguthaben**. Für jeweils **30 volle Minuten Onlinezeit** gehen **100 € Grundgehalt** auf das Konto. Dazu kommt der [Lohn für die Zeit im Dienst](jobs.md#gehalt). Auch angebrochene Minuten und Sekunden bleiben beim Abmelden erhalten. Die Zeit läuft während der aktiven Spielsitzung ab der abgeschlossenen Registrierung. Es gibt keine Offline-Zahlung. Die Anzeige unter **Grundgehalt** schätzt die verbleibende Zeit. Verbindlich ist die Gutschrift des Servers.
 
 - **Bar bezahlen** nutzt die Geldbörse, **Mit Karte bezahlen** das Bankkonto. [Kleidung](kleidung.md) kostet Geld, im Laden weniger als beim Schneider.
 - **Einzahlen** und **Abheben** verschieben Geld zwischen Geldbörse und Bankkonto. Stell dich vor einen Automaten der Inselbank oder geh bei Korn & Koje an die Kasse. Öffne **Tab → Geld**. Außerhalb der Reichweite zeigt dir die Auswahl **Standorte** den Weg.

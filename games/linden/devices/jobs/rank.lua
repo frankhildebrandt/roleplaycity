@@ -49,7 +49,7 @@ local function basics(ui, c, job, x, y, w)
     local page = c.page
     Parts.title(ui, "Bezeichnung", x, y + 8, w)
     y = Parts.field(ui, c, "title", page.title, x, y + 22, w, 1, "Zum Beispiel Schichtleitung") + 12
-    Parts.title(ui, "Zuschlag je halbe Stunde in Euro", x, y + 8, w)
+    Parts.title(ui, "Lohn je halbe Stunde im Dienst in Euro", x, y + 8, w)
     y = Parts.field(ui, c, "pay", page.pay, x, y + 22, w, 1, "0") + 12
     if job.base == 1 or job.base == 2 then
         Parts.title(ui, "Uniform", x, y + 8, w)

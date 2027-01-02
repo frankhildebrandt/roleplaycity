@@ -28,8 +28,8 @@ return function(database)
     local chief = run.jobs:saveRank(cabs, nil, {title = "Chefin", pay = 5000, grade = 1, rights = Rights.read("duty,lead", 0)}, by)
     run.jobs:move(chief, -1, by)
     run.roster:assign("Emil:0", chief, "Emil", by)
-    run.roster:assign("Mira:0", nil, "Mira", by)
-    local worker = {name = "Emil", state = {}}
+    run.roster:dismiss("Mira:0", run.jobs.list[1], "Mira", by)
+    local worker = {name = "Emil", x = 0, z = 0, state = {}}
     run.roster:check(worker)
     assert(Duty.toggle(run, worker, "duty") and worker.state.duty == 11)
     run.locks:keep({key = "0 1.0 2.0", job = cabs.id, lowest = chief.id, name = "Seestraße"})
@@ -48,7 +48,7 @@ return function(database)
     assert(#again.jobs.register.list == #run.jobs.register.list and again.jobs.register.list[2].name == "Ada O'Neil")
 
     -- A shift follows the same membership through a restart, never an old station or a revoked right.
-    local back = {name = "Emil", state = {}}
+    local back = {name = "Emil", x = 0, z = 0, state = {}}
     again.roster:check(back)
     assert(back.state.duty == 11 and back.rank == job.ranks[1])
     assert(Duty.toggle(again, back, "duty") and not back.state.duty)

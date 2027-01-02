@@ -7,15 +7,28 @@ local Rows = require("games.linden.devices.jobs.rows")
 local Stack = require("games.linden.devices.stack")
 local Widgets = require("games.linden.devices.widgets")
 local Registration = require("games.linden.vehicles.registration")
-local Mine = {}
+local Own = require("games.linden.jobs.own")
+local Mine = {confirm = {quit = true}}
+
+-- Whether the figure is on duty in the job on screen.
+local function working(c)
+    return Own.working(c.view) and c.view.inbox.job == c.job
+end
+
+local function note(ui, text, x, y, w)
+    return Parts.wrapped(ui, text, x, y + 24, w, 16) + 10
+end
 
 local function duty(ui, c, x, y, w)
-    local on = c.view.me.state.duty ~= nil
+    if not c.job.rights.duty then return y end
+    local on, other = working(c), c.view.inbox.job
+    if Own.working(c.view) and not on then
+        Parts.title(ui, "Du bist woanders im Dienst", x, y + 8, w)
+        return note(ui, "Beende zuerst den Dienst bei " .. other.name .. ".", x, y, w)
+    end
     Parts.title(ui, on and "Du bist im Dienst" or "Du bist privat unterwegs", x, y + 8, w)
-    if not c.job.rights.duty then return y + 30 end
     if c.job.base > 0 and Rooms.at(c.view.me) ~= c.job.base then
-        ui:text("In der Umkleide der Dienststelle wechselst du mit K.", x, y + 34, 16, ui.theme.ink, w)
-        return y + 56
+        return note(ui, "In der Umkleide der Dienststelle wechselst du mit E.", x, y, w)
     end
     ui:button("@duty", on and "Dienst beenden" or "Dienst beginnen", x, y + 24, w, 42, on and ui.theme.quiet or nil,
         on and ui.theme.ink or nil)
@@ -24,12 +37,9 @@ end
 
 local function hotline(ui, c, x, y, w)
     if not c.job.rights.hotline then return y end
-    local on, working = c.view.inbox.hotline, c.view.me.state.duty ~= nil
+    local on = working(c) and c.view.inbox.hotline
     Parts.title(ui, on and "Du sitzt an der Hotline" or "Hotline", x, y + 8, w)
-    if not working then
-        ui:text("Anmelden kannst du dich im Dienst.", x, y + 34, 16, ui.theme.ink, w)
-        return y + 56
-    end
+    if not working(c) then return note(ui, "Anmelden kannst du dich im Dienst.", x, y, w) end
     ui:button("@hotline", on and "Abmelden" or "Anmelden", x, y + 24, w, 42, on and ui.theme.quiet or nil, on and ui.theme.ink or nil)
     return y + 82
 end
@@ -42,11 +52,22 @@ local function rights(ui, c, x, y, w)
     return Parts.chips(ui, chips, x, y + 24, w)
 end
 
+-- All own jobs, to look at another one.
+local function switch(ui, c, a)
+    local inbox, chips = c.view.inbox, {}
+    if #inbox.others == 0 then return a end
+    for i, job in ipairs({inbox.job, unpack(inbox.others)}) do
+        chips[i] = {id = "own " .. job.id, label = job.name, on = job == c.job}
+    end
+    local y = Parts.chips(ui, chips, a.x, a.y, a.w) + 4
+    return {x = a.x, y = y, w = a.w, h = a.y + a.h - y}
+end
+
 local function pool(ui, c, a)
     Parts.title(ui, "Fuhrpark", a.x, a.y + 8, a.w)
     local list = {x = a.x, y = a.y + 26, w = a.w, h = a.h - 26}
     if not c.job.rights.cars then return Parts.empty(ui, list, "Kein Zugriff", "Dein Rang nutzt den Fuhrpark nicht.") end
-    local answer = Stack.fetch(c, "pool")
+    local answer = Stack.fetch(c, "pool " .. c.job.id)
     if not answer then return Rows.loading(ui, list) end
     local own, bay = tonumber(answer.head[2]), answer.head[4]
     if own > 0 then
@@ -65,21 +86,26 @@ local function pool(ui, c, a)
     end, list.x, list.w)
 end
 
-function Mine.draw(ui, a, c)
-    local job, side = c.job, math.floor(a.w * 0.42)
-    local rank = job.title .. "  ·  " .. (job.pay > 0 and Rows.pay(job.pay) .. " je halbe Stunde" or Rows.pay(0))
+function Mine.draw(ui, area, c)
+    local a, job = switch(ui, c, area), c.job
+    local side = math.floor(a.w * 0.42)
+    local rank = job.title .. "  ·  " .. (job.pay > 0 and Rows.pay(job.pay) .. " je halbe Stunde im Dienst" or Rows.pay(0))
     local left = Rows.head(ui, {x = a.x, y = a.y, w = a.w - side - 30, h = a.h}, job.name, rank)
     Parts.scroll(ui, left, c, function(y)
         y = hotline(ui, c, left.x, duty(ui, c, left.x, y + 4, left.w), left.w)
-        return rights(ui, c, left.x, y, left.w)
+        y = rights(ui, c, left.x, y, left.w) + 8
+        Parts.confirm(ui, c, "quit " .. job.id, "Austreten", left.x, y, left.w, 38)
+        return y + 46
     end)
     pool(ui, c, {x = a.x + a.w - side, y = a.y + 2, w = side, h = a.h - 2})
 end
 
 function Mine.press(verb, value, c)
-    if verb == "duty" then c.hud.dispatch("duty")
+    if verb == "duty" then c.hud.dispatch("duty:" .. c.job.id)
     elseif verb == "hotline" then c.hud:send("desk " .. (c.view.inbox.hotline and 0 or 1))
-    elseif verb == "take" then c.hud:send("jobs take " .. value)
+    elseif verb == "own" then c.chosen, c.hud.scroll = tonumber(value), 0
+    elseif verb == "quit" then c.hud:send("jobs quit " .. value)
+    elseif verb == "take" then c.hud:send(("jobs take %d %s"):format(c.job.id, value))
     elseif verb == "back" then c.hud:send("jobs back") end
 end
 

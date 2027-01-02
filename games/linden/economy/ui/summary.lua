@@ -73,6 +73,6 @@ return function(ui, l, focus)
         seconds > 0 and amber or paper)
     local due = Money.interval - e.online - ui.elapsed
     local pay = due > 0 and ("%d:%02d min"):format(math.floor(due/60), due%60) or "Fällig"
-    pair(6, "Gehalt", l.group and pay or Money.format(Money.salary + (ui.editor.wage or 0)) .. " · " .. pay, soft)
+    pair(6, "Grundgehalt", l.group and pay or Money.format(Money.salary) .. " · " .. pay, soft)
     if l.group then inspect(ui, fonts, l, focus, s.y+h+l.gap) end
 end

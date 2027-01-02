@@ -86,9 +86,8 @@ return function(inbox, data)
         inbox.credit = {kind = "salary", amount = basic + wage}
         Ledger.credit(inbox, "Grundgehalt", basic)
         if wage == 0 then return inbox:notify("Grundgehalt", Money.format(basic) .. " aufs Konto", "bank") end
-        local job = inbox.job and inbox.job.name or "Job"
-        Ledger.credit(inbox, "Zuschlag " .. job, wage)
-        return inbox:notify("Gehalt", ("%s aufs Konto, davon %s von %s"):format(Money.format(basic + wage), Money.format(wage), job), "bank")
+        Ledger.credit(inbox, "Lohn für den Dienst", wage)
+        return inbox:notify("Gehalt", ("%s aufs Konto, davon %s für den Dienst"):format(Money.format(basic + wage), Money.format(wage)), "bank")
     end
     local key = data:match("^note (%a+)$")
     if key then Conditions.note(inbox, key) end

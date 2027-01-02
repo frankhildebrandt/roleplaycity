@@ -72,7 +72,7 @@ Auf der ersten Seite liegen die vier wichtigsten Apps, auf dem Tablet sechs. Das
 
 Eigene Beiträge löscht ihr selbst. Das Team kann bei Rooftalk und bei den Kleinanzeigen jeden Beitrag entfernen. Zwischen zwei Beiträgen liegen 20 Sekunden, zwischen zwei Nachrichten an eine Hotline 30.
 
-Wer im [Dienst](dienst.md) an der Hotline sitzen darf, meldet sich unter **Meine Hotline** an und ab. Erst danach kommen Anrufe und die offenen Nachrichten. **Übernehmen** meldet der anrufenden Person, wer unterwegs ist. **Karte** führt zum Ort, **Erledigt** schließt die Nachricht für alle. Nach 30 Minuten verschwindet sie von selbst.
+Wer im [Dienst](dienst.md) an der Hotline sitzen darf, meldet sich unter **Meine Hotline** an und ab. Erst danach kommen Anrufe und die offenen Nachrichten. **Übernehmen** meldet der anrufenden Person, dass Hilfe unterwegs ist. Deinen Namen sehen nur die anderen an derselben Hotline. **Karte** führt zum Ort, **Erledigt** schließt die Nachricht für alle. Nach 30 Minuten verschwindet sie von selbst.
 
 Ein Tippen auf die Uhrzeit öffnet die **Mitteilungen** mit den letzten 32 Ereignissen.
 

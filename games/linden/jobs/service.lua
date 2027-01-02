@@ -1,9 +1,11 @@
 -- The job app on the server. The server team manages everything, a leader the people below the own rank, and every
--- member sees the own job. The requests lie in the parts below. Each gets who asks:
---   player, role ("admin", "leader" or "member"), rank (the own one, if any), by (the names for the log)
+-- member sees the own jobs. The requests lie in the parts below. Each gets who asks:
+--   player, role ("admin", "leader" or "member"), by (the names for the log)
+-- The role only opens the app. Which job somebody leads is a question of the rank there, see Shift.rank.
 local Lineage = require("games.linden.character.lineage")
 local Rights = require("games.linden.jobs.rights")
 local Roster = require("games.linden.jobs.roster")
+local Shift = require("games.linden.jobs.shift")
 local Wire = require("games.linden.records.wire")
 local Jobs = {}
 Jobs.__index = Jobs
@@ -23,7 +25,8 @@ end
 -- A server without a gateway knows no roles and lets everybody.
 local function role(self, player)
     if player.admin or self.sim.open then return "admin" end
-    return player.rank and (player.rank:may("lead") and "leader" or "member") or nil
+    if Shift.find(player, function(rank) return rank:may("lead") end) then return "leader" end
+    return player.rank and "member" or nil
 end
 
 -- Tell a tablet when its owner gains or loses the app, and unlock what nobody is left to unlock.
@@ -38,13 +41,18 @@ function Jobs:update()
     self.world.locks:release(self.sim.players)
 end
 
--- The own job for phone, tablet and doors. With `news` its owner also gets a notice.
-function Jobs:tell(player, news)
-    local rank = player.rank
-    if not rank then return self.send(player.id, "job " .. (news and 1 or 0)) end
+local function describe(player, rank)
     local job = rank.job
-    self.send(player.id, "job " .. Wire.row(news and 1 or 0, rank.id, job.id, job.base, rank.pay, rank.grade,
-        Rights.write(rank.rights), job.name, rank.title, table.concat(self.world.locks:of(rank), ",")))
+    return Wire.row(rank.id, job.id, job.base, rank.pay, rank.grade, Shift.works(player, job) and 1 or 0, Rights.write(rank.rights),
+        job.name, rank.title)
+end
+
+-- The own jobs for phone, tablet and doors. The first one counts for everything on duty. With the number of a job in
+-- `news` its owner also gets a notice about it. Only this player ever learns about all of them.
+function Jobs:tell(player, news)
+    local rows = {"job " .. Wire.row(news or 0, table.concat(self.world.locks:of(player), ","))}
+    Shift.find(player, function(rank) rows[#rows + 1] = describe(player, rank) end)
+    self.send(player.id, table.concat(rows, "\n"))
 end
 
 -- Reconcile a connected member after either an assignment or a change to the rank itself.
@@ -58,15 +66,26 @@ end
 function Jobs:renew(job)
     self.roster:renew(job)
     for _, player in pairs(self.sim.players) do
-        if player.rank and player.rank.job == job then sync(self, player) end
+        if self.roster:rank(Roster.figure(player), job) then sync(self, player) end
     end
 end
 
--- Give a figure another rank, or none, and tell it if it is here.
+-- After a change to one job of a figure. It learns about that at once if it is here.
+local function inform(self, figure, job)
+    local player = self:online()[figure]
+    if player then sync(self, player, job.id) end
+end
+
+-- Give a figure a rank in a job. All its other jobs stay.
 function Jobs:assign(figure, rank, name, by)
     self.roster:assign(figure, rank, name, by)
-    local player = self:online()[figure]
-    if player then sync(self, player, true) end
+    inform(self, figure, rank.job)
+end
+
+-- End one job of a figure.
+function Jobs:dismiss(figure, job, name, by)
+    self.roster:dismiss(figure, job, name, by)
+    inform(self, figure, job)
 end
 
 function Jobs:online()
@@ -88,16 +107,22 @@ function Jobs:receive(player, data)
     if not handler then return end
     local reason = "rights"
     if who then
-        reason = handler(self, {player = player, role = who, rank = player.rank,
+        reason = handler(self, {player = player, role = who,
                                 by = {name = player.characterName or player.name, account = player.name}}, detail)
     end
     if reason then self.send(player.id, "jobs refused " .. reason)
     elseif changes[verb] then self.send(player.id, "jobs done") end
 end
 
--- Whoever starts over with a new figure leaves the job of the old one.
+-- Whoever starts over with a new figure leaves the jobs of the old one. Leaders read its name in the log, so this happens
+-- while the directory still knows it.
 function Jobs:retire(player)
-    self.roster:assign(Lineage.replaced(player), nil, player.name, {name = "Neuanfang der Figur", account = player.name})
+    local figure = Lineage.replaced(player)
+    if not figure then return end
+    local entry = self.directory.figures[figure]
+    for _, rank in ipairs(self.roster:ranks(figure)) do
+        self.roster:dismiss(figure, rank.job, entry and entry.name or Roster.unnamed, {name = "Neuanfang der Figur", account = player.name})
+    end
 end
 
 return Jobs
