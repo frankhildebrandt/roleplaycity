@@ -51,7 +51,7 @@ for _, id in ipairs({1, Numbers.most}) do
         bodies[#bodies + 1] = body
     end
 end
-for id = 1, Dance.last do bodies[#bodies + 1] = {emote = id, wave = 1.5} end
+for id = 1, 255 do bodies[#bodies + 1] = {emote = id, wave = 1.5} end
 bodies[#bodies + 1] = {sitting = true, car = 1}
 
 local extras = {{}, {gear = {left = "suitcase", hip = "holster"}, holstered = "pistol"}, {gear = {back = "pack", right = "coffee"}}}

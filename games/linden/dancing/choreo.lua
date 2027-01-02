@@ -14,7 +14,7 @@ end
 function Choreo.read(code)
     local steps = {}
     for part in (code .. "."):gmatch("([^.]*)%.") do
-        local id, loops = part:match("^(%d%d)x([1-9])$")
+        local id, loops = part:match("^([1-9]%d?%d?%d?)x([1-9])$")
         id, loops = tonumber(id), tonumber(loops)
         if not id or loops > Choreo.loops or not Choreo.allowed(id) or #steps == Choreo.most then return end
         steps[#steps + 1] = {id = id, loops = loops}

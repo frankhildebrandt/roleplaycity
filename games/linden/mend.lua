@@ -1,7 +1,7 @@
 local Look = require("games.linden.character.look")
 -- Each row belongs together and only counts as a whole. What a later row needs comes first.
 local rows = {
-    {"floor"}, {"mode"}, {"wave"}, {"device"}, {"sitting"}, {"walk"}, {"emote"}, {"activity", "remaining"},
+    {"floor"}, {"mode"}, {"wave"}, {"device"}, {"sitting"}, {"walk"}, {"emote"}, {"tempo"}, {"activity", "remaining"},
     {"climb", "grip"}, {"car", "seat"}, {"bed"}, {"carry"}, {"tend"}, {"lift"}, {"ragdoll", "impact"},
     {"influence"}, {"dressed"}, {"weapon", "aim"}, {"legPose"}, {"pose"}, {"cuffs"}, {"monitor"}, {"duty", "vest"},
     {"depth", "stroke"}, {"tank"}, {"air"}, {"gear", "holstered"},

@@ -1,7 +1,8 @@
 local hurt = require("games.linden.influence.catalog").hurt.index
 
--- A dance is a gesture that loops. The gestures end at twelve, the dances may fill the range up to the last ID.
-local Dance = {first = 13, last = 96, swift = 1.5}
+-- A dance is a gesture that loops. The gestures end at twelve, the dances may fill the range up to the last
+-- ID.
+local Dance = {first = 13, last = 4095, swift = 1.5}
 
 function Dance.is(emote)
     return emote ~= nil and emote >= Dance.first

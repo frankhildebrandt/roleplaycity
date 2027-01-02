@@ -65,7 +65,7 @@ function Acts.play(player, action, clock, players)
         Acts.begin(player, 5)
         return true
     end
-    id = action == "wave" and 1 or tonumber(action:match("^emote:(%d%d?)$"))
+    id = action == "wave" and 1 or tonumber(action:match("^emote:(%d%d?%d?%d?)$"))
     if not Emotes[id] then return false end
     if Dance.is(id) then return Dancing.start(player, id, clock, players) end
     state.activity, state.remaining, player.dance = nil, nil, nil
