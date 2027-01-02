@@ -7,8 +7,8 @@ local Fixture = require("tests.admin.fixture")
 local Input = {}
 Input.__index = Input
 
-function Input.new()
-    local f, me, inbox, server = Fixture()
+function Input.new(store, database)
+    local f, me, inbox, server = Fixture(store, database)
     local world, camera = f.sim.world, Camera.new()
     camera:place(world, me)
     world.environment = Game.environment.preview(8.5, 8672)

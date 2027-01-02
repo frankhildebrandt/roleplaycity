@@ -4,7 +4,7 @@ local Panel = require("games.linden.ui.panel")
 local Bank = require("games.linden.economy.ui.bank")
 -- These tabs draw and control themselves.
 local parts = {[5] = require("games.linden.packages.panel"), [6] = require("games.linden.fate.panel"),
-               [7] = require("games.linden.treasury.ui")}
+               [7] = require("games.linden.treasury.ui"), [8] = require("games.linden.creations.panel")}
 local Menu = {}
 Menu.__index = Menu
 
@@ -20,6 +20,11 @@ local messages = {
     owned = "Schon vorhanden.", limit = "Die Geldbörse ist voll.",
     changed = "Bestand aktualisiert. Bitte erneut prüfen.",
     full = "Zu wenig Platz in deinen Taschen.", error = "Speichern fehlgeschlagen.",
+    created = "Angelegt. Alle sehen den Gegenstand sofort.", edited = "Gespeichert.",
+    withdrawn = "Zurückgezogen. Vorhandene Stücke bleiben.", restored = "Wieder freigegeben.",
+    retired = "Zurückgezogen. Es gibt keine neuen Stücke.", fixed = "Maße und Gewicht stehen seit der ersten Ausgabe fest.",
+    unsaved = "Wird noch gespeichert. Versuche es gleich noch einmal.",
+    offline = "Ohne Datenbank gesperrt. Nichts geändert.", exhausted = "Alle Nummern sind vergeben.",
 }
 
 function Menu.new(hud, view)
@@ -36,6 +41,14 @@ function Menu:send(view, command)
     self.hud:send("admin " .. command)
 end
 
+-- New articles move the list. What somebody has chosen stays chosen.
+local function follow(self, chosen)
+    if not (chosen and chosen.id) or self.list[self.index] == chosen then return end
+    for i, entry in ipairs(self.list) do
+        if entry.id == chosen.id then self.index = i return end
+    end
+end
+
 -- Don't retry a grant on timeout. A fresh view fetches the committed balance and revision.
 function Menu:sync(view)
     local a = view.inbox.admin
@@ -46,8 +59,10 @@ function Menu:sync(view)
         self.pending, self.clipboard = nil, nil
     end
     if self.pending and clock.now() - self.started > 4 then self.note = "Keine Antwort. Menü erneut öffnen." end
-    self.list = self.tab == 1 and Catalog.session(a) or self.tab == 2 and Catalog.goods
+    local chosen = self.tab == 2 and self.list and self.list[self.index]
+    self.list = self.tab == 1 and Catalog.session(a) or self.tab == 2 and Catalog.inventory(view.inbox)
         or self.tab == 3 and Catalog.presets or Catalog.garage(view)
+    follow(self, chosen)
     if self.tab ~= 3 then self.index = math.min(self.index, math.max(1, #self.list)) end
 end
 
@@ -103,8 +118,10 @@ function Menu:control(view)
         return true
     end
     if self.pending then return input.clicked(0) and Panel.hit(Draw.layout(self, a).back, input.position()) end
-    if input.pressed(key.tab) or input.pressed(key.right) then return self:select(self.tab+1) end
-    if input.pressed(key.left) then return self:select(self.tab-1) end
+    if not (part and part.keeps and part.keeps(self)) then
+        if input.pressed(key.tab) or input.pressed(key.right) then return self:select(self.tab+1) end
+        if input.pressed(key.left) then return self:select(self.tab-1) end
+    end
     if part then return part.control(self, Draw.layout(self, a), view) end
     if self.tab == 3 then Bank.type(self) end
     local wheel = input.wheel()

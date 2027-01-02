@@ -80,7 +80,7 @@ local function found(rows, i, id)
     local row, inner = rows[i], rows[i + 1]
     local whole = Goods[row.good].rank
     local full = whole and inner and inner.depth > row.depth
-    return {text = ("    "):rep(row.depth) .. (row.count > 1 and row.count .. " × " or "") .. row.name .. (full and " samt Inhalt" or ""),
+    return {text = ("    "):rep(row.depth) .. (row.count > 1 and row.count .. " × " or "") .. Goods[row.good].name .. (full and " samt Inhalt" or ""),
             note = row.serials ~= "" and row.serials or places[row.place] or "",
             send = ("seize %d %s%s"):format(id, row.bag, whole and "" or " " .. row.good)}
 end

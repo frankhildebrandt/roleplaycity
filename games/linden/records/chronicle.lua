@@ -37,17 +37,22 @@ end
 local function values(self, item)
     local list = {item.id, ("%.0f"):format(item.at)}
     for i, key in ipairs(self.columns) do list[i + 2] = item[key] end
-    return unpack(list)
+    return list
 end
 
-function Chronicle:add(item)
+-- "more" holds values for the change along with the entry that the entry itself does not show. They follow its own ones.
+-- Returns the job of the database, if there is one.
+function Chronicle:add(item, more)
     self.serial = self.serial + 1
     item.id, item.at = self.serial, clock.unix()
     self.list[#self.list + 1] = item
     local old = #self.list > self.most and table.remove(self.list, 1)
     if not self.database then return end
-    self.database:write(insertion(self), values(self, item))
+    local list = values(self, item)
+    for _, value in ipairs(more or {}) do list[#list + 1] = value end
+    local job = self.database:write(insertion(self), unpack(list))
     if old then self.database:write(("DELETE FROM %s WHERE id = $1"):format(self.table), old.id) end
+    return job
 end
 
 -- One page of the entries that pass the test, the latest first, older than an id. Also tells whether more follow.
@@ -64,7 +69,7 @@ function Chronicle:page(before, test)
 end
 
 function Chronicle:row(item)
-    return Wire.row(values(self, item))
+    return Wire.row(unpack(values(self, item)))
 end
 
 -- The other end of the wire.

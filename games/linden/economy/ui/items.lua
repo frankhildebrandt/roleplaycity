@@ -2,6 +2,7 @@ local Bags = require("games.linden.economy.bags")
 local Goods = require("games.linden.economy.goods")
 local Luggage = require("games.linden.economy.luggage")
 local Space = require("games.linden.economy.space")
+local Text = require("games.linden.social.text")
 local Items = {}
 
 local function kilos(grams)
@@ -9,6 +10,7 @@ local function kilos(grams)
 end
 
 function Items.describe(good)
+    if good.created then return good.text == "" and "Ohne Beschreibung" or good.text or "Keine Angaben vorhanden" end
     if good.sealed then return "Zugeklebt" end
     if good.rank then return ("%d Felder · trägt %s kg"):format(good.columns * good.rows, kilos(good.load)) end
     if good.seconds then
@@ -28,6 +30,15 @@ function Items.detail(ui, r)
     local errands = ui.inbox and ui.inbox.errands
     local goal = r.key and errands and errands.known[r.key]
     return goal and "Für " .. goal.name or Items.describe(Goods[r.id])
+end
+
+-- The description of an article of the project leadership can be long and takes up to so many lines. All other texts fit
+-- into one.
+function Items.lines(good, text, font, size, width, most)
+    if not good.created then return {text} end
+    local lines = Text.wrap(text, font, size, width)
+    if #lines > most then lines = {unpack(lines, 1, most - 1)} lines[most] = text:sub(#table.concat(lines) + 1) end
+    return lines
 end
 
 function Items.capacity(bag)

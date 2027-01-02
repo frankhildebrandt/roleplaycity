@@ -73,7 +73,7 @@ local function command(name)
     end
     assert(index, name)
     local menu = require("games.linden.economy.ui.menu")
-    click(menu.layout(editor.inventory.menu, layout()).rows[index])
+    click(menu.layout(editor.inventory, layout()).rows[index])
 end
 -- The field of the open container that shows this article.
 local function field(id)

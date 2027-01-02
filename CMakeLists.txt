@@ -51,7 +51,7 @@ set(long_suite_timeout 600)
 set(realtime_server_suites network economy combat aid fate litter sync.resume admin diving photos)
 set(realtime_suites network dancing_network link economy combat aid fate litter diving phone radio intercom audio sound klint_ferry klint_homes.together)
 # With RPC_TEST_DATABASE the suite database also talks to a real PostgreSQL.
-foreach(suite protocol outgoing database network capacity profiles faults fuzz_server fuzz_spots economy records combat aid fate consume litter night_hatch police tenancy errands rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
+foreach(suite protocol outgoing database network capacity profiles faults fuzz_server fuzz_spots economy records combat aid fate consume litter night_hatch police tenancy errands rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops creations)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES LABELS core TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -280,6 +280,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff k
               errands ownership car_sale tenancy tenancy_flats berth transfer impound
               roles
               kaje
+              creations
               revier_details
               reklame
               spatial muffling radio intercom
@@ -342,7 +343,7 @@ set_tests_properties(
     # Controls, voice and interface
     controls steering playback audio activation spatial muffling radio intercom launch contacts airshare messages mail boards records loudspeaker phone settings editor admin.ui
     # Characters, saved outfits and permissions
-    characters identity collection hair jewellery separates outfit_layers permissions duty
+    characters identity collection hair jewellery separates outfit_layers permissions duty creations
     # Vehicles
     vehicles vehicle_power vehicle_damage suspension drivetrain garage tuning_shop jobs memberships payroll business treasury.ledger treasury.rates treasury.sources treasury.ui maintenance errands
     # Shared physics and occupancy
