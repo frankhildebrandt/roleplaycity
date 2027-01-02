@@ -64,10 +64,10 @@ def fall(piece, shirt, hip):
 def arm_lining(v, sleeve):
     """Follow a layered armhole but leave the shared neck seam above the jacket's shoulder roll.
 
-    Only the front of the arm gives way. The far side stays inside its sleeve."""
+    The arm gives way evenly towards the front. The far side stays inside its sleeve."""
     fold = shoulder_fold(v) if sleeve else np.zeros_like(v["untucked"])
     x, z = abs(v["untucked"][:, 0]), v["untucked"][:, 2]
-    fold *= fade(-0.010, -0.080, z)[:, None]
+    fold *= np.clip(z / -0.12, 0, 1)[:, None]
     ridge = np.clip((x - 0.067) / 0.036, 0, 1)
     fold[:, 1] += 0.008 * ridge * fade(0.103, 0.078, x) * fade(35, 76, v["y"])
     return fold

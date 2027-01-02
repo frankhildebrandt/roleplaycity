@@ -58,7 +58,7 @@ def backs(body):
     primitive, names = part["primitives"][0], part["extras"]["targetNames"]
     points = library.read(primitive["attributes"]["POSITION"]).reshape(-1, 3)
     move = library.read(primitive["targets"][names.index("backEase")]["POSITION"]).reshape(-1, 3)
-    behind = points[:, 2] > -0.010
+    behind = points[:, 2] > 0
     return move[behind, 2].max(), move[:, 2].max()
 
 
@@ -68,7 +68,7 @@ def check(body):
         room = shoulder(base, number)
         assert room > 0.005, (body, number, room)
     behind, front = backs(body)
-    assert behind < 0.0005 and front > 0.02, (body, behind, front)
+    assert behind < 0.0005 and front > 0.015, (body, behind, front)
     for number in SHIRTS:
         gap = spread(*(mesh(base, f"{part}{number}", ("upperarm_r", "lowerarm_r")) for part in ("trim", "upper")), 0.012)
         assert gap < 0.08, (body, number, gap)
