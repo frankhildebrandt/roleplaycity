@@ -17,7 +17,8 @@ function People.call(inbox, me, other)
     return nil, direction(me, other)
 end
 
--- Everybody whom "reach" from handover/reach.lua finds, the closest first.
+-- Everybody whom "reach" from handover/reach.lua finds, the closest first. "who" tells them apart from the next one with
+-- their number and never appears on the screen.
 function People.near(session, reach)
     local me, list = session.players[session.id], {}
     for id, other in pairs(me and session.players or {}) do
@@ -26,7 +27,7 @@ function People.near(session, reach)
             local name, where = People.call(session.inbox, me, other)
             local metres = ("%.1f m"):format(distance):gsub("%.", ",")
             name = (name and name .. " · " or "") .. where .. " · " .. metres
-            list[#list + 1] = {id = id, distance = distance, name = name}
+            list[#list + 1] = {id = id, who = other.name, distance = distance, name = name}
         end
     end
     table.sort(list, function(a, b)

@@ -46,7 +46,7 @@ sim:part(ida.id)
 assert(sim.players[4] == ida)
 assert(not sim:join(4, "Ria") and sim.players[4] == ida and sim.count == 5)
 
--- The robber leaves in the middle of a step. Nothing has moved, and they stand there as well.
+-- The robber loses the connection in the middle of a step. Their figure stands there and takes nothing any more.
 ida = s.f:join(4, ida.name)
 s:run(0.5)
 s:face(ben, ida)
@@ -54,7 +54,16 @@ local spark, before = Scene.total("spark", ida), Scene.content(ben)
 assert(not s:step(ben, "search " .. ida.id, 5) and not s:raid(ben, "take " .. ida.id .. " pocket spark"))
 s:run(1)
 sim:part(ben.id)
-assert(sim.players[ben.id] == ben)
+assert(sim.players[ben.id] == ben and not s.police:working(ben))
+s:run(3)
+assert(sim.players[ben.id] == ben and not ben.state.tend)
+assert(Scene.total("spark", ida) == spark and Scene.content(ben) == before)
+ben = s.f:join(3, ben.name)
+
+-- The same if the figure goes at once.
+assert(not s:raid(ben, "take " .. ida.id .. " pocket spark"))
+s:run(1)
+sim:part(ben.id)
 sim:leave(ben.id)
 s:run(3)
 assert(Scene.total("spark", ida) == spark)

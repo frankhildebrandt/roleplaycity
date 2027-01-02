@@ -8,6 +8,7 @@ local Profiles = require("engine.profiles")
 local Record = require("games.linden.economy.record")
 local Server = require("engine.server")
 local Session = require("engine.client.session")
+local Surrender = require("games.linden.robbery.surrender")
 local address = "127.0.0.1"
 local server = Server.new(Game, {host = address, port = 0, characters = true, profiles = Profiles.temporary(Game.capacity)})
 local clients = {}
@@ -94,8 +95,14 @@ assert(server.sim.players[slot] == ida and not server.pending[slot])
 server.admissions = nil
 local knocks = server.sim.count
 
+-- The world is still full, so Ida gets her own number back and takes over from her figure with raised hands.
+local taken = {}
+for id = 1, Game.capacity do
+    if id ~= slot and not server.host.slots[id] then server.host.slots[id], taken[#taken + 1] = 0, id end
+end
 local again, back = join("Ida", -108, 80)
-assert(server.sim.count == knocks)
+for _, id in ipairs(taken) do server.host.slots[id] = nil end
+assert(server.sim.count == knocks and back.id == slot and Surrender.is(back.state))
 assert(back ~= ida and not back.absent and count(back) == 0 and count(ben, back) == 5)
 local figures = 0
 for _, player in pairs(server.sim.players) do figures = figures + (player.name == "Ida" and 1 or 0) end

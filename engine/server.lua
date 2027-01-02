@@ -70,7 +70,7 @@ function Server:receive(id, channel, data)
             self.host:disconnect(id)
             return
         end
-        if name and player then sim:leave(id) end
+        if name and player and player.name ~= name then sim:leave(id) end
         if name and sim:join(id, name) then
             self.pending[id] = nil
             sim.players[id].snapshots = Snapshots.new()
@@ -131,7 +131,7 @@ function Server:receive(id, channel, data)
 end
 
 -- A new connection only gets the number of a figure without one if no other is left, see engine/links.lua. The figure
--- stays until somebody may really take its place.
+-- stays until somebody may really take its place. Whoever comes back to it takes over in Simulation:join.
 function Server:handle(event, id, channel, data)
     if event == "connect" then
         local name = self.admissions and self.admissions:name(self.host, id)

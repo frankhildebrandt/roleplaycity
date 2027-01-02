@@ -30,7 +30,7 @@ Pistolen behalten ihre Seriennummer. Nach dem Handel nennt das [Register der Pol
 - Die andere Person bekommt keine Meldung und keinen Ton. Sie findet den Gegenstand, wenn sie in ihre Taschen sieht oder durchsucht wird. Von wem er kommt, erfährt sie nicht.
 - Umstehende sehen höchstens eine kurze Handbewegung.
 - Es geht mit einem Gegenstand oder einem Teil eines Stapels. Ganze Taschen wechseln nur beim Handeln.
-- Was du in der Hand hältst oder offen im Holster trägst, sieht jeder. Steck es vorher in eine Tasche.
+- Was du in der Hand hältst oder offen im Holster trägst, sieht jeder. Steck es vorher in eine Tasche und eine gezogene Waffe weg.
 - Passt nichts mehr hinein, behältst du alles und nur du erfährst davon.
 - Zwischen zwei Versuchen liegen zehn Sekunden.
 - Gefesselt kannst du nichts zustecken, dir aber schon. Bei einer Person, die gerade handelt, geht es nicht.

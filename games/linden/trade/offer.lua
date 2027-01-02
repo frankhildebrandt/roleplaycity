@@ -2,25 +2,37 @@
 -- bags. With several people around a second menu asks who is meant.
 local Carried = require("games.linden.economy.carried")
 local follow = require("games.linden.economy.ui.follow")
+local remark = require("games.linden.trade.remark")
 local units = require("games.linden.economy.ui.units")
+local visible = require("games.linden.slip.visible")
 local Offer = {}
 
 -- Whether anybody of these people is still in reach. "list" names the field of the screen with everybody who is right now.
 local function stays(ui, list, people)
     return function()
         for _, person in ipairs(people) do
-            for _, other in ipairs(ui[list] or {}) do if other.id == person.id then return true end end
+            for _, other in ipairs(ui[list] or {}) do
+                if other.id == person.id and other.who == person.who then return true end
+            end
         end
         return false
     end
 end
 
--- "people" are those the menu opened with. The server refuses whoever has gone since then, and nobody takes their place.
+-- The server only hears a number, and somebody else may have it by now.
+local function turn(ui, person, act)
+    local other = ui.players[person.id]
+    if not other or other.name ~= person.who then return remark(ui.inbox, "Die Person ist nicht mehr da.") end
+    act(person.id)
+end
+
+-- "people" are those the menu opened with. The server refuses whoever stands too far away since then, and nobody takes the
+-- place of whoever has gone.
 local function choose(ui, people, id, caption, act, valid)
-    if #people == 1 then return act(people[1].id) end
+    if #people == 1 then return turn(ui, people[1], act) end
     local choices = {}
     for i, person in ipairs(people) do
-        choices[i] = {name = person.name, action = function() act(person.id) end}
+        choices[i] = {name = person.name, action = function() turn(ui, person, act) end}
     end
     follow(ui, id, caption, choices, valid)
 end
@@ -57,7 +69,7 @@ end
 -- Nobody slips what everybody sees.
 local function hidden(ui, r)
     local bag = not r.key and Carried.container(ui.state, r.kind)
-    return bag and not Carried.shown(ui.state, bag)
+    return bag and not visible(ui.state, bag, r.id, ui.drawn)
 end
 
 function Offer.entries(ui, r, add)

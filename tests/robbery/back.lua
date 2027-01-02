@@ -23,6 +23,7 @@ assert(s.police:working(ben))
 s.f.sent = {}
 ida = s.f:join(9, ida.name)
 assert(Surrender.is(ida.state) and math.abs(ida.x - x) < 0.01 and math.abs(ida.z - z) < 0.01)
+assert(not s:heard(ida, "missing"))
 local left = tonumber(s:heard(ida, "scene"))
 assert(left > 115 and left < 120 and s.f.inbox[ida.id].raided)
 
@@ -53,6 +54,38 @@ sim:part(ida.id)
 s.f.sent = {}
 ida = s.f:join(7, ida.name)
 assert(not s:heard(ida, "scene") and not s.f.inbox[7].raided)
+
+-- What is taken from somebody without a connection waits for them, one line in the phone for each thing and only once.
+s.raids.ledger.list = {}
+s:stock(ida, {haze = 2, spark = 1})
+s:stock(ben, {})
+ida.economy.rest = 600
+assert(not s:step(ben, "search 7", 5))
+sim:part(ida.id)
+assert(not s:step(ben, "take 7 pocket haze", 3) and not s:heard(ida, "lost"))
+assert(not s:step(ben, "take 7 pocket spark", 3) and not s:heard(ida, "lost") and Scene.total("haze", ida) == 0)
+s.f.sent = {}
+ida = s.f:join(7, ida.name)
+local phone = s.f.inbox[7]
+assert(#phone.notices == 2 and phone.notices[2].title == "Überfall" and phone.notices[1].detail:find("Leuchtstaub", 1, true))
+assert(phone.notices[2].detail == "Während du weg warst, wurde dir weggenommen: 2 × Hafennebel", phone.notices[2].detail)
+sim:part(ida.id)
+s.f.sent = {}
+ida = s.f:join(7, ida.name)
+assert(not s:heard(ida, "missing") and not next(s.raids.losses))
+
+-- It also waits for somebody who stays away for longer, without opening the scene again, and goes with a deleted figure.
+s:stock(ida, {haze = 2})
+ida.economy.rest = 600
+sim:part(ida.id)
+assert(not s:step(ben, "take 7 pocket haze", 3))
+s:run(125)
+assert(not sim.players[7])
+ida = s.f:join(7, ida.name)
+assert(#s.f.inbox[7].notices == 1 and not s.f.inbox[7].raided)
+s.raids.losses[ida.number] = {"Apfel"}
+s.raids:purge(ida.number)
+assert(not s.raids.losses[ida.number])
 
 -- Going away forgets what was found, and so does the end of the scene. Nothing of it stays behind.
 s.raids.ledger.list = {}

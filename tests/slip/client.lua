@@ -1,11 +1,12 @@
 -- Slipping on the screen. The sender reads one short line, and the client of the receiver shows nothing at all.
 local Bags = require("games.linden.economy.bags")
+local Combat = require("games.linden.combat")
 local Desk = require("tests.trade.desk")
 local Inbox = require("games.linden.social.inbox")
 local Kit = require("tests.luggage")
 local d = Desk.new()
 local s, inbox = d.s, d.inbox
-local ben, ida = s.ben, s.ida
+local sim, ben, ida = s.sim, s.ben, s.ida
 
 -- A stack offers one, half and all. The number of the person and the place of the thing go out, never a name.
 d:stock({haze = 5, apple = 1})
@@ -79,7 +80,49 @@ d:step()
 menu(d:layout().places.left)
 assert(d:offers("Handeln") and not d:offers("Zustecken"))
 ida.state.cuffs = nil
-d:press(key.escape)
+
+-- Neither has a drawn weapon, although it still lies in the pocket.
+d:stock({pistol = 1, haze = 2})
+d:ui():refresh()
+d:step()
+d:step()
+menu(d:field("pistol"))
+assert(d:offers("Zustecken"))
+assert(Combat.toggle(ben, "pistol") == "drawn")
+d:step()
+menu(d:field("pistol"))
+assert(d:offers("Handeln") and not d:offers("Zustecken"))
+menu(d:field("haze"))
+assert(d:offers("Zustecken"))
+Combat.holster(ben)
+d:step()
+
+-- Somebody else comes in with the number of "ida" while the menu is open. Nothing goes to them, and nobody asks them.
+ben.nextSlip, ben.nextTrade = nil, nil
+local function swap(path, prefix, told)
+    menu(d:field("haze"))
+    for _, entry in ipairs(path) do d:choose(entry) end
+    local count = #d.sent
+    sim:leave(ida.id)
+    local other = s.f:join(4, "Ria")
+    s:put(other, ben.x, ben.z - 1)
+    d:choose(prefix)
+    d:step()
+    assert(#d.sent == count and not d:ui().menu and d:reads("Die Person ist nicht mehr da.") == told and not ben.trade)
+    assert(Kit.count(other.economy.pocket, "haze") == 0 and Kit.count(ben.economy.pocket, "haze") == 2)
+    sim:leave(other.id)
+    s.ida, inbox.aidNote = s.f:join(4, "Ida"), nil
+    ida = s.ida
+    s:put(ida, ben.x, ben.z - 1)
+    d:step()
+end
+swap({}, "Handeln", true)
+swap({}, "Zustecken", false)
+swap({"Zustecken"}, "1 Stück", false)
+s:put(s.doctor, ben.x + 1.2, ben.z)
+d:step()
+swap({"Zustecken", "1 Stück"}, "Vor dir", true)
+s:put(s.doctor, ben.x + 40, ben.z)
 
 -- A bag on the ground or in the locker is not in the hands of anybody.
 s:put(ida, ben.x, ben.z - 1)

@@ -182,10 +182,11 @@ local function silence(self, player)
     end
 end
 
--- Somebody has lost the connection but the figure stays in the world for a while. It gives up the phone and its seat in a
--- car, so nobody waits for an answer or for the wheel.
+-- Somebody has lost the connection but the figure stays in the world for a while. It gives up its own work, the phone and
+-- its seat in a car, so nobody waits for an answer or for the wheel. What others do to the figure goes on.
 function Exchange:absent(player)
     self:interrupt(player)
+    self.police:stop(player)
     self.board:close(player)
     player.hotline = nil
     if player.state.car then self.sim.world.vehicles:leave(player) end

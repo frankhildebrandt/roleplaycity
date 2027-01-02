@@ -1,10 +1,12 @@
 -- Slipping somebody a thing. Nobody but the sender hears of it, and nothing anybody receives tells who it was.
 local Bags = require("games.linden.economy.bags")
 local Codec = require("games.linden.economy.codec")
+local Combat = require("games.linden.combat")
 local Kit = require("tests.luggage")
 local Scene = require("tests.handover.scene")
 local Service = require("games.linden.slip.service")
 local State = require("games.linden.state")
+local Weapons = require("games.linden.combat.weapons")
 local s = Scene.new()
 local sim, ben, ida, doctor = s.sim, s.ben, s.ida, s.doctor
 
@@ -126,6 +128,18 @@ refused("seen", ben, ida, ben.economy.worn, "apple")
 local inner = Kit.worn(ben.economy, "back")
 for _, thing in pairs(inner.slots) do inner = thing.slots and thing or inner end
 assert(inner.id == "holster" and slip(ben, ida, inner, "pistol") == "slip done Pistole")
+
+-- A drawn pistol keeps its place in the pocket, but everybody sees it in the hand. Anything else can go meanwhile.
+s:stock(ida, {})
+s:stock(ben, {pistol = 1, apple = 1})
+s:run(1)
+assert(Combat.toggle(ben, "pistol") == "drawn")
+mine, hers = Scene.content(ben), Scene.content(ida)
+refused("seen", ben, ida, ben.economy.pocket, "pistol")
+assert(Weapons[ben.state.weapon].id == "pistol" and slip(ben, ida, ben.economy.pocket, "apple") == "slip done Apfel")
+s:run(1)
+Combat.holster(ben)
+assert(slip(ben, ida, ben.economy.pocket, "pistol") == "slip done Pistole")
 
 -- Another article has come into the place since the other one looked.
 s:stock(ben, {spark = 2})

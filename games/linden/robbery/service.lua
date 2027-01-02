@@ -25,7 +25,7 @@ Robbery.__index = Robbery
 
 function Robbery.new(exchange, database)
     return setmetatable({
-        exchange = exchange, sim = exchange.sim, police = exchange.police, at = {}, victims = {}, robbers = {},
+        exchange = exchange, sim = exchange.sim, police = exchange.police, at = {}, victims = {}, robbers = {}, losses = {},
         ties = Ties.new(exchange, database), ledger = Ledger.new(database), newcomers = Newcomers.new(exchange.sim, database),
     }, Robbery)
 end
@@ -168,6 +168,13 @@ local function seize(self, person, draft, key, good)
     return cents > 0 and {Transfer.pay(draft, cents)} or nil
 end
 
+-- Whoever has no connection right now hears of a loss when they are back.
+local function lose(self, person, title)
+    if not person.absent then return send(self, person, "lost " .. title) end
+    local list = self.losses[person.number] or {}
+    list[#list + 1], self.losses[person.number] = title, list
+end
+
 -- Everything moves from one record into the other at once, so a lost connection leaves it on one side or the other.
 local function rob(self, player, person, key, good)
     if key == "cash" and self.ledger:left(person.number) == 0 then return "cap" end
@@ -180,7 +187,7 @@ local function rob(self, player, person, key, good)
     Account.note(self.exchange, "robbery", player, person, packages)
     for _, package in ipairs(packages) do
         if package.kind == "cash" then self.ledger:take(person.number, package.amount) end
-        send(self, person, "lost " .. Exhibits.title(package))
+        lose(self, person, Exhibits.title(package))
         send(self, player, "got " .. Exhibits.title(package))
     end
     inventory(self, player, person)
@@ -302,6 +309,12 @@ local function remind(self, player)
     end
 end
 
+-- Everything that has gone while somebody was away, once.
+local function report(self, player)
+    for _, title in ipairs(self.losses[player.number] or {}) do send(self, player, "missing " .. title) end
+    self.losses[player.number] = nil
+end
+
 -- Whoever comes back into a scene goes on where the connection broke: with raised hands, and with the word "Stopp".
 function Robbery:join(player)
     self.ties:join(player)
@@ -311,6 +324,7 @@ function Robbery:join(player)
         state.emote, state.wave = before.state.emote, before.state.wave
     end
     if recent(self, tick) then send(self, player, "scene " .. math.ceil(Robbery.scene - (self.sim.tick - tick) / 60)) end
+    report(self, player)
     remind(self, player)
 end
 
@@ -323,7 +337,7 @@ function Robbery:purge(number)
     self.ties:purge(number)
     self.ledger:purge(number)
     self.newcomers:purge(number)
-    self.victims[number], self.robbers[number] = nil, nil
+    self.victims[number], self.robbers[number], self.losses[number] = nil, nil, nil
 end
 
 -- A scene is over some time after its last step. Whoever goes away before that has to search again.

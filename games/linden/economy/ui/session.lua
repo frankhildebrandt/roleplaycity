@@ -65,11 +65,12 @@ function Session:refresh()
     self.request = "view" .. (self.state and self.state.ground and " " .. self.state.ground.key or "")
 end
 
--- The bags at the feet, the cupboards in front and the people in reach, as far as the client knows the world around it. An
--- open cupboard closes as soon as somebody stands at another one.
+-- The bags at the feet, the cupboards in front, the people around and the weapon in the own hand, as far as the client knows
+-- the world. An open cupboard closes as soon as somebody stands at another one.
 local function surroundings(ui, session)
     local world, player = session.world, session.players[session.id]
     ui.near = world and player and Reach.all(world, player, session.inbox.ground) or {}
+    ui.players, ui.drawn = session.players, player and player.state.weapon
     ui.partners, ui.targets = People.near(session, Handover.to), People.near(session, Handover.slip)
     ui.stores = world and player and session.inbox.homes:stores(world, player) or {}
     local open = ui.state and ui.state.ground

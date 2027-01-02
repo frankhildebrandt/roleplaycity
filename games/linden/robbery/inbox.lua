@@ -31,11 +31,19 @@ end
 function actions.bags(inbox, lines) inbox.police.bags = Police.contents(lines) end
 
 -- The list in the phone keeps what is gone, also for somebody who was unconscious.
-function actions.lost(inbox, lines)
-    local text = "Dir wurde weggenommen: " .. lines[1]
-    inbox.raided = clock.now()
+local function gone(inbox, text)
     inbox.police:say(text)
     inbox:notify("Überfall", text)
+end
+
+function actions.lost(inbox, lines)
+    inbox.raided = clock.now()
+    gone(inbox, "Dir wurde weggenommen: " .. lines[1])
+end
+
+-- It happened without a connection, and the scene may be over by now.
+function actions.missing(inbox, lines)
+    gone(inbox, "Während du weg warst, wurde dir weggenommen: " .. lines[1])
 end
 
 function actions.got(inbox, lines) inbox.police:say("Genommen: " .. lines[1]) end
