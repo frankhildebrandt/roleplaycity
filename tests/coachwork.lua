@@ -227,7 +227,7 @@ local function cabin(mesh, car)
 end
 
 for kind, car in ipairs(models) do
-    if car.coach then
+    if car.coach and car.coach.cabin then
         for level = 0, 2 do size(record(car, level), level, car) end
         local near = record(car, 0)
         skin(near, 0.016, car)
