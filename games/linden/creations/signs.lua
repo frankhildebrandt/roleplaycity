@@ -6,7 +6,7 @@ local Signs = {list = {}, colors = {
     {id = "teal", name = "Türkis", value = 0x45b3ad}, {id = "blue", name = "Blau", value = 0x4f8fd6},
     {id = "violet", name = "Violett", value = 0x9673c9}, {id = "pink", name = "Rosa", value = 0xe08bb0},
     {id = "brown", name = "Braun", value = 0xa5744a}, {id = "grey", name = "Grau", value = 0x93a1a8},
-    {id = "white", name = "Weiß", value = 0xece7da}, {id = "black", name = "Schwarz", value = 0x4a545c},
+    {id = "white", name = "Weiß", value = 0xece7da}, {id = "black", name = "Schwarz", value = 0x62717b},
 }}
 local shapes = {}
 

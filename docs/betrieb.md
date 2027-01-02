@@ -46,7 +46,7 @@ Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzei
 
 ### Datenbank
 
-Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Mietverträge](klint-wohnen.md#wohnung-mieten) in `homes` und die Wohnungsschlüssel in `home_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
+Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Mietverträge](klint-wohnen.md#wohnung-mieten) in `homes` und die Wohnungsschlüssel in `home_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Die [eigenen Gegenstände der Projektleitung](gegenstaende.md) stehen in `created_goods`, ihr Protokoll in `created_goods_log`. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
 
 ```sh
 sudo apt install postgresql
@@ -70,6 +70,8 @@ Eine Sicherung im laufenden Betrieb erstellen und ihr Inhaltsverzeichnis prüfen
 sudo -u postgres pg_dump -h /run/postgresql -p "$pgport" --format=custom roleplaycity > roleplaycity.dump
 pg_restore --list roleplaycity.dump
 ```
+
+Profile, Schränke und Taschen am Boden nennen eigene Gegenstände nur mit ihrer Nummer. Sichere Datenbank und Profilverzeichnis deshalb zum selben Zeitpunkt und spiele beide zusammen zurück. Fehlen die Zeilen in `created_goods`, bleiben die Stücke als **Unbekannter Gegenstand** erhalten. Lösche dort nie eine Zeile von Hand, sonst bekommt womöglich ein anderer Gegenstand ihre Nummer.
 
 Beim Löschen eines Spielstands auch die Jobzuordnung, die eigenen Autos samt Halterwechseln, den Mietvertrag, die geliehenen Schlüssel, die Schrankdatei und die Nummer entfernen. Daran hängen Kontaktbuch, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
 
@@ -110,6 +112,29 @@ Ohne das Spiel lässt sich das Protokoll der Werkstatt so auslesen, die neuesten
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT at, name, account, role, car, plate, action, before, after FROM car_log ORDER BY id DESC LIMIT 50"
 ```
+
+#### Eigene Gegenstände auslesen
+
+Die Liste der [eigenen Gegenstände](gegenstaende.md) mit Notiz, Stand und ausgegebener Menge, offene zuerst. `open` heißt offen, `planned` Modell geplant, `done` umgesetzt und `bare` bleibt ohne Modell:
+
+```sh
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT code, name, text, grams, w, h, stack, state, note, retired, issued, author, at FROM created_goods ORDER BY state <> 'open', id DESC"
+```
+
+Das Protokoll, die neuesten 50 Einträge zuerst. `created` heißt angelegt, `changed` geändert, `issued` ausgegeben, `retired` zurückgezogen und `restored` wieder freigegeben:
+
+```sh
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT l.at, g.code, g.name, l.deed, l.amount, l.detail, l.author, l.account FROM created_goods_log l JOIN created_goods g ON g.id = l.good ORDER BY l.id DESC LIMIT 50"
+```
+
+Bei einer Löschung des Kontos den Namen der Person in beiden Tabellen ersetzen. `KONTO` ist der Wert der Spalte `account`:
+
+```sh
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE created_goods SET author = 'Gelöscht', account = 'Gelöscht' WHERE account = 'KONTO'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE created_goods_log SET author = 'Gelöscht', account = 'Gelöscht' WHERE account = 'KONTO'"
+```
+
+#### Namen in freien Texten
 
 Im Protokoll, als Verfasser und in freien Texten kann der Rollenspielname weiter vorkommen. Verlangt jemand die vollständige Löschung, auch danach suchen:
 

@@ -1,5 +1,6 @@
 -- How the tab for articles of the project leadership looks, and where its rows and fields lie.
 local Fields = require("games.linden.creations.fields")
+local Goods = require("games.linden.economy.goods")
 local Numbers = require("games.linden.creations.numbers")
 local Log = require("games.linden.creations.log")
 local Panel = require("games.linden.ui.panel")
@@ -261,13 +262,13 @@ function pages.log(ui, self, l)
     for i = 1, Draw.shown do
         local item = data.rows[first + i - 1]
         if item then
-            row(ui, l, l.rows[i], ("%s %s"):format(Log.deeds[item.deed] or item.deed, Numbers.id(item.good)),
+            row(ui, l, l.rows[i], ("%s  ·  %s"):format(Log.deeds[item.deed] or item.deed, Goods[item.good].name),
                 ("%s  ·  %s"):format(date(item.at), item.author), item.amount > 0 and item.amount .. " Stück" or nil, mint,
                 first + i - 1 == self.index)
         end
     end
     local chosen = data.rows[math.min(self.index, #data.rows)]
-    paragraph(ui, l, 5, 6, {("Von %s, Konto %s:"):format(chosen.author, chosen.account), soft}, {chosen.detail, paper})
+    paragraph(ui, l, 5, 6, {("%s  ·  Von %s, Konto %s:"):format(Numbers.id(chosen.good), chosen.author, chosen.account), soft}, {chosen.detail, paper})
     if self.question then return "Protokoll wird geladen ...", "Ältere", false end
     return data.more and "Pfeile wählen, Enter zeigt ältere" or "Pfeile wählen", data.more and "Ältere" or "", data.more
 end

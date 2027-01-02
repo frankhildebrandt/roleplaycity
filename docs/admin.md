@@ -13,6 +13,7 @@ Klicke einen Reiter an oder wechsle mit **Tab** oder **← / →**. Wähle eine 
 | Geld | Betrag in EUR ohne Tausenderpunkte tippen oder eine Vorgabe wählen. Ein Klick ins Eingabefeld leert es. Den neuen Bargeldbestand prüfen und **Gutschreiben** drücken. Pro Buchung sind 0,01 bis 10.000,00 EUR erlaubt. |
 | Fahrzeuge | Zu Fuß auf einer freien Fläche **Bereitstellen** wählen. An der Fahrertür mit **E** einsteigen. Am Steuer erscheint stattdessen die **Drosselung bei 280 km/h** für diesen Wagen. |
 | Lua | In der [Werkstatt](lua-pakete.md) mit **M** den lokalen MCP verbinden. Mit **R** eine Vorschau verwerfen oder die getestete Fassung in zwei Schritten für alle freigeben. |
+| Gegenstände | [Eigene Gegenstände](gegenstaende.md) für alle anlegen, ändern, ausgeben und zurückziehen, dazu Liste und Protokoll. Das braucht die Datenbank. |
 
 Gegenstände und Bargeld werden im Profil gespeichert. Bei veraltetem Bestand prüfe den aktualisierten Wert und bestätige erneut. Nach ausbleibender Antwort das Menü erneut öffnen und erst den Bestand prüfen.
 
@@ -80,9 +81,10 @@ Der lokale Spielserver ohne Gateway, frei gewählte Namen, andere Teamrollen, di
 Die Tests verwenden simulierte Mitgliedschaften und temporäre Profile. Für die Bilder ist ein lokaler Grafiktreiber erforderlich.
 
 ```sh
-ctest --test-dir build -R '^(server-admin|server-admissions|admin.ui|permissions)$' --output-on-failure
+ctest --test-dir build -R '^(server-admin|server-admissions|server-creations|admin.ui|creations|permissions)$' --output-on-failure
 RPC_TEST_SERVER="$PWD/build/roleplaycity-server" go test -race -count=1 ./internal/access ./cmd/gateway
 ./build/roleplaycity check3d admin
+./build/roleplaycity check3d creations
 ```
 
-Der Grafiktest speichert die Ansichten in `build/admin-*.png` für 1280 × 800 und 560 × 420.
+Der Grafiktest speichert die Ansichten in `build/admin-*.png` für 1280 × 800 und 560 × 420, den Reiter **Gegenstände** in `build/creations/`.
