@@ -34,10 +34,12 @@ type logbook struct {
 	mu    sync.Mutex
 	rooms map[string]*queue
 	gone  map[string]time.Time
+	// systemd names a directory that survives restarts.
+	outbox outbox
 }
 
 func newLogbook(b *bot) *logbook {
-	l := &logbook{bot: b, rooms: map[string]*queue{}, gone: map[string]time.Time{}}
+	l := &logbook{bot: b, rooms: map[string]*queue{}, gone: map[string]time.Time{}, outbox: outbox(os.Getenv("STATE_DIRECTORY"))}
 	for _, r := range logRooms()[1:] {
 		l.rooms[r.name] = &queue{}
 	}
@@ -126,16 +128,15 @@ func (l *logbook) flush(ctx context.Context, name string) {
 			return
 		}
 		err := l.bot.postLog(ctx, name, text, nil)
-		var api *d.RESTError
-		refused := errors.As(err, &api) && api.Response != nil && api.Response.StatusCode == http.StatusBadRequest
+		rejected := refused(err)
 		l.mu.Lock()
-		if err == nil || refused {
+		if err == nil || rejected {
 			// Meanwhile a full queue may have dropped its oldest lines, these included.
 			dropped := q.missing - lost
 			gone := min(max(0, count-dropped), len(q.lines))
 			q.lines = append([]string(nil), q.lines[gone:]...)
 			q.missing = max(0, dropped-count)
-			if refused {
+			if rejected {
 				q.missing += lost + count
 			}
 		} else {
@@ -147,6 +148,12 @@ func (l *logbook) flush(ctx context.Context, name string) {
 			return
 		}
 	}
+}
+
+// Whether Discord will never accept this message.
+func refused(err error) bool {
+	var api *d.RESTError
+	return errors.As(err, &api) && api.Response != nil && api.Response.StatusCode == http.StatusBadRequest
 }
 
 // Discord's answers may quote the message, which does not belong in the system journal.
@@ -173,28 +180,38 @@ func (b *bot) postLog(ctx context.Context, name, text string, picture io.Reader)
 	return err
 }
 
-// A ticket goes out at once, because somebody waits for the answer. The rest of a long list follows with the logs.
-func (l *logbook) ticket(e *journal.Event, picture []byte) string {
-	if !l.ready() {
-		return journal.Offline
+// The rest of a long list follows with the logs. Should Discord refuse the picture for good, the text still arrives.
+func (l *logbook) postTicket(ctx context.Context, e *journal.Event, picture []byte) error {
+	_, lines := describe(e)
+	err := l.bot.postLog(ctx, ticketLog, lines[0], bytes.NewReader(picture))
+	if refused(err) {
+		err = l.bot.postLog(ctx, ticketLog, lines[0], nil)
 	}
+	if err != nil {
+		return err
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.add(ticketLog, lines[1:]...)
+	return nil
+}
+
+// A ticket goes out at once, because somebody waits for the answer. Whatever keeps Discord from taking it, the ticket stays
+// here and follows later. After a lost confirmation it may appear twice, which is better than never.
+func (l *logbook) ticket(e *journal.Event, picture []byte) string {
 	file, err := cleanPhoto(picture)
 	if err != nil {
 		return journal.Invalid
 	}
-	_, lines := describe(e)
-	if err := l.bot.postLog(context.Background(), ticketLog, lines[0], bytes.NewReader(file.Bytes())); err != nil {
-		log.Print("Ticket nicht zugestellt: ", brief(err))
-		var api *d.RESTError
-		if errors.As(err, &api) || errors.Is(err, errNoTarget) {
-			return journal.Offline
-		}
-		return journal.Unknown
+	if err = l.postTicket(context.Background(), e, file.Bytes()); err == nil {
+		return journal.Sent
 	}
-	l.mu.Lock()
-	l.add(ticketLog, lines[1:]...)
-	l.mu.Unlock()
-	return journal.Sent
+	log.Print("Ticket folgt später: ", brief(err))
+	if err = l.outbox.keep(e, file.Bytes()); err != nil {
+		log.Print("Ticket nicht aufbewahrt: ", err)
+		return journal.Offline
+	}
+	return journal.Kept
 }
 
 // Only the gateway reaches this socket. It limits the connections, so each one may have its own goroutine.
@@ -228,6 +245,16 @@ func (l *logbook) run(ctx context.Context, keep map[string]int) {
 			case <-ctx.Done():
 				return
 			case <-time.After(time.Hour):
+			}
+		}
+	}()
+	go func() {
+		for {
+			l.deliver(ctx, keep[ticketLog])
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(30 * time.Second):
 			}
 		}
 	}()

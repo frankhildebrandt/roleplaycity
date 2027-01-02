@@ -13,7 +13,7 @@ Alle Kanäle liegen in der Kategorie **Serverlogs · intern**. Lesen können nur
 | `log-tode` | Bewusstlosigkeit und endgültiger Tod mit Ursache, Ort und Verursacher | 30 Tage |
 | `log-rdm-vdm` | Angriffe mit Waffen und Fahrzeugen als Verdacht | 30 Tage |
 | `log-überfälle-zustecken` | Überfälle und heimlich Zugestecktes mit allen Gegenständen | 30 Tage |
-| `log-support-tickets` | Hilferufe mit Bild, Ort und Umstehenden | 90 Tage |
+| `log-support-tickets` | Hilferufe mit Bild, Ort und Umstehenden, dazu Freistellungen | 90 Tage |
 
 Der Bot löscht abgelaufene eigene Meldungen stündlich. IP-Adressen, Chats und Sprache stehen nirgends.
 
@@ -35,7 +35,15 @@ Der Server kennt nur Tatsachen: wer wen womit getroffen hat, wie oft, aus welche
 
 **F9** nimmt sofort ein Bild der Szene auf und öffnet ein Fenster. Auf Macs mit Medienbelegung hältst du gegebenenfalls **fn** gedrückt. Der Text ist freiwillig. Erst **Ans Team senden** verschickt das Ticket. Das geht auch bewusstlos.
 
-Zeit, Ort und alle Figuren im Umkreis von 25 Metern hält der [Server](../games/linden/tickets/server.lua) beim Tastendruck selbst fest. Die Entfernung zählt auch die Höhe. Das Spiel des Absenders kann diese Angaben nicht ändern und zeigt die Umstehenden nicht an. Nach einem Ticket ist das nächste in zwei Minuten möglich. Kommt es nicht an, bleibt der Entwurf hinter **F9** erhalten.
+Zeit, Ort und alle Figuren im Umkreis von 25 Metern hält der [Server](../games/linden/tickets/server.lua) beim Tastendruck selbst fest. Die Entfernung zählt auch die Höhe. Das Spiel des Absenders kann diese Angaben nicht ändern und zeigt die Umstehenden nicht an. Nach einem Ticket ist das nächste in zwei Minuten möglich.
+
+Jedes abgeschickte Ticket kommt auf Discord an, auch wenn gerade niemand vom Team da ist. Ist Discord gestört, bewahrt der Bot es mit Bild auf der Festplatte auf und stellt es danach zu. Fehlt der Bot, hält das Gateway es bis dahin im Arbeitsspeicher. Nur wenn das Gateway genau in dieser Zeit neu startet, geht es verloren.
+
+### Freistellung
+
+Ist das Ticket angekommen, bietet das Spiel 30 Sekunden lang an, eine festsitzende Figur zu befreien. **F9** setzt sie auf ihrem eigenen Weg ein Stück zurück, höchstens rund 30 Meter. Jedes Ticket erlaubt einen Versuch. Das Team liest jeden Versuch in `log-support-tickets`, mit Ort, Strecke und der Zahl der Versuche.
+
+[Zurück geht es nur dorthin](../games/linden/tickets/rescue.lua), wo die Figur eben noch zu Fuß war. Handschellen, Bewusstlosigkeit, Autos und Wasser löschen diesen Weg. Aus einer Zelle kommt so niemand, und durch die Flughafenkontrolle auch nicht. In den fünf Minuten nach einem Kampf ist die Freistellung gesperrt.
 
 ## Einrichten
 
@@ -52,7 +60,7 @@ Andere Fristen stehen als `RPC_LOG_DAYS` und `RPC_TICKET_DAYS` mit 1 bis 365 Tag
 
 Der Spielserver gibt [Meldungen](../engine/journal.lua) über einen lokalen Socket an das [Gateway](../internal/access/journal.go). Er kennt nur Pseudonyme. Das Gateway setzt die Discord-Konten, die Version und den Grund ein, aus dem es eine Verbindung beendet hat, und reicht alles an den [Lindenboten](../cmd/lindenbote/logs.go) weiter. Nur er hat den Schlüssel für Discord.
 
-Das Spiel wartet nie auf Discord. Bei einem Ausfall halten Spielserver und Bot eine begrenzte Zahl von Meldungen zurück. Was nicht mehr hineinpasst, zählen sie und melden danach, wie viele fehlen. Ging nur die Bestätigung verloren, kann eine Meldung doppelt erscheinen.
+Das Spiel wartet nie auf Discord. Bei einem Ausfall halten Spielserver und Bot eine begrenzte Zahl von Meldungen zurück. Was nicht mehr hineinpasst, zählen sie und melden danach, wie viele fehlen. Ging nur die Bestätigung verloren, kann eine Meldung oder ein Ticket doppelt erscheinen.
 
 Spielmechaniken melden über `exchange.reports` aus [reports](../games/linden/reports/init.lua):
 

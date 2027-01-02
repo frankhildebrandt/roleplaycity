@@ -16,6 +16,9 @@ ExecStart=/usr/local/lib/roleplaycity/lindenbote serve
 Restart=on-failure
 RestartSec=15
 DynamicUser=yes
+# Tickets wait here until Discord takes them.
+StateDirectory=roleplaycity-lindenbote
+StateDirectoryMode=0700
 NoNewPrivileges=yes
 PrivateTmp=yes
 PrivateDevices=yes

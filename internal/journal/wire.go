@@ -11,10 +11,12 @@ import (
 	"slices"
 )
 
-// Fixed answers. OK means that the bot keeps the event, Sent that Discord has confirmed the ticket.
+// Fixed answers. OK means that the bot keeps the event, Sent that Discord has confirmed the
+// ticket, and Kept that it waits for Discord in a safe place.
 const (
 	OK      = "ok"
 	Sent    = "sent"
+	Kept    = "kept"
 	Invalid = "invalid"
 	Offline = "offline"
 	Unknown = "unknown"
@@ -48,11 +50,24 @@ func Read(r io.Reader) (*Event, []byte, error) {
 	return event, picture, nil
 }
 
+// Encode is the counterpart of Read.
+func Encode(event *Event, picture []byte) ([]byte, error) {
+	line, err := json.Marshal(event)
+	if err != nil {
+		return nil, err
+	}
+	if len(line) > maxEvent || len(picture) > MaxPicture {
+		return nil, errors.New("event too large")
+	}
+	frame := binary.BigEndian.AppendUint32(nil, uint32(len(line)+1+len(picture)))
+	return append(append(append(frame, line...), '\n'), picture...), nil
+}
+
 // Deliver hands an event to the service behind a local socket and waits for its answer. Without one the outcome of a
 // ticket is uncertain.
 func Deliver(ctx context.Context, socket string, event *Event, picture []byte) string {
-	line, err := json.Marshal(event)
-	if err != nil || len(line) > maxEvent {
+	frame, err := Encode(event, picture)
+	if err != nil {
 		return Invalid
 	}
 	var dialer net.Dialer
@@ -64,13 +79,11 @@ func Deliver(ctx context.Context, socket string, event *Event, picture []byte) s
 	if deadline, ok := ctx.Deadline(); ok {
 		conn.SetDeadline(deadline)
 	}
-	frame := binary.BigEndian.AppendUint32(nil, uint32(len(line)+1+len(picture)))
-	frame = append(append(append(frame, line...), '\n'), picture...)
 	if _, err = conn.Write(frame); err != nil {
 		return Offline
 	}
 	answer, err := io.ReadAll(io.LimitReader(conn, 16))
-	if err != nil || !slices.Contains([]string{OK, Sent, Invalid, Offline}, string(answer)) {
+	if err != nil || !slices.Contains([]string{OK, Sent, Kept, Invalid, Offline}, string(answer)) {
 		return Unknown
 	}
 	return string(answer)

@@ -102,6 +102,17 @@ step()
 assert(line.upload.status == "sent" and not p.ticket)
 step(121)
 
+-- A ticket that was sent never grows too old. Once the gateway keeps it, it is done for the player.
+line:open(client)
+answer = "offline"
+send("Warten")
+step(3600)
+answer = "kept"
+send("Warten")
+assert(line.upload.status == "kept" or not step() and line.upload.status == "kept")
+assert(not p.ticket)
+step(121)
+
 -- Nothing goes out without an open ticket, after it was dropped or when it is too old.
 local count = #lines
 client:action("ticket 1 start 24503")

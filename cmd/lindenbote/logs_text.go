@@ -198,6 +198,22 @@ func ticket(e *journal.Event) (string, []string) {
 	return head, rows
 }
 
+var refusals = map[string]string{
+	"none": "kein freier Weg zurück", "fight": "Kampf in den letzten fünf Minuten",
+	"busy": "gefesselt, bewusstlos oder auf einer Trage",
+}
+
+// Somebody had themselves freed. The distance and the number of attempts show whether that is abuse.
+func freed(e *journal.Event) string {
+	text := fmt.Sprintf("**Freistellung** · %s · %s\nVon: %s\n", at(e), person(e.Person), spot(e))
+	if e.Reason != "" {
+		text += "Nicht möglich: " + known(refusals, e.Reason)
+	} else if e.Person != nil {
+		text += "Auf dem eigenen Weg " + decimal(e.Person.Distance) + " m zurückgesetzt"
+	}
+	return text + fmt.Sprintf(" · %d. Versuch seit dem Serverstart", e.Count)
+}
+
 // The name of the room and the messages of an event. A long list continues in further messages and is never cut off.
 func describe(e *journal.Event) (string, []string) {
 	switch e.Kind {
@@ -216,6 +232,8 @@ func describe(e *journal.Event) (string, []string) {
 	case journal.Ticket:
 		head, rows := ticket(e)
 		return ticketLog, pages(head, rows)
+	case journal.Release:
+		return ticketLog, []string{freed(e)}
 	case journal.Lost:
 		name, _ := describe(&journal.Event{Kind: e.Of})
 		return name, []string{missing(e.Count)}

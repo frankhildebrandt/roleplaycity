@@ -17,14 +17,21 @@ end
 
 function Sender:drop(session) session:action(Tickets.prefix .. "drop") end
 
+function Sender:free(session)
+    self.freed = nil
+    session:action(Tickets.prefix .. "free")
+end
+
 function Sender:send(session, text, picture, now)
     session:action(Tickets.prefix .. "text " .. text)
     return self.upload:start(session, picture, now)
 end
 
 function Sender:receive(data, now)
-    local seconds = data:match("^wait (%d+)$")
-    if seconds then
+    local seconds, freed = data:match("^wait (%d+)$"), data:match("^free (%a+)$")
+    if freed then
+        self.freed = freed
+    elseif seconds then
         self.answer, self.wait = "wait", now + tonumber(seconds)
     elseif data == "open" or data == "busy" or data == "expired" then
         self.answer = data

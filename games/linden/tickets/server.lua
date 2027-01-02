@@ -3,11 +3,13 @@
 local Journal = require("engine.journal")
 local Protocol = require("engine.protocol")
 local Receiver = require("engine.photos.server")
+local Rescue = require("games.linden.tickets.rescue")
 local Scene = require("games.linden.reports.scene")
 local Text = require("games.linden.social.text")
 local Tickets = require("games.linden.tickets")
--- Seconds: between two tickets, after a failed one, and how long an open one stays valid. "most" uploads run at a time.
-local Service = {pause = 120, retry = 5, lasting = 600, most = 4}
+-- Seconds: between two tickets, after a failed one, and how long an open one stays valid. "offer" is how
+-- long a ticket allows one attempt to be freed. "most" uploads run at a time.
+local Service = {pause = 120, retry = 5, lasting = 600, offer = 120, most = 4}
 Service.__index = Service
 
 local policy = {
@@ -16,8 +18,8 @@ local policy = {
     authorize = function() return true end,
 }
 
-function Service.new()
-    return setmetatable({free = {}, uploads = {}}, Service)
+function Service.new(journal)
+    return setmetatable({free = {}, uploads = {}, attempts = {}, journal = journal, nextStep = 0}, Service)
 end
 
 local function reply(server, player, message)
@@ -37,8 +39,8 @@ local function pipe(self, player)
     end
     function wrapped.poll()
         local status = line:poll()
-        if status == "sent" or status == "unknown" then
-            player.ticket = nil
+        if status == "sent" or status == "kept" or status == "unknown" then
+            player.ticket, player.rescue = nil, clock.now() + Service.offer
         elseif status ~= "" then
             self.free[player.name] = clock.now() + Service.retry
         end
@@ -48,9 +50,10 @@ local function pipe(self, player)
     return wrapped
 end
 
--- An open ticket lasts for a while and not longer, so that it never describes an old scene.
+-- An open ticket lasts for a while and not longer, so that it never describes an old scene. One that has been sent waits
+-- until the gateway takes it.
 local function current(player, now)
-    if player.ticket and now >= player.ticketEnds then player.ticket = nil end
+    if player.ticket and not player.ticket.text and now >= player.ticketEnds then player.ticket = nil end
     return player.ticket
 end
 
@@ -72,6 +75,20 @@ local function write(self, server, player, text, now)
     player.ticket.text = Text.valid(text, Tickets.limit) and Text.trim(text) or ""
 end
 
+-- One attempt to free somebody who has just sent a ticket. The team reads every attempt, and how many there were.
+local function release(self, server, player, now)
+    if not player.rescue or now >= player.rescue then return reply(server, player, "free late") end
+    player.rescue = nil
+    local count = (self.attempts[player.name] or 0) + 1
+    self.attempts[player.name] = count
+    local event = Scene.at(server.sim, player, {kind = "release", person = Scene.person(player), count = count})
+    local result, distance = Rescue.try(server.sim, player)
+    event.person.distance = distance
+    if result ~= "done" then event.reason = result end
+    self.journal:post(event)
+    reply(server, player, "free " .. result)
+end
+
 local function upload(self, server, player, data, now)
     local receiver = self.uploads[player]
     if not receiver then
@@ -89,6 +106,7 @@ end
 
 function Service:receive(server, player, data, now)
     if data == "open" then return open(self, server, player, now) end
+    if data == "free" then return release(self, server, player, now) end
     if data == "drop" then
         if not self.uploads[player] then player.ticket = nil end
         return
@@ -101,6 +119,10 @@ function Service:update(server, now)
     for player, receiver in pairs(self.uploads) do
         receiver:update(server, now)
         if not receiver.job then self.uploads[player] = nil end
+    end
+    if now >= self.nextStep then
+        self.nextStep = now + 0.5
+        for _, player in pairs(server.sim.players) do if player.created then Rescue.follow(player) end end
     end
     for name, free in pairs(self.free) do if now >= free then self.free[name] = nil end end
 end

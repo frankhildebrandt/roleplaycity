@@ -31,7 +31,7 @@ function Server.new(game, config)
         host = host, sim = sim, database = config.database, admissions = admissions, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
         characters = config.characters and game.characters,
         admin = admin, packages = packages, grants = grants, faults = Faults.new(),
-        journal = journal, stays = Stays.new(journal), tickets = admissions and game.tickets and game.tickets.new(),
+        journal = journal, stays = Stays.new(journal), tickets = admissions and game.tickets and game.tickets.new(journal),
         photos = admin and require("engine.photos.server").new(net.pictures and net.pictures()),
     }, Server)
 end

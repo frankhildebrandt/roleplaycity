@@ -260,7 +260,11 @@ func samples() map[string]journal.Event {
 	ticket, alone := scene(journal.Ticket), scene(journal.Ticket)
 	ticket.Text = "Ich stecke hinter dem Zaun fest."
 	ticket.Near = []journal.Person{{Discord: "501", Figure: "Nora West", Distance: 3}, {Discord: "503", Figure: "Mika Vogt", Distance: 24.9}}
+	free, denied := scene(journal.Release), scene(journal.Release)
+	free.Person, free.Count = &journal.Person{Discord: "502", Figure: "Emil Brandt", Distance: 12.4}, 1
+	denied.Reason, denied.Count = "fight", 3
 	return map[string]journal.Event{
+		"release": free, "release denied": denied,
 		"login": login, "logout": logout, "collapse": collapse, "death": death, "rdm": rdm, "vdm": vdm,
 		"robbery": robbery, "slip": slip, "failed robbery": failed, "ticket": ticket, "ticket alone": alone,
 		"lost": {Kind: journal.Lost, Of: journal.Login, Count: 12},
@@ -280,6 +284,8 @@ func TestMessages(t *testing.T) {
 		"failed robbery": {transferLog, "Nicht zustande gekommen: zu weit entfernt", "nichts übertragen"},
 		"ticket":         {ticketLog, "Ich stecke hinter dem Zaun fest.", "Umkreis von 25 m (2)", "Mika Vogt", "24,9 m"},
 		"ticket alone":   {ticketLog, "war niemand"},
+		"release":        {ticketLog, "**Freistellung**", "12,4 m zurückgesetzt", "1. Versuch"},
+		"release denied": {ticketLog, "Nicht möglich: Kampf", "3. Versuch"},
 		"lost":           {loginLog, "12 Meldungen fehlen"},
 	} {
 		event := samples()[name]
@@ -427,7 +433,41 @@ func TestTicketGoesOutWithItsPicture(t *testing.T) {
 	}
 	c.status = 503
 	if got := send(samples()["ticket"], picture); got != journal.Offline {
-		t.Error("an outage has to reach the player", got)
+		t.Error("without a place to wait the gateway keeps the ticket", got)
+	}
+}
+
+// Discord is away, the bot restarts, and the ticket still arrives once with its picture.
+func TestTicketWaitsForDiscord(t *testing.T) {
+	t.Setenv("STATE_DIRECTORY", t.TempDir())
+	c, b, l := ready(t)
+	event, picture := samples()["ticket"], fixtureJPEG(t, 1920, 1080)
+	c.status = 503
+	if got := l.ticket(&event, picture); got != journal.Kept {
+		t.Fatal(got)
+	}
+	l.deliver(t.Context(), 90)
+	if len(l.outbox.list()) != 1 {
+		t.Fatal("the ticket is gone")
+	}
+	c.status = 0
+	l = newLogbook(b)
+	for range 2 {
+		l.deliver(t.Context(), 90)
+		l.post(t.Context())
+	}
+	if text := c.texts(b, ticketLog); strings.Count(text, "Zaun") != 1 || c.pictures != 1 || len(l.outbox.list()) != 0 {
+		t.Error("expected the ticket once", text, c.pictures)
+	}
+
+	// Rooms that do not exist yet are no reason to lose one either.
+	b.channels = map[string]*d.Channel{}
+	if got := l.ticket(&event, picture); got != journal.Kept {
+		t.Error(got)
+	}
+	l.deliver(t.Context(), 0)
+	if len(l.outbox.list()) != 0 {
+		t.Error("an expired ticket has to go")
 	}
 }
 

@@ -107,6 +107,33 @@ func TestAccountsReplacePseudonyms(t *testing.T) {
 	}
 }
 
+// A ticket never depends on whether the bot is there.
+func TestTicketWaitsForTheBot(t *testing.T) {
+	c, bot := newChronicle("", ""), &readers{}
+	bot.listen(c)
+	c.retry = 30 * time.Millisecond
+	c.connected(&account{name: "u-one", id: "42"})
+	set := func(answer string) {
+		bot.Lock()
+		defer bot.Unlock()
+		bot.answer = answer
+	}
+	for _, outage := range []string{journal.Offline, journal.Unknown} {
+		set(outage)
+		event := journal.Event{Kind: journal.Ticket, Text: outage, Person: &journal.Person{Account: "u-one"}}
+		if got := report(t, c, event); got != journal.Kept {
+			t.Fatal(got)
+		}
+		time.Sleep(100 * time.Millisecond)
+		set(journal.OK)
+	}
+	events := bot.await(t, 2)
+	time.Sleep(100 * time.Millisecond)
+	if events = bot.await(t, 2); len(events) != 2 || events[0].Text != journal.Offline || events[1].Person.Discord != "42" {
+		t.Error("wrong tickets", events)
+	}
+}
+
 // The game reports a vanished admission as "gone". Without the game the gateway reports the logout itself.
 func TestLogoutOfARealConnection(t *testing.T) {
 	x, bot := newIsland(t, 50*time.Millisecond), &readers{}

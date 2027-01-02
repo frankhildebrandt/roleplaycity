@@ -31,7 +31,7 @@ func TestEventAndPictureArriveUnchanged(t *testing.T) {
 	defer listener.Close()
 	sent := &Event{Kind: Ticket, At: 5, Text: "Zeile\nzwei", Person: &Person{Account: "u-1", Figure: "Mika"}, Near: []Person{{Distance: 24.9}}}
 	picture := []byte("\xff\xd8\n{}\n\xff\xd9")
-	for _, answer := range []string{OK, Sent, Invalid, Offline, "nonsense", ""} {
+	for _, answer := range []string{OK, Sent, Kept, Invalid, Offline, "nonsense", ""} {
 		go func() {
 			conn, err := listener.Accept()
 			if err != nil {

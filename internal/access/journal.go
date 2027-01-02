@@ -49,11 +49,15 @@ type chronicle struct {
 	members map[string]string
 	ends    map[string]string
 	open    map[string]journal.Event
+	letters []letter
+	// Only one delivery of the letters runs at a time.
+	carrying sync.Mutex
+	retry    time.Duration
 }
 
 func newChronicle(socket, version string) *chronicle {
 	return &chronicle{
-		version: version, grace: 5 * time.Second,
+		version: version, grace: 5 * time.Second, retry: 20 * time.Second,
 		deliver: func(ctx context.Context, event *journal.Event, picture []byte) string {
 			return journal.Deliver(ctx, socket, event, picture)
 		},
@@ -156,7 +160,60 @@ func (c *chronicle) serve(conn net.Conn) {
 	if event.Kind == journal.Logout && status == journal.OK {
 		c.close(name, event.Session)
 	}
+	if event.Kind == journal.Ticket && (status == journal.Offline || status == journal.Unknown) && c.hold(event, picture) {
+		status = journal.Kept
+	}
 	io.WriteString(conn, status)
+}
+
+// A ticket the bot has not taken yet.
+type letter struct {
+	event   *journal.Event
+	picture []byte
+}
+
+// Keep a ticket while the bot is away and try again until it takes it. The bot itself waits for Discord.
+func (c *chronicle) hold(event *journal.Event, picture []byte) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if len(c.letters) >= 50 {
+		return false
+	}
+	c.letters = append(c.letters, letter{event, picture})
+	if len(c.letters) == 1 {
+		time.AfterFunc(c.retry, c.remind)
+	}
+	return true
+}
+
+func (c *chronicle) remind() {
+	ctx, cancel := context.WithTimeout(context.Background(), 22*time.Second)
+	defer cancel()
+	if c.handover(ctx) > 0 {
+		time.AfterFunc(c.retry, c.remind)
+	}
+}
+
+// Hand over what waits, the oldest first, and return how many tickets are left.
+func (c *chronicle) handover(ctx context.Context) int {
+	c.carrying.Lock()
+	defer c.carrying.Unlock()
+	for {
+		c.mu.Lock()
+		left := len(c.letters)
+		if left == 0 {
+			c.mu.Unlock()
+			return 0
+		}
+		first := c.letters[0]
+		c.mu.Unlock()
+		if status := c.deliver(ctx, first.event, first.picture); status == journal.Offline || status == journal.Unknown {
+			return left
+		}
+		c.mu.Lock()
+		c.letters = c.letters[1:]
+		c.mu.Unlock()
+	}
 }
 
 // ListenJournal accepts reports from the local game service. A ticket may take a while and must not hold up the logs.
@@ -171,8 +228,10 @@ func (s *Server) ListenJournal(path string) (net.Listener, error) {
 	})
 }
 
-// Farewell reports everybody who is still in the game when the gateway ends, because that closes their connections.
+// Farewell hands over the last tickets and reports everybody who is still in the game when the gateway ends, because that
+// closes their connections.
 func (s *Server) Farewell(ctx context.Context) {
+	s.journal.handover(ctx)
 	s.journal.mu.Lock()
 	left := make(map[string]journal.Event, len(s.journal.open))
 	for name, login := range s.journal.open {

@@ -20,6 +20,7 @@ local actions = {}
 -- One person hit another one with a weapon. Call it before the wound, so that a collapse knows who caused it.
 function actions.attack(self, by, of, weapon)
     local means, distance = Goods[weapon.id].name, Scene.distance(self.sim.world, by, of)
+    by.fight, of.fight = self.sim.tick, self.sim.tick
     of.harm = {by = Scene.person(by, distance), means = means, blow = self.incidents:add(by, of, means, distance)}
 end
 

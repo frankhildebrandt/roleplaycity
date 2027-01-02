@@ -39,6 +39,7 @@ const (
 	Transfer  = "transfer"
 	Ticket    = "ticket"
 	Lost      = "lost"
+	Release   = "release"
 )
 
 // Event is one report. Session is a random name for one stay in the game, so a logout counts only once.
