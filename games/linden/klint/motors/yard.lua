@@ -57,7 +57,7 @@ local function edge(b,p)
             b:solid(x,1.23,-0.5,w,2.46,0.25)
         end
     end
-    b:wall(0,1.35,-p.depth+0.5,73.2,2.7,0.28,M.iron+p.paint)
+    b:wall(0,1.35,-p.depth+0.5,73.19,2.7,0.28,M.iron+p.paint)
 end
 
 local function lamp(k,x,z)
