@@ -100,7 +100,7 @@ end
 
 check(transit.truck, {5500, 1950, 350})
 check(transit.ambulance, {5500, 1950, 350})
-check(transit.bus, {24000, 3200, 490})
+check(transit.bus, {24000, 3200, 540})
 -- Every destination must fit the bus at all viewing distances, including the longer return route.
 local checked = {}
 for _, spot in ipairs(require("games.linden.klint.transit.bus")) do
@@ -108,9 +108,10 @@ for _, spot in ipairs(require("games.linden.klint.transit.bus")) do
     if not checked[display] then
         for level = 0, 2 do
             local mesh = Mesh.new(transit.bus, level, display.paint, display.accent, display)
-            assert(mesh.faces <= ({24000, 3400, 740})[level+1] and mesh.colors[0x01df9227])
+            assert(mesh.faces <= ({24050, 3400, 780})[level+1] and mesh.colors[0x01df9227])
         end
         checked[display] = true
     end
 end
-print("PASS transit | profiles, normals, wheel wells, sight lines, mounts, wraps and LOD budgets")
+require("tests.transit_saloon")()
+print("PASS transit | profiles, normals, wheel wells, sight lines, mounts, wraps, LOD budgets and the lit saloon")

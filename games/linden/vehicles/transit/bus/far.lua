@@ -1,4 +1,6 @@
 local Ends = require("games.linden.vehicles.coachwork.ends")
+local Half = require("games.linden.vehicles.transit.bus.half")
+local Livery = require("games.linden.vehicles.transit.bus.livery")
 local Roof = require("games.linden.vehicles.transit.bus.roof")
 local Window = require("games.linden.vehicles.transit.bus.window")
 local glass, dark, white, red = 0x1538596b, 0x1d3039, 0xe9efe3, 0xc3362a
@@ -59,8 +61,10 @@ return function(body)
     Ends.patch(body, 1, Ends.corners(s.taillamp.frame), -0.03, dark)
     Ends.patch(body, 1, Ends.corners(s.taillamp.red), -0.034, red)
     Ends.patch(body, 1, Ends.box(0, 0.69, 0.66, 0.95), -0.012, dark)
+    Livery.far(Half.new(body, -1), s.panels.left, s.lines.left)
+    Livery.far(Half.new(body, 1), s.panels.right, s.lines.right)
     for _, p in ipairs(s.portals) do
-        local a, b = hull:at("wall", p[1], 0.4, -0.008), hull:at("wall", p[2], 0.4, -0.008)
+        local a, b = hull:at("wall", p[1], s.low, -0.008), hull:at("wall", p[2], s.low, -0.008)
         body:quad(a, {a[1],s.band[1],a[3]}, {b[1],s.band[1],b[3]}, b, dark, true)
     end
 end

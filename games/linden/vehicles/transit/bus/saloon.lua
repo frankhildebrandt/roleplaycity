@@ -1,4 +1,4 @@
-local floor, edge, housing, wall, ceiling, duct, light = 0x596467, 0xf2b01e, 0x3a474c, 0xa9b1ae, 0x3fc9cecb, 0x3f9da7a5, 0x01c9c5b2
+local floor, edge, housing, wall, ceiling, duct, light = 0x596467, 0xf2b01e, 0x3a474c, 0xa9b1ae, 0xc9cecb, 0x9da7a5, 0x01c9c5b2
 -- The cabin of the bus: a low floor up to the rear axle, steps to the raised part behind it, and a ceiling with two rows of lamps.
 local Saloon = {}
 
@@ -33,7 +33,7 @@ local function overhead(body)
     local first, last = -3.72, 3.82
     local line = {{1.07,2.415}, {1.0,2.43}, {0.94,2.53}, {0.72,2.6}, {0.56,2.615}, {0,2.63}}
     local colors, rows = {duct, duct, ceiling, light, ceiling}, {}
-    for i, z in ipairs({first, last}) do
+    for i, z in ipairs({first, -2.76, last}) do
         rows[i] = {}
         for k, p in ipairs(line) do rows[i][k] = {p[1], p[2], z} end
     end

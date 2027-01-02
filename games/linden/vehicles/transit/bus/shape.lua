@@ -13,7 +13,7 @@ return {
     shoulder = {lean = 0, bend = 0},
     -- The line where the rounded edge of the roof arrives on top.
     edge = {half = 0.83, front = -3.72, rear = 3.8, round = 0.24},
-    arch = {radius = 0.482, flare = 0, reach = 0.1, inner = 0.47},
+    arch = {radius = 0.482, flare = 0, reach = 0.1, inner = 0.53},
     bonnet = {rear = -99}, boot = {front = -99, heel = 0, half = 1.165, crown = 0.03}, gate = {}, roof = {},
     -- The windows lie between both edges of this band, the skirt ends at its hem. A bright line runs below the windows.
     band = {1.04, 2.46}, hem = 0.445, line = {0.972, 1.022},
@@ -22,6 +22,12 @@ return {
     right = {{-2.732,-1.642}, {-1.642,0.171}, {1.617,2.73}, {2.73,3.6}},
     portals = {{-3.876,-2.732}, {0.171,1.617}},
     leaf = {0.41, 2.42},
+    -- The sheets below the windows with the joints of their flaps, and the way of the bright line.
+    panels = {
+        left = {{-3.93,-2.662, joints = {}}, {-1.698,1.698, joints = {-0.85,0,0.85}, dunes = true}, {2.662,3.93, joints = {3.3}, dunes = true}},
+        right = {{-2.732,-2.662}, {-1.698,0.171, joints = {-0.85}, dunes = "open"}, {1.617,1.698}, {2.662,3.93, joints = {3.3}, dunes = true}},
+    },
+    lines = {left = {{-3.93,3.93}}, right = {{-2.732,0.171}, {1.617,3.93}}},
     windscreen = {x = 1.07, low = 1.1, high = 2.41, round = 0.11, from = 1.0},
     rearlight = {x = 0.98, low = 1.45, high = 2.36, round = 0.1, from = 1.24},
     bumper = {low = 0.25, high = 0.59, painted = true},

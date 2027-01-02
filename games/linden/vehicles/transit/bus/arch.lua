@@ -39,12 +39,13 @@ end
 
 local function well(body, axle)
     local rows, inner = {}, {}
-    for i, p in ipairs(rim(body, axle, 0, 0.03, body.shape.low)) do
+    for i, p in ipairs(rim(body, axle, 0, body:steps(0.03, 0), body.shape.low)) do
         local from = body.hull:at("wall", p[1], p[2], p.sink)
         inner[i] = {body.shape.arch.inner, from[2], from[3]}
         rows[i] = {from, inner[i]}
     end
     body:grid(rows, liner, true)
+    inner[#inner+1] = inner[1]
     body:fill(inner, liner, true)
 end
 

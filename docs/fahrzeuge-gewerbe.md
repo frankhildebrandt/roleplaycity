@@ -45,9 +45,16 @@ Der Bus entsteht im [Karosseriebau](karosserie.md) auf derselben Hülle wie die 
 | [roof.lua](../games/linden/vehicles/transit/bus/roof.lua), [mirrors.lua](../games/linden/vehicles/transit/bus/mirrors.lua) | Dach mit Klimagerät und Luken, hängende Spiegel |
 | [saloon.lua](../games/linden/vehicles/transit/bus/saloon.lua), [seats.lua](../games/linden/vehicles/transit/bus/seats.lua), [rails.lua](../games/linden/vehicles/transit/bus/rails.lua), [cabin.lua](../games/linden/vehicles/transit/bus/cabin.lua) | Boden, Decke, Sitze, Haltestangen, Fahrerplatz |
 | [display.lua](../games/linden/vehicles/transit/bus/display.lua) | Linienanzeigen hinter dem Glas |
+| [light.lua](../games/linden/vehicles/transit/bus/light.lua) | beleuchteter Fahrgastraum bei Nacht |
 | [far.lua](../games/linden/vehicles/transit/bus/far.lua) | vereinfachter Bus für die Ferne |
 
 Die fertige Form bleibt je Stufe im Speicher. Ein anderer Lack oder eine andere Linie ändert nur Farben und Anzeigen.
+
+### Licht im Fahrgastraum
+
+Nach Sonnenuntergang leuchtet der Fahrgastraum, solange jemand mit eingeschalteter Zündung am Steuer sitzt. Darüber entscheidet [saloon.lua](../games/linden/vehicles/saloon.lua) aus `car.driver`, `car.off` und dem Sonnenstand. Eine zweite Fassung der Form trägt das Licht der Deckenlampen fertig in ihren Farben. Sie hat gleich viele Dreiecke und gilt in allen drei Stufen. Hinter der Trennwand bleibt der Fahrerplatz dunkler, damit die Frontscheibe frei bleibt.
+
+Figuren brauchen echtes Licht. Dafür stehen unter `saloon` die Plätze von zwei bewegten Lampen, die nur in der Nahstufe brennen. Sie werfen auch einen schwachen Schein neben den Bus.
 
 ## Rundungen
 
@@ -63,4 +70,4 @@ Die Radläufe haben im Nahbereich 24 Segmente und eine gewölbte Einfassung. In 
 | --- | ---: | ---: | ---: |
 | Boddengut 72 | 5 318 | 1 898 | 348 |
 | Boddengut 72 R | 5 092 | 1 844 | 290 |
-| Dünensprung 86 | 23 507 | 3 161 | 482 |
+| Dünensprung 86 | 23 531 | 3 185 | 522 |
