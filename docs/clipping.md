@@ -8,6 +8,7 @@ Shirt, Kleid und Hose, zuletzt Jacke oder Mantel.
 ./build/roleplaycity check3d clipping            # 20 Sekunden lang neue Outfits
 ./build/roleplaycity check3d clipping 60 4000    # 60 Sekunden ab Startwert 4000
 ./build/roleplaycity check3d clipping show 4012  # ein Outfit wiederholen
+./build/roleplaycity check3d clipping known 60   # ein festes Outfit aus der bekannten Liste zeigen
 ./build/roleplaycity check3d clipping check      # 300 feste Outfits gegen die bekannten Stellen
 ./build/roleplaycity check3d clipping record     # die bekannten Stellen neu aufnehmen
 ```

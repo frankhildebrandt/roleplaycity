@@ -189,6 +189,8 @@ end
 
 -- The matching trim carries the exposed arms, neck and waist on the tattooed layer map.
 -- Under a sleeveless coat it moves with the cloth, which keeps the bare arm inside a short sleeve.
+-- Under a sleeved one only the trunk gives way together with the cloth.
+-- Inside trousers it stays behind the waistband that a loose top presses flat.
 -- Without trousers or a skirt it rolls in together with the briefs.
 function Tops.fit(look, add, parts, targets, animated, lowerSkin, base, briefs)
     local body, cut = bodies[look.body], look.top
@@ -227,14 +229,21 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin, base, briefs)
     local name = trimName(look)
     local key = Torso.key(body, name, shape, targets)
     local outer, back = targets.outerSleeve, targets.backEase
-    if Coats.sleeve(look) == -1 then
+    local sleeve = Coats.sleeve(look) or 0
+    if sleeve < 0 then
         key, targets.outerSleeve, targets.backEase = key .. ":coat", -1, 1
+    elseif sleeve > 0 then
+        key, targets.outerSleeve = key .. ":jacket", 1
+    end
+    if Tops.overWaist(look) and ((look.bottom or 1) > 1 or (look.shorts or 1) > 1) then
+        key, targets.overWaist = key .. ":flat", true
     end
     if briefs and Underwear.rolls(look, cloth) then key, targets.rolledWaist = key .. ":rolled", true end
     local mesh = meshes[key] or rig:part(name, targets, animated)
     meshes[key] = mesh
     targets.sculpted = nil
-    targets.underShirt, targets.outerSleeve, targets.backEase, targets.rolledWaist = previous, outer, back, nil
+    targets.underShirt, targets.outerSleeve, targets.backEase = previous, outer, back
+    targets.rolledWaist, targets.overWaist = nil, nil
     parts.trim = {
         mesh = mesh, texture = lowerSkin(), kind = 1, color = parts[1].color, variant = 0, transparent = false,
     }
