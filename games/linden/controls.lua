@@ -45,6 +45,7 @@ local function handle(me, view)
         me = me, world = view and view.world, inbox = view and view.inbox, players = view and view.players,
     })
     if deed == "stop" then return "app police stop" end
+    if deed == "deliver" then return "app errand deliver" end
     if deed == "aid" then return "app aid look " .. thing.id end
     if deed == "speaker" then return input.down(key.shift) and "talk" or "listen" end
     if deed == "lift" then return "app econ lift " .. thing.key end

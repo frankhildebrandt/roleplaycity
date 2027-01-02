@@ -8,10 +8,13 @@ local Catalog = {
     goods = {}, cars = {},
 }
 
+-- A parcel without an order would vanish at once.
 for _, good in ipairs(Goods) do
-    Catalog.goods[#Catalog.goods+1] = {
-        id = good.id, title = good.name, detail = Items.describe(good), value = good.grams .. " g",
-    }
+    if not good.sealed then
+        Catalog.goods[#Catalog.goods+1] = {
+            id = good.id, title = good.name, detail = Items.describe(good), value = good.grams .. " g",
+        }
+    end
 end
 Catalog.goods[#Catalog.goods+1] = {
     id = "locker", title = "Fachschlüssel", detail = "Schließfach am Motel",

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from examples.motel.model import Model
-from examples.taschen import cases, holster, pack, paper
+from examples.taschen import cases, holster, pack, paper, parcel
 from examples.taschen.materials import FINISHES
 from objects.import_asset import convert, import_asset
 
@@ -19,6 +19,7 @@ RECIPES = {
     "tasche_sporttasche": cases.sporttasche,
     "tasche_einkauf": paper.einkaufstuete,
     "tasche_imbiss": paper.imbisstuete,
+    "tasche_paket": parcel.paket,
     "tasche_holster": holster.holster,
     "tasche_holster_guertel": holster.guertel,
 }

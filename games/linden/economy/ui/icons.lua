@@ -469,6 +469,16 @@ function art.food()
     overlay.rect(-8, 9, 12, 3, 1, 0xd98f3a)
 end
 
+function art.parcel()
+    overlay.rect(-7, -19, 14, 4, 2, 0x8a5a34)
+    for _, x in ipairs({-8, 6}) do overlay.rect(x, -17, 2, 8, 0, milk) end
+    overlay.rect(-20, -10, 40, 29, 2, 0x9c7440)
+    overlay.rect(-20, -10, 36, 26, 2, 0xc39a60)
+    overlay.rect(-20, 0, 40, 5, 0, 0x5b1f2a)
+    for _, x in ipairs({-9, 6}) do overlay.rect(x, -10, 2, 29, 0, milk) end
+    overlay.rect(-4, 7, 9, 7, 1, milk)
+end
+
 function art.locker()
     overlay.arc(8, -8, 11, 5, 0, 360, amber)
     overlay.arc(8, -9, 11, 4, 0, 360, lemon)

@@ -200,3 +200,6 @@ s:accepted(officer, "seize " .. ben.id .. " worn pistol")
 assert(not Kit.worn(ben.economy, "right") and Kit.worn(ben.economy, "left"))
 ben.economy.rest, ben.state.ragdoll = 0, nil
 s:close()
+
+-- Parcels go back to their depot and never into the evidence room, neither alone nor inside a bag.
+require("tests.errands.seized")(s)

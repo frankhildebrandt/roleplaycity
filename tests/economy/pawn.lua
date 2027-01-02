@@ -35,7 +35,7 @@ assert(p.economy.cash == earned and not Kit.worn(p.economy, "back"))
 
 for _, good in ipairs(Goods) do
     local price = Pawn.price(good.id)
-    assert(good.paper and price == 0 or price > 0 and price < good.price / 2 and price % 5 == 0, good.id)
+    assert(good.price == 0 and price == 0 or price > 0 and price < good.price / 2 and price % 5 == 0, good.id)
 end
 -- Nobody pays for a prescription, not even nothing.
 f:visit(p, "threetides")

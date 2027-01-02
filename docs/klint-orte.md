@@ -6,7 +6,7 @@ Gegenüber vom Terminal liegen an der Approach Road drei Betriebe:
 
 - **Hopper's** hat Burger, Pommes und Cola. Drinnen gibt es Sitznischen an den Fenstern und ein WC, die Küche ist begehbar.
 - **The Layover** in Haus 5 ist ein Hotel mit [Suiten zum Wohnen](klint-wohnen.md) auf fünf Etagen und einer Dachterrasse.
-- **Bulkhead Freight** ist eine Spedition mit offenem Hof. An den Toren stehen zwei fahrbare Lkw. Die Halle selbst ist Kulisse.
+- **Bulkhead Freight** ist eine Spedition mit offenem Hof. An den Toren stehen zwei fahrbare Lkw. Die Halle selbst ist Kulisse. An ihrem Brett vor dem Terminal kann jeder [Pakete zum Ausliefern](auslieferung.md) mitnehmen.
 
 ## Am Wasser und in den Vierteln
 

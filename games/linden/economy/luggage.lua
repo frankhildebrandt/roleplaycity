@@ -19,6 +19,9 @@ local Luggage = {
      columns = 2, rows = 2, load = 2000, rank = 1, place = "hip", takes = "sidearm"},
     {id = "food", name = "Lebensmitteltüte", price = 15, grams = 30, w = 2, h = 3,
      columns = 4, rows = 3, load = 4000, rank = 1, takes = "meal"},
+    -- A parcel for somebody else. Nothing goes in, nobody opens it and it is worth nothing without its order.
+    {id = "parcel", name = "Paket", price = 0, grams = 4000, w = 6, h = 4,
+     columns = 1, rows = 1, load = 0, rank = 3, takes = "nothing", sealed = true},
     -- The most units of one stackable article in a field.
     stack = 8,
     -- The fields of the worn container in their order.

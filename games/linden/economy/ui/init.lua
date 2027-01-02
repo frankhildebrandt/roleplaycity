@@ -1,5 +1,6 @@
 local Carried = require("games.linden.economy.carried")
 local Closure = require("games.linden.editor.coat_closure")
+local Goods = require("games.linden.economy.goods")
 local Panel = require("games.linden.ui.panel")
 local Bank = require("games.linden.economy.ui.bank")
 local Grid = require("games.linden.economy.ui.grid")
@@ -36,7 +37,7 @@ end
 
 -- Show what is inside a row or a bag. One on the ground has to be asked for.
 function Inventory:look(r)
-    if not r.key then return end
+    if not r.key or (Goods[r.id] or {}).sealed then return end
     if r.kind == "ground" and not (self.state.ground and self.state.ground.key == r.key) then
         self.request, self.wanted = "view " .. r.key, r.key
         return
