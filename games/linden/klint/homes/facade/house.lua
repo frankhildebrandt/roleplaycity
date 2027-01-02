@@ -10,23 +10,27 @@ local top = require("games.linden.klint.rooftops")
 local brick,render,stone = M.exterior(M.brick),M.exterior(M.plaster),M.exterior(M.concrete)
 local boards = M.exterior(M.planks)
 local iron = M.iron+0x394142
+local white,cream,black = M.iron+0xd2ccbc,M.iron+0xbcae90,M.iron+0x23282a
 
 local skins = {
     slab={{wall=stone+0x8f8b80,trim=stone+0xb6b0a0,base=brick+0x6b4136,roof=M.roof+0x43494a}},
     render={{wall=render+0xb39d78,trim=stone+0xd0c5ae,base=brick+0x7d4a38,roof=M.roof+0x4a4c49}},
     motel={{wall=render+0xd9cdb4,trim=M.iron+0x2f6f70,roof=M.roof+0x3f4a4c}},
     terrace={
-        {wall=brick+0x8a4a38,trim=stone+0xc3b69b,roof=M.roof+0x3e4648},
-        {wall=render+0xc9b48c,trim=stone+0xe0d6c0,roof=M.roof+0x503f38},
-        {wall=brick+0x6b4a3d,trim=stone+0xb5ab96,roof=M.roof+0x3b4244},
-        {wall=render+0x8b9a94,trim=stone+0xdcd6c6,roof=M.roof+0x474a4b},
+        {wall=brick+0x7d4f40,trim=stone+0xa89c84,roof=M.roof+0x3e4648,frame=white,shutter=M.iron+0x2b3a35},
+        {wall=brick+0xbdb39d,trim=stone+0x8f8674,roof=M.roof+0x503f38,frame=black,cap=true},
+        {wall=brick+0x5e4138,trim=stone+0x7a6250,roof=M.roof+0x3b4244,frame=cream,cap=true},
+        {wall=brick+0x7c8c88,trim=stone+0xc4bfb0,roof=M.roof+0x474a4b,frame=white},
+        {wall=brick+0x96705a,trim=stone+0xb7ab92,roof=M.roof+0x43474a,frame=black,shutter=M.iron+0x2e3d50},
+        {wall=render+0xb59f76,trim=stone+0xcfc4aa,roof=M.roof+0x54443c,frame=M.iron+0x5a2f29,cap=true},
+        {wall=brick+0x8b5b4c,trim=brick+0x5b3c33,roof=M.roof+0x3e4648,frame=cream},
     },
     clapboard={
-        {wall=boards+0xb8c0ba,trim=render+0xe9e4d6,roof=M.roof+0x474d50},
-        {wall=boards+0xc9b083,trim=render+0xefe6d0,roof=M.roof+0x54443c},
-        {wall=boards+0x7f949c,trim=render+0xe6e4dc,roof=M.roof+0x3d4547},
-        {wall=boards+0x9a5a48,trim=render+0xe9dfcc,roof=M.roof+0x43474a},
-        {wall=boards+0xdcd6c6,trim=boards+0x4c5d58,roof=M.roof+0x4b4f50},
+        {wall=boards+0xa9b2ab,trim=render+0xe9e4d6,roof=M.roof+0x474d50,timber=true,shutter=M.iron+0x2f443c},
+        {wall=boards+0xb9a77e,trim=render+0xefe6d0,roof=M.roof+0x54443c,timber=true,cap=true},
+        {wall=boards+0x7f949c,trim=render+0xe6e4dc,roof=M.roof+0x3d4547,timber=true,shutter=M.iron+0x2d3b47},
+        {wall=boards+0x7c5449,trim=render+0xe0d6c3,roof=M.roof+0x43474a,timber=true,cap=true},
+        {wall=boards+0xcdc8ba,trim=boards+0x4c5d58,roof=M.roof+0x4b4f50,timber=true,shutter=M.iron+0x3a4a45},
     },
     trailer={
         {wall=M.iron+0xcfd2cb,trim=M.iron+0x4e7480,roof=M.iron+0xa9aeaa},
@@ -93,7 +97,7 @@ return function(g,origin,b,detail)
     if detail==0 then k.furniture = origin.furniture end
     local first = g:vertexCount()
     local list = skins[b.skin]
-    local colors = list[(b.seed+b.number)%#list+1]
+    local colors = list[math.floor(b.seed+b.number/2)%#list+1]
     local trailer = b.layout=="trailer"
     local top = b.heights[b.top]+(trailer and 2.5 or b.pitch)
     local ground = colors.base and setmetatable({wall=colors.base},{__index=colors})
@@ -110,7 +114,7 @@ return function(g,origin,b,detail)
     else pitched(k,b,top,colors) end
     if detail<3 then
         for _,d in ipairs(b.plans[0].doors) do
-            if d.style=="house" then Portal.draw(k,b,d,b.d/2,colors.trim) end
+            if d.style=="house" then Portal.draw(k,b,d,b.d/2,colors.trim,colors.timber and colors.roof) end
         end
         if b.layout=="cottage" then fence(k,b,boards+0x7d6a50) end
         Portal.steps(k,b)

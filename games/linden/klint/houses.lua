@@ -58,7 +58,8 @@ local function tier(k, b, scale, low, high, color)
 end
 
 function Houses.color(b)
-    return Masonry.finish(b, Masonry.scheme(b).walls or finishes[b.style])
+    local scheme = Masonry.scheme(b)
+    return scheme.wall or Masonry.finish(b, scheme.walls or finishes[b.style])
 end
 
 -- A course closes the ground floor. In a club it only runs around the walls, so a hall can reach through it.

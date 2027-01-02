@@ -1,9 +1,9 @@
 local M = require("games.linden.scenery.materials")
 local Lamps = require("games.linden.klint.oldtown.lamps")
-local Rooms = require("games.linden.klint.window_rooms")
 local Paint = require("games.linden.scenery.traces.paint")
 local Masonry = require("games.linden.klint.oldtown.masonry")
 local Shops = require("games.linden.klint.oldtown.shops")
+local Ground = require("games.linden.klint.oldtown.ground")
 local slats = require("games.linden.klint.slats")
 local iron,stone = M.iron+0x282e2e,M.concrete+0x877e6c
 local glass,rust = M.glass+0x32484e,M.iron+0x714635
@@ -66,44 +66,40 @@ local function workshop(k,w,z,p)
     k:box(0,3.29,z+0.55,span*2+2,0.26,1.36,iron)
 end
 
+-- A street door under its stone hood. Flats have a panelled pair in the paint of the house, workshops one of steel and
+-- glass.
 local function entrance(k,z,p)
+    local homely = p.ground~="strip"
+    local door = homely and p.paint or iron
     k:box(0,1.66,z+0.033,2.27,3.32,0.28,p.trim)
-    Paint.face(k,0,1.49,z+0.193,1.77,2.98,iron)
+    Paint.face(k,0,1.49,z+0.193,1.77,2.98,door)
     Paint.face(k,0,2.67,z+0.205,1.58,0.43,M.lit+0x554d41)
-    Paint.face(k,0,1.62,z+0.213,1.46,1.41,glass)
-    Paint.face(k,0,1.56,z+0.224,0.091,2.98,p.frame)
+    if homely then
+        for s=-1,1,2 do Paint.face(k,s*0.41,1.68,z+0.213,0.5,1.16,glass) end
+    else
+        Paint.face(k,0,1.62,z+0.213,1.46,1.41,glass)
+    end
+    Paint.face(k,0,1.2,z+0.224,homely and 0.04 or 0.091,2.36,p.frame)
     k:box(0,3.33,z+0.34,2.91,0.23,1.01,p.trim)
+    if homely then
+        for s=-1,1,2 do Masonry.pier(k,s*1.2,2.9,z+0.17,0.2,0.62,0.44,p.trim) end
+        if p.lintel=="pediment" or p.lintel=="arch" then
+            k:tri(-1.4,3.445,z+0.8,1.4,3.445,z+0.8,0,3.86,z+0.8,p.trim)
+        end
+    end
     for s=-1,1,2 do k:box(s*1.04,2.54,z+0.26,0.16,0.47,0.23,0x18f8c587) end
     if k.detail>0 then return end
     for s=-1,1,2 do
         k:box(s*0.14,1.14,z+0.263,0.051,0.41,0.11,0xab8b59)
-        Paint.face(k,s*0.39,0.51,z+0.21,0.62,0.55,M.iron+0x444340)
+        Paint.face(k,s*0.41,0.51,z+0.21,homely and 0.56 or 0.62,0.55,homely and door-0x0c0c0c or M.iron+0x444340)
     end
 end
 
--- Every pane shows a furnished room. A blind bay starts a new row of them.
-local function landing(k,z,w,seed,p,offset)
+-- The front follows the trade of the house. Where people live, the other walls have single windows as well.
+local function landing(k,z,w,seed,p,offset,front)
     local face = k:at(offset or 0,0,0)
     face.panel,face.b = k.panel,k.b
-    k = face
-    local plan = Rooms.plan(k.b,true)
-    local n = math.max(2,math.floor(w/2.5))
-    local step,rooms = w/n,{}
-    Paint.face(k,0,1.89,z+0.062,w,2.32,iron)
-    for i=1,n do
-        local x = (i-(n+1)/2)*step
-        local blind = (i+seed)%5==0
-        if blind then rooms = {} end
-        if not blind then
-            k:panel(x,1.89,z+0.091,step-0.16,2.06,Rooms.tint(plan,seed+i,rooms))
-        elseif k.detail==0 then
-            slats(k,x,z+0.091,0.86,2.92,step-0.16,M.iron+0x5c5952)
-        else
-            Paint.face(k,x,1.89,z+0.091,step-0.16,2.06,M.iron+0x5c5952)
-        end
-    end
-    Paint.face(k,0,2.28,z+0.116,w,0.081,iron)
-    Masonry.ledge(k,0,0.68,z,w+0.13,0.17,0.22,p.trim)
+    Ground[front and p.ground or p.ground=="strip" and "strip" or "yard"](face,z,w,seed,p)
 end
 
 -- Keep equipment tight to the pier and above the raised pavement.
@@ -129,13 +125,13 @@ local function street(k,b,p,w,z,seed)
         workshop(k,w,z,p)
     elseif p.entrance=="side" then
         entrance(k:at(Lamps.door(b,p),0,0),z,p)
-        landing(k,z,w-4.48,seed,p,-side*1.52)
+        landing(k,z,w-4.48,seed,p,-side*1.52,true)
     else
         local freight = p.entrance=="freight"
         local width = freight and math.min(seed%3==2 and 3.32 or 4.31,w*0.43) or 2.37
         if freight then shutter(k,z,width,seed) else entrance(k,z,p) end
         for s=-1,1,2 do
-            landing(k,z,(w-width)/2-0.89,seed+s,p,s*(w+width)/4)
+            landing(k,z,(w-width)/2-0.89,seed+s,p,s*(w+width)/4,true)
         end
     end
     if p.awning or (p.awning==nil and p.entrance=="lobby" and seed%3==2) then
