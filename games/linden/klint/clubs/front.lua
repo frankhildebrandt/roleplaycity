@@ -89,7 +89,7 @@ function Front.draw(k,p)
     local b = p.brand
     local ruby = b.mark=="stone"
     local lining = (b.mark=="finch" and M.lacquer or M.iron)+b.color
-    k:box(0,3.28,0,14,1.22,0.27,lining)
+    k:box(0,3.285,0,14.01,1.23,0.27,lining)
     for s=-1,1,2 do
         if ruby then
             -- The original red canopy, curtains and blade are part of Ruby Alley.
@@ -99,7 +99,7 @@ function Front.draw(k,p)
         end
         jamb(k,s,b)
     end
-    k:bevel(0,2.75,0.12,2.6,0.16,0.36,iron,0.015)
+    k:bevel(0,2.755,0.12,2.6,0.15,0.36,iron,0.015)
     if not ruby then canopy(k,b) end
     if k.detail<2 then Threshold.draw(k,p) end
     local metal = b.mark=="record" and iron or brass
