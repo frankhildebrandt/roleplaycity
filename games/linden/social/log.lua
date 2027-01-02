@@ -1,6 +1,7 @@
 -- Calls and what they leave behind: the running call, the list of past calls from the server and the note in the conversation.
 local Phonebook = require("games.linden.social.phonebook")
 local Notices = require("games.linden.social.notices")
+local Booth = require("games.linden.payphone.inbox")
 local Log = {most = 64}
 
 -- The latest call comes first, older ones make room.
@@ -49,15 +50,20 @@ Log.actions = {
         if record(inbox, detail) then inbox.missed = inbox.missed + 1 end
     end,
     call = function(inbox, detail)
-        local key, number, slot, state = detail:match("^(%d+) (%d+) (%d+) (%a+)$")
-        local contact = number and Phonebook.find(inbox, number)
-        if contact and states[state] then states[state](inbox, key, contact, tonumber(slot)) end
+        local key, number, slot, state, booth = detail:match("^(%d+) (%d+) (%d+) (%a+) ?(%a*)$")
+        booth = booth == "booth"
+        local contact = number and (Phonebook.find(inbox, number) or booth and {number = number, name = number})
+        if not contact or not states[state] then return end
+        states[state](inbox, key, contact, tonumber(slot))
+        if booth and inbox.call then inbox.call.booth = true end
     end,
     ended = function(inbox, detail)
         local key, why = detail:match("^(%d+) (%a+)$")
         local call = inbox.call
         if not call or call.key ~= key then return end
         inbox.line, inbox.call, inbox.speaker = nil, nil, nil
+        -- What happens at a booth stays there and does not show up in the own phone.
+        if call.booth then return Booth.say(inbox, Notices.reasons[why] or Notices.reasons.ended) end
         local missed = call.state == "incoming" and why ~= "rejected"
         local status = missed and "Verpasster Anruf" or Notices.reasons[why] or Notices.reasons.ended
         if Phonebook.hotline(call.contact.number) then return inbox:notify(call.contact.name, status, "calls") end

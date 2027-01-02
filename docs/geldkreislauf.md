@@ -17,11 +17,12 @@ Geld kommt über Gehalt, Aufträge und Verkäufe beim Pfandleiher ins Spiel und 
 | --- | --- |
 | Übersicht | Geld im Umlauf, die Bewegung des Tages, der Abgleich, Hinweise und ein Diagramm der letzten 30 Tage. Die Maus auf einem Tag zeigt die genauen Zahlen. |
 | Quellen | Was je Quelle entstanden und verschwunden ist: heute, in 7 oder 30 Tagen oder seit Beginn |
-| Beträge | Grundgehalt, Startgeld, Auslieferungen, Mindestlohn, Abgabe, Überführung, Mieten für Wohnungen, Garagen und Container, Abschlepphof und Bußgelder |
+| Beträge | Grundgehalt, Startgeld, Auslieferungen, Mindestlohn, Abgabe, Telefonzelle, Überführung, Mieten für Wohnungen, Garagen und Container, Abschlepphof und Bußgelder |
 | Stadtkasse | Guthaben, offene Löhne, Fehlbetrag und Kassenbuch, dazu Zuschuss und Entnahme |
 | Protokoll | Jede Änderung eines Betrags mit Person, Zeit, altem und neuem Wert |
+| Telefonzellen | Wer von welchem [öffentlichen Telefon](telefonzellen.md) wen angerufen hat, mit Zeit und Dauer |
 
-Übersicht und Quellen nennen keine Figuren und keine Konten. Namen stehen nur im Kassenbuch und im Protokoll.
+Übersicht und Quellen nennen keine Figuren und keine Konten. Namen stehen nur im Kassenbuch, im Protokoll und unter Telefonzellen.
 
 ### Einen Betrag ändern
 
@@ -37,7 +38,7 @@ Den Lohn eines Rangs stellst du weiterhin in der App [Jobs](jobs.md#gehalt) ein.
 
 Auf dieses Konto gehen Bußgelder, Überführungen, Auslösungen am Abschlepphof, Mieten und die Abgabe der Betriebe. Daraus kommen alle Löhne von Jobs ohne eigenes Konto, auch die der Werkstatt und selbst angelegter Jobs. Im Kassenbuch steht bei einer Abgabe der Name des Betriebs, nicht der Kundschaft. Schließt ein Betrieb, übernimmt die Stadt seine offenen Löhne samt dem Geld dafür.
 
-Einkäufe in Läden ohne Betrieb, Autos vom Händler, Kleidung, Tanken und Mietwagen sind Verkäufe. Ihr Geld verschwindet. Bestellt ein Betrieb Ware, verschwindet das Geld unter **Großhandel der Betriebe**. Gibt er Ware zurück, kommt es dort wieder herein. Auch das Geld einer [toten Figur](charaktertod.md) verschwindet als **Nachlass**, sobald die nächste beginnt.
+Einkäufe in Läden ohne Betrieb, Autos vom Händler, Kleidung, Tanken, Mietwagen und Anrufe aus [Telefonzellen](telefonzellen.md) sind Verkäufe. Ihr Geld verschwindet. Bestellt ein Betrieb Ware, verschwindet das Geld unter **Großhandel der Betriebe**. Gibt er Ware zurück, kommt es dort wieder herein. Auch das Geld einer [toten Figur](charaktertod.md) verschwindet als **Nachlass**, sobald die nächste beginnt.
 
 Ein Betrag und **Zuschuss** geben der Stadt neues Geld, mit einem Minus davor nimmt **Entnahme** welches heraus. Beides geht bis 100.000 € je Buchung, erscheint im Kassenbuch und zählt unter **Zuschuss an die Stadt**.
 

@@ -8,7 +8,7 @@ local Style = require("games.linden.treasury.ui.style")
 local function page(width, height)
     local ui = Input.new()
     ui.width, ui.height = width, height
-    local sections = {"Übersicht", "Quellen", "Beträge", "Stadtkasse", "Protokoll"}
+    local sections = {"Übersicht", "Quellen", "Beträge", "Stadtkasse", "Protokoll", "Telefonzellen"}
     local treasury = ui.f.sim.service.treasury
 
     -- Time passes between two steps, so the page asks again when it wants to.

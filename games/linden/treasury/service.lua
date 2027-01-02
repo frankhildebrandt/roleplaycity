@@ -134,6 +134,13 @@ function requests.log(self, player, before)
     page(self, player, "log", items, more, before, function(item) return log:row(item) end)
 end
 
+-- Calls from public telephones, with both names.
+function requests.phones(self, player, before)
+    local log = self.exchange.payphones.log
+    local items, more = log:page(tonumber(before:match("^%d+$")) or math.huge)
+    page(self, player, "phones", items, more, before, function(item) return log:row(item) end)
+end
+
 function requests.book(self, player, before)
     local account, items = city(self), {}
     local start = tonumber(before:match("^%d+$")) or math.huge

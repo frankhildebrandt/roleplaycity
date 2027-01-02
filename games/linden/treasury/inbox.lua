@@ -88,6 +88,10 @@ pages.book = list(function(row)
     return {id = tonumber(row[1]), at = tonumber(row[2]), cents = tonumber(row[3]), balance = tonumber(row[4]), name = row[5],
             purpose = row[6]}
 end)
+pages.phones = list(function(row)
+    return {id = tonumber(row[1]), at = tonumber(row[2]), place = row[3], name = row[4], account = row[5], number = row[6],
+            dialled = row[7], reached = row[8], seconds = tonumber(row[9])}
+end)
 
 local function euros(cents)
     return require("games.linden.treasury.ui.style").euros(cents)

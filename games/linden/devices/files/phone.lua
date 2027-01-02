@@ -21,7 +21,7 @@ local function row(ui)
         Widgets.row(ui, known and "@person " .. call.number or nil, x, y, w, 54)
         People.face(ui, call, x + 26, y + 26, 17)
         ui:text(call.name, x + 54, y + 17, 17, ui.theme.ink, w - 180, nil, "bold")
-        local origin = hotline and "Hotline  ·  " or known and call.number .. "  ·  " or ""
+        local origin = hotline and not Phonebook.booth(call.number) and "Hotline  ·  " or known and call.number .. "  ·  " or ""
         ui:text(origin .. kind(call), x + 54, y + 37, 14, ui.theme.soft, w - 180)
         ui:text(Widgets.age(call.at), x + w - 8, y + 27, 14, ui.theme.soft, 110, "right")
     end

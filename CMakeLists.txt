@@ -51,7 +51,7 @@ set(long_suite_timeout 600)
 set(realtime_server_suites network economy combat aid fate litter sync.resume admin diving photos)
 set(realtime_suites network dancing_network link economy combat aid fate litter diving phone radio intercom audio sound klint_ferry klint_homes.together)
 # With RPC_TEST_DATABASE the suite database also talks to a real PostgreSQL.
-foreach(suite protocol outgoing database network capacity profiles faults fuzz_server fuzz_spots economy records combat aid fate consume litter night_hatch police tenancy errands rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops creations)
+foreach(suite protocol outgoing database network capacity profiles faults fuzz_server fuzz_spots economy records combat aid fate consume litter night_hatch police tenancy errands payphone rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops creations)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES LABELS core TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -248,7 +248,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff k
               world seating streaming island klint klint_beach klint_tides klint_saltlight klint_saltlight_rest klint_saltlight_login klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos photo_optics photo_controls photo_filters
               klint_apron klint_truss klint_detail_budget klint_cladding klint_skyline klint_eaves klint_roofs klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.plates klint_homes.gutters klint_homes.corners klint_homes.frames klint_collision klint_homes.spacious klint_homes.skin klint_homes.yielding glide camera_room slopes street_lights
               venues environment winter fronts moods night station autohaus kneipe kneipe_tresen kneipe_pils krankenhaus motel polizei restaurant shop
-              protocol outgoing numbers controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network link database launch contacts airshare messages mail boards records loudspeaker phone capacity
+              protocol outgoing numbers controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network link database launch contacts airshare messages mail boards records loudspeaker phone payphone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles faults fuzz_client economy
               cape
               baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings crash_report hair hair_picker beards body_hair
@@ -341,7 +341,7 @@ set_tests_properties(
     # World and arrivals
     world seating streaming island island_map objects venues klint_airport klint_homes.stock doors environment
     # Controls, voice and interface
-    controls steering playback audio activation spatial muffling radio intercom launch contacts airshare messages mail boards records loudspeaker phone settings editor admin.ui
+    controls steering playback audio activation spatial muffling radio intercom launch contacts airshare messages mail boards records loudspeaker phone payphone settings editor admin.ui
     # Characters, saved outfits and permissions
     characters identity collection hair jewellery separates outfit_layers permissions duty creations
     # Vehicles

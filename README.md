@@ -36,7 +36,7 @@ Oben rechts erscheinen [Statushinweise](docs/wirtschaft.md) nur bei Bedarf. Hung
 
 ![Nachrichten und geteilter Standort am Lindenkai](docs/chat.png)
 
-[Bedienung, Gesprächsregeln und eigene Lua-Apps](docs/geraete.md)
+[Bedienung, Gesprächsregeln und eigene Lua-Apps](docs/geraete.md) · [Telefonzellen](docs/telefonzellen.md)
 
 ## Die Insel erkunden und bebauen
 

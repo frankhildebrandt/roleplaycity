@@ -8,6 +8,8 @@ Gegenüber vom Terminal liegen an der Approach Road drei Betriebe:
 - **The Layover** in Haus 5 ist ein Hotel mit [Suiten zum Wohnen](klint-wohnen.md) auf fünf Etagen und einer Dachterrasse.
 - **Bulkhead Freight** ist eine Spedition mit offenem Hof. An den Toren stehen zwei fahrbare Lkw. Die Halle selbst ist Kulisse. An ihrem Brett vor dem Terminal kann jeder [Pakete zum Ausliefern](auslieferung.md) mitnehmen.
 
+Im Terminal und an vielen Straßen stehen [öffentliche Telefone](telefonzellen.md).
+
 ## Am Wasser und in den Vierteln
 
 Helle Putzbögen mit Gartenmauern teilen The Breakers in vier Ortsteile: **Beacon Point**, **South Reach**, **Net Loft** und den **Crown Walk** auf der Klippe. Zwei niedrige Namenssteine am Belmont Drive tragen den Namen des Viertels. Vor den Villen wachsen geschnittene Hecken, hinter vielen liegt eine Terrasse mit Sonnenschirm. In South Reach, am Beacon Point und an der Net Loft Road stehen vorn Gartenmauern in der Farbe des Bogens. Tore und Farben stehen in [`breakers/gates.lua`](../games/linden/klint/breakers/gates.lua), der gemeinsame Mauerstil in [`breakers/masonry.lua`](../games/linden/klint/breakers/masonry.lua).

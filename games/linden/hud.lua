@@ -111,6 +111,7 @@ function Hud:launch(action, view)
     local inbox = view.inbox
     if not inbox then return end
     if view.me.state.cuffs and hands[action] then return inbox.police:say("Mit Handschellen geht das nicht.") end
+    if inbox.call and inbox.call.booth and hands[action] then return end
     if action == "police" then
         if not Surroundings.ready(view) then return end
         local menu = require("games.linden.police.menu").open(self, view)
@@ -192,6 +193,7 @@ local function prompts(self, view, edge, shortcut)
     local rental = require("games.linden.klint.rental.prompt")(view, self.fonts)
         or require("games.linden.ownership.prompt")(view, self.fonts)
         or require("games.linden.errands.prompt").draw(view, self.fonts)
+        or require("games.linden.payphone.prompt")(view, self.fonts)
     local assistance = not rental and require("games.linden.aid.prompt").draw(view, self.fonts)
     local bag = not (rental or assistance) and require("games.linden.ground.prompt")(view, self.fonts)
     local vehicle = not (assistance or bag) and require("games.linden.vehicles.prompt")(view, self.fonts)

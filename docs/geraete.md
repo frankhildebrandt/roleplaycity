@@ -66,6 +66,8 @@ Ein Klick auf einen Kontakt öffnet seine Seite. Dort kannst du anrufen, schreib
 
 Unter **Telefon → Tasten** erreichst du auch Nummern, die nicht im Kontaktbuch stehen. Die angerufene Person sieht dann nur deine Nummer. Ist eine Nummer blockiert, erfährt sie beim Anrufen lediglich, dass niemand erreichbar ist.
 
+Ruft jemand aus einer [Telefonzelle](telefonzellen.md) an, steht dort nur **Telefonzelle**. Zurückrufen und speichern geht nicht. Unter **Telefon → Anrufe** schaltest du mit **Anrufe aus Telefonzellen** alle auf einmal ab.
+
 Die [Anrufliste](../games/linden/social/history.lua) gehört wie Nummer und Kontaktbuch zur Figur. Sie behält die letzten 64 Anrufe mit Nummer, Richtung, Dauer und Zeitpunkt. Auch die [Nachrichten](#nachrichten-und-treffpunkte) gehören zur Figur. Im LAN gelten sie wie das Kontaktbuch bis zum Ende des Servers.
 
 Das Spiel ist für ein vertrautes LAN ausgelegt. Der Server verteilt Gespräche gezielt, aber der Transport ist unverschlüsselt. Verwende Testdaten und ein Headset, wenn du beide Clients auf demselben Rechner hörst.

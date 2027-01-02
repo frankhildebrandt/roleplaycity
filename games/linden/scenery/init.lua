@@ -8,6 +8,7 @@ local Streets = require("games.linden.scenery.streets")
 local facade = require("games.linden.scenery.facade")
 local yardside = require("games.linden.scenery.yardside")
 local Terminal = require("games.linden.scenery.terminal")
+local Booths = require("games.linden.payphone.booths")
 local Stations = require("games.linden.scenery.stations")
 local Berth = require("games.linden.berth")
 local store = require("games.linden.scenery.shop")
@@ -109,6 +110,7 @@ function Scenery.tile(cell, detail)
     Port.draw(g, cell, detail)
     if cell.terminal then Terminal.draw(g, cell, detail) end
     if cell.station then Stations.draw(g, cell, cell.station, detail) end
+    Booths.draw(g, cell, detail)
     Berth.draw(g, cell, detail)
     if cell.klint then
         Klint.draw(g, cell, detail)

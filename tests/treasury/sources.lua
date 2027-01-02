@@ -458,6 +458,14 @@ request("giveback", s.officer, "file giveback " .. s.police.exhibits.list[1].id,
 assert(ben.economy.cash == cash)
 s.police.bonds:cuff(ben)
 
+-- A call from a booth takes the coins when somebody answers.
+local booth, stood = require("games.linden.payphone.booths")[1], {x = ida.x, z = ida.z}
+ida.x, ida.z = booth.x, booth.z + 1.1
+request("dial", ida, "booth dial " .. ben.number, {})
+request("answer", ben, "pick " .. ben.call.key, {phones = -require("games.linden.payphone.terms").price})
+request("hang up", ida, "hang " .. ida.call.key, {})
+ida.x, ida.z = stood.x, stood.z
+
 -- A parcel for the police station, paid in cash.
 local delivery = setmetatable({f = f}, Delivery)
 delivery:board(ida)

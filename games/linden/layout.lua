@@ -10,6 +10,7 @@ local Locksmith = require("games.linden.police.locksmith")
 local Doors = require("games.linden.placements.haustueren")
 local Island = require("games.linden.island")
 local Streets = require("games.linden.island.streets")
+local Booths = require("games.linden.payphone.booths")
 local Terminals = require("games.linden.island.terminals")
 local objects = require("games.linden.placements")(require("games.linden.placements.bauplan"))
 Doors.register(objects)
@@ -90,6 +91,7 @@ local function generate(cell, placements)
     if cell.z > 10000 then return Klint.populate(cell) end
     Streets.populate(cell)
     Terminals.populate(cell)
+    Booths.populate(cell)
     local row = district(cell.i, cell.j)
     if not row then return Island.populate(cell, placements) end
     cell.name, cell.park, cell.quay = row.name, row.park, true
