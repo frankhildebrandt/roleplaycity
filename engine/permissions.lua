@@ -4,6 +4,7 @@ local Permissions = {}
 local grants = {
     adminMenu = {"leadership"},
     postPhoto = {"leadership"},
+    permadeath = {"leadership"},
     airportDoors = {"team"},
     leaveAirport = {"whitelist"},
     whitelistMarks = {"team", "support", "moderation", "development", "leadership"},

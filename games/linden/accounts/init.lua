@@ -1,0 +1,89 @@
+local book = require("games.linden.economy.booking")
+local Record = require("games.linden.accounts.record")
+-- The accounts of organisations, each in a record next to the profiles. `book` is the only way to move money between a
+-- figure and an organisation: both sides reach the disk together and exactly once, or not at all.
+-- A damaged account stays closed and is tried again after "patience" seconds. Worked time is saved every "interval" seconds.
+local Accounts = {patience = 60, interval = 30}
+Accounts.__index = Accounts
+
+function Accounts.new(sessions)
+    return setmetatable({sessions = sessions, list = {}, earned = {}, unreadable = {}, saving = 0}, Accounts)
+end
+
+local function load(self, key)
+    local data, err
+    if self.sessions then data, err = self.sessions.store:read(key) end
+    local account = not err and (data and Record.decode(data) or not data and Record.new())
+    if account then return account end
+    if not self.unreadable[key] then io.stderr:write("Could not load an account\n") end
+    self.unreadable[key] = clock.now() + Accounts.patience
+end
+
+-- The account with this key, "$" and the number of a job or a word. Only to look at, see `book` for changes.
+function Accounts:open(key)
+    if not self.list[key] and clock.now() >= (self.unreadable[key] or 0) then self.list[key] = load(self, key) end
+    return self.list[key]
+end
+
+local function store(self, key, data)
+    return not self.sessions or self.sessions.store:write(key, data)
+end
+
+-- Let `change` work on a copy of the account and save it, with a player together with the draft of the own economy. The new
+-- state only counts afterwards. Returns why it failed, which is also what `change` returns to refuse.
+function Accounts:book(key, change, player, draft)
+    local account = self:open(key)
+    if not account then return "error" end
+    local copy = Record.copy(account)
+    local reason = change(copy)
+    if reason then return reason end
+    copy.revision = account.revision + 1
+    local data = Record.encode(copy)
+    if not data then return "full" end
+    assert(Record.decode(data), "An account would be unreadable")
+    local saved
+    if player then
+        saved = book({[player] = draft}, function()
+            return not self.sessions or self.sessions:saveWith(player, key, data)
+        end)
+    else
+        saved = store(self, key, data)
+    end
+    if not saved then return "error" end
+    self.list[key], self.earned[key] = copy, nil
+end
+
+-- Count work that an account owes somebody, see Record.earn. That happens every second, so it is saved only now and then.
+function Accounts:earn(key, owner, name, sum)
+    local account = self:open(key)
+    if not account then return end
+    Record.earn(account, owner, name, sum)
+    self.earned[key] = true
+end
+
+-- Save the work counted since the last time. Returns whether everything is on the disk.
+function Accounts:flush()
+    local ok = true
+    for key in pairs(self.earned) do
+        local data = Record.encode(self.list[key])
+        if data and store(self, key, data) then self.earned[key] = nil else ok = false end
+    end
+    if not ok then io.stderr:write("Could not save the wages of an account\n") end
+    return ok
+end
+
+-- Strike what an account still owes somebody. If the disk fails, the next save makes up for it.
+function Accounts:forfeit(key, owner)
+    local account = self:open(key)
+    if not account or not account.wages[owner] then return end
+    account.wages[owner], self.earned[key] = nil, true
+    self:flush()
+end
+
+function Accounts:update(tick)
+    if tick < self.saving then return end
+    self.saving = tick + Accounts.interval * 60
+    self:flush()
+end
+
+return Accounts

@@ -2,6 +2,7 @@
 -- may ask for a lowest rank. Its own owner replaces the one it gets from the building.
 local Breach = require("games.linden.doors.breach")
 local Night = require("games.linden.doors.night")
+local Shift = require("games.linden.jobs.shift")
 local Stations = require("games.linden.jobs.stations")
 local Locks = {offset = 100000000, most = 2000}
 Locks.__index = Locks
@@ -68,18 +69,21 @@ local function owns(self, rank, key, station)
     return station ~= nil and station == rank.job.base
 end
 
--- Doors open with the job alone, nobody has to be on duty for it.
-function Locks:may(player, door)
-    local rank = player.rank
-    return door.lockId ~= nil and rank ~= nil and rank:may("doors") and owns(self, rank, Locks.key(door), Stations.at(door.x, door.z))
+local function opens(self, player, key, station)
+    return Shift.find(player, function(rank) return rank:may("doors") and owns(self, rank, key, station) end) ~= nil
 end
 
--- The numbers of all doors a rank may lock.
-function Locks:of(rank)
+-- Doors open with any job of the figure, nobody has to be on duty for it.
+function Locks:may(player, door)
+    if not door.lockId then return false end
+    return opens(self, player, Locks.key(door), Stations.at(door.x, door.z))
+end
+
+-- The numbers of all doors somebody may lock.
+function Locks:of(player)
     local list = {}
-    if not rank or not rank:may("doors") then return list end
     for _, item in ipairs(self.doors) do
-        if owns(self, rank, item.key, item.base) then list[#list + 1] = item.door.id end
+        if opens(self, player, item.key, item.base) then list[#list + 1] = item.door.id end
     end
     return list
 end

@@ -1,5 +1,5 @@
 -- Salve, painkillers and antibiotics from the pharmacy. Bandages belong to first aid. Like the wounds themselves, every
--- effect ends with the connection.
+-- effect is part of the profile and waits while its owner is away.
 local Care = {}
 
 -- Nobody wastes a remedy where it cannot work: on healthy skin, on top of another one, as salve in an open wound or where

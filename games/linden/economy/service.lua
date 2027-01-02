@@ -13,6 +13,7 @@ local Handling = require("games.linden.ground.handling")
 local Influence = require("games.linden.influence")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
+local Payroll = require("games.linden.jobs.payroll")
 local Places = require("games.linden.economy.places")
 local Purchase = require("games.linden.closet.purchase")
 local Record = require("games.linden.economy.record")
@@ -49,6 +50,7 @@ function Service.join(exchange, player)
     if not player.created then return end
     if player.closet then hang(exchange, player) end
     local e = player.economy
+    player.state.influence = Wounds.visible(player) or Influence.visible(e)
     if e.rest > 0 then
         Recovery.resume(player)
         return exchange.send(player.id, Recovery.countdown(player))
@@ -147,7 +149,10 @@ local function consume(exchange, player, draft, good, status)
     local refusal = refuse(player, good)
     if refusal then return refusal end
     if not commit(exchange.sim, player, draft) then return "error" end
-    return good.care and status == "used" and Care.begin(player, good.care) or status
+    if not good.care or status ~= "used" then return status end
+    status = Care.begin(player, good.care)
+    if exchange.sim.profiles then exchange.sim.profiles:save(player) end
+    return status
 end
 
 -- Somebody has just finished an article. Only now it takes effect. If that fails they still have it.
@@ -262,41 +267,48 @@ function Service.receive(exchange, player, data)
     exchange.send(player.id, prefix .. report(exchange, player, status, here))
 end
 
--- Everybody gets the basic pay, a job adds that of the rank. Keep the full credit due if the balance is capped or the
--- profile cannot be written.
+-- Everybody gets the basic pay, and on top of it the wage for the time on duty. Keep both due if the basic pay does not fit
+-- on the account any more or the profile cannot be written. A wage that fits only in part keeps the rest due.
 local function salary(exchange, player)
-    local e, wage = player.economy, player.rank and player.rank.pay or 0
-    local pay = Money.salary + wage
-    if e.bank + pay > Money.limit then
+    local e = player.economy
+    local room = Money.limit - e.bank - Money.salary
+    local wage = math.min(room, Payroll.due(exchange.accounts, player))
+    if room < 0 then
         if e.online == Money.interval then exchange.send(player.id, "econ note limit") end
         return
     end
     local draft = Record.copy(e)
-    draft.online, draft.bank = e.online - Money.interval, e.bank + pay
-    if commit(exchange.sim, player, draft) then
+    draft.online, draft.bank = e.online - Money.interval, e.bank + Money.salary + wage
+    if wage > 0 and Payroll.settle(exchange.accounts, player, draft, wage) or wage == 0 and commit(exchange.sim, player, draft) then
         exchange.send(player.id, ("econ salary %d %d"):format(Money.salary, wage))
         keys(exchange, player)
     end
 end
 
--- Count only simulated ticks of a connected, registered character, including partial seconds on rejoin.
+-- Count only simulated ticks of a connected, registered character, including partial seconds on rejoin. Time has stopped
+-- for the dead.
 function Service.step(exchange, player)
+    if player.dead then return end
     local e = player.economy
     Gear.update(player)
     e.ticks = e.ticks + 1
     if e.ticks < 60 then return end
     e.ticks, e.online = 0, math.min(2147483647, e.online + 1)
+    Payroll.second(exchange.accounts, player)
     local transition, cause
     if not (player.admin and player.admin.immortal) then
         if player.faint then player.faint.lying = player.faint.lying + 1 end
+        if exchange.fates:expire(player) then return end
         transition, cause = Needs.second(e, function(note)
             exchange.send(player.id, "econ note " .. note)
         end)
     end
-    if transition then Recovery[transition](exchange, player, cause) end
     if transition == "awake" then
         Wounds.wake(player)
+        Recovery.awake(exchange, player)
         keys(exchange, player)
+    elseif transition then
+        Recovery.asleep(exchange, player, cause)
     end
     Wounds.heal(player)
     player.state.influence = Wounds.visible(player) or Influence.visible(e)

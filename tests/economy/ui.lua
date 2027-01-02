@@ -200,7 +200,7 @@ f:send(me, order:sub(5))
 step()
 assert(Kit.worn(me.economy, "back") and labels["Gekauft und verstaut."])
 tab(1)
-assert(labels["Gehalt"])
+assert(labels["Grundgehalt"])
 
 -- A click on the back opens the pack with all its fields, a bag in the list takes what is dropped on it.
 local pack = Kit.worn(me.economy, "back")

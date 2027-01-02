@@ -1,5 +1,6 @@
--- What the server told the job app, and the own job of the figure.
+-- What the server told the job app, and the own jobs of the figure.
 local Money = require("games.linden.economy.money")
+local Own = require("games.linden.jobs.own")
 local Rights = require("games.linden.jobs.rights")
 local Wire = require("games.linden.records.wire")
 local Jobs = {actions = {}}
@@ -49,29 +50,42 @@ function Jobs.actions.jobs(inbox, detail)
     if actions[verb] then actions[verb](inbox.jobs, rest) end
 end
 
-local function read(detail)
-    local news, id, job, base, pay, grade, rights, name, title, doors = unpack(Wire.split(detail, "\t"))
-    if not doors then return news == "1" end
-    local list = {}
-    for number in doors:gmatch("%d+") do list[tonumber(number)] = true end
+local function read(line)
+    local id, job, base, pay, grade, duty, rights, name, title = unpack(Wire.split(line, "\t"))
     base = tonumber(base)
-    return news == "1", {rank = tonumber(id), id = tonumber(job), base = base, pay = tonumber(pay), grade = tonumber(grade),
-                         rights = Rights.read(rights, base) or {}, name = name, title = title, doors = list}
+    return {rank = tonumber(id), id = tonumber(job), base = base, pay = tonumber(pay), grade = tonumber(grade),
+            duty = duty == "1", rights = Rights.read(rights, base) or {},
+            name = name, title = title}
+end
+
+-- The doors that any of the jobs opens.
+local function doors(text)
+    local list = {}
+    for number in text:gmatch("%d+") do list[tonumber(number)] = true end
+    return list
 end
 
 local function welcome(job)
     local parts = {job.title}
-    if job.pay > 0 then parts[2] = Money.format(job.pay) .. " Zuschlag" end
+    if job.pay > 0 then parts[2] = Money.format(job.pay) .. " je halbe Stunde im Dienst" end
     if job.rights.duty then parts[#parts + 1] = job.base > 0 and "Dienst mit E in der Umkleide" or "Dienst über die App Jobs" end
     return table.concat(parts, "  ·  ")
 end
 
+-- `job` is the one somebody works in, off duty the first one, and `others` are all further ones.
 function Jobs.actions.job(inbox, detail)
-    local before, news = inbox.job, nil
-    news, inbox.job = read(detail)
-    if not news then return end
-    if inbox.job then inbox:notify(inbox.job.name, welcome(inbox.job), "jobs")
-    else inbox:notify(before and before.name or "Job", "Du arbeitest hier nicht mehr.", "home") end
+    local lines = Wire.split(detail, "\n")
+    local news, list = unpack(Wire.split(lines[1], "\t"))
+    local before = Own.find(inbox, tonumber(news))
+    inbox.job, inbox.others = nil, {}
+    for i = 2, #lines do
+        local job = read(lines[i])
+        if inbox.job then table.insert(inbox.others, job) else inbox.job, job.doors = job, doors(list) end
+    end
+    if news == "0" then return end
+    local job = Own.find(inbox, tonumber(news))
+    if job then inbox:notify(job.name, welcome(job), "jobs")
+    else inbox:notify(before and before.name or "Job", "Du gehörst nicht mehr dazu.", "home") end
 end
 
 return Jobs

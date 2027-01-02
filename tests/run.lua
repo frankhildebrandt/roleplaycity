@@ -12,7 +12,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "mode_haus", "mode_salon", "friseur",
                 "characters", "settings", "crash_report", "hair", "hair_rest", "hair_picker", "beards", "body_hair",
                 "hair_motion", "wetness", "prop_catalog", "gestures", "gesture_switches", "dances", "dancing", "dancing_network", "pole_dance",
-                "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage", "tuning_setting", "tuning_shop", "jobs",
+                "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage", "tuning_setting", "tuning_shop", "jobs", "memberships", "payroll",
                 "vehicle_power", "suspension", "coachwork", "makers", "vehicle_damage", "instruments", "stations",
                 "maintenance",
                 "drivetrain",
@@ -41,11 +41,11 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "stege", "swimwear", "diving",
                 "outfit_layers", "separates", "wardrobe_fit", "arrivals", "skin_photos", "workwear",
                 "neighbours", "closet", "closet_shops", "zones", "collection", "footwear", "klint_outer", "klint_fashion", "cloth_choice",
-                "avenue_crowns", "sea", "swell", "gardens", "alleys", "influence", "combat", "aid", "consume", "litter", "night_hatch", "police", "summer",
+                "avenue_crowns", "sea", "swell", "gardens", "alleys", "influence", "combat", "aid", "fate", "consume", "litter", "night_hatch", "police", "summer",
                 "klint_homes.stock", "klint_homes.living", "klint_homes.together", "klint_homes.fitted", "klint_homes.walk_slate", "klint_homes.walk_ashbank",
                 "klint_homes.walk_mills", "klint_homes.walk_uptown", "klint_homes.estate", "klint_homes.pictures", "klint_homes.hangings",
                 "klint_homes.understair", "klint_homes.dressing"}
-if dedicated then suites = {"protocol", "outgoing", "database", "network", "capacity", "profiles", "faults", "fuzz_server", "fuzz_spots", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "consume", "litter", "night_hatch", "police", "tenancy", "errands", "creations", "diving", "packages", "photos", "closet", "closet_shops"} end
+if dedicated then suites = {"protocol", "outgoing", "database", "network", "capacity", "profiles", "faults", "fuzz_server", "fuzz_spots", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "fate", "consume", "litter", "night_hatch", "police", "tenancy", "errands", "creations", "diving", "packages", "photos", "closet", "closet_shops"} end
 if not dedicated and (arg[2] == "economy.ui" or arg[2] == "admin.ui") then suites = {arg[2]} end
 if arg[2] == "admin" or arg[2] == "admissions" or arg[2] == "synchrony"
     or arg[2] == "sync.fanout" or arg[2] == "sync.resume" then

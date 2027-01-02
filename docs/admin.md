@@ -13,6 +13,7 @@ Klicke einen Reiter an oder wechsle mit **Tab** oder **← / →**. Wähle eine 
 | Geld | Betrag in EUR ohne Tausenderpunkte tippen oder eine Vorgabe wählen. Ein Klick ins Eingabefeld leert es. Den neuen Bargeldbestand prüfen und **Gutschreiben** drücken. Pro Buchung sind 0,01 bis 10.000,00 EUR erlaubt. |
 | Fahrzeuge | Zu Fuß auf einer freien Fläche **Bereitstellen** wählen. An der Fahrertür mit **E** einsteigen. Am Steuer erscheint stattdessen die **Drosselung bei 280 km/h** für diesen Wagen. |
 | Lua | In der [Werkstatt](lua-pakete.md) mit **M** den lokalen MCP verbinden. Mit **R** eine Vorschau verwerfen oder die getestete Fassung in zwei Schritten für alle freigeben. |
+| Figuren | Das [Permadeath-Flag](charaktertod.md#für-die-projektleitung) einer Figur mit Begründung setzen oder entfernen und das Protokoll lesen. Nur dieser Reiter betrifft andere Figuren. |
 | Gegenstände | [Eigene Gegenstände](gegenstaende.md) für alle anlegen, ändern, ausgeben und zurückziehen, dazu Liste und Protokoll. Das braucht die Datenbank. |
 
 Gegenstände und Bargeld werden im Profil gespeichert. Bei veraltetem Bestand prüfe den aktualisierten Wert und bestätige erneut. Nach ausbleibender Antwort das Menü erneut öffnen und erst den Bestand prüfen.
@@ -74,7 +75,7 @@ Objekte im Bild lädt der Client sofort vollständig, deshalb gibt es dort keine
 
 Das Gateway verwendet ausschließlich die bestehende [Zuordnung der Serverleitung](teamrechte.md). Trage dafür in `/etc/roleplaycity/discord.env` die numerische Rollen-ID als `RPC_DISCORD_LEADERSHIP_ROLE` ein und starte nach Konfigurationsänderungen den Gateway-Dienst neu. Bei leerer oder fehlender Zuordnung erhält niemand Zugriff. Jede angemeldete Person mit genau dieser verifizierten Rolle darf das Menü für die eigene Figur nutzen. Für eine Einzelperson muss die Rolle entsprechend exklusiv vergeben sein.
 
-Der lokale Spielserver ohne Gateway, frei gewählte Namen, andere Teamrollen, die Reset-Rolle und Dienstränge berechtigen nicht zum Zugriff. Das Gateway prüft Rollen vor dem Beitritt und im Spiel etwa alle 15 Sekunden. Der Spielserver liest die zum Verbindungsport gehörende Freigabe alle 250 ms sowie unmittelbar vor jeder Menüaktion. Die Anfrage kann keine andere Figur als Ziel angeben. Client und Spielserver müssen denselben Fahrzeugkatalog und dieselben Stellplätze verwenden.
+Der lokale Spielserver ohne Gateway, frei gewählte Namen, andere Teamrollen, die Reset-Rolle und Dienstränge berechtigen nicht zum Zugriff. Das Gateway prüft Rollen vor dem Beitritt und im Spiel etwa alle 15 Sekunden. Der Spielserver liest die zum Verbindungsport gehörende Freigabe alle 250 ms sowie unmittelbar vor jeder Menüaktion. Nur der Reiter **Figuren** kann eine andere Figur als Ziel angeben. Client und Spielserver müssen denselben Fahrzeugkatalog und dieselben Stellplätze verwenden.
 
 ## Lokal prüfen
 

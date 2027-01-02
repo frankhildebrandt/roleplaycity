@@ -63,14 +63,14 @@ end
 for _, size in ipairs({{560, 420}, {1280, 800}}) do
     ui.width, ui.height = unpack(size)
     ui:key(key.f5)
-    ui:tab(6)
+    ui:tab(7)
     wait(0.1)
     see(#register.list == 0 and "Noch keine eigenen Gegenstände." or "Neuer Gegenstand")
 
     -- Left and right change the value in the form and nowhere else the tab.
     local before = #register.list
     create({name = "Werbetasse", text = "Mit Möwe und Hafen, aus dem Café am Kai", grams = "300", note = "Mit Henkel?"})
-    assert(articles().index == 9 and ui.menu.tab == 6)
+    assert(articles().index == 9 and ui.menu.tab == 7)
     ui:key(key.up)
     ui:key(key.right)
     ui:key(key.up)
@@ -173,7 +173,7 @@ for _, size in ipairs({{560, 420}, {1280, 800}}) do
     ui:step()
     assert(offered() and ui.menu.list[1].title ~= "Mineralwasser")
     ui.f:admin(ui.me, ("goods retire %d %d"):format(item.index, item.revision), "withdrawn")
-    ui:tab(6)
+    ui:tab(7)
 
     -- A missing name and an impossible weight stay in the form.
     wait(0.1)
@@ -245,7 +245,7 @@ for i = 1, 30 do
         color = Signs.colors[i % 12 + 1].id, state = "open", note = ""}, {author = "Mira", account = "Mira"})
 end
 ui:key(key.f5)
-ui:tab(6)
+ui:tab(7)
 ui:step()
 ui:step()
 down(20)

@@ -31,7 +31,7 @@ assert(not world:blocked(room.x, room.z, Game.radius) and Rooms.at(room) == 3)
 for _, p in ipairs({mechanic, customer}) do p.x, p.z, p.state.floor = room.x, room.z, room.floor end
 assert(not Game.action(world, customer, sim.players, "duty"), "The police has no locker here")
 assert(Game.action(world, mechanic, sim.players, "duty") and mechanic.state.duty == 11)
-assert(Game.state.decode(Game.state.encode(mechanic.state)).duty == 11 and mechanic.state.look == look)
+assert(not Game.state.decode(Game.state.encode(mechanic.state)).duty and mechanic.state.look == look)
 local Save = require("games.linden.character.save")
 local saved = assert(Save.encode(mechanic))
 mechanic.state.duty = nil

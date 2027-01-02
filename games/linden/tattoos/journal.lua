@@ -72,6 +72,13 @@ function Journal.discard(store, player)
     if store and store.ink then store.ink[player.name] = nil end
 end
 
+-- Put the tattoos of a dead figure aside under a label.
+function Journal.archive(store, player, label)
+    local name = path(store, player)
+    if name then os.rename(name, name .. "." .. label) end
+    if store and store.ink then store.ink[player.name] = nil end
+end
+
 -- Several stencils may cross a page border. Every page keeps the checksum at its own end.
 local function append(book, data)
     local first = 1

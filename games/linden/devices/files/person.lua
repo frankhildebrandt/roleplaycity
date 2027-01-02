@@ -13,9 +13,9 @@ local Person = {}
 function Person.request(page) return "person " .. page.number end
 function Person.place() return "person" end
 
--- Licences and registered weapons. Changing a licence takes a second tap.
+-- Licences and registered weapons. Changing a licence takes a second tap. The dead get none any more, and no fine.
 local function paper(ui, c, licence, x, y, w)
-    local free = c:may("licence") and c.page.number ~= c.view.inbox.number
+    local free = c:may("licence") and c.page.number ~= c.view.inbox.number and not c.data.died
     local state = licence.valid and "gültig" or licence.at and "entzogen" or "nicht erteilt"
     if licence.at then state = ("%s  ·  %s, %s"):format(state, licence.officer, Widgets.age(licence.at)) end
     Widgets.row(ui, nil, x, y, w, 42)
@@ -51,7 +51,7 @@ end
 local function buttons(ui, c, x, y, w)
     local list = {{"note", "Merkmale und Notiz"}, {"report", "Bericht schreiben"}}
     if c.department == 2 then list[2] = {"journal", "Behandlung eintragen"} end
-    if c.department == 1 and c:may("ticket") and c.page.number ~= c.view.inbox.number then list[3] = {"ticket", "Bescheid ausstellen"} end
+    if c.department == 1 and c:may("ticket") and c.page.number ~= c.view.inbox.number and not c.data.died then list[3] = {"ticket", "Bescheid ausstellen"} end
     if c.department == 1 and c:may("calls") then list[#list + 1] = {"calls", "Anrufliste"} end
     local width = (w - (#list - 1) * 8) / #list
     for i, entry in ipairs(list) do Widgets.quiet(ui, "@" .. entry[1], entry[2], x + (i - 1) * (width + 8), y, width, 36) end
@@ -63,7 +63,8 @@ function Person.draw(ui, a, c)
     if not data then return Parts.loading(ui, a) end
     People.face(ui, data, a.x + 25, a.y + 25, 24)
     ui:text(data.name, a.x + 62, a.y + 15, 22, ui.theme.ink, a.w - 170, nil, "bold")
-    ui:text("Telefon " .. data.number, a.x + 62, a.y + 38, 15, ui.theme.soft, a.w - 170)
+    local died = data.died and "Verstorben " .. Widgets.age(data.died) .. "  ·  " or ""
+    ui:text(died .. "Telefon " .. data.number, a.x + 62, a.y + 38, 15, ui.theme.soft, a.w - 170)
     if data.wanted then Parts.chips(ui, {{label = "Gesucht", color = ui.theme.danger}}, a.x + a.w - 84, a.y + 11, 90) end
     local top = buttons(ui, c, a.x, a.y + 62, a.w)
     local area = {x = a.x, y = top, w = a.w, h = a.y + a.h - top}
