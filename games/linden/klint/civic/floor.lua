@@ -36,9 +36,9 @@ function Floor:sign(text,x,y,z,height,yaw,color)
     self.labels[#self.labels+1] = {text,self.site.x+x,self.y+y,self.site.z+z,height,math.rad(yaw),color or 0xffedc4,0.036}
 end
 
--- Only the lamps before both entrances count as street lamps.
+-- Only the lamps before both entrances count as street lamps. A house with many lamps names a shorter reach for them.
 function Floor:light(x,y,z,range,tint,power)
-    self.lights[#self.lights+1] = {self.site.x+x,self.y+y,self.site.z+z,range,tint,power,math.abs(z)>self.site.d/2,1.7}
+    self.lights[#self.lights+1] = {self.site.x+x,self.y+y,self.site.z+z,range,tint,power,math.abs(z)>self.site.d/2,self.site.reach or 1.7}
 end
 
 function Floor:door(x,z,width,degrees,style)

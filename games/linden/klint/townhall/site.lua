@@ -15,7 +15,7 @@ local Site = {
 
 Site.house = {
     address="26 Blackwater Boulevard",name="OLD TOWN HALL",townhall=true,x=Site.x,z=Site.z,y=Site.y,w=Site.w,d=Site.d,
-    front=-1,top=1,stairs={Site.stairs},face=M.exterior(M.brick)+0x7c4a3b,trim=0x27483d,stone=M.concrete+0xd9ceb4,
+    front=-1,top=1,reach=1.23,stairs={Site.stairs},face=M.exterior(M.brick)+0x7c4a3b,trim=0x27483d,stone=M.concrete+0xd9ceb4,
     finish={wall=0xe9e0ca,trim=0xb08d52,panel=0x6a4833,base=0x33241b,floor=0xbcb198,joint=0x94886f,ceiling=0xf1ebdd},
 }
 

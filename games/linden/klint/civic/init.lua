@@ -74,11 +74,16 @@ function Civic.label(fonts,cell)
     end
 end
 
-function Civic.lights(renderer,cell)
+-- The lamps before the doors burn with the street lamps, those in the rooms all day.
+function Civic.lights(renderer,cell,power)
     local s = tiles[key(cell.x,cell.z)]
     if not s then return end
     for _,b in ipairs(s.floors) do
-        for _,light in ipairs(b.lights) do report(renderer,unpack(light)) end
+        for _,light in ipairs(b.lights) do
+            local x,y,z,range,tint,bright,open,reach = unpack(light)
+            if open then bright = bright*power end
+            if bright>0 then report(renderer,x,y,z,range,tint,bright,open,reach) end
+        end
     end
 end
 

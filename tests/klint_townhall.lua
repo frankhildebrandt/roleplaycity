@@ -174,7 +174,7 @@ local function measure(x,z)
         Civic.draw(mesh,cell,detail)
         totals[detail+1] = mesh.count
     end
-    Civic.lights({light=function() lamps = lamps+1 end},cell)
+    Civic.lights({light=function() lamps = lamps+1 end},cell,1)
     return totals,lamps
 end
 local court,theirs = measure(629,11949.5)
