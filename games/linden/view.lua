@@ -11,7 +11,7 @@ return function(client)
     local admin = session.inbox and session.inbox.admin
     me.keys = session.inbox and session.inbox.cars.keys
     return {
-        me = me, inbox = session.inbox, packages = session.packages, world = client.world, players = session.players,
+        me = me, name = session.profile and session.profile.name or me.name, inbox = session.inbox, packages = session.packages, world = client.world, players = session.players,
         online = session.count, traffic = session.traffic,
         stamp = client.world.environment and client.world.environment.stamp,
         profileError = editor and editor.failure,

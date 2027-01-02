@@ -45,22 +45,33 @@ local function naming(ui, state, x, y, w, time)
     ui:button("@save", "Speichern", x + (w + 10) / 2, y, (w - 10) / 2, 42)
 end
 
+-- The conversation and the contact are deleted separately, each after a second tap.
+local function removal(ui, person, state, x, y, w)
+    local list = {}
+    if #person.history > 0 then list[1] = {"wipe", "Verlauf löschen", "Nur bei dir löschen"} end
+    if not person.stranger then list[#list + 1] = {"delete", "Kontakt löschen", "Wirklich löschen"} end
+    local width = (w - (#list - 1) * 10) / #list
+    for i, item in ipairs(list) do
+        local left = x + (i - 1) * (width + 10)
+        if state.mode == item[1] then ui:button("@" .. item[1], item[3], left, y, width, 42, ui.theme.danger)
+        else Widgets.quiet(ui, "@ask " .. item[1], item[2], left, y, width, 42) end
+    end
+end
+
 local function manage(ui, person, state, x, y, w)
     ui:button("@name", person.stranger and "Kontakt speichern" or "Umbenennen", x, y, w, 42,
         not person.stranger and ui.theme.quiet or nil, not person.stranger and ui.theme.ink or nil)
     Widgets.quiet(ui, "@block", person.blocked and "Blockierung aufheben" or "Nummer blockieren", x, y + 50, w, 42)
-    if person.stranger then return end
-    if state.mode == "delete" then ui:button("@delete", "Wirklich löschen", x, y + 100, w, 42, ui.theme.danger)
-    else Widgets.quiet(ui, "@ask", "Kontakt löschen", x, y + 100, w, 42) end
+    removal(ui, person, state, x, y + 100, w)
 end
 
 local function recipients(ui, view, hud)
     ui:text("An wen soll der Kontakt gehen?", ui.w / 2, 106, 17, ui.theme.soft, ui.w - 30, "center")
     local list = {}
     for _, person in ipairs(Phonebook.sorted(view.inbox)) do
-        if person.slot and person.number ~= hud.number then list[#list + 1] = person end
+        if not person.blocked and person.number ~= hud.number then list[#list + 1] = person end
     end
-    if #list == 0 then return Widgets.empty(ui, "Niemand erreichbar", "Dafür muss ein Kontakt online sein.", 170) end
+    if #list == 0 then return Widgets.empty(ui, "Keine anderen Kontakte", "Dafür brauchst du eine zweite Nummer.", 170) end
     Widgets.list(ui, hud, list, 124, ui.h - 40, 58, function(person, x, y, w)
         Widgets.row(ui, "@card " .. person.number, x, y, w, 58)
         People.face(ui, person, x + 24, y + 28, 19)
@@ -75,7 +86,8 @@ function Contact.draw(ui, view, hud, time)
     local x, w = Widgets.column(ui, 420)
     People.face(ui, person, ui.w / 2, 141, 38)
     ui:text(person.name, ui.w / 2, 198, 25, ui.theme.ink, w, "center", "bold")
-    local status = person.blocked and "Blockiert" or person.slot and "Erreichbar" or "Nicht erreichbar"
+    local status = person.blocked and "Blockiert" or person.slot and "Erreichbar"
+        or person.stranger and "Nicht gespeichert" or "Nicht erreichbar"
     ui:text(person.number .. "   ·   " .. status, ui.w / 2, 224, 16, ui.theme.soft, w, "center")
     quick(ui, person, 268)
     if state.name then naming(ui, state, x, 330, w, time) else manage(ui, person, state, x, 330, w) end
@@ -100,7 +112,10 @@ function Contact.press(action, view, hud)
     elseif action == "cancel" then state.name = nil
     elseif action == "save" then rename(hud, person)
     elseif action == "block" then hud:send("block " .. person.number .. (person.blocked and " 0" or " 1"))
-    elseif action == "ask" then state.mode = "delete"
+    elseif action:match("^ask ") then state.mode = action:sub(5)
+    elseif action == "wipe" then
+        state.mode = nil
+        hud:send("wipe " .. person.number)
     elseif action == "share" then state.mode, hud.scroll = "share", 0
     elseif action == "pay" then hud:show("bank", view, person.number)
     elseif action == "delete" then

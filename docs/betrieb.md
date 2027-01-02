@@ -47,7 +47,7 @@ Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzei
 
 ### Datenbank
 
-Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Mietverträge](klint-wohnen.md#wohnung-mieten) in `homes` und die Wohnungsschlüssel in `home_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang, [Permadeath-Flags und Todesfälle](charaktertod.md) in `fates`. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
+Nummern, Namen aus den Handyprofilen, Kontaktbücher, Anruflisten, Nachrichten, Mails, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Mietverträge](klint-wohnen.md#wohnung-mieten) in `homes` und die Wohnungsschlüssel in `home_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang, [Permadeath-Flags und Todesfälle](charaktertod.md) in `fates`. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
 
 ```sh
 sudo apt install postgresql
@@ -74,7 +74,7 @@ pg_restore --list roleplaycity.dump
 
 Nach einem [Tod](charaktertod.md) hat ein Konto weitere Figuren mit höheren Nummern. Die folgenden Befehle erfassen deshalb alle. Ersetze in `'^PSEUDONYM:'` nur den Namen. Das Profilverzeichnis enthält für jede tote Figur eigene Dateien mit den Zusätzen `.dead-` und `.ink.dead-`, auch für ihren Schrank. Sie müssen bei einer Löschung ebenfalls weg.
 
-Beim Löschen eines Spielstands auch die Jobzuordnung, die eigenen Autos samt Halterwechseln, den Mietvertrag, die geliehenen Schlüssel, die Schrankdatei, die Flags und Todesfälle und die Nummer entfernen. Ein alter Todesfall würde sonst für die nächste Figur gelten. Daran hängen Kontaktbuch, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
+Beim Löschen eines Spielstands auch die Jobzuordnung, die eigenen Autos samt Halterwechseln, den Mietvertrag, die geliehenen Schlüssel, die Schrankdatei, die Flags und Todesfälle und die Nummer entfernen. Ein alter Todesfall würde sonst für die nächste Figur gelten. An der Nummer hängen Handyprofil, Kontaktbuch, Nachrichten, Mails, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
 
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM job_members WHERE figure ~ '^PSEUDONYM:'"
@@ -89,6 +89,26 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DEL
 ```
 
 In `account-city.txt` stehen Zeilen mit `wage` und dem Pseudonym des Kontos. Auch sie entfernen, sonst bekommt ein neuer Spielstand den restlichen Lohn.
+
+Die Datenbank sperrt jede gelöschte Nummer von selbst, auch beim Löschen von Hand. In `retired_numbers` steht nur die Nummer, ohne Figur und Konto. Andere haben sie vielleicht noch im Kontaktbuch oder in einer Unterhaltung, deshalb bekommt sie niemand ein zweites Mal. Die Tabelle nicht leeren. Nur ein Stand von vor dieser Tabelle kennt die Sperre nicht. Nach einer Rückkehr dorthin kann er eine alte Nummer noch einmal vergeben.
+
+Bei den Gesprächspartnern bleiben deren Kopien der Nachrichten und Mails stehen, und die Mailadresse bleibt ohne Besitzer vergeben. Soll auch das weg, diese Befehle **vor** dem Löschen aus `phones` ausführen. Danach ist die Nummer nicht mehr zuzuordnen.
+
+```sh
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM messages WHERE peer IN (SELECT number FROM phones WHERE figure ~ '^PSEUDONYM:')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM mails WHERE address IN (SELECT address FROM mail_accounts JOIN phones USING (number) WHERE figure ~ '^PSEUDONYM:')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM mail_blocks WHERE address IN (SELECT address FROM mail_accounts JOIN phones USING (number) WHERE figure ~ '^PSEUDONYM:')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM mail_accounts WHERE number IN (SELECT number FROM phones WHERE figure ~ '^PSEUDONYM:')"
+```
+
+Nach einem Neuanfang ordnet die Datenbank die alte Nummer und Mailadresse niemandem mehr zu. Wer dann noch Kopien bei anderen löschen lassen möchte, muss beides nennen. Die Adresse steht in der Datenbank ohne `@packetrow.klint`:
+
+```sh
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM messages WHERE peer = ALTE_NUMMER"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM mails WHERE address = 'ALTE_ADRESSE'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM mail_blocks WHERE address = 'ALTE_ADRESSE'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM mail_accounts WHERE address = 'ALTE_ADRESSE'"
+```
 
 Die Zustimmung zu den Regeln und die Jobhistorie bleiben bei einem Neuanfang bestehen. Bei einer Kontolöschung auch die Zustimmung entfernen und die Namen im Jobprotokoll und im Protokoll der Flags und Todesfälle ersetzen.
 
