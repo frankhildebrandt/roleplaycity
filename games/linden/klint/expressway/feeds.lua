@@ -46,7 +46,7 @@ local function build(cx,s,exit,park)
         local x,y,z = cx+s*centre(u),math.min(9,u/8),start-s*j
         local dx,dz = -s,0
         if park then x,z,dx,dz = 492-u,12168+s*centre(u),0,-s end
-        local p = {x=x,y=y,z=z,dx=dx,dz=dz,half=Width.taper(join-u)}
+        local p = {x=x,y=y,z=z,dx=dx,dz=dz,half=Width.taper(join-u),run=u,bank=72}
         path[#path+1] = p
         if prev then
             local edge = exit and u+2 or u
