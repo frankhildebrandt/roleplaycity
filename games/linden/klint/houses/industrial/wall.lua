@@ -4,7 +4,6 @@ local Ageing = require("games.linden.klint.houses.industrial.ageing")
 local Dice = require("games.linden.klint.houses.industrial.dice")
 local Heads = require("games.linden.klint.houses.industrial.heads")
 local Ironwork = require("games.linden.klint.houses.industrial.ironwork")
-local Looks = require("games.linden.klint.houses.industrial.looks")
 local Landings = require("games.linden.klint.houses.landings")
 local Masonry = require("games.linden.klint.houses.masonry")
 local Murals = require("games.linden.klint.houses.industrial.murals")
@@ -30,7 +29,7 @@ local function new(face,b,look,low,top,side,bays)
     local s = face.offset>0 and 1 or -1
     local detail,narrow,front = face.kit.detail,side and not open(b,s),not side and s>0
     local lean = detail==2 or not b.residents and (detail>0 or narrow)
-    local depth,rest = side and reach(b,look,s) or look.depth,Looks.of(b).rest
+    local depth,rest = side and reach(b,look,s) or look.depth,Masonry.scheme(b).works.rest
     local left,right = -face.half,face.half
     if not side then left,right = left-reach(b,rest,-1),right+reach(b,rest,1) end
     return setmetatable({face=face,k=face.kit,b=b,look=look,z=face.offset,s=s,low=low,top=top,
@@ -64,7 +63,7 @@ function Wall:piers()
         local x = (i-bays.count/2)*bays.gap
         local left = i==0 and self.left or x-(bays.gap-bays.width)/2
         local right = i==bays.count and self.right or x+(bays.gap-bays.width)/2
-        Surface.sheet(k,(left+right)/2,middle,self.out,right-left,high,Surface.shade(color,1.04),Surface.shade(color,0.86))
+        Surface.sheet(k,(left+right)/2,middle,self.out,right-left,high,Masonry.shade(color,1.04),Masonry.shade(color,0.86))
         for way,at in pairs({[-1]=left,[1]=right}) do
             local corner = at==self.left or at==self.right
             if corner and not self.side or not corner and k.detail<2 and not (self.narrow and self.lean) then
@@ -81,7 +80,7 @@ function Wall:spandrel(floor,i)
     local high = floor==self.blank and self.top or self:line(floor+0.5)-bays.height/2
     local x,w,z = self:bay(i),bays.width,self:field()
     local color = Ageing.batch(look.field,self.seed,floor,i)
-    Surface.sheet(k,x,(low+high)/2,z,w,high-low,color,Surface.shade(color,floor==self.blank and 0.84 or 0.78))
+    Surface.sheet(k,x,(low+high)/2,z,w,high-low,color,Masonry.shade(color,floor==self.blank and 0.84 or 0.78))
     if floor>0 then
         if self:arched(floor) then Heads.arch(self,x,low,w)
         elseif not self.lean then Surface.soffit(k,x-w/2,low,x+w/2,low,self.z,z,look.ring) end
@@ -96,7 +95,7 @@ function Wall:window(floor,i,color)
     local x,y = self:bay(i),self:line(floor-0.5)
     local w,h = self.bays.width,self.bays.height
     if self:blind(floor,i) then
-        return Surface.sheet(self.k,x,y,self.z+self.s*0.07,w,h,Masonry.infill,Surface.shade(Masonry.infill,0.9))
+        return Surface.sheet(self.k,x,y,self.z+self.s*0.07,w,h,Masonry.infill,Masonry.shade(Masonry.infill,0.9))
     end
     self.k:panel(x,y,self.z,w,h,color)
     if y<32 then Sashes.draw(self,x,y,w,h,floor,i) end
@@ -108,7 +107,7 @@ function Wall:strip(floor)
     local low = floor==0 and self.low or self:line(floor-0.5)+bays.height/2
     local high = floor==bays.floors and self.top or self:line(floor+0.5)-bays.height/2
     Surface.sheet(self.k,(self.left+self.right)/2,(low+high)/2,self:field(),self.right-self.left,high-low,
-        color,Surface.shade(color,0.8))
+        color,Masonry.shade(color,0.8))
 end
 
 -- Far away the wall is a single layer in the same colours, with slots for the windows between its piers.
@@ -134,7 +133,7 @@ function Wall:band(y,height,more,color)
     local left,right = self.left,self.right
     if not self.side then left,right = left-math.min(more,0.05),right+math.min(more,0.05) end
     k:panel((left+right)/2,y,out,right-left,height,color)
-    Surface.soffit(k,left,y-height/2,right,y-height/2,z,out,Surface.shade(color,0.8))
+    Surface.soffit(k,left,y-height/2,right,y-height/2,z,out,Masonry.shade(color,0.8))
     if k.detail==2 then return end
     Surface.ledge(k,left,right,y+height/2,z,out,color)
     if self.side then return end
@@ -148,13 +147,13 @@ function Wall:bands(scheme)
     Masonry.band(self.face,self.side,3.8,0.17,0.12,0.25,0.14,scheme.frame)
     self:band(4.02,0.27,0.05,scheme.trim)
     self:band(self.top-0.19,0.33,0.11,look.sill)
-    self:band(self.top-0.44,0.17,0.05,look.ring)
+    if self.k.detail<2 then self:band(self.top-0.44,0.17,0.05,look.ring) end
     if not look.belt then return end
     for floor=look.belt,self.bays.floors-1,look.belt do self:band(self:line(floor),0.3,0.06,look.sill) end
 end
 
--- The glass colours come from the caller, which also names the panes that a real door replaces.
-function Wall.draw(face,b,look,low,top,side,bays,pane,cuts)
+-- The glass colours come from the caller, which also names the panes that a real door replaces or a neighbour hides.
+function Wall.draw(face,b,look,low,top,side,bays,pane,skip)
     local k = face.kit
     if k.detail>2 then return distant(face,look,bays,low,top,pane) end
     local wall,scheme = new(face,b,look,low,top,side,bays),Masonry.scheme(b)
@@ -165,9 +164,8 @@ function Wall.draw(face,b,look,low,top,side,bays,pane,cuts)
     for floor=0,wall.blank do
         if strips then wall:strip(floor) end
         for i=1,bays.count do
-            local color = floor>0 and pane(floor,i-(bays.count+1)/2)
-            if color and not (cuts and cuts[floor] and cuts[floor][i]) then wall:window(floor,i,color) end
-            if not strips and not (cuts and cuts[floor+1] and cuts[floor+1][i]) then wall:spandrel(floor,i) end
+            if floor>0 and not skip(floor,i) then wall:window(floor,i,pane(floor,i-(bays.count+1)/2)) end
+            if not strips and not skip(floor+1,i) then wall:spandrel(floor,i) end
         end
         if floor>0 then Landings.draw(face,b,floor,bays,wall:line(floor-0.5),side,scheme) end
     end

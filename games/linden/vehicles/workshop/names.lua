@@ -11,13 +11,16 @@ local labels = {
 }
 local lists = {rim = Custom.rims, wrap = Custom.wraps, service = Custom.services}
 
--- The names of all choices of a field, or nothing for a colour of the palette.
-function Names.list(field)
-    return lists[field] or Parts[field] and Parts.names(field)
+-- The names of all choices of a field, or nothing for a colour of the palette. A car with a wing from the factory keeps
+-- it until it gets another spoiler.
+function Names.list(field, spec)
+    local list = lists[field] or Parts[field] and Parts.names(field)
+    if field == "spoiler" and spec.coach and spec.coach.wing then list[1] = "Serie" end
+    return list
 end
 
-function Names.choice(field, value)
-    local list, setting = Names.list(field), Setting.field(field)
+function Names.choice(field, value, spec)
+    local list, setting = Names.list(field, spec), Setting.field(field)
     if setting then return setting.show(value) end
     if list then return list[value+1] end
     return Palette.colors[value] or "Werksfarbe"

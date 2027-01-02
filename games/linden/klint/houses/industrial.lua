@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
+local Axes = require("games.linden.klint.houses.industrial.axes")
 local Bays = require("games.linden.klint.houses.industrial.bays")
-local Looks = require("games.linden.klint.houses.industrial.looks")
+local Masonry = require("games.linden.klint.houses.masonry")
 local Industrial = {}
 local iron, zinc = M.iron+0x303335, M.iron+0x716f65
 local concrete = M.exterior(M.concrete)+0x72695b
@@ -121,7 +122,7 @@ function Industrial.draw(k, b, p)
     local floors = math.max(1,math.floor((b.h-4.51)/(mill and 4 or 3.2)+0.5))
     local step = (b.h-4.51)/floors
     local plain = math.max(2,math.floor((b.w-0.24)/(mill and 4 or 2.85)))
-    local front = Looks.bays(b,Looks.of(b).front,{floors=floors,step=step,count=plain,gap=(b.w-0.24)/plain})
+    local front = Axes(b,Masonry.scheme(b).works.front,{floors=floors,step=step,count=plain,gap=(b.w-0.24)/plain})
     local count,gap = front.count,front.gap
     local draw = fit[p.kind]
     local bays = draw==Bays.hoist and 1 or math.min(count-1,1+math.floor(p.seed/7)%3)

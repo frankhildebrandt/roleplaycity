@@ -1,6 +1,7 @@
 -- Advertisements painted on blank side walls long ago. The brick shows through the paint, which fades towards
 -- the bottom.
 local Letters = require("games.linden.klint.houses.industrial.letters")
+local Masonry = require("games.linden.klint.houses.masonry")
 local Surface = require("games.linden.klint.houses.industrial.surface")
 -- The side counts like that of a house which faces south: one is its right end.
 local signs = {
@@ -9,7 +10,6 @@ local signs = {
     ["3 Blackwater Boulevard"]={side=1,lines={"KENT","FOUNDRY"},paint=0x6e3b30,ink=0xe9cda4},
     ["19 East Cut Avenue"]={side=-1,lines={"BENTON","PRESS"},paint=0x2b2f3b,ink=0xd9a283},
     ["24 Chain Street"]={side=-1,lines={"UNION","GROCERY"},paint=0x74372f,ink=0xdccb9f},
-    ["17 Blackwater Boulevard"]={side=1,lines={"CUTLER","COFFEE"},paint=0xa9997c,ink=0x4b3528},
 }
 local Murals = {floors=3}
 
@@ -39,7 +39,7 @@ function Murals.draw(k,sign,z,width,low,top,wall)
     for _,line in ipairs(sign.lines) do longest = math.max(longest,#line) end
     local paint = Surface.dye(wall,mixed(wall%0x1000000,sign.paint,0.62))
     local ink = Surface.dye(wall,mixed(wall%0x1000000,sign.ink,0.72))
-    Surface.sheet(k,0,low+high*0.47,z+out,width*0.9,high*0.86,Surface.shade(wall,0.95),paint)
+    Surface.sheet(k,0,low+high*0.47,z+out,width*0.9,high*0.86,Masonry.shade(wall,0.95),paint)
     local height = math.min(high*0.66/n,width*0.82/(longest*Letters.advance))
     for i,line in ipairs(sign.lines) do
         Letters.draw(k,line,low+high*0.52+((n+1)/2-i)*height*1.24,z+2*out,height,ink)

@@ -1,6 +1,7 @@
 -- What eighty years leave on a wall: bricks of another batch, star-shaped anchors, trails of rust and old downpipes.
 local M = require("games.linden.scenery.materials")
 local Dice = require("games.linden.klint.houses.industrial.dice")
+local Masonry = require("games.linden.klint.houses.masonry")
 local Surface = require("games.linden.klint.houses.industrial.surface")
 local Ageing = {}
 local iron,zinc,rust = M.iron+0x33302e,M.iron+0x6d6f69,0x5b3a2c
@@ -13,7 +14,7 @@ function Ageing.batch(color,seed,floor,i)
         if pick<0.045 then return M.exterior(M.brick)+0x978673 end
         if pick<0.1 then return M.exterior(M.brick)+0x835f52 end
     end
-    return Surface.shade(color,0.92+0.16*Dice(seed+29,i,floor))
+    return Masonry.shade(color,0.92+0.16*Dice(seed+29,i,floor))
 end
 
 local function star(k,s,x,y,z,r)
@@ -50,7 +51,7 @@ local function tongues(wall)
             if pick<0.3 and not wall:arched(floor) then
                 local x = wall:bay(i)+(pick<0.15 and -1 or 1)*bays.width*0.36
                 local top = wall:line(floor+0.5)-bays.height/2-0.14
-                local base = wall.look.shutter and Surface.dye(wall.look.field,rust) or Surface.shade(wall.look.field,0.55)
+                local base = wall.look.shutter and Surface.dye(wall.look.field,rust) or Masonry.shade(wall.look.field,0.55)
                 Surface.tip(wall.k,x-0.13,top,z,x+0.13,top,x,wall:line(floor-0.5)+bays.height/2+0.1,base,wall.look.field)
             end
         end

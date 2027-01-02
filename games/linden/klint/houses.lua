@@ -15,11 +15,8 @@ local stone, brick, granite = M.exterior(M.concrete), M.exterior(M.brick), M.con
 local finishes = {
     finance = {granite+0x9b9586, granite+0x51575a, granite+0xb6ab95, granite+0x42494d, granite+0x717777},
     luxury = {granite+0xc1b499, brick+0x745246, granite+0xada592, granite+0x796f63},
-    tenement = {brick+0x743c2e, brick+0x8e5840, brick+0x543b32, brick+0x785442, brick+0x7d463a, M.salt+0x805a46, M.exterior(M.plaster)+0x826b58},
-    estate = {stone+0x7c7465, stone+0x787c77, M.exterior(M.plaster)+0x9f907c, M.salt+0x59433c, stone+0x565e59, brick+0x89553a, M.exterior(M.plaster)+0xb8a787, brick+0x864432},
 }
 local Masonry = require("games.linden.klint.houses.masonry")
-local Looks = require("games.linden.klint.houses.industrial.looks")
 local slate = M.iron+0x303638
 
 -- Only the horizon replaces the street front by a row of windows. The side keeps its small barred ones.
@@ -57,8 +54,7 @@ local function tier(k, b, scale, low, high, color)
 end
 
 function Houses.color(b)
-    if Looks.styles[b.style] then return Looks.color(b) end
-    local palette = finishes[b.style]
+    local palette = Masonry.scheme(b).walls or finishes[b.style]
     local finish = b.frontage and b.frontage.seed or b.seed+math.floor(b.seed/31)
     return palette[finish%#palette+1]
 end

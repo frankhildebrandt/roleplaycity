@@ -13,15 +13,6 @@ local function blend(k,a,b,c)
     return g:vertexColors(a,b,c)
 end
 
--- A light or dark shade of a colour that keeps its material.
-function Surface.shade(color,share)
-    local rest,tone = color-color%0x1000000,0
-    for _,unit in ipairs({0x10000,0x100,1}) do
-        tone = tone+unit*math.min(255,math.floor(math.floor(color/unit)%256*share))
-    end
-    return rest+tone
-end
-
 -- A stain on a wall keeps the material below it.
 function Surface.dye(color,stain)
     return color-color%0x1000000+stain

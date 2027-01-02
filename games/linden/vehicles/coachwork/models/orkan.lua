@@ -31,7 +31,7 @@ return {
     doors = {{front = {-0.82,-0.87}, rear = {0.34,0.4}, pane = {-0.87,-0.16,0.4,0.28},
               glass = {0.012,0.03,0.03,0.028}, round = 0.03, wing = math.rad(58)}},
     scoop = {from = -0.55, mouth = 0.58, start = {0.56,0.6}, low = 0.27, high = 0.765, bed = 0.62, lip = 0.1, depth = 0.115},
-    nosepiece = {low = 0.4},
+    nosepiece = {low = 0.392},
     snout = {cut = 0.335, split = 0.392, strakes = {{{0.33,0.172}, {0.37,0.172}, {0.45,0.312}, {0.41,0.312}}},
              mouth = {corners = {{0,0.166}, {0.9,0.172}, {0.94,0.314}, {0,0.296}}, round = 0.02, depth = 0.09, reach = 0.87,
                       ribs = {0.195,0.222,0.249,0.276}}},

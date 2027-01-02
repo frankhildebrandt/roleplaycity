@@ -2,7 +2,7 @@
 local Surface = require("games.linden.klint.houses.industrial.surface")
 local Heads = {}
 
-function Heads.rise(w) return math.min(0.62,0.3*w) end
+function Heads.rise(w) return math.min(0.4,0.19*w) end
 
 -- A ring of burnt bricks around the head. Its outer edge loses a corner at a distance.
 local function ring(k,s,x,top,z,w,rise,near,color)

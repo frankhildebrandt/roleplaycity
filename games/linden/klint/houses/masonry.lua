@@ -1,43 +1,26 @@
 local M = require("games.linden.scenery.materials")
 local Drain = require("games.linden.klint.houses.drain")
-local Looks = require("games.linden.klint.houses.industrial.looks")
+local schemes = require("games.linden.klint.houses.schemes")
 local Masonry = {}
 local iron, bronze = M.iron+0x353c3e, M.iron+0x806444
-local stone, render, brick = M.exterior(M.concrete), M.exterior(M.plaster), M.exterior(M.brick)
-local limestone, ash, buff = stone+0xb5a991, stone+0x595850, render+0xc1ac89
 
 -- Bricks of another batch close the windows that nobody needs any more.
-Masonry.infill = brick+0x6a5347
-
--- The street wall, upper storeys and exposed structure age differently. A field is the panel between the windows of two
--- storeys, which joins them to tall slots between piers in the colour of the wall. A belt is the number of storeys from one course to the next.
-local schemes = {
-    estate = {
-        {base=M.salt+0x704238, trim=stone+0xada08b, frame=iron, ribbon=true},
-        {base=stone+0x615849, trim=render+0xc2b59b, frame=stone+0x6f6658, piers=1, field=brick+0x5d372b},
-        {base=M.salt+0x573832, trim=stone+0x948975, frame=M.iron+0x3e5554, ribbon=true},
-        {base=brick+0x48322e, trim=limestone, frame=brick+0x713b2c, piers=1, field=stone+0x8a8172},
-    },
-    tenement = {
-        {base=M.salt+0x523e36, trim=limestone, frame=brick+0x5a3226, piers=2},
-        {base=brick+0x492c25, trim=stone+0xb39772, frame=iron, belt=2},
-        {base=render+0x706151, trim=ash, frame=brick+0x663829, piers=1, field=render+0x8b7a66},
-    },
-    luxury = {
-        {base=stone+0x837362, trim=limestone, frame=stone+0xb8ab93, piers=1, field=0x4f4a42},
-        {base=stone+0xb6a789, trim=stone+0xd3c5a9, frame=stone+0xa59a86, piers=1, field=0x5d4a3e},
-        {base=stone+0x58534a, trim=buff, frame=bronze, belt=3},
-    },
-    finance = {
-        {base=stone+0x474a48, trim=bronze, frame=iron},
-        {base=stone+0x978c77, trim=limestone, frame=bronze},
-    },
-}
+Masonry.infill = M.exterior(M.brick)+0x6a5347
 
 function Masonry.scheme(b)
-    if Looks.styles[b.style] then return Looks.scheme(b) end
-    local list = schemes[b.style]
+    local list = b.residents and schemes.residents[b.style] or schemes[b.style]
     return list[math.floor(b.seed/23)%#list+1]
+end
+
+-- The same material, lighter or darker.
+function Masonry.shade(color, share)
+    local function part(unit) return math.min(255,math.floor(math.floor(color/unit)%256*share+0.5))*unit end
+    return color-color%0x1000000+part(65536)+part(256)+part(1)
+end
+
+-- Tells which share of the windows or stones a seed picks, from 0 to 999.
+function Masonry.roll(key)
+    return (key*key*47+key*101)%65521%1000
 end
 
 -- A stone on the wall. From the third level of detail on it only keeps what shows from the street: its face and either
@@ -68,19 +51,25 @@ function Masonry.band(face, side, y, height, inset, projection, slim, color)
     course(k,0,y,z+(z>0 and 1 or -1)*(out-inset)/2,width,height,out+inset,color)
 end
 
--- Pronounced shadow lines and piers wrap all four elevations, including the alley.
-function Masonry.relief(face, top, bays, scheme, side)
+local function stands(i, count, scheme)
+    if scheme.axes then return math.min(i,count-i)%scheme.axes==0 end
+    return i%scheme.piers==0
+end
+Masonry.stands = stands
+
+-- Pronounced shadow lines and piers wrap all elevations. A blind wall towards the neighbour only keeps the lines.
+function Masonry.relief(face, top, bays, scheme, side, blind)
     local k, z = face.kit, face.offset
     local s = z>0 and 1 or -1
     local shallow = side and k.b.w < 18
     local rise, count, gap = top-4.12, bays.count, bays.gap
     local width, pier = 0.39, scheme.frame
-    if scheme.field then width, pier = (gap-bays.width)*0.78, face.color end
-    if scheme.piers then
+    if scheme.field or scheme.ribbon and scheme.axes then width, pier = (gap-bays.width)*0.78, face.color end
+    if scheme.piers and not blind then
         local corner = face.half-(side and 0.38 or 0.25)
         for i=0,count do
             local endBay = i==0 or i==count
-            if endBay or i%scheme.piers==0 then
+            if endBay or stands(i,count,scheme) then
                 local x = endBay and (i==0 and -1 or 1)*corner or (i-count/2)*gap
                 course(k,x,4.12+rise/2,z+s*0.06,endBay and 0.49 or width,rise,shallow and 0.14 or 0.37,pier,true)
                 course(k,x,top-0.51,z+s*(shallow and 0.06 or 0.14),math.max(0.62,width),0.46,shallow and 0.18 or 0.42,scheme.trim)
@@ -93,7 +82,7 @@ function Masonry.relief(face, top, bays, scheme, side)
     Masonry.band(face,side,top-0.19,0.33,0.145,0.365,0.16,scheme.trim)
     Masonry.band(face,side,top-0.42,0.13,0.12,0.295,0.135,scheme.frame)
     Masonry.band(face,side,3.8,0.17,0.12,0.25,0.14,scheme.frame)
-    if k.detail>0 then return end
+    if k.detail>0 or blind then return end
     if not side and z>0 then return Drain.draw(k,z,top,scheme) end
     local pipe = face.half-0.69
     local drain = z+s*(shallow and 0.07 or 0.16)

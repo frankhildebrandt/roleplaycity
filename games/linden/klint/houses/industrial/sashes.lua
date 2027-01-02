@@ -2,6 +2,7 @@
 local M = require("games.linden.scenery.materials")
 local Dice = require("games.linden.klint.houses.industrial.dice")
 local Landings = require("games.linden.klint.houses.landings")
+local Masonry = require("games.linden.klint.houses.masonry")
 local Surface = require("games.linden.klint.houses.industrial.surface")
 local Sashes = {}
 local patches = {M.planks+0x7d6a50,M.iron+0x5a625e,M.wear+0x8d948c,M.iron+0x23282a,M.wear+0xa39a84}
@@ -39,16 +40,16 @@ end
 local function leaves(wall,x,y,w,h,floor,i)
     local k,paint = wall.k,wall.look.shutter
     local pick = Dice(wall.seed+401,floor,i)
-    local color = Surface.shade(paint,0.8+0.5*Dice(wall.seed+83,i,floor))
+    local color = Masonry.shade(paint,0.8+0.5*Dice(wall.seed+83,i,floor))
     if pick<0.3 then
         k:panel(x,y,wall.z+wall.s*0.09,w,h,color)
-        if k.detail==0 then k:panel(x,y,wall.z+wall.s*0.1,0.05,h,Surface.shade(paint,0.5)) end
+        if k.detail==0 then k:panel(x,y,wall.z+wall.s*0.1,0.05,h,Masonry.shade(paint,0.5)) end
         return true
     end
     local z,leaf = wall:field()+wall.s*0.05,w/2
     for s=-1,1,2 do
         if pick<0.4 or pick>=0.47+0.03*s then
-            Surface.sheet(k,x+s*(w/2+leaf/2+0.03),y-0.13,z,leaf,h-0.3,Surface.shade(color,0.8),color)
+            Surface.sheet(k,x+s*(w/2+leaf/2+0.03),y-0.13,z,leaf,h-0.3,Masonry.shade(color,0.8),color)
         end
     end
 end
@@ -78,7 +79,7 @@ function Sashes.draw(wall,x,y,w,h,floor,i)
     local open = not look.shutter and Dice(wall.seed+59,floor,i)<0.13
     if open then vent(wall,x,y,w,h,cols,rows) end
     if k.detail>0 then return end
-    local thin = Surface.shade(look.sash,1.5)
+    local thin = Masonry.shade(look.sash,1.5)
     for col=1,cols-1 do if col~=cols/2 then k:panel(x+(col/cols-0.5)*w,y,z,0.055,h,thin) end end
     for row=1,rows-1 do
         if row~=math.floor(rows*0.7) then k:panel(x,y+(row/rows-0.5)*h,z,w,0.055,thin) end
