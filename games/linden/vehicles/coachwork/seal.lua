@@ -1,6 +1,6 @@
--- Panels meet without a joint above the tail, beside the diffuser and in front of the boot. Their corners differ
--- there, so strips of the same paint just below the metal keep daylight out of the hairlines. This adds to seams.lua for
--- a "sealed" body.
+-- Panels meet without a joint above the tail, beside the diffuser and the apron and in front of the boot. Their corners
+-- differ there, so strips of the same paint just below the metal keep daylight out of the hairlines. This adds to
+-- seams.lua for a "sealed" body.
 local depth, half = 0.003, 0.016
 
 return function(body)
@@ -24,4 +24,7 @@ return function(body)
     end)
     strip("wall", 8, function(t, side) return hull:across(1, hull.reach*(1-t)), s.stern.bar + side end)
     strip("wall", 4, function(t, side) return hull:across(1, s.stern.diffuser.half) - side, s.low + (s.stern.bar-s.low)*t end)
+    if s.snout then
+        strip("wall", 4, function(t, side) return hull:across(-1, s.bonnet.front) - side, s.low + (s.snout.cut-s.low)*t end)
+    end
 end
