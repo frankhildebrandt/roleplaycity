@@ -56,6 +56,9 @@ local wheels = {
     [11] = {bore = 0.57, count = 10, cap = {0.293, 0.14}, draw = Pressed.rim({at = 0.475, high = 0.018, wide = 0.042}, Pressed.domed), tone = 0xe6dcc4, lip = 0x3de9e8e2},
     [16] = {bore = 0.735, count = 5, cap = {0.254, 0.062}, draw = split, lock = {0.20,0.20}, tone = 0x9aa2a7, caliper = 0xe0a81c},
     [17] = {bore = 0.60, count = 10, cap = {0.218, 0.075}, draw = Pressed.rim({at = 0.475, high = 0.034, wide = 0.05}, Pressed.bolted), tone = 0xb4babb},
+    [18] = {bore = 0.735, count = 5, cap = {0.254, 0.062}, draw = split, lock = {0.20,0.20}, tone = 0x9aa2a7, caliper = 0xf2b632},
+    [19] = {bore = 0.735, count = 5, cap = {0.254, 0.062}, draw = split, lock = {0.20,0.20}, tone = 0x9aa2a7, caliper = 0xf2b632},
+    [20] = {bore = 0.735, count = 5, cap = {0.254, 0.062}, draw = split, lock = {0.20,0.20}, tone = 0x9aa2a7, caliper = 0xf2b632},
 }
 for kind, rim in pairs(wheels) do rim.kind = kind end
 
