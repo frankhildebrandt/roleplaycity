@@ -23,12 +23,13 @@ function Lift.inside(p)
     return Lift.at(p)~=nil
 end
 
--- Keep the rider's cabin position, and refuse a landing occupied on the destination floor.
+-- Keep the rider's cabin position, and refuse a landing occupied on the destination floor. Nobody is in the way
+-- of somebody hidden.
 function Lift.ride(world,p,players,number,radius)
     local lift = Lift.at(p)
     if not lift or not lift.names[number] or number==(p.state.floor or 0) then return false end
     for _,other in pairs(players) do
-        if other~=p and (other.state.floor or 0)==number and (other.x-p.x)^2+(other.z-p.z)^2<(2*radius)^2 then return false end
+        if other~=p and not p.hidden and (other.state.floor or 0)==number and (other.x-p.x)^2+(other.z-p.z)^2<(2*radius)^2 then return false end
     end
     local level = require("games.linden.levels").view(world,number)
     if level:blocked(p.x,p.z,radius,p) then return false end

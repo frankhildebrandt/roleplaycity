@@ -24,7 +24,7 @@ end
 
 -- The guest stands where the own figure stood. It remembers whom it stands in for and what that person was working on.
 local function create(sim, player, order)
-    local guest = sim.game.spawn(player.id, Alias.of(order.name))
+    local guest = sim.game.spawn(player.id, Alias.role(order.name))
     guest.guest = {name = player.name, characterName = player.characterName, hotline = player.hotline,
                    unit = player.unit and player.unit.state}
     guest.x, guest.z, guest.yaw, guest.state.floor, guest.restored = player.x, player.z, player.yaw, player.state.floor, true
@@ -34,15 +34,24 @@ local function create(sim, player, order)
     return guest
 end
 
--- Returns the guest, or nothing and the reason.
+-- The next time somebody plays this role it starts without the cuffs of the last time.
+function Guest.unbind(exchange, guest)
+    local bonds = exchange.police.bonds
+    if guest.state.cuffs then bonds:cuff(guest) end
+    if bonds:zone(guest.number) then bonds:watch(guest) end
+end
+
+-- Returns the guest, or nothing and the reason. A crash may have left the cuffs of the last time.
 function Guest.begin(exchange, player, order)
     local sim = exchange.sim
     local reason = Swap.refusal(exchange, player)
     if reason then return nil, reason end
     if not Characters.wearable(order.look) then return nil, "invalid" end
-    if taken(sim, Alias.of(order.name)) then return nil, "taken" end
+    if taken(sim, Alias.role(order.name)) then return nil, "taken" end
     if not sim.profiles or not sim.profiles:save(player) then return nil, "error" end
-    return Swap.hand(sim, player, create(sim, player, order), "guest")
+    local guest = Swap.hand(sim, player, create(sim, player, order), "guest")
+    Guest.unbind(exchange, guest)
+    return guest
 end
 
 -- Returns the own figure, or nothing while there is no room for it.
@@ -62,13 +71,6 @@ end
 function Guest.sustain(guest)
     local e = guest.economy
     e.online, e.hunger, e.thirst = 0, 0, 0
-end
-
--- The next time somebody plays this role it starts without the cuffs of the last time.
-function Guest.unbind(exchange, guest)
-    local bonds = exchange.police.bonds
-    if guest.state.cuffs then bonds:cuff(guest) end
-    if bonds:zone(guest.number) then bonds:watch(guest) end
 end
 
 -- The role as an order, with the clothes the guest wears now.

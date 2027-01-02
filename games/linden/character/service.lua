@@ -48,10 +48,10 @@ end
 
 -- Everything put on must hang in the player's own closet, wherever the player changes. A guest role may wear anything.
 function Characters.equip(player, code)
-    if Ranks.uniform(player.state.duty) or player.state.cuffs or not player.created or not Look.valid(code) then return false end
+    if Ranks.uniform(player.state.duty) or player.state.cuffs or not player.created then return false end
+    if not Characters.wearable(code) then return false end
     local before, after = Look.decode(player.state.look), Look.decode(code)
     if not player.guest and not Closet.accepts(player.closet, before, after, venue(player) == "salon") then return false end
-    if not fastened(after) then return false end
     player.state.look = code
     return true
 end
@@ -64,7 +64,7 @@ local function create(sim, player, action, age, look, name)
     elseif action ~= "start" or player.created then
         return "denied"
     end
-    if not Registration.valid(name, age) or not Look.valid(look) or not fastened(Look.decode(look)) then return "invalid" end
+    if not Registration.valid(name, age) or not Characters.wearable(look) then return "invalid" end
     local closet = Basics.closet(look)
     if not closet then return "invalid" end
     local fresh = sim.game.spawn(player.id, player.name)
@@ -73,7 +73,7 @@ local function create(sim, player, action, age, look, name)
     fresh.created, fresh.characterAge, fresh.characterName = true, age, name
     fresh.state.look, fresh.closet, fresh.resetUsed = look, closet, reset or player.resetUsed
     Characters.join(fresh)
-    if sim.game.arrive then sim.game.arrive(sim.world, fresh, sim.players, player) end
+    if sim.game.arrive then sim.game.arrive(sim.world, fresh, sim.present, player) end
     if sim.profiles and not sim.profiles:save(fresh) then
         if sim.world.occupants then sim.world.occupants:remove(fresh) end
         return "error"
@@ -96,7 +96,7 @@ function Characters.request(sim, player, data)
         return "agreed"
     end
     if player.consentDue then return "denied" end
-    if player.economy.rest > 0 then return "busy" end
+    if player.economy.rest > 0 or player.hidden then return "busy" end
     if sim.tick < (player.nextEdit or 0) then return "busy" end
     player.nextEdit = sim.tick + 5
     if data:sub(1, 3) == "ch:" then

@@ -2,8 +2,8 @@ local Scene = require("tests.gamemaster.scene")
 -- Only a verified game master reaches the tools, and nobody else gets as much as an answer.
 local s = Scene.new()
 local requests = {"view", "run weather storm 0 10", "run clock 60 0 10", "run notice all 0 5 Amt\tHallo",
-    "run role 30 " .. s:player(2).state.look .. " Jonte Ahlers", "scene Abend", "keep 1 clock 60 0 10", "play 1 1",
-    "cut 1 1", "remove 1", "stop weather", "stop role", "stop notice 1", "nonsense", ""}
+    "run role 30 " .. s:player(2).state.look .. " Jonte Ahlers", "scene Abend", "keep 1 clock 60 0 10", "play 1 1 clock 60 0 10",
+    "cut 1 1 clock 60 0 10", "remove 1", "stop weather", "stop role", "stop notice 1", "nonsense", ""}
 
 local function untouched()
     return not next(s.tools.sky.active) and #s.tools.announcements.list == 0 and #s.tools.scenes.list == 0

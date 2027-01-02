@@ -39,7 +39,6 @@ local function clear(world, player, x, y, z, radius)
 end
 
 function Flight.set(sim, player, mode)
-    if player.hidden then return "busy" end
     if mode == "off" then return Flight.land(sim, player) end
     if not sim.soloLab and Airfield.contains(player.x, player.z) then return "busy" end
     if mode ~= "fly" and mode ~= "noclip" then return "invalid" end

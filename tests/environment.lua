@@ -105,8 +105,24 @@ close(evening:conditions().stamp % 86400, 18 * 3600 + 1)
 evening:setHour(nil, 0)
 moment = moment + 60
 close(evening:conditions().stamp % 86400, 20 * 3600 + 121)
+
+-- On an island whose day only takes a minute the goal runs as well. Every moment is valid for the clients.
+for _, minutes in ipairs({1, 2, 10, 48, 1440}) do
+    for hour = 0, 23 do
+        local island = Environment.new()
+        island:setClock({mode = "cycle", startHour = 12, startMinute = 0, dayMinutes = minutes})
+        local seconds = island:setHour(hour, 0)
+        for _ = 0, seconds do
+            assert(Environment.decode(island:packet(), nil, moment), "A client refuses the clock")
+            moment = moment + 1
+        end
+        moment = moment - 1 + seconds % 1
+        local away = (island:conditions().stamp - hour * 3600 + 43200) % 86400 - 43200
+        assert(math.abs(away) < 1440 * 2, ("%d minutes, %d o'clock: %.0f seconds away"):format(minutes, hour, away))
+    end
+end
 clock.now = real
-assert(not Environment.decode("0 0 -1441 1 1 1 1 1 0", previous, 1))
+assert(not Environment.decode("0 0 -2791 1 1 1 1 1 0", previous, 1))
 
 local front = Weather.new({sequence = {{"rain", 60}, {"storm", 60}}, fadeSeconds = 20})
 for second = 0, 119, 0.5 do

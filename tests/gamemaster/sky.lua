@@ -62,4 +62,15 @@ assert(#s:inbox(1).direction.running == 1 and s.tools.sky.active.weather.order.s
 near(weather()[3], 1)
 s:direct("stop weather", "ended")
 s:direct("stop weather", "gone")
+pass(31)
+for i, value in ipairs(plain:read(now - sky.origin)) do near(weather()[i], value, 0.001) end
+
+-- "At once" still gets to the right time, however far it is, and the change lasts as long as promised from then on.
+local goal = math.floor(usual() * 60 + 720) % 1440
+s:direct("run clock " .. goal .. " 0 1", "started")
+pass(97)
+near(hour(), goal / 60, 0.05)
+assert(#s:inbox(1).direction.running == 1)
+pass(62)
+assert(#s:inbox(1).direction.running == 0)
 clock.now = real

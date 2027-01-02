@@ -96,7 +96,7 @@ end
 
 -- Whoever starts over with a new figure leaves the job of the old one.
 function Jobs:retire(player)
-    self.roster:assign(player.name .. ":0", nil, player.name, {name = "Neuanfang der Figur", account = player.account})
+    self.roster:assign(player.name .. ":0", nil, player.account, {name = "Neuanfang der Figur", account = player.account})
 end
 
 return Jobs

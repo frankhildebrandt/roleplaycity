@@ -52,14 +52,14 @@ local function running(menu)
     local rows, list = {}, menu.view.inbox.direction.running
     for i, entry in ipairs(list) do
         local title, detail = Orders.describe(entry.order)
-        rows[i] = {id = entry.key or entry.order.name, title = title, detail = entry.by .. " · " .. detail,
+        rows[i] = {id = entry.key or entry.order.verb .. entry.by, title = title, detail = entry.by .. " · " .. detail,
                    value = entry.order.minutes and left(entry) or nil}
     end
     local entry, main = list[menu.at], nil
     if entry and entry.key then
         main = {label = "Beenden", act = function() menu:ask("stop " .. entry.key) end}
     elseif entry then
-        main = {label = "Beenden", why = "Nur wer sie spielt oder unsichtbar ist, kann das beenden."}
+        main = {label = "Beenden", why = "Das kann nur die Person selbst beenden."}
     end
     local hide = {label = "Unsichtbar werden", act = function() menu:ask("run hide") end}
     for _, other in ipairs(list) do if other.key == "hide" then hide = nil end end
@@ -137,23 +137,23 @@ end
 
 local function detail(menu, scene)
     local rows = {{title = scene.name, detail = ("%d von %d Schritten"):format(#scene.steps, Scenes.steps)}}
-    for i, order in ipairs(scene.steps) do
+    for i, step in ipairs(scene.steps) do
         local title, about = "Unbekannter Schritt", "Stammt aus einer anderen Version"
-        if order then title, about = Orders.describe(order) end
-        rows[i + 1] = {title = title, detail = about}
+        if step.order then title, about = Orders.describe(step.order) end
+        rows[i + 1] = {id = step.line, title = title, detail = about}
     end
     local page = {rows = rows, pinned = 1, empty = "Noch keine Schritte.", back = function()
         menu.inside = false
         menu:go(1)
     end}
-    local step = menu.at - 1
-    if step == 0 or step > #scene.steps then
+    local step = scene.steps[menu.at - 1]
+    if not step then
         page.extra = delete(menu, scene)
     else
-        local target = scene.id .. " " .. step
+        local target = ("%d %d %s"):format(scene.id, menu.at - 1, step.line)
         page.extra = {label = "Entfernen", act = function() menu:ask("cut " .. target) end}
-        page.main = {label = "Auslösen", why = not scene.steps[step] and "Dieser Schritt ist hier unbekannt." or nil,
-                     act = scene.steps[step] and function() menu:ask("play " .. target) end or nil}
+        page.main = {label = "Auslösen", why = not step.order and "Dieser Schritt ist hier unbekannt." or nil,
+                     act = step.order and function() menu:ask("play " .. target) end or nil}
     end
     page.hint = menu.sure and "Alle Schritte der Szene gehen verloren." or second(page.extra)
     return page

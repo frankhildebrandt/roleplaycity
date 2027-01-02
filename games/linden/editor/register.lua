@@ -28,8 +28,19 @@ function Register:next()
     editor:select(1)
 end
 
+-- Hear why the server keeps the figure. If that does not pass by itself, the way leads out of the game again.
+function Register:sync(session)
+    local cast = session.inbox and session.inbox.cast
+    if cast and self.answer and cast.answer ~= self.answer then
+        self.stuck = cast.note ~= "wait"
+        self.error = self.stuck and "Der Wechsel geht gerade nicht." or "Warte kurz und versuche es erneut."
+    end
+    self.answer = cast and cast.answer
+end
+
 -- Whether the account has another figure to go on with.
 function Register:others()
+    if self.stuck then return false end
     for _, figure in ipairs(self.editor.cast and self.editor.cast.figures or {}) do
         if not figure.here then return true end
     end

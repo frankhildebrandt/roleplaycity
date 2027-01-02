@@ -22,7 +22,7 @@ function Admin.sync(server, player)
         player.admin = {}
         reply(server, player, "ready")
     elseif not allowed and player.admin then
-        Flight.land(sim, player, true)
+        if not player.hidden then Flight.land(sim, player, true) end
         Vehicles.release(sim.world, player)
         sim.world.occupants:update(player)
         sim.interest:update(player)
@@ -33,10 +33,12 @@ function Admin.sync(server, player)
     end
 end
 
+-- Somebody hidden may look, but changes nothing around them.
 function Admin.execute(sim, player, data)
     if player.economy.rest > 0 then return "busy" end
     if data == "view" then return "ready" end
     if data == "copy" then return "copy" end
+    if player.hidden then return "busy" end
     local toggle, value = data:match("^(%a+) ([01])$")
     if toggle == "immortal" or toggle == "debug" then
         player.admin[toggle] = value == "1"

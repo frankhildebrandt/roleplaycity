@@ -107,8 +107,8 @@ local function outside(player, zone)
     return (player.x - zone.x)^2 + (player.z - zone.z)^2 > limit^2
 end
 
-local function check(self, player, zone)
-    local state, away = player.state, outside(player, zone)
+local function check(self, player, place, zone)
+    local state, away = player.state, outside(place, zone)
     if away == (state.monitor == 2) then return end
     state.monitor = away and 2 or 1
     self.exchange.send(player.id, "police told " .. (away and "alarm" or "inside"))
@@ -119,14 +119,16 @@ local function check(self, player, zone)
     end
 end
 
--- Look after everybody with a monitor and list them for the officers.
+-- Look after everybody with a monitor and list them for the officers. Somebody hidden officially still stands where the
+-- figure disappeared.
 function Bonds:update()
     local rows = {}
     for _, player in pairs(self.sim.players) do
         local zone = player.created and player.state.monitor and self:zone(player.number)
         if zone then
-            check(self, player, zone)
-            rows[#rows + 1] = ("%d\t%d\t%d\t%d\t%d\t%d\t%d\t%s"):format(player.id, player.state.monitor, player.x, player.z,
+            local place = player.hidden and player.flight or player
+            check(self, player, place, zone)
+            rows[#rows + 1] = ("%d\t%d\t%d\t%d\t%d\t%d\t%d\t%s"):format(player.id, player.state.monitor, place.x, place.z,
                 zone.x, zone.z, zone.radius, player.characterName or player.name)
         end
     end

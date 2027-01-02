@@ -6,11 +6,13 @@ return function(client, game, f, session)
         client.actors:update(session.players, 1)
         client:render(clock.now(), "build/gamemaster-" .. name .. ".png")
     end
-    cast.accounts.Test = {main = 1}
+    local list = {}
+    cast.accounts.Test = list
     for i, name in ipairs({"Friederike von Hohenstein", "Özlem Kaya", "Kapitän Hinnerk Brandt-Petersen", "Mila Sand",
                            "Ove Jansen", "Wilhelmina Petersen-Lütt", "Jonte Ahlers", "Ida Sörensen"}) do
-        cast.accounts.Test[i] = {number = i, key = i == 1 and "Test" or "neben-" .. i, name = name}
+        list[i] = {number = i, key = i == 1 and "Test" or "neben-" .. i, name = name}
     end
+    list.main = list[1]
     for _, size in ipairs({{1280, 800}, {560, 420}}) do
         window.resize(unpack(size))
         for name, roles in pairs({figuren = {team = true}, ["figuren-spielleitung"] = {team = true, gamemaster = true}}) do

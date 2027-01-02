@@ -12,10 +12,11 @@ end
 local function form(l, page)
     local at = 1
     for i, row in ipairs(page.rows) do
-        local first, last = l.rows[at], l.rows[at + (row.tall and (l.small and 2 or 1) or 0)]
+        local extra = row.tall and (l.small and 2 or 1) or 0
+        local first, last = l.rows[at], l.rows[at + extra]
         local cell = rect(first.x, first.y, first.w, last.y + last.h - first.y)
         cell.at, cell.zone = i, zone(cell, l.small)
-        l.cells[i], at = cell, at + (row.tall and (l.small and 3 or 2) or 1)
+        l.cells[i], at = cell, at + extra + 1
     end
 end
 

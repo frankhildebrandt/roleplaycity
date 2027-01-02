@@ -51,7 +51,7 @@ assert(s:player(1).characterName == "Test West")
 -- A guest role and a hidden figure come first.
 s:grant(1, {team = true, gamemaster = true})
 s:direct("run hide", "started")
-assert(s:figure("play 2") == "busy")
+assert(s:figure("play 2") == "away")
 s:direct("stop hide", "ended")
 s:direct("run role 30 " .. s:player(2).state.look .. " Jonte Ahlers", "started")
 local guest = s:player(1)

@@ -1,6 +1,6 @@
 -- Selling a private car to a contact nearby, or giving it away for nothing. The seller names a price, the buyer sees the
--- car and agrees or not. Money, owner and keys change together. A guest role gets no offer. `player.deal` is the own offer, `player.bid` the one
--- somebody else made.
+-- car and agrees or not. Money, owner and keys change together. `player.deal` is the own offer, `player.bid` the one
+-- somebody else made. A guest role gets no offer.
 local Economy = require("games.linden.economy.service")
 local Money = require("games.linden.economy.money")
 local Ownership = require("games.linden.ownership.service")

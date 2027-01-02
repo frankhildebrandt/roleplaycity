@@ -49,7 +49,7 @@ end
 -- Nobody else sees the connection: two figures of one account are two strangers with two numbers.
 assert(s:ask(2, "save " .. number .. " Test") == nil and s:player(2).phone.contacts[number])
 
--- There is no end to them, and the list arrives in parts.
+-- There is no end to them, and every one arrives on its own.
 local cast = sim.service.cast
 for i = 3, 230 do
     cast.accounts.Test[i] = {number = i, key = "neben-" .. i, name = ("Ü"):rep(28) .. " " .. i}
@@ -57,6 +57,5 @@ end
 s:grant(1, {})
 s.f.sent = {}
 s:grant(1, {team = true})
-assert(#s:heard(1, "figure more") == 3 and #s:inbox(1).cast.figures == 230)
-for _, message in ipairs(s:heard(1, "figure more")) do assert(#message < 14000) end
+assert(#s:heard(1, "figure more") == 230 and #s:inbox(1).cast.figures == 230)
 assert(s:figure("new") == nil and s:player(1).name ~= second.name)

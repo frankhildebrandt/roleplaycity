@@ -153,7 +153,7 @@ ui:key(key.enter)
 assert(#ui.sent == before and ui:shows("Dieser Schritt ist hier unbekannt."))
 ui.hold = true
 ui:click(ui.layout.extra)
-assert(ui:last() == "cut 1 2")
+assert(ui:last() == "cut 1 2 fireworks 3")
 ui.hold, ui.menu.pending = false, nil
 table.remove(scene.steps, 2)
 -- Deleting asks once more, and any other step takes that back.
@@ -236,7 +236,7 @@ ui.hurry = false
 
 -- Every status has a sentence.
 for _, status in ipairs({"started", "ended", "created", "kept", "removed", "gone", "invalid", "full", "wait", "hurt",
-                         "vehicle", "busy", "taken", "error", "place"}) do
+                         "vehicle", "busy", "taken", "error", "place", "duty", "denied", "away", "main"}) do
     ui.menu:say(status)
     assert(ui.menu.note.text, status)
     ui:step()
@@ -273,7 +273,7 @@ open()
 for i, row in ipairs(ui.menu.page.rows) do if row.title:find("Hinnerk") then ui:row(i) end end
 before = #ui.sent
 ui:key(key.enter)
-assert(#ui.sent == before and ui:shows("Nur wer sie spielt"))
+assert(#ui.sent == before and ui:shows("Das kann nur die Person selbst beenden."))
 
 -- The pad turns the tabs even on a row with a field.
 ui:tab(notice)
@@ -309,4 +309,5 @@ ui:key(key.f5)
 assert(not ui.hud.device)
 ui:close()
 require("tests.gamemaster.phone")()
+require("tests.gamemaster.alarm")
 require("tests.gamemaster.editor")

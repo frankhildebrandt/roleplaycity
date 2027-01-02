@@ -62,7 +62,7 @@ for _, request in ipairs({"reset 30 " .. look .. " Neu Anfang", "start 30 " .. l
     s.server:receive(1, 0, request)
     assert(s:player(1) == guest)
 end
-s:direct(role, "busy")
+s:direct(role, "away")
 s:grant(2, {gamemaster = true})
 assert(s:ask(2, "direct run role 20 " .. look .. " Jonte Ahlers") == "taken")
 assert(s:inbox(2).direction.running[1].by == me.characterName and not s:inbox(2).direction.running[1].key)

@@ -18,7 +18,7 @@ Der [Workflow](../.github/workflows/build.yml) prüft Pull Requests und Änderun
 
 Der Launcher prüft die Ed25519-Signatur des Dateiverzeichnisses, die Versionsfolge und die SHA-256-Prüfsummen nach der Anmeldung und direkt vor **Spielen**. Er lädt nur fehlende und veränderte Dateien, prüft den vollständigen neuen Ordner und schaltet dann um. Er verwendet bei reinen Inhaltsänderungen die bisherigen nativen Dateien, wenn Quellstand und Bibliotheksversionen des nativen Teils gleich geblieben sind. Die Quellenangabe ändert sich bei jedem Build.
 
-Die lokalen Spieldateien liegen unter `~/Library/Application Support/RoleplayCity/Game` oder `%LOCALAPPDATA%\RoleplayCity\Game`, unter Linux in `~/.local/share/RoleplayCity/Game` oder dem Ordner aus `XDG_DATA_HOME`. Die [Figur](charaktere.md#lokale-profile) wird online unter dem unveränderten Kontopseudonym auf dem Spielserver gespeichert. Für Änderungen am Launcher selbst das neue ZIP holen und vollständig entpacken. Die Paketprüfung im Launcher ersetzt keine Apple-Notarisierung oder Windows-Herausgebersignatur.
+Die lokalen Spieldateien liegen unter `~/Library/Application Support/RoleplayCity/Game` oder `%LOCALAPPDATA%\RoleplayCity\Game`, unter Linux in `~/.local/share/RoleplayCity/Game` oder dem Ordner aus `XDG_DATA_HOME`. Die [Figur](charaktere.md#lokale-profile) wird online unter dem unveränderten Kontopseudonym auf dem Spielserver gespeichert, jede [weitere Figur](figuren.md) unter einer eigenen Kennung. Für Änderungen am Launcher selbst das neue ZIP holen und vollständig entpacken. Die Paketprüfung im Launcher ersetzt keine Apple-Notarisierung oder Windows-Herausgebersignatur.
 
 ## Anmeldung und Spielbetrieb
 
@@ -45,7 +45,7 @@ Für eine Sicherung den Spielserver sauber beenden und das vollständige Profilv
 Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzeichnis:
 
 - `ground-….txt`: [abgelegte Taschen](wirtschaft.md#server-und-spielstände), eine Datei je 50 × 50 Meter.
-- `cupboard-….txt`: der [Schrank einer Mietwohnung](wirtschaft.md#schrank-in-der-wohnung), eine Datei je Konto.
+- `cupboard-….txt`: der [Schrank einer Mietwohnung](wirtschaft.md#schrank-in-der-wohnung), eine Datei je Figur.
 - `profile-….txt.2027.01.2`: der unveränderte Stand einer Figur vor ihrer ersten Anmeldung mit dem neuen Inventar.
 - `profile-pair.txn`: eine noch offene Buchung zwischen zwei Dateien. Der Server schreibt sie beim nächsten Zugriff zu Ende.
 - `car-sales.txt`: [verkaufte Autos](autos.md#an-andere-spieler-verkaufen), deren Halterwechsel noch nicht in der Datenbank steht. Nach einem Absturz trägt der nächste Start sie nach. Im normalen Betrieb gibt es die Datei nur für einen Augenblick. Lassen sich dabei die Profile beider Seiten nicht lesen, startet der Server nicht und nennt die Datei. Dann zuerst die Profile wieder lesbar machen und die Datei nicht löschen, sie ist der einzige Beleg. Liegt sie vor einem Rollback noch da, erst den neuen Server einmal starten.
@@ -126,7 +126,7 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPD
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT at, name, account, deed FROM gamemaster_log ORDER BY id DESC LIMIT 50"
 ```
 
-Konten aus dem Team können [weitere Figuren](figuren.md) haben. Jede hat eine eigene Kennung und ein eigenes Profil. Der erste Befehl zeigt sie. Für jede Kennung die Schritte oben mit `KENNUNG` statt `PSEUDONYM` wiederholen, soweit sie Figuren betreffen, danach die Zuordnung löschen:
+Konten aus dem Team können [weitere Figuren](figuren.md) haben. Jede hat eine eigene Kennung und ein eigenes Profil. Der erste Befehl zeigt sie. Für jede Kennung die Schritte oben mit `KENNUNG` statt `PSEUDONYM` wiederholen, soweit sie Figuren betreffen, auch für Profil, `.ink` und Schrankdatei. Danach die Zuordnung löschen:
 
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT number, key, name, main FROM characters WHERE account = 'PSEUDONYM' ORDER BY number"

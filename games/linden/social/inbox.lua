@@ -43,7 +43,7 @@ end
 function Inbox:inherit(previous)
     self.number, self.closet, self.calls, self.world = previous.number, previous.closet, previous.calls, previous.world
     self.contacts, self.order, self.lines = previous.contacts, previous.order, previous.lines
-    self.homes = previous.homes
+    self.homes, self.cast = previous.homes, previous.cast
     self.homes.rings, self.homes.reply = {}, nil
 end
 

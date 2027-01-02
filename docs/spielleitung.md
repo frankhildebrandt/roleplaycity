@@ -21,7 +21,7 @@ Die Mitte eines Umkreises ist die Stelle, an der du beim Auslösen stehst. Das g
 
 ## Wetter und Uhrzeit
 
-Wetter und Uhrzeit sind zwei getrennte Änderungen. Der Übergang dauert bis zu zehn Minuten. Danach gilt deine Wahl so lange wie eingestellt und geht ebenso sanft in die normale Folge zurück. Eine neue Wahl ersetzt die vorige.
+Wetter und Uhrzeit sind zwei getrennte Änderungen. Der Übergang dauert bis zu zehn Minuten. Danach gilt deine Wahl so lange wie eingestellt und geht ebenso sanft in die normale Folge zurück. Eine neue Wahl ersetzt die vorige. Nimmst du eine Änderung selbst zurück, dauert der Übergang höchstens 30 Sekunden, für einen weiten Weg der Uhr bis zu 48.
 
 Die Uhr springt nicht. Sie läuft auf dem kürzeren Weg zur gewählten Stunde, auch rückwärts, und behält danach ihr normales Tempo. Bei kurzen Übergängen läuft sie im Mittel höchstens 15 Spielminuten pro Sekunde. Zwölf Stunden dauern deshalb mindestens 48 Sekunden. Alle sehen denselben Himmel, auch wer später beitritt. Ein eingestelltes Wetter gilt auf allen Inseln, und die ziehenden Schauer lösen sich so lange auf.
 
@@ -34,18 +34,18 @@ Der Server speichert deine eigene Figur, bevor die Rolle beginnt. Sie verlässt 
 Der Gast besitzt nichts:
 
 - Er kann kein Geld und keine Gegenstände annehmen, weitergeben, kaufen oder aufheben.
-- Er bekommt keine Schlüssel, keinen Job, kein Gehalt, keine Tattoos und keine anderen Teamrechte. Hunger und Durst ruhen.
+- Er bekommt keine Schlüssel für Autos oder Wohnungen, keinen Job, kein Gehalt, keine Tattoos und keine anderen Teamrechte. Hunger und Durst ruhen.
 - Er bekommt keine Pakete von Bulkhead Freight und keine Angebote für Autos. Für [Pakete](auslieferung.md), die deine eigene Figur gerade austrägt, läuft die Frist weiter.
 - Seine Kontakte und Kurznachrichten siehst du nur während der Rolle. Gespeicherte Kontakte sind beim nächsten Mal wieder da.
 
-Vor dem Start muss deine Figur frei stehen. Der Server lehnt ab, wenn sie verletzt ist, sitzt, fährt, etwas trägt, Handschellen hat oder noch einen Miet-, Dienst- oder Adminwagen nutzt. Ein fremdes Stadtauto, das du gerade benutzt hast, gibst du wie beim Abmelden frei. Ist bei der Rückkehr kein Platz für deine Figur, geh ein paar Schritte weiter und beende die Rolle noch einmal.
+Vor dem Start muss deine Figur frei stehen. Der Server lehnt ab, wenn sie verletzt ist, sitzt, fährt, etwas trägt, Handschellen hat oder noch einen Miet-, Dienst- oder Adminwagen nutzt. Ein fremdes Stadtauto, das du gerade benutzt hast, gibst du wie beim Abmelden frei. Steht bei der Rückkehr jemand am letzten Ort deiner Figur, spielst du den Gast weiter. Beende die Rolle dann gleich noch einmal.
 
 ## Unsichtbar
 
 Mit **Unsichtbar werden** im Reiter **Läuft** gehst du Meldungen und Regelverstößen nach, ohne das Spiel zu stören. Niemand sieht, hört oder berührt deine Figur, auch nicht andere aus der Spielleitung. Du siehst und hörst alles um dich herum wie sonst. Ein Hinweis am oberen Rand erinnert dich daran.
 
 - Du gehst durch Türen, Fahrzeuge und Leute hindurch. Geschlossene und verschlossene Türen bleiben zu, automatische Türen und der Scanner am Flughafen reagieren nicht. Wände halten dich auf.
-- Karte, Bus, Aufzug und Fähre funktionieren. Alles andere ruht: Du kannst nichts öffnen, aufheben, anziehen oder benutzen und weder telefonieren noch Nachrichten schreiben.
+- Karte, Bus, Aufzug und Fähre funktionieren. Alles andere ruht: Du kannst nichts öffnen, aufheben, anziehen oder benutzen und weder telefonieren noch Nachrichten schreiben. Wer dich anruft, hört das Besetztzeichen. Auch das Adminmenü ruht.
 - Die Werkzeuge der Spielleitung funktionieren weiter.
 
 Am Ende steht deine Figur wieder dort, wo du unsichtbar geworden bist. Das gilt auch, wenn die Verbindung abbricht, der Server abstürzt, du die Discord-Rolle verlierst oder deine Figur vor Hunger umfällt. Vorher musst du deinen Dienst beenden und frei stehen.

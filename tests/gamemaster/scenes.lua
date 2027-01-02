@@ -14,21 +14,28 @@ for _, id in ipairs({1, 2}) do
     assert(scene.name == "Sturmnacht am Hafen" and #scene.steps == 3 or id == 2)
 end
 assert(s:ask(2, "direct view") == nil)
-assert(s:inbox(2).direction.scenes[1].steps[3].sender == "Hafenamt")
+assert(s:inbox(2).direction.scenes[1].steps[3].order.sender == "Hafenamt")
 
-s:direct("play 1 3", "started")
+local night = s.tools.scenes.list[1].steps
+local function step(verb, place) return verb .. " 1 " .. place .. " " .. night[place] end
+s:direct(step("play", 3), "started")
 assert(#s.tools.announcements.list == 1 and not next(s.tools.sky.active))
-assert(s:ask(2, "direct play 1 1") == "started" and s.tools.sky.active.weather.by == s:player(2).characterName)
-s:direct("cut 1 2", "removed")
-s:direct("play 1 3", "gone")
+assert(s:ask(2, "direct " .. step("play", 1)) == "started" and s.tools.sky.active.weather.by == s:player(2).characterName)
+
+-- A step has to be where the game master saw it. Somebody else may have moved it meanwhile.
+local moved = step("play", 3)
+s:direct(step("cut", 2), "removed")
+s:direct(moved, "gone")
+s:direct((moved:gsub("play", "cut")), "gone")
+s:direct("play 1 2", "gone")
 assert(#s:inbox(2).direction.scenes[1].steps == 2)
 for i = 1, 8 do s:direct("keep 1 clock " .. i .. " 0 5", "kept") end
 s:direct("keep 1 clock 9 0 5", "full")
 
 -- A step this version cannot read does nothing and can be removed.
 s.tools.scenes.list[1].steps[10] = "quake 9"
-s:direct("play 1 10", "invalid")
-s:direct("cut 1 10", "removed")
+s:direct(step("play", 10), "invalid")
+s:direct(step("cut", 10), "removed")
 
 -- Every use is in the log with its name, the latest first.
 local log = s:inbox(1).direction.log

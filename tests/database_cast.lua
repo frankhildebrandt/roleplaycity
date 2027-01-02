@@ -4,20 +4,14 @@ local Game = require("games.linden")
 local Profiles = require("engine.profiles")
 local Scene = require("tests.cast.scene")
 local Schema = require("games.linden.social.schema")
+local older = require("tests.database_older")
 local own = require("games.linden.cast.schema")
-
--- All steps before the one of the figures.
-local function older()
-    for i, sql in ipairs(Schema) do
-        if sql == own then return {unpack(Schema, 1, i - 1)} end
-    end
-end
 
 return function(connect)
     local database = connect()
-    database:migrate(older())
+    database:migrate(older(own))
     database:migrate(Schema)
-    database:migrate(older())
+    database:migrate(older(own))
     database:migrate(Schema)
 
     local store = Profiles.temporary(Game.capacity)

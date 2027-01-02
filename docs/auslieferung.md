@@ -23,7 +23,7 @@ Ein Paket gehört niemandem. Du kannst es [ablegen](wirtschaft.md#taschen-und-h�
 
 ## Was du wissen solltest
 
-- **Drei Pakete je halbe Stunde:** Mehr gibt dir das Brett nicht, auch nicht nach einer neuen Anmeldung.
+- **Drei Pakete je halbe Stunde:** Mehr gibt dir das Brett nicht, auch nicht nach einer neuen Anmeldung oder mit einer anderen Figur.
 - **30 Minuten Zeit:** Danach ist das Paket zurück im Lager, egal wo es gerade liegt. Geld gibt es dafür nicht.
 - **Abbrechen:** Am Brett gibst du deine Pakete mit **Pakete zurückgeben** ab. Sie zählen dann nicht mit.
 - **Verbindung verloren:** Dein Paket ist nach der Anmeldung noch da, und die Zeit läuft weiter.

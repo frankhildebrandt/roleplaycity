@@ -298,7 +298,7 @@ end
 function verbs.call(self, player, number)
     local peer, reason = reachable(self, player, number)
     if not peer then return reason end
-    if peer.economy and peer.economy.rest > 0 then return "busy" end
+    if peer.hidden or peer.economy and peer.economy.rest > 0 then return "busy" end
     introduce(self, player, peer)
     introduce(self, peer, player)
     self.calls:dial(player, peer, self.sim.tick)

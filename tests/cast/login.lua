@@ -31,7 +31,7 @@ assert(s:figure("back") == "gone")
 -- An account whose main figure is gone registers it anew or goes on with another one.
 local list = sim.service.cast.accounts.Test
 list[3] = {number = 3, key = "neben-0000000000", name = "Ove Brandt"}
-list.main = 3
+list.main = list[3]
 sim:leave(1)
 s.f:join(1, "Test", true)
 s:grant(1, {team = true})

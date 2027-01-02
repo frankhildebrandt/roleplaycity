@@ -16,14 +16,21 @@ local function frame(sim, players, extra)
     return {poses = poses, lines = lines, batches = {}}
 end
 
--- Build once per tick. The history only retains poses and the observer's visible slots. Hidden players are only part of
--- "behind", which nobody else receives.
+-- Everybody in sight and a hidden player, for that player alone.
+local function behind(sim, player, extra)
+    local players = {[player.id] = player}
+    for id, other in pairs(sim.present) do players[id] = other end
+    return frame(sim, players, extra)
+end
+
+-- Build once per tick. The history only retains poses and the observer's visible slots. Each hidden player gets a frame of
+-- its own in "behind", so two of them do not see each other either.
 function Views.rows(sim, extra)
-    local open, behind = frame(sim, sim.present, extra), nil
+    local open = frame(sim, sim.present, extra)
+    open.behind = {}
     for _, player in pairs(sim.players) do
-        behind = behind or player.hidden and frame(sim, sim.players, extra)
+        if player.hidden then open.behind[player] = behind(sim, player, extra) end
     end
-    open.behind = behind
     return open
 end
 
@@ -53,7 +60,7 @@ end
 
 -- Door distances are independent of player visibility, even for observers at the same table.
 function Views.packet(sim, player, frame, base)
-    frame = player.hidden and frame.behind or frame
+    frame = player.hidden and frame.behind[player] or frame
     if not frame.poses then base = nil end
     local packet = encode(sim, frame, player, base)
     local doorList = {}

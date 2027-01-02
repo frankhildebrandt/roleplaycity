@@ -20,7 +20,7 @@ end
 
 -- While somebody types, the end of the text stays in view.
 local function tail(font, text, size, width)
-    while font:width(text, size, 0) > width do text = text:gsub("^[%z\1-\127\194-\244][\128-\191]*", "") end
+    while font:width(text, size, 0) > width do text = text:sub(#Text.first(text) + 1) end
     return text
 end
 

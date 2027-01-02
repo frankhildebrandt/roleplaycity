@@ -22,7 +22,8 @@ local refused = {
     hurt = "Lass dich zuerst versorgen.", vehicle = "Gib zuerst deinen Miet-, Dienst- oder Adminwagen zurück.",
     busy = "Steh zuerst auf, steig aus und mach die Hände frei.", taken = "Diese Rolle wird schon gespielt.",
     duty = "Beende zuerst deinen Dienst.", denied = "Lege zuerst diese Figur fertig an.",
-    place = "Für deine Figur ist hier kein Platz. Geh ein Stück und versuche es erneut.",
+    away = "Beende zuerst unter Läuft deine Rolle oder die Unsichtbarkeit.",
+    place = "Am letzten Ort der Figur ist kein Platz. Versuche es gleich noch einmal.",
     error = "Speichern fehlgeschlagen.",
 }
 
@@ -31,7 +32,6 @@ function Menu.open(hud, view)
     local self = setmetatable({hud = hud, sheet = hud:sheet("gamemaster"), view = view, tab = 1, at = 1}, Menu)
     self.sheet.forms = self.sheet.forms or Forms.new()
     self:refresh()
-    if view.inbox.direction then hud:send("direct view") end
     return self
 end
 
@@ -71,20 +71,39 @@ local function answer(self)
     end
 end
 
+-- The server sends scenes and log once it is asked, also if it allows the tools while the menu is already open.
+local function ask(self)
+    local direction = self.view.inbox.direction
+    if direction and direction ~= self.asked then self.hud:send("direct view") end
+    self.asked = direction
+end
+
+-- The open tab stays open while the server allows or takes others.
 local function build(self)
-    local inbox, titles = self.view.inbox, {}
+    local inbox, titles, open = self.view.inbox, {}, self.tabs and self.tabs[self.tab]
     local pages = Pages.of(inbox)
-    for i, page in ipairs(pages) do titles[i] = page[1] end
+    for i, page in ipairs(pages) do
+        titles[i] = page[1]
+        if page[1] == open then self.tab = i end
+    end
     self.title, self.tabs, self.tab = inbox.direction and "Spielleitung" or "Team", titles, math.min(self.tab, #pages)
     self.page = pages[self.tab][2](self)
+end
+
+-- Where the chosen row is now. Two equal steps of a scene are the same for everybody, so the place decides.
+local function place(self, rows)
+    if not self.id or rows[self.at] and rows[self.at].id == self.id then return self.at end
+    for i, row in ipairs(rows) do if row.id == self.id then return i end end
+    return self.at
 end
 
 -- The chosen row stays the same one while others come and go.
 function Menu:refresh()
     answer(self)
+    ask(self)
     build(self)
     local rows, at = self.page.rows, self.at
-    for i, row in ipairs(rows) do if self.id and row.id == self.id then self.at = i end end
+    self.at = place(self, rows)
     self.at = math.max(1, math.min(self.at, #rows + (self.page.form and 2 or 0)))
     self.id = rows[self.at] and rows[self.at].id
     if self.at ~= at then build(self) end

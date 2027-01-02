@@ -4,21 +4,15 @@ local Game = require("games.linden")
 local Holdings = require("tests.holdings")
 local Scene = require("tests.gamemaster.scene")
 local Schema = require("games.linden.social.schema")
+local older = require("tests.database_older")
 local own = require("games.linden.gamemaster.schema")
-
--- All steps before the one of the game masters.
-local function older()
-    for i, sql in ipairs(Schema) do
-        if sql == own then return {unpack(Schema, 1, i - 1)} end
-    end
-end
 
 return function(connect)
     local database = connect()
-    database:migrate(older())
+    database:migrate(older(own))
     database:read("INSERT INTO phones (number, figure) VALUES (100001, 'Jule:0')")
     database:migrate(Schema)
-    database:migrate(older())
+    database:migrate(older(own))
     assert(database:read("SELECT count(*) FROM phones")[1][1] == "1")
 
     local store = Profiles.temporary(Game.capacity)
@@ -31,7 +25,7 @@ return function(connect)
     s:direct("remove 3", "removed")
     s:direct("run role 30 " .. Holdings.basic(s:player(2).state.look) .. " Jonte Ahlers", "started")
     local number, own = s:player(1).number, store:read("Test")
-    s:direct("play 1 2", "started")
+    s:direct("play 1 2 " .. s.tools.scenes.list[1].steps[2], "started")
     assert(database:flush(5) and database:waiting() == 0)
     local before = #s.tools.journal.list
 

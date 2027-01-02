@@ -125,6 +125,7 @@ function Tenancy:expire()
     end
 end
 
+-- A guest role starts and ends where the own figure stands, and that one was let in before.
 function Tenancy:join(player)
     local figure = Roster.figure(player)
     if player.resetUsed then self.leases:inherit(player.name .. ":0", figure) end
@@ -132,7 +133,7 @@ function Tenancy:join(player)
     ended(self, player)
     self:tell(player)
     remind(self, player)
-    settle(self.exchange.sim, player)
+    if not player.guest and not player.recalled then settle(self.exchange.sim, player) end
 end
 
 function Tenancy:leave(player)

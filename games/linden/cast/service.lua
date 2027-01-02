@@ -5,8 +5,8 @@ local Alias = require("games.linden.cast.alias")
 local Permissions = require("engine.permissions")
 local Swap = require("games.linden.cast.swap")
 local Wire = require("games.linden.records.wire")
--- "pause" lies between two requests of one person, in ticks. "share" is how many figures one message names.
-local Cast = {pause = 60, share = 100}
+-- "pause" lies between two requests of one person, in ticks.
+local Cast = {pause = 60}
 Cast.__index = Cast
 
 function Cast.new(exchange, database)
@@ -15,10 +15,10 @@ function Cast.new(exchange, database)
     for _, row in ipairs(database and database:read(
         "SELECT account, number, key, name, main FROM characters ORDER BY account, number") or {}) do
         local account, number, key, name, main = unpack(row)
-        local list = self.accounts[account] or {main = 1}
+        local list = self.accounts[account] or {}
         self.accounts[account], self.owners[key] = list, account
         list[#list + 1] = {number = tonumber(number), key = key, name = name}
-        if main == "t" then list.main = #list end
+        if main == "t" or not list.main then list.main = list[#list] end
     end
     return self
 end
@@ -26,7 +26,7 @@ end
 -- The profile an account starts with.
 function Cast:lead(account)
     local list = self.accounts[account]
-    return list and list[list.main].key or account
+    return list and list.main.key or account
 end
 
 -- The account behind a profile.
@@ -34,33 +34,36 @@ function Cast:owner(key)
     return self.owners[key] or key
 end
 
-local function find(list, key)
-    for i, entry in ipairs(list or {}) do
-        if entry.key == key then return i, entry end
+local function find(list, field, value)
+    for _, entry in ipairs(list or {}) do
+        if entry[field] == value then return entry end
     end
 end
 
-local function keep(self, account, index)
-    local list, entry = self.accounts[account], self.accounts[account][index]
+-- The number of the next figure. An operator may have deleted one in between.
+local function following(list)
+    return #list > 0 and list[#list].number + 1 or 1
+end
+
+local function keep(self, account, entry)
     if not self.database then return end
     self.database:write([[INSERT INTO characters (account, number, key, name, main) VALUES ($1, $2, $3, $4, $5)
         ON CONFLICT (account, number) DO UPDATE SET name = excluded.name]],
-        account, entry.number, entry.key, entry.name, index == list.main and "t" or "f")
+        account, entry.number, entry.key, entry.name, entry == self.accounts[account].main and "t" or "f")
 end
 
 -- A figure enters the list once it has a name, and a new name replaces the old one.
 local function note(self, player)
-    local account = player.account
-    local list = self.accounts[account]
-    local index, entry = find(list, player.name)
-    if entry and entry.name == player.characterName then return end
+    local list = self.accounts[player.account]
+    local entry = find(list, "key", player.name)
     if not entry then
-        index = #list + 1
-        list[index] = {number = index, key = player.name}
-        self.owners[player.name] = account
+        entry = {number = following(list), key = player.name}
+        list[#list + 1], self.owners[entry.key] = entry, player.account
+        list.main = list.main or entry
     end
-    list[index].name = player.characterName
-    keep(self, account, index)
+    if entry.name == player.characterName then return end
+    entry.name = player.characterName
+    keep(self, player.account, entry)
 end
 
 local function allowed(player)
@@ -73,20 +76,19 @@ local function tell(self, player)
     if not open and not player.casting then return end
     player.casting = open
     if not open then return self.send(player.id, "figure off") end
-    local list = self.accounts[player.account] or {main = 1, {number = 1, key = player.name, name = player.characterName}}
+    local own = {number = 1, key = player.name, name = player.characterName}
+    local list = self.accounts[player.account] or {main = own, own}
     self.send(player.id, "figure list")
-    for first = 1, #list, Cast.share do
-        local rows = {"figure more"}
-        for i = first, math.min(#list, first + Cast.share - 1) do
-            local entry = list[i]
-            rows[#rows + 1] = entry.name and Wire.row(entry.number, entry.name, i == list.main and 1 or 0,
-                entry.key == player.name and 1 or 0)
+    for _, entry in ipairs(list) do
+        if entry.name then
+            self.send(player.id, "figure more " .. Wire.row(entry.number, entry.name, entry == list.main and 1 or 0,
+                entry.key == player.name and 1 or 0))
         end
-        self.send(player.id, table.concat(rows, "\n"))
     end
 end
 
--- Go on with the figure of this profile. A new one begins without money, because an account may have any number of them.
+-- Go on with the figure of this profile. A new one begins without money, because an account may have any number of them. An
+-- error in between reserves neither of the two, so the account can still connect.
 local function play(self, player, key)
     local sim = self.sim
     local reason = Swap.refusal(self.exchange, player)
@@ -95,8 +97,11 @@ local function play(self, player, key)
     local fresh = sim.game.spawn(player.id, key)
     fresh.economy.cash, fresh.economy.bank = 0, 0
     if not sim.profiles:join(sim, fresh, player) then return "place" end
-    Swap.hand(sim, player, fresh, "figure")
+    local done, trace = xpcall(function() Swap.hand(sim, player, fresh, "figure") end, debug.traceback)
     sim.profiles:release(player.name)
+    if done then return end
+    sim.profiles:release(key)
+    error(trace, 0)
 end
 
 -- Each returns the status for the person who asked, or nothing if the figure changed.
@@ -106,14 +111,13 @@ local verbs = {}
 function verbs.new(self, player)
     local account = player.account
     if not player.created then return "denied" end
-    self.accounts[account] = self.accounts[account] or {main = 1}
+    self.accounts[account] = self.accounts[account] or {}
     note(self, player)
-    return play(self, player, Alias.figure(account, #self.accounts[account] + 1))
+    return play(self, player, Alias.figure(account, following(self.accounts[account])))
 end
 
 local function chosen(self, player, number)
-    local list = self.accounts[player.account]
-    return list and list[tonumber(number)]
+    return find(self.accounts[player.account], "number", tonumber(number))
 end
 
 function verbs.play(self, player, number)
@@ -126,16 +130,16 @@ end
 function verbs.back(self, player)
     local list = self.accounts[player.account]
     if player.created or not list then return "gone" end
-    local entry = list[list.main]
-    if entry.key == player.name then entry = list[list.main == 1 and 2 or 1] end
+    local entry = list.main
+    if entry.key == player.name then entry = list[1] == entry and list[2] or list[1] end
     if not entry then return "gone" end
     return play(self, player, entry.key)
 end
 
 function verbs.main(self, player, number)
-    local entry, list = chosen(self, player, number), self.accounts[player.account]
+    local entry = chosen(self, player, number)
     if not entry then return "gone" end
-    list.main = find(list, entry.key)
+    self.accounts[player.account].main = entry
     if self.database then
         self.database:write("UPDATE characters SET main = (number = $2) WHERE account = $1", player.account, entry.number)
     end

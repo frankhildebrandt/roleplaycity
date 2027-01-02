@@ -26,13 +26,13 @@ function Errands.new(exchange)
     return self
 end
 
--- The parcels somebody took lately. They count by the name of the account, also after a new connection.
+-- The parcels somebody took lately. They count by the account, also after a new connection or with another figure.
 local function taken(self, player)
     local list, tick = {}, self.exchange.sim.tick
-    for _, order in ipairs(self.taken[player.name] or {}) do
+    for _, order in ipairs(self.taken[player.account] or {}) do
         if order.ends > tick then list[#list + 1] = order end
     end
-    self.taken[player.name] = #list > 0 and list or nil
+    self.taken[player.account] = #list > 0 and list or nil
     return list
 end
 
@@ -120,7 +120,7 @@ function verbs.take(self, player, id)
         return "error"
     end
     list[#list + 1] = order
-    self.taken[player.name] = list
+    self.taken[player.account] = list
     self:check(player)
     tell(self, player, "taken " .. goal.id)
     show(self, player)

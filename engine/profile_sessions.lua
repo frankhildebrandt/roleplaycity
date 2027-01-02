@@ -74,13 +74,13 @@ end
 
 -- Run `act` as if a figure had already left the world. It gets everybody else.
 local function without(sim, figure, act)
-    local others, crowd = {}, sim.world.occupants
+    local others, crowd = {}, figure and sim.world.occupants
     for id, other in pairs(sim.present) do
         if other ~= figure then others[id] = other end
     end
-    if crowd and figure then crowd:remove(figure) end
+    if crowd then crowd:remove(figure) end
     local done = act(others)
-    if crowd and figure then crowd:update(figure) end
+    if crowd then crowd:update(figure) end
     return done
 end
 
@@ -115,7 +115,7 @@ function Sessions:recall(sim, guest)
         return self.codec.restore(sim.world, fresh, others, self.saved[own], sim.game.radius)
     end)
     if not restored or self.codec.attach and not self.codec.attach(fresh, self.store) then return end
-    fresh.restored = true
+    fresh.restored, fresh.recalled = true, true
     return fresh
 end
 

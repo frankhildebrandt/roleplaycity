@@ -3,7 +3,7 @@
 local Atlas = require("games.linden.island.atlas")
 local Announcements = {most = 5}
 Announcements.__index = Announcements
-local islands = {lindenholm = Atlas.island({z = 0}), klint = Atlas.island({z = 20000})}
+local islands = {lindenholm = Atlas.islands[1], klint = Atlas.islands[2]}
 
 function Announcements.new(sim, send)
     return setmetatable({sim = sim, send = send, list = {}, serial = 0}, Announcements)

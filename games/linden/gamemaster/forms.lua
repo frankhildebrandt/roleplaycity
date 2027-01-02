@@ -27,10 +27,8 @@ for _, radius in ipairs({25, 50, 100, 250, 500, 1000}) do
 end
 for i = 2, #Templates.names do looks[i + 1] = {Templates.codes[i], Templates.names[i]} end
 
-local function text(title, limit, options)
-    local row = {title = title, field = Field.new(limit)}
-    for name, value in pairs(options or {}) do row[name] = value end
-    return row
+local function text(title, limit)
+    return {title = title, field = Field.new(limit)}
 end
 
 local function choice(title, list, at)
@@ -42,9 +40,10 @@ local function chosen(row)
 end
 
 local function notice()
-    local sender, message = text("Absender", Orders.sender), text("Text", Text.limit, {tall = true})
+    local sender, message = text("Absender", Orders.sender), text("Text", Text.limit)
     local place, time = choice("Ort", places), choice("Dauer", minutes, 3)
     local form, rows = {}, {sender, message, place, time}
+    message.tall = true
     function form.rows() return rows end
     function form.missing()
         return not Text.valid(sender.field.value, Orders.sender) and "Der Absender fehlt."

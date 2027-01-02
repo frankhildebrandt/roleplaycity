@@ -60,8 +60,12 @@ local function broadcast(self, message)
     end
 end
 
+local function record(self, player, deed)
+    self.journal:add({name = author(player), account = player.account, deed = deed})
+end
+
 local function note(self, player, deed)
-    self.journal:note(player, deed)
+    record(self, player, deed)
     broadcast(self, running)
     broadcast(self, log(self))
 end
@@ -116,7 +120,7 @@ end
 -- Note what ended together with a figure or without a word from the game master. The others hear of it with the next update,
 -- when the figure has left.
 local function ended(self, player, deed)
-    self.journal:note(player, deed)
+    record(self, player, deed)
     self.stale = true
 end
 
@@ -141,12 +145,12 @@ end
 
 -- Ending something that has just ended by itself is no mistake.
 function verbs.stop(self, player, key)
-    local order
     if key == "role" then
         if not player.guest then return "gone" end
         local own, reason = Guest.finish(self.exchange, player)
         if not own then return reason end
-        return sync(self, own) or "ended"
+        sync(self, own)
+        return "ended"
     end
     if key == "hide" then
         if not player.hidden then return "gone" end
@@ -154,7 +158,7 @@ function verbs.stop(self, player, key)
         revealed(self, player)
         return "ended"
     end
-    local id = key:match("^notice (%d+)$")
+    local id, order = key:match("^notice (%d+)$"), nil
     if id then order = self.announcements:drop(tonumber(id)) else order = self.sky:drop(key) end
     if not order then return "gone" end
     note(self, player, "Beendet: " .. Orders.describe(order))
@@ -197,10 +201,17 @@ verbs.keep = scenic(function(self, player, scene, line)
     return "kept"
 end)
 
-verbs.cut = scenic(function(self, player, scene, step)
-    local line = scene.steps[tonumber(step)]
-    if not line then return "gone" end
-    self.scenes:cut(scene, tonumber(step))
+-- A step goes by its place and its line, in case another game master has moved it meanwhile.
+local function chosen(scene, data)
+    local place, line = data:match("^(%d+) (.+)$")
+    place = tonumber(place)
+    if place and scene.steps[place] == line then return place, line end
+end
+
+verbs.cut = scenic(function(self, player, scene, data)
+    local place, line = chosen(scene, data)
+    if not place then return "gone" end
+    self.scenes:cut(scene, place)
     share(self, scene)
     note(self, player, ("Szene %s gekürzt: %s"):format(scene.name, title(line)))
     return "removed"
@@ -213,8 +224,8 @@ verbs.remove = scenic(function(self, player, scene)
     return "removed"
 end)
 
-verbs.play = scenic(function(self, player, scene, step)
-    local line = scene.steps[tonumber(step)]
+verbs.play = scenic(function(self, player, scene, data)
+    local _, line = chosen(scene, data)
     return line and execute(self, player, Orders.read(line)) or "gone"
 end)
 

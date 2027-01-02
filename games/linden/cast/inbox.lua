@@ -1,6 +1,5 @@
 -- What the client knows about the figures of its own account. `inbox.cast` exists only while the server offers the choice.
 -- "answer" counts the replies, so the menu sees a new one.
-local Wire = require("games.linden.records.wire")
 local Inbox = {actions = {}}
 local parts = {}
 
@@ -12,11 +11,8 @@ end
 function parts.off(inbox) inbox.cast = nil end
 
 function parts.more(inbox, detail)
-    local figures = inbox.cast.figures
-    for _, line in ipairs(Wire.split(detail, "\n")) do
-        local number, name, main, here = line:match("^(%d+)\t([^\t]+)\t([01])\t([01])$")
-        if number then figures[#figures + 1] = {number = number, name = name, main = main == "1", here = here == "1"} end
-    end
+    local figures, number, name, main, here = inbox.cast.figures, detail:match("^(%d+)\t([^\t]+)\t([01])\t([01])$")
+    if number then figures[#figures + 1] = {number = number, name = name, main = main == "1", here = here == "1"} end
 end
 
 function parts.note(inbox, status)

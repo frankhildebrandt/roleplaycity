@@ -16,7 +16,8 @@ local function rows(detail)
     return detail ~= "" and Wire.split(detail, "\n") or {}
 end
 
--- `key` ends the change with "stop <key>". It is missing for the guest role of somebody else.
+-- `key` ends the change with "stop <key>". It is missing for a guest role or a hidden figure of
+-- somebody else.
 function parts.running(inbox, detail)
     local list = {}
     for i, line in ipairs(rows(detail)) do
@@ -36,12 +37,12 @@ local function find(inbox, id)
     end
 end
 
--- A step keeps its line for "play" and may hold an order of a later version, which then has no meaning here.
+-- A step keeps its line for "play" and "cut". An order of a later version has no meaning here.
 function parts.scene(inbox, detail)
     local id, name, steps = detail:match("^(%d+)\n([^\n]+)\n?(.*)$")
     if not id then return end
     local scene = {id = tonumber(id), name = name, steps = {}}
-    for i, line in ipairs(rows(steps)) do scene.steps[i] = Orders.read(line) or false end
+    for i, line in ipairs(rows(steps)) do scene.steps[i] = {line = line, order = Orders.read(line)} end
     local list = inbox.direction.scenes
     list[find(inbox, scene.id) or #list + 1] = scene
 end

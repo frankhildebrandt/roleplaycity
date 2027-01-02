@@ -2,6 +2,8 @@ local Editor = require("games.linden.editor")
 local Game = require("games.linden")
 local Holdings = require("tests.holdings")
 local Input = require("tests.gamemaster.input")
+local Protocol = require("engine.protocol")
+local Session = require("engine.client.session")
 -- Somebody from the team at the keyboard: the menu with a single tab, the registration of a new figure and the way back.
 local ui = Input.new()
 local f, view = ui.f, ui.view
@@ -43,11 +45,26 @@ assert(editor.active and editor.form and editor.form:others())
 editor.form:back()
 editor:sync(session)
 assert(session.sent == "app figure back" and not editor.leave)
+
+-- A server that keeps the figure says so. Unless it only asks for a moment, the way leads out of the game.
+local figures = session.inbox.cast
+figures.note, figures.answer = "wait", figures.answer + 1
+editor:sync(session)
+assert(editor.form.error:find("Warte kurz", 1, true) and editor.form:others())
+figures.note, figures.answer = "place", figures.answer + 1
+editor:sync(session)
+assert(editor.form.error:find("geht gerade nicht", 1, true) and not editor.form:others())
+editor.form.stuck = nil
 session.inbox.cast.figures = {{here = true}}
 assert(not editor.form:others())
 editor.form:back()
 assert(editor.leave, "Without another figure the way leads out of the game")
 editor:finish()
+
+-- Starting over keeps the choice, because the server does not send it again.
+local connection = setmetatable({managed = true, id = 1, game = Game, inbox = session.inbox}, Session)
+connection:receive(Protocol.events, Game.characters.packet(f.sim.players[1], "reset"))
+assert(connection.inbox ~= session.inbox and connection.inbox.cast == figures)
 
 f.sim.tick = f.sim.tick + 61
 assert(Game.characters.request(f.sim, draft, ("start 41 %s Mila Sand"):format(Holdings.basic(draft.state.look))) == "saved")
@@ -83,8 +100,12 @@ for _, size in ipairs({{560, 420}, {1280, 800}}) do
 end
 
 -- Game masters of the team have both, and losing the team takes only its tab away.
-roles({team = true, gamemaster = true})
+roles({team = true})
 open()
+local asked = #ui.sent
+roles({team = true, gamemaster = true})
+ui:step()
+assert(#ui.sent == asked + 1 and ui:last() == "view" and ui:shows("Neue Figur"), "The tools load into the open menu")
 assert(#ui.menu.tabs == 7 and ui:shows("Spielleitung"))
 ui:tab(7)
 assert(ui:shows("Neue Figur"))

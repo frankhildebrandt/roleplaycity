@@ -15,11 +15,16 @@ function Shift:read(seconds)
     return self.from + way * t * t * (3 - 2 * t), way * 6 * t * (1 - t) / self.duration
 end
 
--- Run to this offset. A long way takes at least as long as the fastest mean pace needs.
+-- How many seconds the way to this offset takes at least.
+function Shift:span(goal, duration, seconds)
+    return math.max(duration, math.abs(goal - self:read(seconds)) / Shift.fastest)
+end
+
+-- Run to this offset and return how long that takes.
 function Shift:set(goal, duration, seconds)
-    local from = self:read(seconds)
-    self.from, self.goal, self.start = from, goal, seconds
-    self.duration = math.max(duration, math.abs(goal - from) / Shift.fastest)
+    duration = self:span(goal, duration, seconds)
+    self.from, self.goal, self.start, self.duration = self:read(seconds), goal, seconds, duration
+    return duration
 end
 
 -- The nearest offset at which the calendar shows this second of the day, at most one day away from the calendar.

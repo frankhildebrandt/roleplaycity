@@ -6,7 +6,7 @@ local pageBytes = Layer.bytes * Layer.batch
 
 local function visible(viewer, owner)
     if viewer == owner then return true end
-    return owner.ink and owner.state.floor == viewer.state.floor
+    return owner.ink and not owner.hidden and owner.state.floor == viewer.state.floor
         and (owner.x - viewer.x)^2 + (owner.z - viewer.z)^2 <= 24^2
 end
 

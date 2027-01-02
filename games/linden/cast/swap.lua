@@ -12,9 +12,9 @@ function Swap.held(exchange, player)
 end
 
 -- Why somebody cannot leave the figure behind. What a logout would take away has to be settled before, and a guest role
--- only leads back to the own figure. Nothing holds a figure that is not registered yet.
+-- or a hidden figure first has to end. Nothing holds a figure that is not registered yet.
 function Swap.refusal(exchange, player)
-    if player.guest then return "busy" end
+    if player.guest or player.hidden then return "away" end
     if not player.created then return end
     if player.rental or player.jobCar or player.admin and player.admin.car then return "vehicle" end
     return Swap.held(exchange, player)

@@ -53,7 +53,7 @@ local function check(request)
     assert(not guest.rank and not guest.rental and not guest.jobCar and not guest.admin, request)
     assert(s.f.store:read("Test") == own and not s.f.store:read(guest.name), request)
     assert(not sim.world.leases.tenants[guest.name .. ":0"] and not lease.keys[guest.name .. ":0"], request)
-    for _, entry in pairs(sim.world.deeds.plates) do assert(not Alias.is(entry.owner), request) end
+    for _, entry in pairs(sim.world.deeds.plates) do assert(not Alias.isRole(entry.owner), request) end
     for _, car in ipairs(sim.world.vehicles.list) do
         assert(not (car.keys and car.keys[guest.number]) and car.owner ~= guest.number, request)
     end
@@ -91,4 +91,4 @@ for round = 1, 3000 do
     end
     check(request)
 end
-for figure in pairs(sim.world.roster.list) do assert(not Alias.is(figure), figure) end
+for figure in pairs(sim.world.roster.list) do assert(not Alias.isRole(figure), figure) end
