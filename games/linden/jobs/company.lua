@@ -1,4 +1,5 @@
 -- The business of a job in the app: its page, the store, the bills and its shops. Money lies in the part `funds`.
+local Alias = require("games.linden.cast.alias")
 local Bills = require("games.linden.business.bills")
 local City = require("games.linden.treasury.city")
 local Closing = require("games.linden.business.closing")
@@ -102,6 +103,7 @@ function requests.bills(jobs, who, data)
     jobs:answer(who.player, "bills " .. data, latest(account.bills, before, billed))
 end
 
+-- A guest role owns nothing and could never pay.
 function changes.bill(jobs, who, data)
     local id, cents, number, purpose = data:match("^(%d+) ([1-9]%d*)\t(%d+)\t(.+)$")
     local job, account, companies = Company.find(jobs, who, id, "bill")
@@ -109,7 +111,7 @@ function changes.bill(jobs, who, data)
     local customer = jobs.directory.numbers[number]
     cents, purpose = Money.read(cents), Company.purpose(purpose)
     if not customer then return "number" end
-    if customer.dead then return "away" end
+    if customer.dead or Alias.isRole(customer.figure) then return "away" end
     if not cents or not purpose then return "invalid" end
     return Bills.issue(jobs.world.exchange, job, companies.person(who.player.phone), customer, cents, purpose)
 end

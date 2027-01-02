@@ -1,6 +1,7 @@
 local Calendar = require("games.linden.environment.calendar")
 local Weather = require("games.linden.environment.weather")
 local Environment = require("games.linden.environment")
+local Shift = require("games.linden.environment.shift")
 local Rain = require("games.linden.scenery.rain")
 local Clocks = require("games.linden.scenery.clocks")
 local Game = require("games.linden")
@@ -73,6 +74,67 @@ end
 
 environment:setWeather("storm", 0)
 equal(assert(Environment.decode(environment:packet(), nil, 1)):at(1).weather, environment.weather:read(1))
+
+-- A chosen hour lies on top of the calendar. The clock takes the shorter way, also backwards, and never jumps.
+local offset = Shift.new()
+offset:set(Shift.nearest(20 * 3600, 2 * 3600, 0), 60, 100)
+close(offset:read(100), 0)
+close(offset:read(160), 6 * 3600)
+close(select(2, offset:read(160)), 0)
+offset:set(0, 1, 160)
+assert(offset:read(170) > 0 and select(2, offset:read(170)) < -Shift.fastest, "A long way takes its time")
+close(offset:read(184), 0)
+close(Shift.nearest(20 * 3600, 14 * 3600, 0), -6 * 3600)
+for hour = 0, 23 do
+    for ahead = -86400, 86400, 7200 do
+        local goal = Shift.nearest(5000, hour * 3600, ahead)
+        close((5000 + goal) % 86400, hour * 3600)
+        assert(math.abs(goal - ahead) <= 43200)
+    end
+end
+
+-- The way stays the short one when the offset grows beyond a day, in both directions. Only the date moves.
+for _, ahead in ipairs({23 * 3600, -23 * 3600}) do
+    local way = ahead > 0 and 2 * 3600 or -2 * 3600
+    local far = Shift.new()
+    far:set(ahead, 60, 0)
+    far:set(Shift.nearest(0, (ahead + way) % 86400, ahead), 60, 200)
+    close((far:read(200) - ahead) % 86400, 0)
+    close(far:read(260) - far:read(200), way)
+    assert(math.abs(far:read(260)) <= 86400)
+end
+local real, moment = clock.now, clock.now()
+clock.now = function() return moment end
+local evening = Environment.new()
+evening:setClock({mode = "cycle", startHour = 20, startMinute = 0, dayMinutes = 1440})
+evening:setHour(18, 60)
+moment = moment + 30
+local back = assert(Environment.decode(evening:packet(), nil, moment))
+assert(back.rate < 0 and back:at(moment + 1).stamp < back:at(moment).stamp)
+moment = moment + 31
+close(evening:conditions().stamp % 86400, 18 * 3600 + 1)
+evening:setHour(nil, 0)
+moment = moment + 60
+close(evening:conditions().stamp % 86400, 20 * 3600 + 121)
+
+-- On an island whose day only takes a minute the goal runs as well. Every moment is valid for the clients.
+for _, minutes in ipairs({1, 2, 10, 48, 1440}) do
+    for hour = 0, 23 do
+        local island = Environment.new()
+        island:setClock({mode = "cycle", startHour = 12, startMinute = 0, dayMinutes = minutes})
+        local seconds = island:setHour(hour, 0)
+        for _ = 0, seconds do
+            assert(Environment.decode(island:packet(), nil, moment), "A client refuses the clock")
+            moment = moment + 1
+        end
+        moment = moment - 1 + seconds % 1
+        local away = (island:conditions().stamp - hour * 3600 + 43200) % 86400 - 43200
+        assert(math.abs(away) < 1440 * 2, ("%d minutes, %d o'clock: %.0f seconds away"):format(minutes, hour, away))
+    end
+end
+clock.now = real
+assert(not Environment.decode("0 0 -2791 1 1 1 1 1 0", previous, 1))
+
 local front = Weather.new({sequence = {{"rain", 60}, {"storm", 60}}, fadeSeconds = 20})
 for second = 0, 119, 0.5 do
     local before, after = front:read(second), front:read(second + 0.5)

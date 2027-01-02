@@ -3,7 +3,7 @@ local Leases = require("games.linden.klint.homes.leases")
 local Levels = require("games.linden.levels")
 local Roster = require("games.linden.jobs.roster")
 -- Ringing at a locked flat. Everybody online with a key hears it on their phone and can let the visitor in from anywhere.
--- A visitor who walks away ends the ring. Nobody learns whether the people with a key are online.
+-- A visitor who walks away or hides ends the ring. Nobody learns whether the people with a key are online.
 local Bell = {life = 30*60, pause = 10*60, stay = 45*60, reach = 4}
 Bell.__index = Bell
 
@@ -25,7 +25,7 @@ end
 
 local function present(ring)
     local p, door = ring.visitor, ring.door
-    return (p.state.floor or 0) == door.floor and (p.x - door.x)^2 + (p.z - door.z)^2 < Bell.reach^2
+    return not p.hidden and (p.state.floor or 0) == door.floor and (p.x - door.x)^2 + (p.z - door.z)^2 < Bell.reach^2
 end
 
 -- The ring is over. An admitted visitor can no longer open the door either.

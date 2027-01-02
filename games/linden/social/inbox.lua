@@ -22,6 +22,9 @@ local Cars = require("games.linden.ownership.inbox")
 local Business = require("games.linden.business.inbox")
 local Homes = require("games.linden.tenancy.inbox")
 local Stage = require("games.linden.dancing.stage")
+local Announcements = require("games.linden.social.announcements")
+local Direction = require("games.linden.gamemaster.inbox")
+local Cast = require("games.linden.cast.inbox")
 local Errands = require("games.linden.errands.inbox")
 local Economy = require("games.linden.treasury.inbox")
 local Creations = require("games.linden.creations.inbox")
@@ -34,13 +37,19 @@ function Inbox.new()
     return setmetatable({contacts = {}, order = {}, calls = {}, missed = 0, notices = {}, fresh = 0, ledger = {},
                          boards = Feed.new(), cases = {}, files = Files.new(), garage = Garage.new(), jobs = Jobs.new(), mail = Mail.new(),
                          police = Police.new(), dance = Stage.new(), cars = Cars.new(), homes = Homes.new(),
-                         errands = Errands.new(), money = Economy.new(), bills = {}, invoices = {}, tills = {}, ground = {},
-                         ink = {}, streams = {}}, Inbox)
+                         errands = Errands.new(), money = Economy.new(), bills = {}, invoices = {}, tills = {}, announcements = {},
+                         ground = {}, ink = {}, streams = {}}, Inbox)
+end
+
+-- The picture of the world takes the doors of the garages from this inbox. Without a world there is no picture.
+local function attach(inbox, world)
+    inbox.world = world
+    if world then world.homes = inbox.homes end
 end
 
 -- A new connection starts without the barriers and the created articles of the last one.
 function Inbox:enter(world)
-    self.world, world.homes = world, self.homes
+    attach(self, world)
     Created.forget()
     if world.barriers then world.barriers:clear() end
 end
@@ -51,8 +60,26 @@ function Inbox:inherit(previous)
     self.profile, self.mail = previous.profile, previous.mail
     self.contacts, self.order, self.lines = previous.contacts, previous.order, previous.lines
     self.mail.pending = nil
-    self.homes, self.created = previous.homes, self.created or previous.created
+    self.homes, self.cast, self.created = previous.homes, previous.cast, self.created or previous.created
     self.homes.rings, self.homes.reply = {}, nil
+end
+
+-- A guest role gets an empty phone of its own. The phone of the own figure waits behind it with its conversations and
+-- events. Everything else comes anew from the server. Another figure of the account starts like after a login.
+function Inbox:follow(status)
+    if status ~= "guest" and status ~= "figure" and not (status == "returned" and self.shelf) then return self end
+    local fresh, own = Inbox.new(), self.shelf
+    attach(fresh, self.world)
+    if status == "figure" then return fresh end
+    if status == "guest" then
+        fresh.shelf = own or self
+        return fresh
+    end
+    for _, key in ipairs({"number", "contacts", "order", "missed", "notices", "serial", "fresh", "ledger", "banked"}) do
+        fresh[key] = own[key]
+    end
+    Announcements.forget(fresh)
+    return fresh
 end
 
 function Inbox:notify(title, detail, app, number)
@@ -147,7 +174,7 @@ end
 actions.board = Feed.receive
 actions.case = Cases.receive
 for _, part in ipairs({Phonebook, Log, Messages, Mail, Files, Garage, Jobs, Nearby, Police, Cars, Homes, Business, Stage,
-                        Errands, Economy, Creations}) do
+                        Errands, Economy, Creations, Announcements, Direction, Cast}) do
     for name, action in pairs(part.actions) do actions[name] = action end
 end
 

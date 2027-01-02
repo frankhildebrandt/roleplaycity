@@ -55,6 +55,7 @@ local Apps = {
         help = {title = "Handbuch", color = 0x976748, device = "tablet", draw = Settings.help},
         contact = require("games.linden.devices.contact"),
         notices = require("games.linden.devices.notices"),
+        announcement = require("games.linden.devices.announcement"),
         mail = require("games.linden.devices.mail"),
         airshare = require("games.linden.devices.airshare"),
         profile = require("games.linden.devices.profile"),

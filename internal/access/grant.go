@@ -94,11 +94,13 @@ func (s *Server) grant(ctx context.Context, officer, guest string) string {
 	return status
 }
 
-// Every team role counts. The whitelist itself does not.
+// The whitelist belongs to players, and game masters only direct scenes. Every other role may let somebody in.
 func (a *account) staff() bool {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return a.revoked == nil && slices.ContainsFunc(a.teamRoles, func(role string) bool { return role != "whitelist" })
+	return a.revoked == nil && slices.ContainsFunc(a.teamRoles, func(role string) bool {
+		return role != "whitelist" && role != "gamemaster"
+	})
 }
 
 // Only the bot holds a key that can change members. It adds one configured role and nothing else.

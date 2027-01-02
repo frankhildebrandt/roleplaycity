@@ -32,7 +32,7 @@ local Roles = require("games.linden.editor.roles")
 local Motifs = require("games.linden.closet.motifs")
 local ZoneRows = require("games.linden.editor.zone_rows")
 local edit = require("games.linden.editor.input")
-local Editor = {beginCreation = Account.begin, confirmReset = Account.confirm, agree = Account.agree}
+local Editor = {beginCreation = Account.begin, confirmReset = Account.confirm, agree = Account.agree, turnBack = Account.back}
 Editor.__index = Editor
 
 -- Hex keeps case-sensitive player names distinct on case-insensitive file systems.
@@ -57,11 +57,12 @@ function Editor.new(config, fonts)
 end
 
 -- The own clothes open as a "sheet", on request with the pockets on top.
--- The pockets can open with a look into a bag on the ground.
+-- The pockets can open with a look into a bag on the ground. A guest role may change everything anywhere.
 function Editor:open(player, sheet, ink, pockets, bag)
     local profile = self.profile
     self:prepare(profile and profile.code or self.desired or player.state.look)
     self.preview.player.ink = ink
+    if self.guest and not sheet then return self:select(5) end
     local studios = require("games.linden.tattoos.studios")
     local studio = not sheet and (studios.at(player) or studios.clinic(player) and 0)
     if studio then
@@ -433,6 +434,8 @@ function Editor:sync(session)
     if self.sheet and me and self.sheet.duty ~= require("games.linden.duty.ranks").uniform(me.state.duty) then self:finish() end
     if session.managed then
         self.closet = session.inbox and session.inbox.closet
+        self.cast = session.inbox and session.inbox.cast
+        self.guest = session.inbox and session.inbox.shelf ~= nil
         if self.form and self.form.sync then self.form:sync(session) end
         self.economy = session.inbox and (not session.game or session.game.id == "linden")
         Account.sync(self, session, me)

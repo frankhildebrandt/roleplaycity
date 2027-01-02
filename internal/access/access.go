@@ -23,6 +23,7 @@ type Config struct {
 	ResetRoleID                                            string
 	TeamRoleID, SupportRoleID, ModerationRoleID            string
 	DevelopmentRoleID, LeadershipRoleID                    string
+	GameMasterRoleID                                       string
 	WhitelistRoleID                                        string
 	// RoleSocket leads to the bot, the only service that can assign the whitelist role.
 	RoleSocket  string

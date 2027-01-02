@@ -134,7 +134,7 @@ function Jobs:receive(player, data)
     local reason = "rights"
     if who then
         reason = handler(self, {player = player, role = who,
-                                by = {name = player.characterName or player.name, account = player.name}}, detail)
+                                by = {name = player.characterName or player.name, account = player.account}}, detail)
     end
     if reason then self.send(player.id, "jobs refused " .. reason)
     elseif changes[verb] then self.send(player.id, "jobs done") end
@@ -147,7 +147,8 @@ function Jobs:retire(player)
     if not figure then return end
     local entry = self.directory.figures[figure]
     for _, rank in ipairs(self.roster:ranks(figure)) do
-        self.roster:dismiss(figure, rank.job, entry and entry.name or Roster.unnamed, {name = "Neuanfang der Figur", account = player.name})
+        self.roster:dismiss(figure, rank.job, entry and entry.name or Roster.unnamed,
+            {name = "Neuanfang der Figur", account = player.account})
     end
 end
 

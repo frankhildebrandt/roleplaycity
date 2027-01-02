@@ -53,6 +53,7 @@ function Session:receive(channel, data, onVoice)
             local profile = self.game.characters.parse(data)
             if not profile then return self:close("Ungültiges Charakterprofil") end
             self.profile = profile
+            if self.inbox and self.inbox.follow then self.inbox = self.inbox:follow(profile.status) end
             if (profile.status == "reset" or profile.status == "departed") and self.inbox then
                 if self.packages then self.packages:disconnect() end
                 local previous = self.inbox

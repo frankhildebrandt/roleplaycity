@@ -4,14 +4,17 @@ local Collision = require("engine.world.collision")
 local Vehicles = require("games.linden.vehicles.collision")
 local Levels = require("games.linden.levels")
 local place = require("games.linden.character.position")
+local settle = require("games.linden.tenancy.threshold")
 local Flight = {}
 
--- A flight is never a checkpoint. Land on a supported surface or return to the last safe start.
+-- A flight is never a checkpoint. Land on a supported surface or return to the last safe start. Somebody hidden may find
+-- the flat or garage there rented or closed by somebody else meanwhile and then stands in front of its door.
 function Flight.land(sim, player, returnHome)
     local home = player.flight
     if not home then return "updated" end
+    if player.hidden then sim:hide(player, false) end
     local others = {}
-    for id, other in pairs(sim.players) do
+    for id, other in pairs(sim.present) do
         if other ~= player then others[id] = other end
     end
     local function stand(point, floor)
@@ -24,6 +27,7 @@ function Flight.land(sim, player, returnHome)
     player.flight, player.state.lift, player.move, player.speed = nil, nil, nil, 0
     sim.world.occupants:update(player)
     sim.interest:update(player)
+    if home.mode == "hidden" then settle(sim, player, home.lease) end
     return landed and "landed" or "returned"
 end
 

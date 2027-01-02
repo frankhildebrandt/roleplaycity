@@ -58,7 +58,7 @@ local function connect(name, record, accepted)
 end
 
 local name = "U_0123456789-ABC"
-local full = name .. "\nreset\nteam\nsupport\nmoderation\ndevelopment\nleadership"
+local full = name .. "\nreset\nteam\nsupport\nmoderation\ndevelopment\nleadership\ngamemaster"
 connect("Anna")
 for _, bad in ipairs({
     "", "Anna\n", "Anna\0", "A nna", string.rep("a", 17), "Ben", "Anna\nreset!", "Anna\nreset\n",
@@ -97,6 +97,7 @@ assert(roles().leadership and not roles().team and not roles().support)
 require("tests.photo_admissions")(server, member, await)
 require("tests.klint_admissions")(server, member, name, path, write, await)
 require("tests.admin.admissions")(server, member, name, path, write, await)
+require("tests.gamemaster.admissions")(server, member, name, path, write, await, connect)
 require("tests.packages.admissions")(server, member, name, path, write, await, connect)
 os.remove(liveFile)
 

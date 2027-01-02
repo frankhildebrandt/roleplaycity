@@ -10,7 +10,7 @@ function Entry.draw(ui, a, c)
     ui:text(("%s  ·  %s %s"):format(Rows.actions[entry.action], Logbook.plate(entry), Rows.model(entry)), a.x, a.y + 14, 22,
         ui.theme.ink, a.w, nil, "bold")
     local lines = {
-        ("%s  ·  %s  ·  Konto %s"):format(entry.name, Rows.role(entry), entry.account),
+        entry.name .. "  ·  " .. Rows.role(entry) .. (entry.account ~= "" and "  ·  Konto " .. entry.account or ""),
         Rows.date(entry.at) .. (entry.driver ~= "" and "  ·  Am Steuer: " .. entry.driver or ""),
     }
     for i, line in ipairs(lines) do ui:text(line, a.x, a.y + 18 + 24 * i, 16, ui.theme.soft, a.w) end

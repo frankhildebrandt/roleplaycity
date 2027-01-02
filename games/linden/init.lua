@@ -84,6 +84,7 @@ function Game.step(world, player, move, dt)
         Aid.step(world.exchange, player, move, dt)
         Consume.step(world.exchange, player, dt)
     end
+    if player.hidden then return require("games.linden.gamemaster.ghost").step(world, player, move, dt, Game.radius) end
     if player.flight then return require("games.linden.admin.flight").step(world, player, move, dt, Game.radius) end
     return locomotion(world, player, move, dt, Game.radius)
 end
@@ -220,9 +221,16 @@ local function use(world, player, players)
     return true
 end
 
+-- Somebody hidden may still change the place, by map, lift, bus and ferry, but touches nothing there.
+function Game.roams(player, action)
+    if not player.hidden then return false end
+    return action:match("^travel:") ~= nil or action:match("^lift:") ~= nil or action:match("^bus:") ~= nil
+        or action == "use" and Ferry.destination(player) ~= nil
+end
+
 function Game.action(world, player, players, action)
     if player.managed and not player.created then return false end
-    if player.flight and action ~= "voice" then return false end
+    if player.flight and action ~= "voice" and not Game.roams(player, action) then return false end
     if player.economy and player.economy.rest > 0 then return false end
     if player.care and action ~= "voice" then
         return action == "cancel" and Aid.stop(world.exchange, player, "moved")

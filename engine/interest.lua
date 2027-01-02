@@ -9,7 +9,9 @@ function Interest:index(x, z)
     return math.floor(x / self.size) .. ":" .. math.floor(z / self.size)
 end
 
+-- Somebody hidden is nowhere near anybody.
 function Interest:update(player)
+    if player.hidden then return self:remove(player) end
     local key = self:index(player.x, player.z)
     if player.bin == key then return end
     self:remove(player)

@@ -1,6 +1,6 @@
 -- Selling a private car to a contact nearby, or giving it away for nothing. The seller names a price, the buyer sees the
 -- car and agrees or not. Money, owner and keys change together. `player.deal` is the own offer, `player.bid` the one
--- somebody else made.
+-- somebody else made. A guest role gets no offer.
 local Economy = require("games.linden.economy.service")
 local Money = require("games.linden.economy.money")
 local Ownership = require("games.linden.ownership.service")
@@ -99,7 +99,7 @@ function verbs.offer(exchange, player, data)
     if reason then return reason end
     local peer = partner(exchange, player, number)
     if not peer then return "contact" end
-    if not nearby(world, player, peer) then return "near" end
+    if peer.guest or not nearby(world, player, peer) then return "near" end
     if peer.economy.rest > 0 then return "busy" end
     if player.deal or peer.bid then return "pending" end
     if Register.pending(deed) then return "wait" end

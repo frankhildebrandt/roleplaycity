@@ -1,4 +1,5 @@
 -- The permadeath flag in the hands of the project leadership. Every request needs the role, and every change a reason.
+local Alias = require("games.linden.cast.alias")
 local Permissions = require("engine.permissions")
 local Text = require("games.linden.social.text")
 local Wire = require("games.linden.records.wire")
@@ -8,21 +9,25 @@ local function state(entry)
     return entry and ({flagged = 1, died = 2})[entry.deed] or 0
 end
 
+-- The account behind a figure. An account may have several.
+local function account(self, phone) return self.exchange.cast:owner(phone.figure) end
+
 -- One row per figure: the phone number, the account, the state, whether it is here, and the last entry about it.
 local function row(self, phone)
     local last = self.register.last[phone.figure]
-    return Wire.row(phone.number, phone.figure:match("^[^:]+"), state(last), self.exchange.online[phone.number] and 1 or 0,
+    return Wire.row(phone.number, account(self, phone), state(last), self.exchange.online[phone.number] and 1 or 0,
         last and ("%.0f"):format(last.at) or 0, last and last.author or "", last and last.reason or "", phone.name)
 end
 
 local requests = {}
 
--- Flagged figures come first, then the others by name.
+-- Flagged figures come first, then the others by name. The guest role of a game master cannot die.
 function requests.find(self, player, query)
     if not Wire.optional(query, 32) then return "invalid" end
     local words, found = Wire.fold(query), {}
     for figure, phone in pairs(self.exchange.directory.figures) do
-        if Wire.fold(phone.name .. "\n" .. figure .. "\n" .. phone.number):find(words, 1, true) then found[#found + 1] = phone end
+        local known = Wire.fold(table.concat({phone.name, figure, account(self, phone), phone.number}, "\n"))
+        if not Alias.isRole(figure) and known:find(words, 1, true) then found[#found + 1] = phone end
     end
     local flagged = {}
     for _, phone in ipairs(found) do flagged[phone] = self.register:flag(phone.figure) ~= nil end
@@ -48,13 +53,13 @@ end
 local function decide(self, player, data, deed)
     local number, reason = data:match("^(%d+) (.+)$")
     local phone = self.exchange.directory.numbers[number]
-    if not phone then return "gone" end
+    if not phone or Alias.isRole(phone.figure) then return "gone" end
     if not Text.valid(reason, Office.reason) then return "reason" end
     if self.database and self.database.failed then return "error" end
     if self.register:death(phone.figure) then return "dead" end
     if (self.register:flag(phone.figure) ~= nil) == (deed == "flagged") then return "changed" end
     self.register:note({figure = phone.figure, person = phone.name, deed = deed, cause = "", reason = Text.trim(reason),
-                        author = player.characterName or player.name, account = player.name})
+                        author = player.characterName or player.name, account = player.account})
     local person = self.exchange.online[number]
     if person then
         if deed == "lifted" then self:spare(person) end

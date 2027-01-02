@@ -18,7 +18,8 @@ local function minute(stamp)
     return stamp and math.floor(stamp / 60) % 1440
 end
 
--- The alarm rings when the island clock reaches its minute, once per day.
+-- The alarm rings when the island clock reaches its minute, once per day. A game master may turn the clock back. Then it
+-- neither rings on the way nor a second time for the same minute.
 function Clock.tick(hud, view)
     local state, now = sheet(hud), minute(view.stamp)
     if state.ends and clock.now() >= state.ends then
@@ -26,11 +27,12 @@ function Clock.tick(hud, view)
         alert(hud, view.inbox, "Timer", ("%d Minuten sind um"):format(state.minutes))
     end
     if now ~= state.minute then
-        local due = tonumber(hud.memory:get("alarm"))
-        if state.minute and now == due and hud.memory:get("armed") == "1" then
+        local due, stamp = tonumber(hud.memory:get("alarm")), math.floor((view.stamp or 0) / 60)
+        if state.minute and now == due and hud.memory:get("armed") == "1" and stamp > state.stamp and stamp ~= state.rung then
+            state.rung = stamp
             alert(hud, view.inbox, "Wecker", ("Es ist %02d:%02d"):format(math.floor(due / 60), due % 60))
         end
-        state.minute = now
+        state.minute, state.stamp = now, stamp
     end
 end
 

@@ -110,7 +110,7 @@ Ein Tippen auf die Uhrzeit öffnet die **Mitteilungen** mit den letzten 32 Ereig
 
 ![Tablet mit Karte, Nachrichten, Kontakten, Charaktereditor, Ton und Handbuch](tablet.png)
 
-**I** oder **F2** öffnet das Telefon. **T** oder **F4** öffnet das Tablet. **M** führt zur Karte und **H** oder **F1** zum Handbuch. **P** öffnet die Garderobe, **E** beim Friseur oder im Laden den passenden Editor. Bei abgelegten Geräten gibt es nur kurze Hinweise unten rechts, zum Beispiel auf eine Kontaktanfrage, eine neue Nachricht, einen Anruf oder eine geänderte Hörweite. Die Vorschau zeigt keine Nachrichtentexte.
+**I** oder **F2** öffnet das Telefon. **T** oder **F4** öffnet das Tablet. **M** führt zur Karte und **H** oder **F1** zum Handbuch. **P** öffnet die Garderobe, **E** beim Friseur oder im Laden den passenden Editor. Bei abgelegten Geräten gibt es nur kurze Hinweise unten rechts, zum Beispiel auf eine Kontaktanfrage, eine neue Nachricht, einen Anruf oder eine geänderte Hörweite. Die Vorschau zeigt keine Nachrichtentexte. Nur eine [Durchsage](spielleitung.md#durchsagen) steht mit ihren ersten Worten dort.
 
 Über **Ton → Telefon einblenden** änderst du die Vorschau für die laufende Sitzung. Für einen anderen Startwert bearbeitest du [config.lua](../games/linden/devices/config.lua) und startest den Client neu.
 

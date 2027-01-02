@@ -24,7 +24,7 @@ end
 local function crash(connect)
     reset()
     local database = connect()
-    local player = {id = 1, name = "Mira"}
+    local player = {id = 1, name = "Mira", account = "Mira"}
     local creations = Creations.new({players = {[1] = player}}, function() end, database)
     local fields = Fields.write({name = "Becher", text = "", grams = 1, w = 1, h = 1, stack = false, sign = "can", color = "red",
                                  state = "open", note = ""})

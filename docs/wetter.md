@@ -1,5 +1,7 @@
 # Uhrzeit und Wetter auf Lindenholm
 
+Im laufenden Spiel stellt die Spielleitung Wetter und Uhrzeit in ihrem [Menü](spielleitung.md#wetter-und-uhrzeit).
+
 Der Server bestimmt Uhrzeit und Wetter für alle Inseln. Schauer, Gewitter und Nebelbänke ziehen darüber hinweg, deshalb kann es am Hafen regnen, während am Strand die Sonne scheint. Alle Spieler am selben Ort haben dasselbe Wetter, auch wer später beitritt. **I** öffnet das Smartphone, **T** das Tablet. Beide zeigen die Uhrzeit der Spielwelt. Neue Nachrichten erhalten beim Empfang diese Zeit. Es gibt keine zusätzliche Uhr im HUD.
 
 Der Marktturm, die Wachen, das Café, die Klinik und das Autohaus zeigen dieselbe Zeit. Die [Zeiger](../games/linden/scenery/clocks.lua) entstehen im Spiel aus der gemeinsamen Uhrzeit. Die Zifferblätter in den Quelldateien bleiben dafür ohne Zeiger. Für ein eigenes Uhrenmodell trägst du in `dials` die Höhe und den Wandabstand des Drehpunkts sowie den Radius des Zifferblatts in Metern ein. Die Platzierung in Lua legt Drehung und Maßstab fest.
@@ -166,6 +168,10 @@ env:setClock({mode = "utc", offsetMinutes = 345})
 -- Bring in rain everywhere over 20 seconds.
 env:setWeather("rain", 20)
 
+-- Run the clock to 21:30 within two minutes, and later back to the calendar.
+env:setHour(21.5, 120)
+env:setHour(nil, 120)
+
 -- Let it snow for an event. The cover grows over five minutes.
 env:setWinter("always", 300)
 
@@ -173,7 +179,7 @@ env:setWinter("always", 300)
 env:setWeather("auto", 60)
 ```
 
-`setWinter` nimmt dieselben Werte wie `winter` und lässt den Schnee ohne Zeitangabe in zehn Minuten kommen oder tauen. `setClock` setzt den gewählten Modus neu. `setWeather` legt ein einziges Wetter für alle Inseln fest und löst die ziehenden Zellen auf. Es wechselt vom aktuellen Zustand aus, auch mitten in einem Übergang. Ohne Zeitangabe gilt `fadeSeconds`. Mit `0` schaltet der Server sofort um. Die Clients erhalten die Änderung mit der nächsten Aktualisierung und glätten das Wetter noch etwa eine halbe Sekunde lang. Ein manuell gewähltes Wetter bleibt bis zum nächsten Aufruf oder Neustart aktiv.
+`setWinter` nimmt dieselben Werte wie `winter` und lässt den Schnee ohne Zeitangabe in zehn Minuten kommen oder tauen. `setClock` setzt den gewählten Modus neu. `setHour` legt einen Versatz darüber. Die Uhr läuft ohne Sprung auf dem kürzeren Weg zur gewählten Stunde, auch rückwärts, und behält dann ihr Tempo. Der Weg dauert mindestens so lange, dass im Mittel höchstens 15 Spielminuten pro Sekunde vergehen. `setWeather` legt ein einziges Wetter für alle Inseln fest und löst die ziehenden Zellen auf. Es wechselt vom aktuellen Zustand aus, auch mitten in einem Übergang. Ohne Zeitangabe gilt `fadeSeconds`. Mit `0` schaltet der Server sofort um. Die Clients erhalten die Änderung mit der nächsten Aktualisierung und glätten das Wetter noch etwa eine halbe Sekunde lang. Ein manuell gewähltes Wetter bleibt bis zum nächsten Aufruf oder Neustart aktiv.
 
 ## Wellen und Strand
 

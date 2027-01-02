@@ -30,7 +30,7 @@ local function tell(self, item)
 end
 
 local function by(player)
-    return {author = player.characterName or player.name, account = player.name}
+    return {author = player.characterName or player.name, account = player.account}
 end
 
 -- Send as many rows as fit. The head repeats the number of the question and tells whether more rows follow.

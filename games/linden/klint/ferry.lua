@@ -7,7 +7,8 @@ local Ferry = {
 local function approach(player)
     local state = player.state
     if not state or state.car or state.bed or state.sitting or state.depth or state.carry or state.lift
-        or state.ragdoll or state.climb or state.activity == 4 or (state.floor or 0) ~= 0 or player.flight then return end
+        or state.ragdoll or state.climb or state.activity == 4 or (state.floor or 0) ~= 0
+        or player.flight and not player.hidden then return end
     for _, port in ipairs(Ferry) do
         local dx, dz = port.x - player.x, port.z - player.z
         if dz * port.sea >= 0 and math.abs(dx) <= 16 and dx*dx + dz*dz <= port.radius^2 then

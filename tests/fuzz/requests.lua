@@ -43,6 +43,12 @@ local services = {
     homes lend {word} {number}|homes recall {word} {number}|homes quit {word}|homes admit {small}
     homes decline {small}|econ view cupboard-1|econ {rev} home {cents} rent {word}|econ {rev} home {cents} extend {word}
     errand look|errand take kcpd|errand take {word}|errand deliver|errand back]],
+    [[direct view|direct run weather storm {small} {small}|direct run clock {small} {small} {small}|direct run notice near 50 {small} {word}	{word}
+    direct run notice all 0 {small} {word}	{word}|direct run role 30 {look} {word}|direct stop role|direct stop weather|direct stop clock
+    direct stop notice {small}|direct scene {word}|direct keep {small} clock {small} {small} {small}|direct cut {small} {small} clock {small} {small} {small}
+    direct keep {small} role 30 {look} {word}|direct play {small} {small} clock {small} {small} {small}|direct remove {small}|direct run hide
+    direct stop hide]],
+    [[figure new|figure back|figure play {small}|figure main {small}|figure play {word}|figure {word}]],
     [[jobs firm {small} {flag}|jobs firm {small} 1|jobs shop {small} {shop} {flag}|jobs shop {small} {shop} 1|jobs shops {small}|jobs company {small}
     jobs book {small} {number}|jobs stock {small}|jobs bills {small} {number}|jobs waive {small} {word} {cents}|jobs wage {small}|jobs order {small} {good} {small}
     jobs order {small} {good} -{small}|jobs bill {small} {cents}	{number}	{word}|jobs revoke {small} {small}|jobs deposit {small} {cents}
@@ -76,6 +82,7 @@ local values = {
     good = function() return pick({"water", "bread", "apple", "bandage", "pistol", "knife", "pack", "haze", "beer", "defi", "crowbar", "locker", "neuaaa", "neuaab"}) end,
     word = function() return pick({"ben", "Anker", "ä", "%", "x y", "XX 1", "0", "-", ("z"):rep(70)}) end,
     place = function() return pick(places) end,
+    look = function(crowd) return pick(crowd).state.look end,
     flag = function() return pick({"0", "1"}) end,
     shop = function() return pick({"shop", "cafe", "pizzeria", "lindwurm", "motel"}) end,
     firm = function() return pick({"Polizei", "Klinik", "Werkstatt", "Nirgendwo"}) end,

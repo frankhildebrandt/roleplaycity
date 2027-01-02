@@ -71,7 +71,8 @@ function Route.attach(view,world)
         if z < 10000 then return world.blocked(self,x,z,radius,player) end
         local y = Route.deck(x,z,view.level)
         if not y then return world:blocked(x,z,radius,player) end
-        if world.vehicles and world.vehicles:blocked(x,z,radius,y) then return true end
+        local through = player and player.hidden
+        if not through and world.vehicles and world.vehicles:blocked(x,z,radius,y) then return true end
         return world.blocked(top,x,z,radius,player)
     end
 end

@@ -54,14 +54,15 @@ local function decide(inbox, dispatch)
     dispatch("app fate end yes")
 end
 
--- Returns whether the keys belong to the decision now. Escape still leads out of the game after the death.
+-- Returns whether the keys belong to the decision now. Escape still leads out of the game after the death. A guest role,
+-- whose own phone waits on the shelf, cannot die.
 function Prompt.control(inbox, dispatch)
     if inbox.dead then
         if input.pressed(key.escape) then return false end
         mourn(inbox.dead, dispatch)
     elseif inbox.ending then
         decide(inbox, dispatch)
-    elseif opened() then
+    elseif opened() and not inbox.shelf then
         inbox.ending = {row = 1}
         decide(inbox, dispatch)
     else
@@ -112,6 +113,7 @@ function Prompt.draw(inbox, fonts)
         ending.areas = box(fonts, "Figur sterben lassen?", ending.note or question, urgent(inbox, now), choices, ending.row, ready)
         return true
     end
+    if inbox.shelf then return false end
     local w, h = window.size()
     local hint = (Gamepad.used() and "Y" or "X") .. "   Figur sterben lassen"
     local width = fonts.body:width(hint, 14, 0) + 28

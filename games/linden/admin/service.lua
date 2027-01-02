@@ -8,7 +8,7 @@ local Admin = {}
 local function reply(server, player, status)
     local a, e = player.admin, player.economy
     server.sim.service.send(player.id, ("admin %s %d %s %d %d %d %s"):format(status,
-        a.immortal and 1 or 0, player.flight and player.flight.mode or "off", a.debug and 1 or 0,
+        a.immortal and 1 or 0, not player.hidden and player.flight and player.flight.mode or "off", a.debug and 1 or 0,
         e.revision, e.cash, server.version))
 end
 
@@ -22,7 +22,7 @@ function Admin.sync(server, player)
         player.admin = {}
         reply(server, player, "ready")
     elseif not allowed and player.admin then
-        Flight.land(sim, player, true)
+        if not player.hidden then Flight.land(sim, player, true) end
         Vehicles.release(sim.world, player)
         sim.world.occupants:update(player)
         sim.interest:update(player)
@@ -33,10 +33,16 @@ function Admin.sync(server, player)
     end
 end
 
+-- Somebody hidden may look and edit the list of articles, but changes nothing around them.
 function Admin.execute(sim, player, data)
     if player.economy.rest > 0 then return "busy" end
     if data == "view" then return "ready" end
     if data == "copy" then return "copy" end
+    if data:sub(1, 6) == "goods " then
+        if not sim.service then return "offline" end
+        return sim.service.creations:receive(player, data:sub(7))
+    end
+    if player.hidden then return "busy" end
     local toggle, value = data:match("^(%a+) ([01])$")
     if toggle == "immortal" or toggle == "debug" then
         player.admin[toggle] = value == "1"
@@ -47,10 +53,6 @@ function Admin.execute(sim, player, data)
     if mode then return Flight.set(sim, player, mode) end
     local model = data:match("^vehicle ([1-9]%d?)$")
     if model then return Vehicles.spawn(sim, player, tonumber(model)) end
-    if data:sub(1, 6) == "goods " then
-        if not sim.service then return "offline" end
-        return sim.service.creations:receive(player, data:sub(7))
-    end
     return Grants.apply(sim, player, data)
 end
 
@@ -61,7 +63,7 @@ function Admin.authorize(server, player)
     local credits = math.min(5, (a.credits or 5) + (sim.tick - (a.tick or sim.tick)) / 12)
     if credits < 1 and sim.tick < (a.notice or 0) then return end
     local name, _, roles = server.admissions:name(server.host, player.id)
-    player.teamRoles = name == player.name and roles or nil
+    player.teamRoles = name == player.account and roles or nil
     Admin.sync(server, player)
     if not player.admin then return end
     if credits < 1 then

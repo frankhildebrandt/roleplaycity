@@ -28,11 +28,32 @@ function Register:next()
     editor:select(1)
 end
 
+-- Hear why the server keeps the figure. If that does not pass by itself, the way leads out of the game again.
+function Register:sync(session)
+    local cast = session.inbox and session.inbox.cast
+    if cast and self.answer and cast.answer ~= self.answer then
+        self.stuck = cast.note ~= "wait"
+        self.error = self.stuck and "Der Wechsel geht gerade nicht." or "Warte kurz und versuche es erneut."
+    end
+    self.answer = cast and cast.answer
+end
+
+-- Whether the account has another figure to go on with.
+function Register:others()
+    if self.stuck then return false end
+    for _, figure in ipairs(self.editor.cast and self.editor.cast.figures or {}) do
+        if not figure.here then return true end
+    end
+    return false
+end
+
 function Register:back()
     if self.confirm then
         self.editor.form = nil
     elseif self.editor.mode == "reset" then
         self.editor:finish()
+    elseif self:others() then
+        self.editor:turnBack()
     else
         self.editor.leave = true
     end
@@ -111,7 +132,7 @@ function Register:draw(l)
     end
     local note = self.error or (self.confirm and "Deine alte Figur bleibt bis zum Speichern erhalten." or "Tab   Eingabefeld wechseln")
     Panel.label(fonts.body, note, l.x, l.note, size-1, self.error and 0xffb49b or 0xb5c9cc, l.size)
-    Panel.button(fonts.bold, l.back, reset and "Abbrechen" or "Beenden", false, l.small)
+    Panel.button(fonts.bold, l.back, reset and "Abbrechen" or self:others() and "Andere Figur" or "Beenden", false, l.small)
     Panel.button(fonts.bold, l.next, self.confirm and "Neu erstellen" or "Zum Aussehen", true, l.small)
 end
 

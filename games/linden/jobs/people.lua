@@ -1,12 +1,14 @@
 -- The people of the jobs: lists, search, log, and who gets which rank.
 local Text = require("games.linden.social.text")
 local Wire = require("games.linden.records.wire")
+local Alias = require("games.linden.cast.alias")
 local Roster = require("games.linden.jobs.roster")
 local Shift = require("games.linden.jobs.shift")
 local People = {requests = {}, changes = {}}
 local requests, changes = People.requests, People.changes
 
-local function account(figure) return figure:match("^[^:]+") end
+-- The account behind a figure. An account may have several.
+local function account(jobs, figure) return jobs.sim.service.cast:owner(figure) end
 
 -- Whether this person may read about a job.
 local function reads(who, job)
@@ -27,8 +29,8 @@ local function row(jobs, figure, who, here, job)
     local entry, member, admin = jobs.directory.figures[figure], here[figure], who.role == "admin"
     local rank = job and jobs.roster:rank(figure, job)
     local state = member and (job and Shift.works(member, job) and 2 or 1) or 0
-    return Wire.row(entry and entry.number or figure, rank and rank.id or 0, state, admin and account(figure) or "",
-        entry and entry.name or account(figure), admin and #jobs.roster:ranks(figure) or "")
+    return Wire.row(entry and entry.number or figure, rank and rank.id or 0, state, admin and account(jobs, figure) or "",
+        entry and entry.name or account(jobs, figure), admin and #jobs.roster:ranks(figure) or "")
 end
 
 -- The figure that a request means, with its name for the log. Leaders read that, so it never is the pseudonym.
@@ -41,7 +43,7 @@ end
 
 local function name(jobs, figure)
     local entry = jobs.directory.figures[figure]
-    return entry and entry.name or account(figure)
+    return entry and entry.name or account(jobs, figure)
 end
 
 local function sorted(jobs, figures, higher)
@@ -81,7 +83,8 @@ function requests.find(jobs, who, data)
     for figure, entry in pairs(jobs.directory.figures) do
         local fits = entry.number == text
         if who.role == "admin" then
-            fits = Wire.fold(entry.name .. "\n" .. figure .. "\n" .. entry.number):find(wanted, 1, true) ~= nil
+            local known = table.concat({entry.name, figure, account(jobs, figure), entry.number}, "\n")
+            fits = Wire.fold(known):find(wanted, 1, true) ~= nil
         elseif Text.length(text) >= 3 then
             fits = fits or Wire.fold(entry.name):sub(1, #wanted) == wanted
         end
@@ -121,12 +124,12 @@ function requests.log(jobs, who, data)
 end
 
 -- Give somebody a rank in a job, or end the job with the number 0. The old rank goes along, so two people never overwrite
--- each other unseen.
+-- each other unseen. The guest role of a game master takes no job.
 function changes.set(jobs, who, data)
     local id, before, after = data:match("^(%S+) (%d+) (%d+)$")
     before, after = tonumber(before), tonumber(after)
     local figure, called = find(jobs, id, who)
-    if not figure or before == after then return "invalid" end
+    if not figure or before == after or Alias.isRole(figure) then return "invalid" end
     local ranks = jobs.jobs.ranks
     if before > 0 and not ranks[before] or after > 0 and not ranks[after] then return "gone" end
     local job = (ranks[before] or ranks[after]).job

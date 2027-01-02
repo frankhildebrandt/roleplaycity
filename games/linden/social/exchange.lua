@@ -29,6 +29,8 @@ local Police = require("games.linden.police.service")
 local Ownership = require("games.linden.ownership.service")
 local Road = require("games.linden.ownership.road")
 local Fate = require("games.linden.fate.service")
+local Cast = require("games.linden.cast.service")
+local Gamemaster = require("games.linden.gamemaster.service")
 local Errands = require("games.linden.errands.service")
 local Parcels = require("games.linden.errands.parcels")
 local Sale = require("games.linden.ownership.sale")
@@ -68,6 +70,8 @@ function Exchange.new(sim, send, database)
     self.messages, self.mail = Messages.new(self, database), Mail.new(self, database)
     self.police = Police.new(self, database)
     self.records.police = self.police
+    self.cast = Cast.new(self, database)
+    self.gamemaster = Gamemaster.new(self, database)
     if sim.game.id == "linden" then
         self.errands = Errands.new(self)
         sim.world.exchange, self.accounts, self.ground = self, Accounts.new(sim.profiles), Ground.new(sim.profiles, function(entries)
@@ -146,6 +150,7 @@ function Exchange:join(player)
         self.fates:join(player)
         Economy.join(self, player)
     end
+    self.cast:join(player)
 end
 
 local function withdraw(self, sender, recipient, reason)
@@ -165,6 +170,7 @@ end
 
 function Exchange:leave(player)
     Ink.leave(self, player)
+    self.gamemaster:leave(player)
     if self.tenancy then self.tenancy:leave(player) end
     if not player.phone then return end
     self:interrupt(player)
@@ -331,7 +337,7 @@ function verbs.mail(self, player, data) return self.mail:receive(player, data) e
 function verbs.call(self, player, number)
     local peer, reason = reachable(self, player, number)
     if not peer then return reason end
-    if peer.economy and peer.economy.rest > 0 then return "busy" end
+    if peer.hidden or peer.economy and peer.economy.rest > 0 then return "busy" end
     self:introduce(player, peer.number)
     self:introduce(peer, player.number)
     self.calls:dial(player, peer, self.sim.tick)
@@ -469,12 +475,20 @@ local function linden(self, player, data)
     return true
 end
 
+-- The profile an account starts with.
+function Exchange:lead(account)
+    return self.cast:lead(account)
+end
+
 -- What somebody unconscious can still decide.
 local function inner(data)
     return data == "aid rise" or data:sub(1, 9) == "fate end "
 end
 
 function Exchange:receive(player, data)
+    if data:sub(1, 7) == "direct " then return self.gamemaster:receive(player, data:sub(8)) end
+    if data:sub(1, 7) == "figure " then return self.cast:receive(player, data:sub(8)) end
+    if player.hidden then return end
     local long = data:sub(1, 5) == "file " or data:sub(1, 5) == "mail "
     if #data > (long and Records.limit or Exchange.short) then return end
     if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
@@ -499,8 +513,9 @@ function Exchange:look(turn)
     end
 end
 
--- Save the work done so far and take a last look at the private cars on the road before the server ends.
+-- Save the work done so far, note what ends with the server and take a last look at the private cars on the road.
 function Exchange:flush()
+    self.gamemaster:flush()
     local saved = not self.accounts or self.accounts:flush()
     if self.sim.world.deeds then Road.watch(self.sim.world) end
     return saved
@@ -513,6 +528,8 @@ function Exchange:update()
         self.garage:update()
         self.hotline:update()
         self.jobs:update()
+        self.cast:update()
+        self.gamemaster:update()
         if self.sim.world.deeds then Ownership.update(self) Sale.update(self) Shelter.update(self) end
         if self.tenancy then self.tenancy:update() end
         if self.errands then self.errands:update() end

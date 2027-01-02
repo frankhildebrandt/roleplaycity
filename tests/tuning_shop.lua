@@ -89,7 +89,7 @@ send(mechanic, "garage car 21 999999999")
 local log = inbox.garage.answers["car 21 999999999"]
 assert(#log.rows == 3 and not log.more and log.rows[1].action == "repair" and log.rows[1].before == "40")
 local first = log.rows[3]
-assert(first.name == "Tara West" and first.account == "Tara" and first.role == "tuner" and first.driver == "Emil West")
+assert(first.name == "Tara West" and first.account == "" and shop.logbook.list[1].account == "Tara" and first.role == "tuner" and first.driver == "Emil West")
 assert(first.before == Tuning.stock and first.after == sport and math.abs(first.at - clock.unix()) < 5)
 refused(mechanic, "garage all 999999999", "rights")
 world.roster.list["Tara:0"] = world.jobs.ranks[14]

@@ -152,7 +152,7 @@ function Treasury.entry(entry)
 end
 
 local function author(player)
-    return {name = player.characterName or player.name, account = player.name}
+    return {name = player.characterName or player.name, account = player.account}
 end
 
 function requests.set(self, player, data)

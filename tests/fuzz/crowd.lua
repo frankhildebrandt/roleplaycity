@@ -1,5 +1,6 @@
 local Game = require("games.linden")
 local Holdings = require("tests.holdings")
+local Profiles = require("engine.profiles")
 local Protocol = require("engine.protocol")
 local Server = require("engine.server")
 -- Ten registered players on a server without a socket. Every answer also goes to the phone of a client.
@@ -11,7 +12,8 @@ function Crowd.new(collector)
     local listen, host = net.listen, {disconnect = function() end, flush = function() end, poll = function() return "" end}
     function host.send(_, id, _, _, data) self:answer(id, data) end
     net.listen = function() return host end
-    self.server = Server.new(Game, {host = "127.0.0.1", port = 0, characters = true})
+    self.server = Server.new(Game, {host = "127.0.0.1", port = 0, characters = true,
+        profiles = Profiles.temporary(Game.capacity)})
     net.listen = listen
     self.sim = self.server.sim
     self.players = self.sim.players
@@ -20,7 +22,10 @@ function Crowd.new(collector)
 end
 
 function Crowd:answer(id, data)
-    if data:sub(1, 8) == "profile " then self.profiles[id] = Game.characters.parse(data) end
+    if data:sub(1, 8) == "profile " then
+        self.profiles[id] = Game.characters.parse(data)
+        self.inboxes[id] = self.inboxes[id]:follow(self.profiles[id].status)
+    end
     if data:sub(1, 4) ~= "app " then return end
     self.answers = self.answers + 1
     local inbox = self.inboxes[id]
@@ -60,7 +65,7 @@ local function readable(player)
     local state = Game.state.encode(player.state)
     assert(#state <= Protocol.stateLimit and state:match("^[%w_:~%-]+$") and Game.state.decode(state), "Nobody can read the state")
     assert(math.abs(player.yaw) <= 3.15, "Nobody can read the heading")
-    assert(not player.created or Game.profile.encode(player), "The profile cannot be saved")
+    assert(not player.created or player.guest or Game.profile.encode(player), "The profile cannot be saved")
 end
 
 function Crowd:step()

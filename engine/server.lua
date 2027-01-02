@@ -23,12 +23,14 @@ function Server.new(game, config)
     local admin = admissions and config.characters and game.admin
     local packages = admin and game.packages and config.profiles and config.profiles.directory
         and require("engine.packages.server").new(game.packages, config.profiles.directory)
-    return setmetatable({
+    local self = setmetatable({
         host = host, sim = sim, database = config.database, admissions = admissions, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
         characters = config.characters and game.characters,
         admin = admin, packages = packages, grants = grants, faults = Faults.new(),
         photos = admin and require("engine.photos.server").new(net.pictures and net.pictures()),
     }, Server)
+    if self.characters then sim.introduce = function(id, status) self:profile(id, status) end end
+    return self
 end
 
 function Server:profile(id, status)
@@ -46,7 +48,7 @@ function Server:character(id, data)
     local player = self.sim.players[id]
     if self.admissions then
         local name, reset, roles = self.admissions:name(self.host, id)
-        if name ~= player.name then return end
+        if name ~= player.account then return end
         player.resetGranted, player.teamRoles = reset, roles
     end
     self:profile(id, self.characters.request(self.sim, player, data))
@@ -101,7 +103,7 @@ function Server:receive(id, channel, data)
                 or data:sub(1, 6) == "reset " or data:sub(1, 6) == "agree " or data == "depart") then
             return self:character(id, data)
         end
-        if not self:ready(player) then return end
+        if not self:ready(player) and data:sub(1, 11) ~= "app figure " then return end
         if self.photos and data:sub(1, 6) == "photo " then
             self.photos:receive(self, player, data:sub(7), clock.now())
         elseif self.packages and data:sub(1, 7) == "deploy " then
@@ -147,7 +149,7 @@ end
 -- A Lua error while handling a message only ends the connection it came from.
 function Server:expel(id, trace, data)
     local now, player = clock.now(), self.sim.players[id]
-    local name = player and player.name or self.pending[id] and data and Protocol.readJoin(self.sim.game, data)
+    local name = player and player.account or self.pending[id] and data and Protocol.readJoin(self.sim.game, data)
     self.faults:report(trace, now)
     if name then self.faults:blame(name, now) end
     self.pending[id] = nil

@@ -61,7 +61,7 @@ local function release(self, player)
     local entry = figure and self.register:flag(figure)
     if not entry then return end
     self.register:note({figure = figure, person = entry.person, deed = "lifted", cause = "", reason = "Neuanfang der Figur",
-                        author = player.characterName, account = player.name})
+                        author = player.characterName, account = player.account})
     self:tell(player)
 end
 
@@ -98,7 +98,7 @@ end
 local function recall(self, player)
     for _, figure in ipairs(Lineage.past(player)) do
         local phone = self.exchange.directory.figures[figure]
-        if phone and not phone.dead then close(self, figure, phone.name, player.name, "") end
+        if phone and not phone.dead then close(self, figure, phone.name, player.account, "") end
     end
 end
 
@@ -106,6 +106,7 @@ end
 -- was there at the collapse threatens somebody who comes back unconscious.
 function Fate:join(player)
     if player.former then
+        player.former.account = player.account
         self:settle(player.former)
         player.former = nil
     end
@@ -150,7 +151,7 @@ end
 -- What follows from a death: the log, the estate, the wages that nobody gets any more, and the tattoos and the cupboard that
 -- wait beside the record of the figure.
 function Fate:settle(former)
-    close(self, Lineage.figure(former), former.characterName, former.name, former.dead.cause)
+    close(self, Lineage.figure(former), former.characterName, former.account, former.dead.cause)
     Payroll.forfeit(self.exchange.accounts, former)
     Wages.forfeit(self.exchange, former)
     local label = "dead-" .. former.dead.at

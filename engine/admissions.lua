@@ -3,7 +3,8 @@ Admissions.__index = Admissions
 
 -- The whitelist is a verified Discord role like the others, although it belongs to players.
 local teamRoles = {
-    team = true, support = true, moderation = true, development = true, leadership = true, whitelist = true,
+    team = true, support = true, moderation = true, development = true, leadership = true, gamemaster = true,
+    whitelist = true,
 }
 local maxRecord = 16 + #"\nreset"
 for role in pairs(teamRoles) do maxRecord = maxRecord + 1 + #role end
@@ -43,7 +44,7 @@ end
 function Admissions:allows(server, id, name)
     if server.pending[id].name ~= name or self:name(server.host, id) ~= name then return false end
     for _, player in pairs(server.sim.players) do
-        if player.name == name then return false end
+        if player.account == name then return false end
     end
     return true
 end
@@ -54,7 +55,7 @@ function Admissions:refresh(server, now)
     self.nextCheck = now + 0.25
     for id, player in pairs(server.sim.players) do
         local name, reset, roles = self:name(server.host, id)
-        if name ~= player.name then
+        if name ~= player.account then
             server.host:disconnect(id)
             server.sim:leave(id)
         else

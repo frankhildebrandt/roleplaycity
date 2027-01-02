@@ -43,7 +43,7 @@ function Service.change(exchange, player, code)
     end
     if sim.tick < (player.nextInk or 0) then return reply("busy") end
     player.nextInk = sim.tick + 30
-    if (player.managed and not player.created) or not Studios.ready(player) then return reply("denied") end
+    if (player.managed and not player.created) or player.guest or not Studios.ready(player) then return reply("denied") end
     -- One visit may commit a whole page of stencils at once. All of them are stored, or none.
     if #code > 32 + Layer.batch*Layer.bytes then return reply("invalid") end
     local token, count, site, layers = code:match("^(%d+) (%d+) ([1-9]%d?) (%S+)$")

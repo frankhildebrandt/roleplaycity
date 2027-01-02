@@ -12,6 +12,7 @@ local Units = require("games.linden.tenancy.units")
 local Wire = require("games.linden.records.wire")
 local nearby = require("games.linden.social.nearby")
 local rent = require("games.linden.tenancy.rent").quote
+local Spot = require("games.linden.tenancy.spot")
 local settle = require("games.linden.tenancy.threshold")
 -- Renting a flat, a garage or a container of the city for 30 days, its lock, its keys and the end of the contract. The
 -- server decides everything, the phone only asks. Every payment is a request of the tenant, nothing ever leaves the
@@ -148,6 +149,7 @@ function Tenancy:expire()
     end
 end
 
+-- A guest role starts where the own figure stands, which was let in before.
 function Tenancy:join(player)
     local figure, replaced = Roster.figure(player), Lineage.replaced(player)
     if replaced then self.leases:inherit(replaced, figure) end
@@ -156,7 +158,7 @@ function Tenancy:join(player)
     ended(self, player)
     self:tell(player)
     remind(self, player)
-    settle(self.exchange.sim, player)
+    if not player.guest then settle(self.exchange.sim, player, player.recalled and player.recalled.lease) end
 end
 
 -- The dead rent nothing and give back every key. Everything they had falls back to the city.
@@ -274,13 +276,13 @@ end
 
 local verbs = {}
 
--- A key changes hands in person, like cash.
+-- A key changes hands in person, like cash. A guest role keeps none.
 function verbs.lend(self, player, id, number)
     local lease = self.leases:of(Roster.figure(player), id)
     local peer = player.phone.contacts[number] and self.exchange:reach(player, number)
     if not lease then return "over" end
     if not peer then return "contact" end
-    if not nearby(self.exchange.sim.world, player, peer) then return "near" end
+    if peer.guest or not nearby(self.exchange.sim.world, player, peer) then return "near" end
     local figure, count = Roster.figure(peer), 0
     for _ in pairs(lease.keys) do count = count + 1 end
     if lease.keys[figure] then return end

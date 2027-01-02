@@ -9,13 +9,14 @@ local Memory = require("games.linden.devices.memory")
 local Parking = require("games.linden.ownership.parking")
 local Phonebook = require("games.linden.social.phonebook")
 local Diving = require("games.linden.diving.hud")
+local Direction = require("games.linden.gamemaster.inbox")
 local Store = require("games.linden.dancing.store")
 local DanceBar = require("games.linden.dancing.bar")
 local Surroundings = require("games.linden.police.surroundings")
 Hud.__index = Hud
 Hud.screens = {elevator = true, bus = true, garage = true, service = true, phone = true, tablet = true, computer = true,
                map = true, help = true, police = true}
--- What nobody opens with their hands in cuffs.
+-- What nobody opens with their hands in cuffs or while the figure is hidden.
 local hands = {garage = true, service = true, phone = true, tablet = true, computer = true}
 
 function Hud.new(fonts, dispatch, config)
@@ -41,13 +42,15 @@ local function leave(self)
     if screen and screen.leave then screen.leave(self) end
 end
 
--- A new connection starts over. The timer keeps running and unsent mails stay, as long as the address is the same.
+-- A new connection or another figure starts over. The timer keeps running, and the drafts of a game master stay. So do
+-- unsent mails, as long as the address is the same.
 function Hud:reset()
     self.metrics = nil
     self.last, self.lastCall, self.meeting, self.audio = nil, nil, nil, nil
     self:dismiss(true)
     local mail = self.sheets.mail
-    self.sheets = {clock = self.sheets.clock, mail = mail and {owner = mail.owner, drafts = mail.drafts}}
+    self.sheets = {clock = self.sheets.clock, gamemaster = self.sheets.gamemaster,
+                   mail = mail and {owner = mail.owner, drafts = mail.drafts}}
 end
 
 function Hud:dismiss(disconnected)
@@ -111,6 +114,7 @@ function Hud:launch(action, view)
     local inbox = view.inbox
     if not inbox then return end
     if view.me.state.cuffs and hands[action] then return inbox.police:say("Mit Handschellen geht das nicht.") end
+    if hands[action] and Direction.hidden(inbox) then return inbox.police:say("Unsichtbar geht das nicht.") end
     if action == "police" then
         if not Surroundings.ready(view) then return end
         local menu = require("games.linden.police.menu").open(self, view)
@@ -168,7 +172,8 @@ local function connecting(fonts, view)
     center(fonts.body, view.retry and "Enter zum erneuten Verbinden" or view.address, h/2 + 9, 18)
 end
 
--- What the keys do at this place. While somebody dances, the bar of the dance mode takes this room.
+-- What the keys do at this place. While somebody dances, the bar of the dance mode takes this room. Somebody hidden can
+-- still travel, but touches nothing.
 local function prompts(self, view, edge, shortcut)
     local admin = view.inbox and view.inbox.admin
     if view.me and view.me.state and view.me.state.car then
@@ -184,6 +189,7 @@ local function prompts(self, view, edge, shortcut)
         require("games.linden.klint.transit.menu").prompt(view, self.fonts)
         require("games.linden.klint.kcpd.menu").prompt(view, self.fonts)
         require("games.linden.klint.ferry").prompt(view, self.fonts)
+        if view.inbox and Direction.hidden(view.inbox) then return end
         require("games.linden.klint.airport.prompt")(view, self.fonts)
         require("games.linden.klint.hospital.prompt")(view, self.fonts)
         require("games.linden.tattoos.prompt")(view, self.fonts)
@@ -229,6 +235,7 @@ function Hud:present(view, time)
         self.metrics = nil
     end
     self:peek()
+    require("games.linden.gamemaster.badge")(view, self.fonts)
     require("games.linden.errands.prompt").guide(view, self.fonts)
     require("games.linden.combat.crosshair")(view.me)
     local edge = require("games.linden.economy.ui.conditions")(view.inbox, self.fonts)

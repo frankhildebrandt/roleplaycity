@@ -18,7 +18,7 @@ Der [Workflow](../.github/workflows/build.yml) prüft Pull Requests und Änderun
 
 Der Launcher prüft die Ed25519-Signatur des Dateiverzeichnisses, die Versionsfolge und die SHA-256-Prüfsummen nach der Anmeldung und direkt vor **Spielen**. Er lädt nur fehlende und veränderte Dateien, prüft den vollständigen neuen Ordner und schaltet dann um. Er verwendet bei reinen Inhaltsänderungen die bisherigen nativen Dateien, wenn Quellstand und Bibliotheksversionen des nativen Teils gleich geblieben sind. Die Quellenangabe ändert sich bei jedem Build.
 
-Die lokalen Spieldateien liegen unter `~/Library/Application Support/RoleplayCity/Game` oder `%LOCALAPPDATA%\RoleplayCity\Game`, unter Linux in `~/.local/share/RoleplayCity/Game` oder dem Ordner aus `XDG_DATA_HOME`. Die [Figur](charaktere.md#lokale-profile) wird online unter dem unveränderten Kontopseudonym auf dem Spielserver gespeichert. Für Änderungen am Launcher selbst das neue ZIP holen und vollständig entpacken. Die Paketprüfung im Launcher ersetzt keine Apple-Notarisierung oder Windows-Herausgebersignatur.
+Die lokalen Spieldateien liegen unter `~/Library/Application Support/RoleplayCity/Game` oder `%LOCALAPPDATA%\RoleplayCity\Game`, unter Linux in `~/.local/share/RoleplayCity/Game` oder dem Ordner aus `XDG_DATA_HOME`. Die [Figur](charaktere.md#lokale-profile) wird online unter dem unveränderten Kontopseudonym auf dem Spielserver gespeichert, jede [weitere Figur](figuren.md) unter einer eigenen Kennung. Für Änderungen am Launcher selbst das neue ZIP holen und vollständig entpacken. Die Paketprüfung im Launcher ersetzt keine Apple-Notarisierung oder Windows-Herausgebersignatur.
 
 ## Anmeldung und Spielbetrieb
 
@@ -27,6 +27,14 @@ Die lokalen Spieldateien liegen unter `~/Library/Application Support/RoleplayCit
 3. Der Zugangsdienst prüft die Mitgliedschaft vor dem Beitritt und während des Spiels etwa alle 15 Sekunden. Kurze Ausfälle von Discord überbrückt er bis zu zwei Minuten. Er lässt pro Konto eine gleichzeitige Verbindung zu. Der Spielserver hat 128 Plätze. Eine neue Anmeldung kann nach einem Neustart erforderlich sein.
 
 Das [Adminmenü für die eigene Figur](admin.md) verwendet die [Teamrolle Serverleitung](teamrechte.md). Ohne `RPC_DISCORD_LEADERSHIP_ROLE` im Gateway bleibt das Menü für alle gesperrt.
+
+Die [Werkzeuge für die Spielleitung](spielleitung.md) brauchen eine eigene Rolle:
+
+1. In Discord die Rolle **Spielleitung** ohne Serverrechte anlegen und den Personen geben, die Szenen leiten. Die Serverleitung erbt sie nicht.
+2. Die ID der Rolle als `RPC_DISCORD_GAMEMASTER_ROLE=…` in `/etc/roleplaycity/discord.env` eintragen.
+3. Das Gateway mit `systemctl restart roleplaycity-gate.service` neu starten. Dabei werden alle Verbindungen getrennt.
+
+Fehlt die Variable, bleibt das Menü für alle gesperrt. Eine ungültige oder schon für eine andere Rolle verwendete ID verhindert den Start des Gateways. Den Eintrag zurücknehmen und neu starten stellt den alten Stand her. Ein Entzug der Rolle wirkt im Spiel nach der nächsten Mitgliedsprüfung und beendet eine laufende Gastrolle.
 
 **Zum Verlassen von Ironhook Field** braucht eine Figur die Discord-Rolle aus `RPC_DISCORD_WHITELIST_ROLE`. Ohne diese Variable bleiben neue und zurückgesetzte Figuren im Terminal. Vor der ersten Aktivierung die [Schritte zur Einführung](teamrechte.md#whitelist-einführen) beachten. Bestehende Figuren behalten ihren gespeicherten Standort. Wird die Rolle entzogen, wacht die Figur in einer Flughafenzelle auf.
 
@@ -37,7 +45,7 @@ Für eine Sicherung den Spielserver sauber beenden und das vollständige Profilv
 Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzeichnis:
 
 - `ground-….txt`: [abgelegte Taschen](wirtschaft.md#server-und-spielstände), eine Datei je 50 × 50 Meter.
-- `cupboard-….txt`: alle [Schränke und Regale](wirtschaft.md#schränke-und-regale) in Wohnungen, Garagen und Containern, eine Datei je Konto. Die Schränke einer [toten Figur](charaktertod.md) legt der Server mit dem Zusatz `.dead-` beiseite.
+- `cupboard-….txt`: alle [Schränke und Regale](wirtschaft.md#schränke-und-regale) in Wohnungen, Garagen und Containern, eine Datei je Figur. Die Schränke einer [toten Figur](charaktertod.md) legt der Server mit dem Zusatz `.dead-` beiseite.
 - `profile-….txt.2027.01.2`: der unveränderte Stand einer Figur vor ihrer ersten Anmeldung mit dem neuen Inventar.
 - `account-….txt`: das Konto einer Organisation. `account-city.txt` ist die [Stadtkasse](geldkreislauf.md#stadtkasse) mit Kassenbuch und dem verdienten, noch nicht ausgezahlten [Lohn](jobs.md#gehalt).
 - `account-flows.txt`: die [Bücher](geldkreislauf.md#technik) über entstandenes und verschwundenes Geld. Fehlt oder zerbricht die Datei, beginnen sie mit dem vorhandenen Bestand neu.
@@ -48,7 +56,7 @@ Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzei
 
 ### Datenbank
 
-Nummern, Namen aus den Handyprofilen, Kontaktbücher, Anruflisten, Nachrichten, Mails, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Mietverträge](klint-wohnen.md#wohnung-mieten) für Wohnungen, [Garagen und Container](lager.md) in `rentals` und deren Schlüssel in `rental_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang, [Permadeath-Flags und Todesfälle](charaktertod.md) in `fates`, die [eigenen Gegenstände der Projektleitung](gegenstaende.md) in `created_goods` und deren Protokoll in `created_goods_log`. Die [Beträge der Wirtschaft](geldkreislauf.md#technik) stehen in `economy_rates`, ihr Protokoll in `economy_log`. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
+Nummern, Namen aus den Handyprofilen, Kontaktbücher, Anruflisten, Nachrichten, Mails, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Mietverträge](klint-wohnen.md#wohnung-mieten) für Wohnungen, [Garagen und Container](lager.md) in `rentals` und deren Schlüssel in `rental_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang, [Permadeath-Flags und Todesfälle](charaktertod.md) in `fates`, die [eigenen Gegenstände der Projektleitung](gegenstaende.md) in `created_goods` und deren Protokoll in `created_goods_log`. Die [Beträge der Wirtschaft](geldkreislauf.md#technik) stehen in `economy_rates`, ihr Protokoll in `economy_log`. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat, und in den Tabellen mit `gamemaster` am Anfang die Szenen und das Protokoll der [Spielleitung](spielleitung.md). Die Tabelle `characters` ordnet einem Konto seine [weiteren Figuren](figuren.md) zu. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
 
 ```sh
 sudo apt install postgresql
@@ -140,6 +148,20 @@ Ohne das Spiel lässt sich das Protokoll der Werkstatt so auslesen, die neuesten
 
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT at, name, account, role, car, plate, action, before, after FROM car_log ORDER BY id DESC LIMIT 50"
+```
+
+Auch das Protokoll der [Spielleitung](spielleitung.md#ende-und-protokoll) bleibt bei einem Neuanfang stehen. Bei einer Kontolöschung den Namen ersetzen, die neuesten 50 Einträge zeigt der zweite Befehl:
+
+```sh
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE gamemaster_log SET name = 'Gelöscht', account = 'Gelöscht' WHERE account = 'PSEUDONYM'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT at, name, account, deed FROM gamemaster_log ORDER BY id DESC LIMIT 50"
+```
+
+Konten aus dem Team können [weitere Figuren](figuren.md) haben. Jede hat eine eigene Kennung und ein eigenes Profil. Der erste Befehl zeigt sie. Für jede Kennung die Schritte oben mit `KENNUNG` statt `PSEUDONYM` wiederholen, soweit sie Figuren betreffen, auch für Profil, `.ink` und Schrankdatei. Danach die Zuordnung löschen:
+
+```sh
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT number, key, name, main FROM characters WHERE account = 'PSEUDONYM' ORDER BY number"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM characters WHERE account = 'PSEUDONYM'"
 ```
 
 #### Eigene Gegenstände auslesen

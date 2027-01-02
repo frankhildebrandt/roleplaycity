@@ -7,7 +7,7 @@ local colors = {0x24776a, 0xb95b3a, 0x6e5f87, 0x226089, 0x73524b}
 function People.face(ui, person, x, y, radius)
     local color = colors[tonumber(person.number or "0") % #colors + 1]
     overlay.circle(x, y, radius, color)
-    ui:text(person.name:match("^.?[\128-\191]*"):upper(), x, y, radius * 1.14, 0xffffff, radius * 1.3, "center", "bold")
+    ui:text(Text.first(person.name):upper(), x, y, radius * 1.14, 0xffffff, radius * 1.3, "center", "bold")
 end
 
 local function personal(ui, view, x, top, w)

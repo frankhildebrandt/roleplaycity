@@ -6,6 +6,7 @@ local Accounts = require("games.linden.accounts.record")
 local Book = require("games.linden.treasury.book")
 local Boxes = require("games.linden.tenancy.boxes")
 local Characters = require("games.linden.character.service")
+local CastScene = require("tests.cast.scene")
 local City = require("games.linden.treasury.city")
 local Condition = require("games.linden.replication.condition")
 local Containers = require("games.linden.tenancy.containers")
@@ -86,6 +87,11 @@ local allowed = {
     ["a limit or the amount for a new figure"] = {
         ["economy/money.lua -"] = "{cash}",
         ["accounts/record.lua -"] = "{balance}",
+    },
+    ["a figure that begins without money"] = {
+        ["cast/service.lua open"] = "Flows.during",
+        ["cast/service.lua play"] = "economy.bank economy.cash",
+        ["gamemaster/guest.lua penniless"] = "economy.bank economy.cash",
     },
     ["what a client shows"] = {
         ["admin/inbox.lua -"] = "{cash}",
@@ -599,6 +605,17 @@ payday("minimum", admin, lead, 25000, {basic = Money.salary, minimum = Tax.minim
 payday("empty", admin, lead, 0, {basic = Money.salary, minimum = Tax.minimum})
 manage("refill", ("money grant %d 90000"):format(City.mark(till())), {grant = 90000}, 90000, "Zuschuss")
 payday("rest", admin, lead, 0, {basic = Money.salary}, -5000, "Lohn")
+
+-- One more figure of an account begins without money, and a guest role has none that could come or go.
+local team = CastScene.new()
+team:grant(1, {team = true, gamemaster = true})
+check(team.f, "one more figure", function() team:create("Mila Sand", 41) end, {})
+check(team.f, "another figure", function() assert(team:figure("play 1") == nil) end, {})
+check(team.f, "guest role", function()
+    team:direct(("run role 52 %s Jonte Ahlers"):format(team:player(2).state.look), "started")
+    team:wait(5)
+    team:direct("stop role", "ended")
+end, {})
 
 -- Only these two never came up: the count of an older server, see treasury.ledger, and what nobody can explain.
 for _, source in ipairs(Flows) do

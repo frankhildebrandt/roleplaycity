@@ -84,7 +84,7 @@ function Clearance.grant(world, officer, players)
     end
     if not exchange then return nil end
     for _,p in pairs(players) do
-        if p ~= officer and not p.flight and Clearance.waiting(p) then
+        if p ~= officer and not p.guest and not p.flight and Clearance.waiting(p) then
             if guest then
                 notice("Bitte nur eine Person auf die Markierung stellen")
                 return false

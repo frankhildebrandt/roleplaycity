@@ -46,8 +46,9 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "klint_homes.walk_mills", "klint_homes.walk_uptown", "klint_homes.estate", "klint_homes.pictures", "klint_homes.hangings",
                 "klint_homes.understair", "klint_homes.dressing", "klint_homes.studios"}
 if dedicated then suites = {"protocol", "outgoing", "database", "network", "capacity", "profiles", "faults", "fuzz_server", "fuzz_spots", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "fate", "consume", "litter", "night_hatch", "police", "tenancy", "errands", "creations", "diving", "packages", "photos", "closet", "closet_shops"} end
-if not dedicated and (arg[2] == "economy.ui" or arg[2] == "admin.ui") then suites = {arg[2]} end
-if arg[2] == "admin" or arg[2] == "admissions" or arg[2] == "synchrony"
+if not dedicated and (arg[2] == "economy.ui" or arg[2] == "admin.ui" or arg[2] == "gamemaster.ui"
+    or arg[2] == "cast.ui") then suites = {arg[2]} end
+if arg[2] == "admin" or arg[2] == "gamemaster" or arg[2] == "cast" or arg[2] == "admissions" or arg[2] == "synchrony"
     or arg[2] == "sync.fanout" or arg[2] == "sync.resume" then
     suites = {arg[2]}
 end

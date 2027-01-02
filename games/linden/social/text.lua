@@ -36,6 +36,10 @@ function Text.append(value, code, limit)
     return value .. letter, true
 end
 
+function Text.first(value)
+    return value:match("^" .. glyph) or ""
+end
+
 function Text.erase(value)
     return (value:gsub(glyph .. "$", ""))
 end

@@ -82,14 +82,23 @@ function Scene:stream(player, warmup)
     self.tiles:view()
 end
 
--- Let go of everybody who has left.
+-- Let go of everybody who has left. Another name on the same slot is another person, who must not inherit the look.
 local function dismiss(avatars, actors, time)
     for id, avatar in pairs(avatars) do
-        if not actors[id] then
+        if not actors[id] or actors[id].name ~= avatar.name then
             if avatar.release then avatar:release(time) end
             avatars[id] = nil
         end
     end
+end
+
+-- The avatar on a slot, which remembers whom it shows.
+function Scene:avatar(id, name)
+    local avatar = self.avatars[id] or self.arrivals[id]
+    if avatar then return avatar end
+    avatar = self.style.avatar.new(id)
+    avatar.name = name
+    return avatar
 end
 
 -- Show an avatar once it has its clothes. Nothing else in the scene needs to know about the arrivals before that.
@@ -132,7 +141,7 @@ function Scene:update(player, actors, time, warmup, defer)
     dismiss(self.avatars, actors, time)
     dismiss(self.arrivals, actors, time)
     for id, actor in pairs(actors) do
-        local avatar = self.avatars[id] or self.arrivals[id] or self.style.avatar.new(id)
+        local avatar = self:avatar(id, actor.name)
         if avatar.animate then
             local immediate = loading or warmup or id == player.id
             local afar = not loading and not warmup and math.sqrt((actor.x - player.x)^2 + (actor.z - player.z)^2) or nil

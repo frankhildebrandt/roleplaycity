@@ -1,4 +1,5 @@
 local Calendar = require("games.linden.environment.calendar")
+local Shift = require("games.linden.environment.shift")
 local Weather = require("games.linden.environment.weather")
 local Cells = require("games.linden.environment.cells")
 local Fronts = require("games.linden.environment.fronts")
@@ -7,12 +8,13 @@ local Mood = require("games.linden.environment.mood")
 local Night = require("games.linden.environment.night")
 local defaults = require("games.linden.environment.config")
 local clear = Weather.new(defaults.weather):read(0)
-local Environment = {}
+-- The island clock never passes more seconds per second: a day in a minute and the steepest part of a run on top.
+local Environment = {fastest = 1440 + 1.5 * Shift.fastest}
 Environment.__index = Environment
 
 function Environment.new(options)
     options = options or defaults
-    local self = setmetatable({origin = clock.now(), weather = Weather.new(options.weather),
+    local self = setmetatable({origin = clock.now(), weather = Weather.new(options.weather), shift = Shift.new(),
                                winter = Winter.new(options.winter or "never"),
                                fronts = Fronts.new(options.fronts, clock.unix())}, Environment)
     self:setClock(options.time)
@@ -30,15 +32,34 @@ end
 -- "always", "never" or "season". Snow settles or melts within this many seconds.
 function Environment:setWinter(mode, seconds)
     local now = clock.now() - self.origin
-    self.winter:set(mode, seconds, now, self.calendar:read(now, clock.unix()))
+    self.winter:set(mode, seconds, now, (self:clock(now)))
+end
+
+-- What the island clock shows at this moment and how many of its seconds pass in one. It may run backwards.
+function Environment:clock(seconds)
+    local ahead, pace = self.shift:read(seconds)
+    return self.calendar:read(seconds, clock.unix()) + ahead, self.calendar.rate + pace
+end
+
+-- Run the clock to this hour of the day within so many seconds, or longer if the way needs it, and return how long that
+-- takes. The calendar goes on meanwhile, so a longer run also moves its own goal. That is a day away at most, so the search
+-- ends. Without an hour the clock returns to the calendar.
+function Environment:setHour(hour, seconds)
+    local now = clock.now() - self.origin
+    local calendar, offset = self.calendar:read(now, clock.unix()), self.shift:read(now)
+    local function goal()
+        return hour and Shift.nearest(calendar + seconds * self.calendar.rate, hour * 3600, offset) or 0
+    end
+    while self.shift:span(goal(), seconds, now) > seconds do seconds = seconds + 1 end
+    return self.shift:set(goal(), seconds, now)
 end
 
 -- Physics reads the same sky and the same weather cells as the clients, in island seconds.
 function Environment:conditions()
     local seconds = clock.now() - self.origin
-    local stamp, base = self.calendar:read(seconds, clock.unix()), self.weather:read(seconds)
+    local base, stamp, rate = self.weather:read(seconds), self:clock(seconds)
     local snow = self.winter:read(seconds, stamp)
-    return {seconds = seconds, stamp = stamp, weather = base, base = base, snow = snow,
+    return {seconds = seconds, stamp = stamp, rate = rate, weather = base, base = base, snow = snow,
             cells = self.fronts:read(seconds, self.weather:share(seconds), snow > 0)}
 end
 
@@ -46,7 +67,7 @@ end
 function Environment:packet()
     local now = self:conditions()
     local sky = "%.3f %.3f %.6f %.4f %.4f %.4f %.4f %.4f"
-    local parts = {sky:format(now.seconds, now.stamp, self.calendar.rate, unpack(now.base)) .. (" %.4f"):format(now.snow)}
+    local parts = {sky:format(now.seconds, now.stamp, now.rate, unpack(now.base)) .. (" %.4f"):format(now.snow)}
     for i, cell in ipairs(now.cells) do parts[i + 1] = Cells.encode(cell) end
     return table.concat(parts, " ")
 end
@@ -98,7 +119,7 @@ local function numbers(data)
 end
 
 local function sky(fields)
-    if #fields < 9 or fields[1] < 0 or fields[2] < 0 or fields[3] <= 0 or fields[3] > 1440 then return end
+    if #fields < 9 or fields[1] < 0 or fields[2] < 0 or math.abs(fields[3]) > Environment.fastest then return end
     local weather = {unpack(fields, 4, 8)}
     for i = 4, 9 do if fields[i] < 0 or fields[i] > 1 then return end end
     return weather
