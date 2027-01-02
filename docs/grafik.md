@@ -204,7 +204,7 @@ Mit **O → Effekte → Bestoßene Kanten** sind Kanten aus Stein, Ziegel und Pu
 
 [chipped.fs](../shaders/chipped.fs) sucht im Tiefenbild die nächste Kante, an der sich eine Fläche vom Betrachter wegdreht oder endet. An einer Ecke übernimmt der Shader Licht von der Nachbarfläche nur bei ähnlicher Farbe und Bruchneigung. Das Muster bleibt beim Vorbeigehen am selben Ort. Ab 16 m läuft der Effekt aus, nach 26 m endet er. [Kanten und Bodenkontakt](kantenkontakte.md) erklärt auch, wie der Kontaktschatten auf schrägen Flächen bleibt.
 
-Wie leicht ein Material bricht, steht in [brittle.glsl](../shaders/brittle.glsl): Beton und Fels am leichtesten, dann Ziegel, Putz, Dachziegel und Holz. Lack, Glas, Blätter und GLB-Modelle bleiben heil. Ein Bauteil aus Stein braucht deshalb ein Material und nicht nur eine Farbe:
+Wie leicht ein Material bricht, steht in [brittle.glsl](../shaders/brittle.glsl): Beton und Fels am leichtesten, dann Ziegel, Putz, Dachziegel und Holz. Werkstein an Außenwänden (`Materials.exterior`) bricht nur ein Drittel so stark wie Gehwegplatten. Lack, Glas, Blätter und GLB-Modelle bleiben heil. Ein Bauteil aus Stein braucht deshalb ein Material und nicht nur eine Farbe:
 
 ```lua
 g:box(0, 2, 0, 0.5, 4, 0.5, Materials.concrete + 0xf1dfbc)

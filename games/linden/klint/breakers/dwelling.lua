@@ -101,8 +101,8 @@ local function blocks(k,form,home)
         if m.hollow then k:box(m.x,m.high-0.17,m.z,m.w,0.34,m.d,m.color)
         else
             k:box(m.x,(low+m.high)/2,m.z,m.w,m.high-low,m.d,m.color)
-            if m.color==home.host.palette.stone then
-                Cladding.formwork(k,{x=m.x,z=m.z,w=m.w,d=m.d,low=low,high=m.high})
+            if home.host.palette.garden then
+                Cladding.block(k,{x=m.x,z=m.z,w=m.w,d=m.d,low=low,high=m.high,color=m.color},home.host.palette)
             end
         end
         if form.name=="pier" then
