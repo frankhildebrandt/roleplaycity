@@ -77,7 +77,7 @@ Der Wagen steht danach draußen bereit. Der Hinweis unten nennt Kennzeichen und 
 - **Schlüssel:** Nur mit Schlüssel lässt sich der Wagen öffnen und fahren. In der App **Berth** auf [Telefon und Tablet](geraete.md#die-übrigen-apps) gibst du Kontakten in deiner Nähe einen Schlüssel und holst ihn von überall zurück.
 - **Zustand:** Umbauten, Tank, Schaden, Schmutz und abgeschlossene Türen bleiben gespeichert, auch über einen Neustart des Servers.
 - **Abholen:** Ein Wagen wartet beim Händler, bis du ihn zum ersten Mal einparkst. Am Tresen bringt **Abholen** ihn kostenlos vor die Tür.
-- **Neuanfang:** Eigene Autos gehen wie das Geld auf die neue Figur über, geliehene Schlüssel nicht.
+- **Neuanfang:** Eigene Autos gehen wie das Geld auf die neue Figur über, geliehene Schlüssel nicht. Nach dem [Tod](charaktertod.md) einer Figur öffnet niemand mehr ihre Autos.
 
 Preise, Tresen und Übergabeplätze stehen in [dealers.lua](../games/linden/ownership/dealers.lua).
 

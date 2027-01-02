@@ -31,7 +31,7 @@ Die Figur zuckt zusammen und ein eigener Schlag bricht ab, solange er noch nicht
 | ab 60 | Schwer verletzt. Sie kann nur noch gehen. |
 | 100 | Bewusstlos, meist für **zwei Minuten Onlinezeit**. Ist die Klinik im Dienst, [länger](erste-hilfe.md#bewusstlos). |
 
-Niemand stirbt, und Geld, Kleidung und Gegenstände bleiben bei der Figur, solange die Polizei sie nicht sicherstellt. Wer bewusstlos am Boden liegt, taucht oder im Auto sitzt, wird nicht getroffen. Verletzungen und Bewusstlosigkeit stehen im Profil und gehen nach dem Wiederbeitritt genau dort weiter, wo sie aufgehört haben.
+Niemand stirbt aus Versehen. Nur mit deiner Zustimmung oder unter dem [Permadeath-Flag](charaktertod.md) endet eine Figur endgültig. Geld, Kleidung und Gegenstände bleiben bei der Figur, solange die Polizei sie nicht sicherstellt. Wer bewusstlos am Boden liegt, taucht oder im Auto sitzt, wird nicht getroffen. Verletzungen und Bewusstlosigkeit stehen im Profil und gehen nach dem Wiederbeitritt genau dort weiter, wo sie aufgehört haben.
 
 ## Verletzungen versorgen
 

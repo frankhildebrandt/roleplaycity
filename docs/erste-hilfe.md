@@ -50,6 +50,8 @@ Warst du durch Verletzungen bewusstlos, bist du danach noch **schwer verletzt** 
 
 Ausloggen hilft nicht und schadet nicht. Wunden, Blutung, Verband, Salbe, Schmerzmittel und die Ursache einer Bewusstlosigkeit bleiben, wie sie waren, auch nach einem Verbindungsabbruch oder Neustart des Servers. Die Zeit läuft erst weiter, wenn du wieder da bist.
 
+Liegst du am Boden, kannst du deine Figur auch [sterben lassen](charaktertod.md). Unter dem Permadeath-Flag der Projektleitung ist die Rettung in diesen zehn Minuten die letzte Chance.
+
 Hilfe holt ihr im Spiel selbst: Wer jemanden findet, ruft die [Hotline](jobs.md#hotline) an. Eine automatische Meldung an die Klinik gibt es bewusst nicht.
 
 ## Trage

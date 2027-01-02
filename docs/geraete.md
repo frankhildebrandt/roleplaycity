@@ -34,7 +34,7 @@ Das Teilen übermittelt einmalig die auf Meter gerundete Position des Absenders.
 
 ## Nummer und Kontakte
 
-Jede Figur hat eine sechsstellige Nummer. Sie bleibt über Abmeldungen hinweg gleich. Der [Server](../games/linden/social/directory.lua) führt für sie ein Kontaktbuch mit bis zu 512 Einträgen. Mit einer [Datenbank](betrieb.md#datenbank) überdauert beides auch einen Neustart des Servers, im LAN gilt es bis zu dessen Ende. Erst ein Neuanfang der Figur bringt eine andere Nummer und ein leeres Kontaktbuch.
+Jede Figur hat eine sechsstellige Nummer. Sie bleibt über Abmeldungen hinweg gleich. Der [Server](../games/linden/social/directory.lua) führt für sie ein Kontaktbuch mit bis zu 512 Einträgen. Mit einer [Datenbank](betrieb.md#datenbank) überdauert beides auch einen Neustart des Servers, im LAN gilt es bis zu dessen Ende. Erst ein Neuanfang oder der [Tod](charaktertod.md) der Figur bringt eine andere Nummer und ein leeres Kontaktbuch.
 
 Ein Klick auf einen Kontakt öffnet seine Seite. Dort kannst du anrufen, schreiben, Geld überweisen, den Kontakt an jemanden weitergeben, umbenennen, blockieren und löschen. Den Namen siehst nur du.
 
