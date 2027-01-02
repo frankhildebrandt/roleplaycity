@@ -26,13 +26,13 @@ def fahrzeugpodest(m):
                 m.panel("white", (s*1.435, i*.734, .103), .405, .034, turn=(0, 0, 90*s))
 
 
-def preisaufsteller(m):
+def preisaufsteller(m, artwork=offer):
     m.slab("navy", (0, 0, .029), (.401, .374, .058), .068)
     m.box("petrol", (0, 0, .5), (.114, .088, .938), .014)
     z, a = 1.126, radians(29)
     m.slab("navy", (0, 0, z), (.469, .591, .058), .036, turn=(61, 0, 0))
     if m.lod < 2:
-        m.images["preis"] = offer()
+        m.images["preis"] = artwork()
         m.panel("preis", (0, -.041*cos(a), z+.041*sin(a)), .429, .55, turn=(-29, 0, 0))
     if not m.lod:
         m.slab("gold", (0, 0, .065), (.356, .316, .015), .051)
@@ -41,23 +41,23 @@ def preisaufsteller(m):
         m.disc("silver", (0, .026, .932), .038, .197, "+x", 20)
 
 
-def prospekt(m):
+def prospekt(m, artwork=brochure):
     m.box("cream", (0, 0, .145), (.201, .027, .29), .002)
     if m.lod == 0:
         m.box("navy", (-.098, 0, .145), (.011, .031, .282), .003)
         for y in (-.009, -.003, .005, .01):
             m.box("stone", (.1, y, .145), (.002, .001, .281))
     if m.lod < 2:
-        m.images["titel"] = brochure()
+        m.images["titel"] = artwork()
         m.panel("titel", (0, -.018, .145), .201, .29)
 
 
-def prospektstaender(m):
+def prospektstaender(m, title="PROSPEKTE"):
     m.slab("navy", (0, 0, .037), (.632, .406, .074), .062)
     m.box("petrol", (0, .015, .909), (.528, .069, 1.693), .017)
     if m.lod == 2:
         return
-    m.images["titel"] = header("PROSPEKTE")
+    m.images["titel"] = header(title)
     m.box("navy", (0, -.026, 1.654), (.538, .032, .151))
     m.panel("titel", (0, -.054, 1.659), .512, .085)
     for z in (.506, .861, 1.216):
@@ -73,18 +73,18 @@ def prospektstaender(m):
         m.box("gold", (0, -.032, .266), (.044, .034, .256))
 
 
-def felgendisplay(m):
+def felgendisplay(m, title="FELGEN", names=("Mole", "Sund", "Deich")):
     m.solid("gestell", (0, 0, 1.004), (2.20, .484, 2.008))
     m.box("navy", (0, .09, 1.04), (2.175, .124, 1.923), .055)
     m.slab("petrol", (0, 0, .101), (2.256, .546, .202), .061)
     if m.lod < 2:
-        m.images["titel"] = header("FELGEN")
+        m.images["titel"] = header(title)
         m.panel("titel", (0, .007, 1.74), 1.457, .243)
         m.box("ash", (0, -.01, .507), (2.131, .131, .486), .014)
         for s in (-1, 1):
             m.box("turquoise", (s*1.055, -.003, 1.108), (.038, .064, 1.667))
     if not m.lod:
-        m.images["typen"] = labels(("Mole", "Sund", "Deich"))
+        m.images["typen"] = labels(names)
     for j, (spokes, finish) in enumerate(((5, "chrome"), (9, "gold"), (6, "steel"))):
         x = (j-1)*.674
         if m.lod < 2:
