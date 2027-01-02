@@ -26,8 +26,8 @@ local function bays(b,strip,a,c,sill,pitch,old,third)
     local skin = old and (attic and lime or brick) or panel
     strip(centre,sill/2,len,sill,0.32,skin)
     strip(centre,(3.65+ceiling)/2,len,ceiling-3.65,0.36,skin)
-    strip(centre,3.555,len,0.19,old and 0.28 or 0.47,old and lime or trim,old and 0.13)
-    strip(centre,sill,len,0.098,old and 0.3 or 0.44,old and lime or bronze,old and 0.14)
+    strip(centre,3.555,len,0.19,old and 0.28 or 0.47,old and lime or trim,old and 0.145)
+    strip(centre,sill,len-0.01,0.098,old and 0.3 or 0.44,old and lime or bronze,old and 0.15)
     for i=0,math.floor(len/pitch+0.5) do
         local major = (i+third)%3==0
         if not old or i*pitch<len-0.1 then

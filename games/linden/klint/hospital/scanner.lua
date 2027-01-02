@@ -84,7 +84,7 @@ function Scanner.booth(b,x,z)
     b:box(x,1.55,z,2.44,1.02,0.03,M.pane+0xd7e3c9)
     for s=-1,1,2 do b:box(x+s*1.26,1.55,z,0.08,1.1,0.14,steel) end
     b:box(x,2.09,z,2.6,0.07,0.14,steel)
-    b:box(x,1.01,z,2.6,0.05,0.18,steel)
+    b:box(x,1.01,z,2.62,0.05,0.18,steel)
     b:wall(x,0.84,z+0.42,2.3,0.05,0.66,0xa9b0a8)
     for s=-1,1,2 do b:box(x+s*1.1,0.41,z+0.42,0.04,0.82,0.6,steel) end
     b:prop("krankenhaus_bildschirm_en",x-0.5,z+0.32,0,0.866)
