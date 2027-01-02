@@ -36,10 +36,12 @@ function Restarts:packet()
     return left and ("restart %d"):format(left) or "restart"
 end
 
--- Renew the player count and pass on a new or withdrawn time. "send" reaches everybody in the game.
+-- Renew the player count and pass on a new or withdrawn time. "send" reaches everybody in the game. The first player to
+-- join and the last one to leave count at once, because the publisher waits for nobody in an empty game.
 function Restarts:update(count, now, send)
-    if now < self.nextCheck then return end
-    self.nextCheck = now + 1
+    local empty = count == 0
+    if now < self.nextCheck and empty == self.empty then return end
+    self.nextCheck, self.empty = now + 1, empty
     publish(self.players, ("%d %d\n"):format(count, os.time()))
     local at = read(self.plan)
     if at == self.stale or not remaining(at) then at = nil end

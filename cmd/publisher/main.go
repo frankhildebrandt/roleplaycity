@@ -9,6 +9,7 @@ import (
 	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -32,18 +33,41 @@ type publisher struct {
 }
 
 func main() {
+	p, err := start("/srv/roleplaycity", "/run/roleplaycity-game/players")
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Fatal(p.server().ListenAndServe())
+}
+
+// start clears up first, so that what an earlier process left behind goes even if the key or GitHub is unavailable.
+func start(root, players string) (*publisher, error) {
+	p := &publisher{root: root, players: players, ready: ready}
+	p.clear()
 	seed, err := os.ReadFile(filepath.Join(os.Getenv("CREDENTIALS_DIRECTORY"), "signing"))
 	if err != nil || len(seed) != ed25519.SeedSize {
-		log.Fatal("Missing signing credential")
+		return nil, errors.New("missing signing credential")
 	}
 	ctx := oidc.ClientContext(context.Background(), &http.Client{Timeout: 12 * time.Second})
 	provider, err := oidc.NewProvider(ctx, issuer)
 	if err != nil {
-		log.Fatal("Could not load GitHub issuer metadata")
+		return nil, errors.New("could not load GitHub issuer metadata")
 	}
-	p := publisher{root: "/srv/roleplaycity", players: "/run/roleplaycity-game/players", key: ed25519.NewKeyFromSeed(seed), auth: github(provider, "https://roleplaycity.hildebrandt.io"), ready: ready}
-	p.withdraw() // An earlier process may have ended while it waited.
-	log.Fatal(p.server().ListenAndServe())
+	p.key, p.auth = ed25519.NewKeyFromSeed(seed), github(provider, "https://roleplaycity.hildebrandt.io")
+	return p, nil
+}
+
+// clear removes the notice, the upload and the unpacked files of a process that ended during a release.
+func (p *publisher) clear() {
+	p.withdraw()
+	for _, pattern := range []string{".upload-*", "releases/.staging-*"} {
+		paths, _ := filepath.Glob(filepath.Join(p.root, pattern))
+		for _, path := range paths {
+			if err := os.RemoveAll(path); err != nil {
+				log.Printf("Could not clear up: %v", err)
+			}
+		}
+	}
 }
 
 // The write timeout covers the upload, unpacking, the notice, and the health checks of the switch and of a rollback.

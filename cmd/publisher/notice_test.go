@@ -8,6 +8,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -326,4 +327,28 @@ func TestServerTimeouts(t *testing.T) {
 			t.Error(s.online(), s.announced())
 		}
 	})
+}
+
+// Without its key the new process ends at once, and still nothing of the old one stays on the screens or on the disk.
+func TestStartAfterAbort(t *testing.T) {
+	s := newSite(t)
+	if err := s.announce(time.Now().Add(time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	upload, stage := filepath.Join(s.root, ".upload-1"), filepath.Join(s.root, "releases", ".staging-1")
+	if err := errors.Join(os.WriteFile(upload, nil, 0600), os.MkdirAll(filepath.Join(stage, "world"), 0700)); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("CREDENTIALS_DIRECTORY", t.TempDir())
+	if _, err := start(s.root, s.players); err == nil {
+		t.Error("expected a missing credential")
+	}
+	for _, path := range []string{s.notice(), upload, stage} {
+		if _, err := os.Stat(path); !os.IsNotExist(err) {
+			t.Error("left behind", path, err)
+		}
+	}
+	if s.online() != 1 {
+		t.Error("the running release must stay")
+	}
 }

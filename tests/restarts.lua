@@ -38,6 +38,13 @@ assert(heard("1800000300\n", "1799999000\n") == "restart 300")
 os.remove(plan)
 assert(not Restarts.new("/nowhere/players", plan):update(1, 1, error), "An unwritable count must not disturb the game")
 
+-- The publisher must not take a game for empty that somebody has just joined. Everything else waits for its second.
+local crowd = Restarts.new(players, plan)
+for _, step in ipairs({{0, 1, 0}, {1, 1.1, 1}, {2, 1.2, 1}, {2, 2.1, 2}, {0, 2.2, 0}, {0, 3.2, 0}}) do
+    crowd:update(step[1], step[2], error)
+    assert(counted() == step[3] .. " 1800000000\n", "count at " .. step[2])
+end
+
 local server, connect, await = require("tests.loopback")()
 server.restarts = Restarts.new(players, plan)
 -- Without the wait between two looks at the files.

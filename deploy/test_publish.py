@@ -8,6 +8,7 @@ import socket
 import tempfile
 import unittest
 import urllib.error
+from http.client import BadStatusLine, IncompleteRead
 from pathlib import Path
 from unittest.mock import Mock, patch
 from zipfile import ZipFile
@@ -23,6 +24,15 @@ FILES = {
 
 def checksum(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def release(revision: str, sequence: int = 41_000_002) -> io.BytesIO:
+    """What /healthz says about a running release."""
+    return io.BytesIO(json.dumps({"revision": revision, "sequence": sequence}).encode())
+
+
+def refusal(code: int) -> urllib.error.HTTPError:
+    return urllib.error.HTTPError("", code, "", None, None)
 
 
 class PublishTest(unittest.TestCase):
@@ -82,6 +92,8 @@ class PublishTest(unittest.TestCase):
         web.open.side_effect = answers
         environment = {
             "GITHUB_SHA": "new",
+            "GITHUB_RUN_NUMBER": "41",
+            "GITHUB_RUN_ATTEMPT": "2",
             "ACTIONS_ID_TOKEN_REQUEST_URL": "https://id.actions.githubusercontent.com/token",
             "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "secret",
         }
@@ -98,23 +110,41 @@ class PublishTest(unittest.TestCase):
         return len(answers) - web.open.call_count
 
     def test_confirms_the_release(self):
-        self.assertEqual(self.publish(io.BytesIO(b"new\n"), io.BytesIO(b'{"revision": "new"}')), 0)
+        self.assertEqual(self.publish(io.BytesIO(b"new\n"), release("new")), 0)
 
     def test_asks_which_release_is_online_after_a_lost_connection(self):
         for error in (ConnectionResetError(), TimeoutError(), urllib.error.URLError("gone")):
             with self.subTest(error):
                 self.setUp()
-                down = urllib.error.HTTPError("", 502, "", None, None)
-                online = [io.BytesIO(b'{"revision": "old"}'), down, io.BytesIO(b'{"revision": "new"}')]
+                online = [release("old"), refusal(502), release("new")]
                 self.assertEqual(self.publish(error, *online), 0)
 
     def test_fails_when_the_lost_release_never_appears(self):
         with self.assertRaisesRegex(RuntimeError, "did not return this release"):
-            self.publish(ConnectionResetError(), *(io.BytesIO(b'{"revision": "old"}') for _ in range(100)))
+            self.publish(ConnectionResetError(), *(release("old") for _ in range(100)))
+
+    def test_asks_which_release_is_online_without_a_clear_answer(self):
+        for answer in (refusal(502), refusal(503), refusal(504), io.BytesIO(b"ne"), io.BytesIO(), IncompleteRead(b"n")):
+            with self.subTest(answer):
+                self.setUp()
+                self.assertEqual(self.publish(answer, release("old"), release("new")), 0)
+
+    def test_keeps_asking_after_a_broken_answer(self):
+        for broken in (BadStatusLine(""), IncompleteRead(b"{"), io.BytesIO(b'{"revision": "ne')):
+            with self.subTest(broken):
+                self.setUp()
+                self.assertEqual(self.publish(ConnectionResetError(), broken, release("new")), 0)
+
+    def test_an_earlier_build_of_the_same_commit_is_no_success(self):
+        with self.assertRaisesRegex(RuntimeError, "did not return this release"):
+            self.publish(ConnectionResetError(), *(release("new", 41_000_001) for _ in range(100)))
 
     def test_does_not_wait_after_a_refusal(self):
-        with self.assertRaises(urllib.error.HTTPError):
-            self.publish(urllib.error.HTTPError("", 409, "", None, None))
+        for code in (400, 401, 409, 413, 500):
+            with self.subTest(code):
+                self.setUp()
+                with self.assertRaises(urllib.error.HTTPError):
+                    self.publish(refusal(code))
 
     def test_keeps_a_silent_connection_open(self):
         listener = socket.create_server(("127.0.0.1", 0))

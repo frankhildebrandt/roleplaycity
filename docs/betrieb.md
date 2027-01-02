@@ -141,16 +141,16 @@ Empfänger und Spielserver verständigen sich über zwei kleine Dateien. Darin s
 
 | Datei | Schreibt | Inhalt |
 | --- | --- | --- |
-| `/run/roleplaycity-game/players` | Spielserver, jede Sekunde | Anzahl der Spieler und Uhrzeit in Unix-Sekunden |
+| `/run/roleplaycity-game/players` | Spielserver, jede Sekunde und sofort beim ersten und letzten Spieler | Anzahl der Spieler und Uhrzeit in Unix-Sekunden |
 | `/srv/roleplaycity/restart` | Empfänger, nur während der Ankündigung | Geplanter Neustart in Unix-Sekunden |
 
 | Fall | Was passiert |
 | --- | --- |
 | Die Anzahl fehlt, ist unlesbar oder älter als zehn Sekunden | Umschalten ohne Warten, auch mitten in der Ankündigung. So geht es mit einem älteren oder abgestürzten Spielserver weiter. |
 | Workflow abgebrochen oder Verbindung beim Warten verloren | Der Livegang endet, der laufende Stand bleibt aktiv, der Hinweis verschwindet. Den Job danach neu starten. |
-| Verbindung nach dem Umschalten verloren | Der Empfänger bringt Start und Prüfung zu Ende. `publish.py` fragt bis zu vier Minuten lang `/healthz` ab und meldet danach Erfolg oder Fehler. |
+| Verbindung nach dem Umschalten verloren, Antwort unvollständig oder 502, 503, 504 vom Proxy | Der Empfänger bringt Start und Prüfung zu Ende. `publish.py` fragt bis zu vier Minuten lang `/healthz` ab. Erfolg heißt, dass dort Commit und Sequenz dieses Laufs stehen. Ein älterer Build desselben Commits zählt nicht. |
 | Gesundheitsprüfung schlägt fehl | Der vorherige Stand startet wieder, der Hinweis ist schon weg. |
-| Empfänger während der Ankündigung neu gestartet | Der Livegang ist abgebrochen. Der neue Prozess entfernt den Zeitpunkt beim Start. |
+| Empfänger während der Ankündigung neu gestartet | Der Livegang ist abgebrochen. Der neue Prozess entfernt beim Start zuerst den Zeitpunkt, `.upload-*` und `releases/.staging-*`. Ein schon vorbereiteter Release-Ordner verschwindet beim nächsten erfolgreichen Livegang. |
 | Ein Zeitpunkt bleibt liegen | Ein neu gestarteter Spielserver übergeht ihn. Ein laufender nimmt den Hinweis eine Minute nach dem Zeitpunkt weg. |
 | Zweiter Livegang kurz danach | GitHub lässt ihn warten, bis der erste fertig ist. Danach gibt er eine eigene Ankündigung. Kommt trotzdem ein Paket an, antwortet der Empfänger mit 409. |
 

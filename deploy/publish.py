@@ -17,7 +17,7 @@ WORLD = "world/"
 TARGETS = ("darwin-arm64", "windows-amd64", "linux-amd64")
 # Unpacking, five minutes of notice for the players and the health checks, all after the last byte of the upload.
 ANSWER = 720
-# After a lost connection the receiver has canceled or finished the release within this time.
+# Without an answer, the receiver has canceled or finished the release within this time.
 DECIDED = 240
 
 
@@ -99,34 +99,37 @@ def identity(http, digest: str) -> str:
         return json.load(response)["value"]
 
 
-def confirmed(http, seconds: float) -> bool:
-    """Whether the public address serves this release, or does so within this time."""
-    end = time.monotonic() + seconds
+def confirmed(http) -> bool:
+    """Whether the public address serves this very build, or does so before the receiver must have decided."""
+    # The same commit can go live twice. The receiver derives this number from the same two values, see oidc.go.
+    sequence = int(os.environ["GITHUB_RUN_NUMBER"]) * 1_000_000 + int(os.environ["GITHUB_RUN_ATTEMPT"])
+    end = time.monotonic() + DECIDED
     while True:
         try:
             with http.open(f"{ORIGIN}/healthz", timeout=15) as response:
-                if json.load(response)["revision"] == os.environ["GITHUB_SHA"]:
-                    return True
-        except OSError:
-            if seconds == 0:
-                raise
+                status = json.load(response)
+            if status["revision"] == os.environ["GITHUB_SHA"] and status["sequence"] == sequence:
+                return True
+        except (OSError, HTTPException, ValueError) as error:
+            print(f"No release information yet ({error})", flush=True)
         if time.monotonic() >= end:
             return False
         time.sleep(5)
 
 
-def send(http, request) -> bool:
-    """Upload the release. Returns whether the receiver answered, and raises an error if it refused."""
+def send(http, request) -> None:
+    """Upload the release. Raises an error if the receiver refused. Without a clear answer, confirmed() has to tell."""
     try:
         with http.open(request, timeout=ANSWER) as response:
-            if response.read(256).decode().strip() != os.environ["GITHUB_SHA"]:
-                raise RuntimeError("Deployment did not confirm the requested SHA")
-        return True
-    except urllib.error.HTTPError:
-        raise
+            if response.read(256).strip() == os.environ["GITHUB_SHA"].encode():
+                return
+        problem = "incomplete answer"
     except (OSError, HTTPException) as error:
-        print(f"Lost the connection to the receiver ({error}). Checking which release is online", flush=True)
-        return False
+        # These three come from the proxy. Any other status is the decision of the receiver.
+        if isinstance(error, urllib.error.HTTPError) and error.code not in (502, 503, 504):
+            raise
+        problem = error
+    print(f"No answer from the receiver ({problem}). Checking which release is online", flush=True)
 
 
 def publish(folder: Path) -> None:
@@ -144,8 +147,8 @@ def publish(folder: Path) -> None:
         request.add_header("Content-Type", "application/zip")
         request.add_header("Content-Length", str(output.stat().st_size))
         request.add_header("Authorization", "Bearer " + identity(http, digest))
-        answered = send(http, request)
-    if not confirmed(http, 0 if answered else DECIDED):
+        send(http, request)
+    if not confirmed(http):
         raise RuntimeError("The live health endpoint did not return this release")
     print("Release online", os.environ["GITHUB_SHA"], ORIGIN)
 
