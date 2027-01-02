@@ -43,7 +43,7 @@ end
 function draw.arms(ui, arm, x, y, w)
     local held = arm.state == Firearms.held
     line(ui, x, y, w, arm.serial .. "   " .. arm.model,
-        table.concat({arm.name, Firearms.states[arm.state], Widgets.age(arm.at)}, "  ·  "),
+        table.concat({arm.name ~= "" and arm.name or "Ohne Besitzer", Firearms.states[arm.state], Widgets.age(arm.at)}, "  ·  "),
         held and not arm.licensed and {{label = "Ohne Waffenschein", color = ui.theme.danger}} or {}, arm.owner)
 end
 

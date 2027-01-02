@@ -1,4 +1,5 @@
--- A weapon in a bag on the ground keeps its number through the eighth step of the database and two restarts. `connect`
+-- A weapon in a bag on the ground keeps its number through the eighth step of the database, restarts and the end of the
+-- figure that laid it down. `connect`
 -- opens another connection to the same empty schema for every run of the server.
 local Firearms = require("games.linden.police.firearms")
 local Kit = require("tests.luggage")
@@ -61,5 +62,26 @@ return function(connect)
 
     s, database, arms = run(connect, store)
     assert(#arms.list == 1 and arms:of(s.ida.number)[1].serial == serial and arms.list[1].bag == "")
+
+    -- Ida lays it down again and starts over with another number.
+    s.f:action(s.ida, "lay " .. Kit.at(s.ida.economy.worn, "sports"), "laid")
+    local retired = s.ida.number
+    s.sim.service:leave(s.ida)
+    s.ida.resetUsed = true
+    s.sim.service:join(s.ida)
+    assert(s.ida.number ~= retired and #arms.list == 1 and not arms.list[1].owner)
+    stop(s, database)
+    connect():read("INSERT INTO firearms (serial, good, state, at, bag) VALUES ('TV-00000', 'pistol', 2, now(), 'gone')")
+
+    s, database, arms = run(connect, store)
+    local entry, stray = arms.bySerial[serial], arms.bySerial["TV-00000"]
+    assert(entry and not entry.owner and entry.state == Firearms.laid and entry.bag == key)
+    arms:set(stray, Firearms.gone)
+    s.f:send(s.ben, "econ lift " .. key)
+    assert(arms:of(s.ben.number)[1] == entry)
+    stop(s, database)
+
+    s, database, arms = run(connect, store)
+    assert(arms:of(s.ben.number)[1].serial == serial and arms.bySerial["TV-00000"].bag == "")
     stop(s, database)
 end

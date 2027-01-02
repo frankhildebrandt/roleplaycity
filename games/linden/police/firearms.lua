@@ -1,6 +1,7 @@
 -- The register of firearms. Every one carries a serial number and belongs to whoever has it on them or in
 -- their locker. Things know no number, so the register follows what everybody online has. A weapon in a bag on the ground
--- goes by the name of the outermost bag and by the person who had it last.
+-- goes by the name of the outermost bag and by the person who had it last. If that figure starts over it has no owner until
+-- somebody takes it out. The cupboard of a flat counts as such a bag.
 local Bags = require("games.linden.economy.bags")
 local Carried = require("games.linden.economy.carried")
 local Goods = require("games.linden.economy.goods")
@@ -17,8 +18,8 @@ function Firearms.new(database)
     local self = setmetatable({database = database, list = {}, bySerial = {}}, Firearms)
     for _, row in ipairs(database and database:read([[SELECT serial, good, owner, state, extract(epoch FROM at), bag
         FROM firearms ORDER BY at, serial]]) or {}) do
-        local entry = {serial = row[1], good = row[2], owner = row[3], state = tonumber(row[4]), at = tonumber(row[5]),
-                       bag = row[6]}
+        local entry = {serial = row[1], good = row[2], owner = row[3] ~= "" and row[3] or nil, state = tonumber(row[4]),
+                       at = tonumber(row[5]), bag = row[6]}
         if entry.state == Firearms.gone and entry.bag ~= "" then entry.state = Firearms.laid end
         self.list[#self.list + 1], self.bySerial[entry.serial] = entry, entry
     end
@@ -29,9 +30,9 @@ end
 local function save(self, entry)
     if not self.database then return end
     self.database:write([[INSERT INTO firearms (serial, good, owner, state, at, bag)
-        VALUES ($1, $2, $3, $4, to_timestamp($5), $6) ON CONFLICT (serial)
+        VALUES ($1, $2, NULLIF($3, '')::integer, $4, to_timestamp($5), $6) ON CONFLICT (serial)
         DO UPDATE SET owner = excluded.owner, state = excluded.state, bag = excluded.bag]],
-        entry.serial, entry.good, entry.owner, entry.state == Firearms.laid and Firearms.gone or entry.state,
+        entry.serial, entry.good, entry.owner or "", entry.state == Firearms.laid and Firearms.gone or entry.state,
         ("%.0f"):format(entry.at), entry.bag)
 end
 
@@ -152,11 +153,14 @@ function Firearms:mark(exhibit, state)
     end
 end
 
--- The database removes the weapons of a figure that starts over by itself.
+-- A figure that starts over takes its weapons along, except for those in a bag on the ground or in a cupboard. The
+-- database learns this together with the end of the number.
 function Firearms:purge(number)
     for i = #self.list, 1, -1 do
         local entry = self.list[i]
-        if entry.owner == number then
+        if entry.owner == number and entry.bag ~= "" then
+            entry.owner = nil
+        elseif entry.owner == number then
             self.bySerial[entry.serial] = nil
             table.remove(self.list, i)
         end

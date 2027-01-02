@@ -138,6 +138,28 @@ local wards = {}
 for _,part in pairs(require("tests.klint_homes.districts")) do for _,name in ipairs(part) do wards[name] = true end end
 for _,b in ipairs(list) do assert(wards[b.district],"Nobody walks "..b.district) end
 
+-- A contract names its flat by the id. A house that gets another number keeps the ids, whatever its address says.
+local function ids(path,change)
+    local file = assert(io.open(path:gsub("%.","/")..".lua","rb"))
+    local source = change(file:read("*a"))
+    file:close()
+    local names = {}
+    for i,p in ipairs(assert(loadstring(source))()) do names[i] = p.id end
+    return table.concat(names," ")
+end
+local moved = 0
+for path in pairs(package.loaded) do
+    if path:find("^games%.linden%.klint%.homes%.sites%.") then
+        local function renumber(source)
+            local text,count = source:gsub('"(%d+ %u%l[%a ]+")','"9%1')
+            moved = moved+count
+            return text
+        end
+        assert(ids(path,renumber)==ids(path,function(source) return source end),path.." takes ids from the address")
+    end
+end
+assert(moved>0)
+
 -- The committed inventory is the public list of permanent ids. A failing test leaves the new one in build.
 local path = "docs/klint-wohnungen.json"
 local text = Inventory.encode(list)
