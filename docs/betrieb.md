@@ -63,7 +63,7 @@ pgport=55464
 sudo -u rpcity-play -g rpcity-world psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT current_database(), current_user, current_setting('cluster_name'), inet_server_addr() IS NULL"
 ```
 
-Die [Unit](../deploy/systemd/roleplaycity-game.service) beim freigegebenen Wechsel nach `/etc/systemd/system` kopieren und `sudo systemctl daemon-reload` ausführen. Beim nächsten Start legt der Spielserver die Tabellen und die Spalte `job_members.shift_desk` für Dienste in Zivil selbst an. `job_members` führt je Figur einen Job, alle weiteren stehen in `job_extras`. Nach einem Rollback arbeitet der vorige Server mit dem ersten Job weiter und lässt die anderen unberührt. Nach der nächsten Aktualisierung sind sie wieder da. Wurde jemand auf dem vorigen Server entlassen, rückt dabei ein weiterer Job an die erste Stelle. Wer ihn dort auch nicht behalten soll, muss deshalb vorher aus `job_extras` entfernt werden. Den noch nicht ausgezahlten Lohn liest er nicht, auch der bleibt liegen. Liegt nach einem Absturz eine `profile-pair.txn` mit `$city` in der ersten Zeile, muss vor dem Rollback der neue Server einmal starten, denn der vorige kann sie nicht zu Ende schreiben. Bei gesetztem `RPC_DATABASE` und fehlender Verbindung bricht der Start ab. Fällt die Datenbank im Betrieb aus, spielt der Server weiter und schreibt die Änderungen nach. Das Journal meldet dann **Database offline**.
+Die [Unit](../deploy/systemd/roleplaycity-game.service) beim freigegebenen Wechsel nach `/etc/systemd/system` kopieren und `sudo systemctl daemon-reload` ausführen. Beim nächsten Start legt der Spielserver die Tabellen und die Spalte `job_members.shift_desk` für Dienste in Zivil selbst an. `job_members` führt je Figur einen Job, alle weiteren stehen in `job_extras`. Nach einem Rollback arbeitet der vorige Server mit dem ersten Job weiter und lässt die anderen unberührt. Nach der nächsten Aktualisierung sind sie wieder da. Wurde jemand auf dem vorigen Server entlassen, rückt dabei ein weiterer Job an die erste Stelle. Wer ihn dort auch nicht behalten soll, muss deshalb vorher aus `job_extras` entfernt werden. Den noch nicht ausgezahlten Lohn liest er nicht, auch der bleibt liegen. Liegt nach einem Absturz eine `profile-pair.txn` mit `$city` oder `$` und einer Zahl in der ersten Zeile, muss vor dem Rollback der neue Server einmal starten, denn der vorige kann sie nicht zu Ende schreiben. Bei gesetztem `RPC_DATABASE` und fehlender Verbindung bricht der Start ab. Fällt die Datenbank im Betrieb aus, spielt der Server weiter und schreibt die Änderungen nach. Das Journal meldet dann **Database offline**.
 
 Eine Sicherung im laufenden Betrieb erstellen und ihr Inhaltsverzeichnis prüfen.
 
@@ -85,7 +85,7 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DEL
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM phones WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 ```
 
-In `account-city.txt` stehen Zeilen mit `wage` und dem Pseudonym des Kontos. Auch sie entfernen, sonst bekommt ein neuer Spielstand den restlichen Lohn.
+In `account-city.txt` und den Dateien `account-NUMMER.txt` stehen Zeilen mit `wage` und dem Pseudonym des Kontos. Auch sie entfernen, sonst bekommt ein neuer Spielstand den restlichen Lohn. In den Dateien der Betriebe nennen außerdem Zeilen mit `bill` und `entry` die Figur. Offene Rechnungen an sie löschen. In allen Dateien mit `account-` in den übrigen Zeilen `PSEUDONYM`, `PSEUDONYM:0` oder `PSEUDONYM:1` und den Namen durch `Gelöscht` ersetzen, auch im Zweck. Zahl und Reihenfolge der Felder müssen dabei gleich bleiben, sonst liest der Server die Datei nicht mehr.
 
 Die Zustimmung zu den Regeln und die Jobhistorie bleiben bei einem Neuanfang bestehen. Bei einer Kontolöschung auch die Zustimmung entfernen und die Namen im Jobprotokoll für beide Figuren ersetzen.
 
@@ -128,6 +128,16 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SEL
 Für einen einmaligen Neuanfang eine normale Discord-Rolle `characterzurücksetzung` ohne Serverrechte anlegen. Ihre ID als `RPC_DISCORD_RESET_ROLE` in `/etc/roleplaycity/discord.env` hinterlegen. Ohne ID bleibt der Neuanfang aus. Nach Zuweisung ist die Rolle beim nächsten Beitritt oder nach der nächsten Mitgliedsprüfung sichtbar. Im Spiel **P → N → Neu erstellen** wählen. Nur **Figur ersetzen** verbraucht die Freigabe. Die Rolle kann danach entfernt werden. Die Verbrauchsmarke bleibt auch bei erneuter Vergabe im Profil.
 
 Der [Caddy-Eintrag](../deploy/caddy-route.json) leitet ausschließlich die Domain von RoleplayCity weiter. HTTPS und WebSocket verwenden Port 443. Nur `/deploy` landet beim Auslieferungsdienst auf `127.0.0.1:27781`. Die anderen Pfade gehen zum Zugangsdienst auf `127.0.0.1:27780`. UDP 27180 bleibt auf dem Server lokal. Ein direkt gestarteter LAN-Server bietet diese Zugangskontrolle nicht. Weitere Details zur Sprache stehen in der [Architektur](architektur.md#öffentlicher-zugang).
+
+### Konten der Betriebe
+
+Jeder [Betrieb](betriebe.md) hat neben den Profilen eine Datei `account-NUMMER.txt` mit der Nummer seines Jobs. Darin stehen Kontostand, Läden, Lager, offene Rechnungen, offene Löhne und das Kassenbuch. Ein Verkauf ändert Profil und Konto gemeinsam über `profile-pair.txn`. Die Rechte der Ränge liegen in der Datenbank in der Spalte `job_ranks.business`.
+
+Profile, Konten und Datenbank gehören zusammen und werden zusammen gesichert. Eine Nummer, unter der noch ein Betrieb geführt wird, vergibt der Server nicht an einen neuen Job, auch wenn die Datenbank verloren ging.
+
+Eine beschädigte Datei überschreibt der Server nie. Geld und Ware darin bleiben erhalten. Bis sie wieder lesbar ist, zeigt die App den Betrieb nicht, seine Läden verkaufen wie Läden ohne Betrieb, und Dienstzeit zählt dort nicht für den Lohn. Dieser Job lässt sich so lange nicht auflösen, und niemand kann Läden übergeben. Der Server versucht das Lesen jede Minute erneut und meldet im Journal **Could not load an account**.
+
+Ein Server von vor den Betrieben kennt diese Konten nicht. Er verkauft in allen Läden wie früher und lässt Konten und Rechte liegen. Nach der nächsten Aktualisierung sind sie wieder da.
 
 ## Veröffentlichen und Fehler eingrenzen
 
