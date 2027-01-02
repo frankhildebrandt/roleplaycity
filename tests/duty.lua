@@ -56,7 +56,7 @@ require("tests.kcpd_duty")(sim, actor, roster)
 actor.resetUsed = true
 enter(actor, 1)
 assert(not toggle(actor))
-roster("Nora:1 polizei 2")
+roster("Ida:12 klinik 1\nNora:1 polizei 2")
 assert(toggle(actor) and actor.state.duty == 2)
 local record = assert(Save.encode(actor))
 os.remove(path)

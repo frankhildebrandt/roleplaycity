@@ -26,6 +26,7 @@ function Status.rows(client)
     if climate and climate.base then rows[#rows + 1] = {"Wetter", (Weather.look(climate, me.x, me.z, 0))} end
     local job = jobs(session.inbox)
     if job then rows[#rows + 1] = {"Beruf", job} end
+    if session.inbox and session.inbox.permadeath then rows[#rows + 1] = {"Permadeath-Flag", "Gesetzt"} end
     if session.count then rows[#rows + 1] = {"Spieler online", tostring(session.count)} end
     return rows
 end

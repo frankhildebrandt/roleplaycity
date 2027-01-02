@@ -1,5 +1,6 @@
 -- Who has which number and who is in whose contact book. Everything stays in memory for the whole server run, and
 -- every change also goes to the database if the server has one.
+local Lineage = require("games.linden.character.lineage")
 local Directory = {limit = 512}
 Directory.__index = Directory
 
@@ -57,8 +58,8 @@ end
 
 -- Returns the phone of a figure and, once after a reset, the number that no longer exists.
 function Directory:claim(player)
-    local figure = player.name .. (player.resetUsed and ":1" or ":0")
-    local retired = player.resetUsed and retire(self, player.name .. ":0")
+    local figure, replaced = Lineage.figure(player), Lineage.replaced(player)
+    local retired = replaced and retire(self, replaced)
     local entry, name = self.figures[figure], player.characterName or player.name
     if not entry then
         entry = phone(self, figure, free(self), name)

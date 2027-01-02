@@ -1,17 +1,13 @@
 -- Which ranks a figure has. It may belong to several jobs, with one rank in each, but only works in one of them at a time.
 -- `list` holds the first job and `extras` all others by their number. The database keeps them apart for the previous server,
 -- which only knows the first one. In the game nothing tells them apart.
+local Lineage = require("games.linden.character.lineage")
 local Listing = require("games.linden.jobs.listing")
 local Posts = require("games.linden.jobs.posts")
 local KCPD = require("games.linden.duty.kcpd")
 local Ranks = require("games.linden.duty.ranks")
-local Roster = {unnamed = "Figur ohne Namen"}
+local Roster = {figure = Lineage.figure, unnamed = "Figur ohne Namen"}
 Roster.__index = Roster
-
--- A character reset changes the suffix. Old assignments cannot follow the previous identity.
-function Roster.figure(player)
-    return player.name .. (player.resetUsed and ":1" or ":0")
-end
 
 -- The file only fills an empty roster, with the ranks of a new server. Without a database it does so at every start.
 function Roster.new(jobs, path)
@@ -135,8 +131,9 @@ local function current(self, figure, shift, state)
     return rank and Ranks.department(Ranks.uniform(rank:dress())) == Ranks.department(Ranks.uniform(state.duty))
 end
 
--- The rank somebody goes on working with. Who is already here stays in that job. A login in uniform only knows the station.
+-- The rank somebody goes on working with. The dead work no more. Who is already here stays in that job. A login in uniform only knows the station.
 local function working(self, figure, player, ranks)
+    if player.dead then return end
     local shift, state = self.shifts[figure], player.state
     if shift and not player.rank and not current(self, figure, shift, state) then shift = nil end
     local number = shift and shift.desk or Ranks.department(Ranks.uniform(state.duty))
@@ -147,14 +144,14 @@ local function working(self, figure, player, ranks)
 end
 
 -- Bring a player in line with the jobs, see Shift. The duty only goes on in the same job and station and while the rank
--- allows it.
+-- allows it. The body of a dead figure keeps its clothes.
 function Roster:check(player)
     local figure, state = Roster.figure(player), player.state
     local ranks = self:ranks(figure)
     local rank = working(self, figure, player, ranks)
     player.rank, player.others = rank or ranks[1], {}
     for _, other in ipairs(ranks) do if other ~= player.rank then table.insert(player.others, other) end end
-    state.duty = rank and rank:dress() or nil
+    if not player.dead then state.duty = rank and rank:dress() or nil end
     if not KCPD.uniformed(state.duty) then state.vest = nil end
     self:shift(figure, rank)
 end

@@ -10,7 +10,8 @@ local Route = require("games.linden.klint.expressway.route")
 local Track = require("games.linden.aid.litter.track")
 local Crew = setmetatable({}, {__index = Litters})
 Crew.__index = Crew
--- Seconds until a stretcher nobody uses is back in its ambulance, or gone together with a car that no longer exists.
+-- Seconds until a stretcher nobody uses is back in its ambulance, or gone together with a car that no longer exists. A dead
+-- body does not use it, so it is put down after the same time.
 local patience, orphan = 600, 30
 local radius = 0.32
 
@@ -128,7 +129,7 @@ function Crew:lay(litter, player)
     state.bed, state.lift, player.vertical, player.down, state.impact = litter.bed.id, nil, nil, nil, nil
     state.activity, state.remaining, state.emote, state.wave = nil, nil, nil, 0
     if player.economy.rest == 0 then state.ragdoll = nil end
-    litter.patient, player.speed, player.move = player, 0, nil
+    litter.patient, litter.idle, player.speed, player.move = player, 0, 0, nil
     self:carry(litter)
     report(self, litter)
     return true
@@ -225,6 +226,13 @@ local function remember(self, litter, often)
     end
 end
 
+-- A stretcher that stands around without anybody who could still get up from it. Returns whether that has lasted too long.
+local function forgotten(litter, dt, limit)
+    if litter.stage ~= "free" or litter.patient and not litter.patient.dead then return false end
+    litter.idle = (litter.idle or 0) + dt
+    return litter.idle > limit
+end
+
 local function advance(self, litter, dt, often)
     local car = self.world.vehicles.list[litter.car]
     if car ~= litter.vehicle then car = nil end
@@ -253,9 +261,9 @@ local function advance(self, litter, dt, often)
     if litter.patient then
         self:carry(litter)
         remember(self, litter, often)
-    elseif litter.stage == "free" then
-        litter.idle = (litter.idle or 0) + dt
-        if litter.idle > (car and patience or orphan) then forget(self, litter) end
+        if forgotten(litter, dt, patience) then self:rise(litter.patient) end
+    elseif forgotten(litter, dt, car and patience or orphan) then
+        forget(self, litter)
     end
 end
 

@@ -48,6 +48,7 @@ end
 function Prompt.asleep(inbox, now)
     local left = minutes(inbox.paused - now)
     if inbox.aid and inbox.aid.patient then return "Bewusstlos · Jemand hilft dir" end
+    if inbox.doomed then return "Bewusstlos · Ohne Hilfe stirbt deine Figur in " .. left end
     if not inbox.rise then return "Bewusstlos · Du wachst automatisch auf · " .. left end
     if inbox.rise > now then return "Bewusstlos · Die Klinik ist im Dienst · Aufstehen in " .. minutes(inbox.rise - now) end
     return ("Bewusstlos · %s   Selbst aufstehen · Sonst noch %s"):format(Gamepad.used() and "A" or "E", left)
