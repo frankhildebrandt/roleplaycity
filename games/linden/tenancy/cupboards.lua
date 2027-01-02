@@ -1,5 +1,4 @@
 local book = require("games.linden.economy.booking")
-local Bags = require("games.linden.economy.bags")
 local Codec = require("games.linden.economy.codec")
 local Keys = require("games.linden.economy.keys")
 local Leases = require("games.linden.klint.homes.leases")
@@ -61,9 +60,24 @@ function Cupboards:reach(world, player, key)
     return entry and (key == "cupboard" or key == entry.bag.key) and entry or nil
 end
 
+-- How many things of each kind lie in a container and in the bags inside it.
+local function tally(bag, counts)
+    for _, thing in pairs(bag.slots) do
+        counts[thing.id] = (counts[thing.id] or 0) + (thing.count or 1)
+        if thing.slots then tally(thing, counts) end
+    end
+    return counts
+end
+
+local function gains(before, after)
+    local had = tally(before, {})
+    for id, count in pairs(tally(after, {})) do if count > (had[id] or 0) then return true end end
+    return false
+end
+
 -- Save the person and the cupboard as one. Only after that the new state counts. The City Hall only hands things out.
 function Cupboards:book(player, draft, entry, bag)
-    if Cupboard.collects(player) and Bags.load(bag) > Bags.load(entry.bag) then return "counter" end
+    if Cupboard.collects(player) and gains(entry.bag, bag) then return "counter" end
     draft.ground = nil
     local booked = book({[player] = draft}, function()
         return not self.sessions or self.sessions:saveWith(player, "&" .. entry.name, header .. Codec.encode(bag))

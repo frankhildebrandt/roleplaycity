@@ -6,6 +6,8 @@ local Codec = require("games.linden.economy.codec")
 local Cupboard = require("games.linden.tenancy.cupboard")
 local Doors = require("games.linden.doors")
 local Game = require("games.linden")
+local Handle = require("games.linden.handle")
+local Inbox = require("games.linden.social.inbox")
 local Leases = require("games.linden.klint.homes.leases")
 local Levels = require("games.linden.levels")
 local Record = require("games.linden.economy.record")
@@ -321,6 +323,21 @@ assert(annas.homes:badge() == 1 or annas.homes.own.ends)
 game:action(anna, extend, "paid")
 assert(lease.ends > clock.unix() + 30*day and anna.economy.bank == bank - price)
 
+-- At the own door F locks, unless somebody there needs help.
+local around = {me = anna, world = world, inbox = annas, players = {[1] = anna, [2] = ben}}
+at(anna, door)
+at(ben, door, 1, 0.6)
+assert(Handle.at(around) == "lock")
+ben.state.ragdoll = true
+assert(Handle.at(around) == "aid")
+ben.state.ragdoll = nil
+
+-- A reset figure gets a new inbox after the server told everything about its flat.
+annas.homes.rings = {{ticket = "0", id = flat.id, name = "Ben"}}
+local fresh = Inbox.new()
+fresh:inherit(annas)
+assert(fresh.homes.own.unit == flat and fresh.homes.city[flat.id] and #fresh.homes.rings == 0 and not fresh.homes.reply)
+
 -- After the end the flat is free, nobody inside is locked in, and the things wait at the City Hall.
 ahead = 31*day
 local function counter(player) stand(player, Cupboard.counter.x, Cupboard.counter.z + 1.4) end
@@ -336,6 +353,8 @@ assert(state.ground.key == key and slotOf(state.ground, "salve"))
 stock(anna, "antibiotic")
 state = game:action(anna, "view cupboard", "ready")
 game:action(anna, ("drop pocket %d %s 0"):format(slotOf(anna.economy.pocket, "antibiotic"), key), "counter", full(state))
+game:action(anna, ("drop pocket %d %s %d"):format(slotOf(anna.economy.pocket, "antibiotic"), key, slotOf(state.ground, "salve")),
+    "counter", full(state))
 counter(ben)
 game:action(ben, "view cupboard", "gone")
 game:action(anna, ("drop %s %d pocket 0"):format(key, slotOf(state.ground, "salve")), "moved", full(state))

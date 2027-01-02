@@ -186,16 +186,16 @@ local function prompts(self, view, edge, shortcut)
     end
     local rental = require("games.linden.klint.rental.prompt")(view, self.fonts)
         or require("games.linden.ownership.prompt")(view, self.fonts)
-        or require("games.linden.tenancy.prompt")(view, self.fonts)
     local assistance = not rental and require("games.linden.aid.prompt").draw(view, self.fonts)
     local bag = not (rental or assistance) and require("games.linden.ground.prompt")(view, self.fonts)
     local vehicle = not (assistance or bag) and require("games.linden.vehicles.prompt")(view, self.fonts)
-    if view.canShop and not (self.peekBox or shortcut or rental or assistance or vehicle or bag) then
+    local home = not (rental or assistance or bag or vehicle) and require("games.linden.tenancy.prompt")(view, self.fonts)
+    if view.canShop and not (self.peekBox or shortcut or rental or assistance or vehicle or bag or home) then
         if not require("games.linden.economy.prompt")(view, self.fonts) then
             require("games.linden.doors.prompt")(view, self.fonts)
         end
     end
-    if not (shortcut or rental or assistance or vehicle or bag) then
+    if not (shortcut or rental or assistance or vehicle or bag or home) then
         require("games.linden.consume.prompt")(view, self.fonts)
     end
 end

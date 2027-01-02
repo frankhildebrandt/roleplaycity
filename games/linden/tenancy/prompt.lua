@@ -3,6 +3,7 @@
 local Access = require("games.linden.klint.homes.access")
 local Actions = require("games.linden.economy.actions")
 local Gamepad = require("games.linden.gamepad")
+local Handle = require("games.linden.handle")
 local Money = require("games.linden.economy.money")
 local Service = require("games.linden.service")
 local Spot = require("games.linden.tenancy.spot")
@@ -11,7 +12,7 @@ local rent = require("games.linden.tenancy.rent")
 
 local function guidance(view)
     local me, world, homes = view.me, view.world, view.inbox.homes
-    if not world or me.z < 10000 or Actions.handsBusy(me) then return end
+    if not world or me.z < 10000 or me.state.consume or Actions.handsBusy(me) then return end
     local button = Gamepad.used() and "X" or "E"
     local _, key = Service.at(world, me, {managed = true, players = view.players, inbox = view.inbox})
     if key == "cupboard" then
@@ -30,6 +31,7 @@ return function(view, fonts)
     local inbox, me = view.inbox, view.me
     if not inbox or not me or not me.state or not window.focused() or inbox.paused or inbox.warning then return false end
     local text = guidance(view)
-    if text then hint(fonts.bold, text, 64) end
+    -- The hint of the lock has the place below.
+    if text then hint(fonts.bold, text, Handle.at(view) == "lock" and 112 or 64) end
     return text ~= nil and text ~= false
 end

@@ -29,7 +29,7 @@ end
 function App.open(_, hud)
     local state = sheet(hud)
     if state.order then state.order = nil else state.mode = nil end
-    state.asked = nil
+    state.asked, state.sent = nil, nil
 end
 
 function App.back(hud)
@@ -57,7 +57,7 @@ end
 -- Why the last request on this page failed.
 local function answer(view, state)
     local reply = view.inbox.homes.reply
-    return state.sent and reply ~= state.last and reply.reason
+    return state.sent and reply and reply ~= state.last and reply.reason
 end
 
 local function bell(ui, ring)
