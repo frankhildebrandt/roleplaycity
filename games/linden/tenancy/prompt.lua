@@ -12,7 +12,7 @@ local Service = require("games.linden.service")
 local Shutters = require("games.linden.tenancy.shutters")
 local Spot = require("games.linden.tenancy.spot")
 local hint = require("games.linden.ui.hint")
-local rent = require("games.linden.tenancy.rent")
+local rent = require("games.linden.tenancy.rent").quote
 
 -- Somebody with a home needs no second one on their way through the city. Room for things can be useful again and again.
 local function offer(homes, unit)

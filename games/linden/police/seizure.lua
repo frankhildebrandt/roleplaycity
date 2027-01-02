@@ -4,6 +4,7 @@ local Bags = require("games.linden.economy.bags")
 local Carried = require("games.linden.economy.carried")
 local Codec = require("games.linden.economy.codec")
 local Firearms = require("games.linden.police.firearms")
+local Flows = require("games.linden.treasury.flows")
 local Goods = require("games.linden.economy.goods")
 local Luggage = require("games.linden.economy.luggage")
 local Money = require("games.linden.economy.money")
@@ -61,7 +62,7 @@ end
 
 local function cash(draft)
     local amount = draft.cash
-    draft.cash = 0
+    Flows.change(draft, "cash", -amount, "evidence")
     return amount > 0 and {{kind = "cash", amount = amount}} or nil
 end
 
@@ -126,7 +127,7 @@ end
 -- false unless all of it fits.
 function Seizure.restore(draft, entry)
     if entry.kind == "cash" then
-        draft.cash = draft.cash + entry.amount
+        Flows.change(draft, "cash", entry.amount, "evidence")
         return Money.valid(draft.cash)
     end
     if entry.kind == "item" then return units(draft, entry) end

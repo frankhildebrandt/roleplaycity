@@ -22,6 +22,7 @@ local Cars = require("games.linden.ownership.inbox")
 local Homes = require("games.linden.tenancy.inbox")
 local Stage = require("games.linden.dancing.stage")
 local Errands = require("games.linden.errands.inbox")
+local Economy = require("games.linden.treasury.inbox")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
@@ -30,7 +31,7 @@ function Inbox.new()
     return setmetatable({contacts = {}, order = {}, calls = {}, missed = 0, notices = {}, fresh = 0, ledger = {},
                          boards = Feed.new(), cases = {}, files = Files.new(), garage = Garage.new(), jobs = Jobs.new(), mail = Mail.new(),
                          police = Police.new(), dance = Stage.new(), cars = Cars.new(), homes = Homes.new(),
-                         errands = Errands.new(), bills = {}, ground = {}, ink = {}, streams = {}}, Inbox)
+                         errands = Errands.new(), money = Economy.new(), bills = {}, ground = {}, ink = {}, streams = {}}, Inbox)
 end
 
 -- A new connection starts without the barriers of the last one.
@@ -140,7 +141,7 @@ end
 
 actions.board = Feed.receive
 actions.case = Cases.receive
-for _, part in ipairs({Phonebook, Log, Messages, Mail, Files, Garage, Jobs, Nearby, Police, Cars, Homes, Stage, Errands}) do
+for _, part in ipairs({Phonebook, Log, Messages, Mail, Files, Garage, Jobs, Nearby, Police, Cars, Homes, Stage, Errands, Economy}) do
     for name, action in pairs(part.actions) do actions[name] = action end
 end
 

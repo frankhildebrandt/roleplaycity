@@ -3,6 +3,7 @@ local Actions = require("games.linden.economy.actions")
 local Catalog = require("games.linden.closet.catalog")
 local Closet = require("games.linden.closet")
 local Commission = require("games.linden.closet.commission")
+local Flows = require("games.linden.treasury.flows")
 local Sets = require("games.linden.closet.sets")
 local venue = require("games.linden.character.venues")
 local Purchase = {}
@@ -48,7 +49,8 @@ function Purchase.request(sim, player, action, draft, commit)
     if #player.closet + #pieces > Closet.limit then return "full" end
     if draft[payment] < price then return "funds" end
     local before = player.closet
-    draft[payment], player.closet = draft[payment] - price, Closet.with(before, unpack(pieces))
+    player.closet = Closet.with(before, unpack(pieces))
+    Flows.change(draft, payment, -price, "clothes")
     if commit(sim, player, draft) then return "dressed" end
     player.closet = before
     return "error"

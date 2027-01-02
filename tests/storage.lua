@@ -19,7 +19,7 @@ local Stock = require("games.linden.klint.homes.stock")
 local Storeys = require("games.linden.klint.homes.storeys")
 local Units = require("games.linden.tenancy.units")
 local models = require("games.linden.vehicles.catalog")
-local rent = require("games.linden.tenancy.rent")
+local rent = require("games.linden.tenancy.rent").quote
 local settle = require("games.linden.tenancy.threshold")
 local radius = Game.radius
 Stock.all()
@@ -297,7 +297,7 @@ for side = -1, 1, 2 do
     end
 end
 local cu, cv = Boxes.locate(garage, car.x, car.z)
-car.x, car.z = Boxes.point(garage, cu + .15 - corner.u, cv - .17 - corner.v)
+car.x, car.z = Boxes.point(garage, cu + .15 - corner.u, cv - .20 - corner.v)
 assert(use(anna) == false and world.open[garage.door], "The door closes onto the corner of a car")
 park(-3.25)
 assert(use(anna) and lease.locked and not deed.car and deed.garage == garage.id and annas.cars.list[1].garage == garage.id)

@@ -1,5 +1,6 @@
 local Bell = require("games.linden.tenancy.bell")
 local Boxes = require("games.linden.tenancy.boxes")
+local City = require("games.linden.treasury.city")
 local Cupboards = require("games.linden.tenancy.cupboards")
 local Leases = require("games.linden.klint.homes.leases")
 local Lineage = require("games.linden.character.lineage")
@@ -10,7 +11,7 @@ local Shutters = require("games.linden.tenancy.shutters")
 local Units = require("games.linden.tenancy.units")
 local Wire = require("games.linden.records.wire")
 local nearby = require("games.linden.social.nearby")
-local rent = require("games.linden.tenancy.rent")
+local rent = require("games.linden.tenancy.rent").quote
 local settle = require("games.linden.tenancy.threshold")
 -- Renting a flat, a garage or a container of the city for 30 days, its lock, its keys and the end of the contract. The
 -- server decides everything, the phone only asks. Every payment is a request of the tenant, nothing ever leaves the
@@ -221,18 +222,17 @@ function Tenancy:lock(player, door)
 end
 
 -- Take money only while the database can remember what it was for. Work out everything that can fail beforehand and write
--- down right afterwards what the money was for. Returns the reason why nothing was paid.
-local function charge(self, player, draft, cents, commit)
+-- down right afterwards what the money was for. The rent goes to the city. Returns the reason why nothing was paid.
+local function charge(self, player, draft, cents, unit)
     if draft.bank < cents then return "funds" end
-    draft.bank = draft.bank - cents
-    -- The treasury of the city does not exist yet (#159). Once it does, the rent goes there in this very booking.
-    if self.leases:offline() or not commit(self.exchange.sim, player, draft) then return "error" end
+    if self.leases:offline() then return "error" end
+    return City.charge(self.exchange, player, draft, cents, "Miete " .. unit)
 end
 
 local payments = {}
 
 -- A unit is rented on the spot. Two people at once get one after the other, so the second one finds it taken.
-function payments.rent(self, player, id, quote, draft, commit)
+function payments.rent(self, player, id, quote, draft)
     local unit = Units.get(id)
     if not unit then return "invalid" end
     if Units.at(self.exchange.sim.world, player) ~= unit then return "far" end
@@ -241,7 +241,7 @@ function payments.rent(self, player, id, quote, draft, commit)
     if #self.leases:all(figure) >= Leases.limit then return "many" end
     local cents = rent(unit)
     if quote ~= tostring(cents) then return "changed" end
-    local reason = charge(self, player, draft, cents, commit)
+    local reason = charge(self, player, draft, cents, id)
     if reason then return reason end
     local lease = self.leases:sign(figure, unit, math.floor(clock.unix()))
     -- The door of a garage stays up, so it cannot fall onto somebody or an unknown car.
@@ -252,24 +252,24 @@ function payments.rent(self, player, id, quote, draft, commit)
 end
 
 -- The tenant extends from any place, at most once ahead.
-function payments.extend(self, player, id, quote, draft, commit)
+function payments.extend(self, player, id, quote, draft)
     local lease = self.leases:of(Roster.figure(player), id)
     local left = lease and lease.ends - clock.unix() or 0
     if left <= 0 then return "over" end
     if left > Leases.term then return "early" end
     local cents = rent(Units.get(id))
     if quote ~= tostring(cents) then return "changed" end
-    local reason = charge(self, player, draft, cents, commit)
+    local reason = charge(self, player, draft, cents, lease.unit)
     if reason then return reason end
     self.leases:extend(lease)
     self:tell(player)
     return "paid"
 end
 
-function Tenancy:pay(player, action, draft, commit)
+function Tenancy:pay(player, action, draft)
     local quote, verb, id = action:match("^home (%d+) (%l+) ([%w/_%-]+)$")
     if not payments[verb] or not player.phone then return "invalid" end
-    return payments[verb](self, player, id, quote, draft, commit)
+    return payments[verb](self, player, id, quote, draft)
 end
 
 local verbs = {}

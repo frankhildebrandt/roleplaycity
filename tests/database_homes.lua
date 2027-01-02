@@ -5,7 +5,7 @@ local Leases = require("games.linden.klint.homes.leases")
 local Schema = require("games.linden.social.schema")
 local Stock = require("games.linden.klint.homes.stock")
 local own = require("games.linden.tenancy.schema")
-local rent = require("games.linden.tenancy.rent")
+local rent = require("games.linden.tenancy.rent").quote
 
 -- The server before this step keeps running on a newer database.
 local function previous(connect)

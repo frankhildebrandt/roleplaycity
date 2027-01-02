@@ -2,6 +2,7 @@ local Stations = require("games.linden.island.stations")
 local Power = require("games.linden.vehicles.power")
 local Damage = require("games.linden.vehicles.damage")
 local Condition = require("games.linden.replication.condition")
+local Flows = require("games.linden.treasury.flows")
 local Money = require("games.linden.economy.money")
 local Assistance = {}
 local fuels = {petrol = "Benzin", diesel = "Diesel", electric = "Strom"}
@@ -89,7 +90,7 @@ function Assistance.buy(sim, player, action, draft, commit)
     else
         if offer.card then return "changed" end
         if draft[payment] < offer.price then return "funds" end
-        draft[payment] = draft[payment] - offer.price
+        Flows.change(draft, payment, -offer.price, "service")
     end
     if car.plate and sim.world.deeds:offline() or not commit(sim, player, draft) then return "error" end
     if kind == "repair" or kind == "help" and car.damage == 1 then Damage.repair(car) end

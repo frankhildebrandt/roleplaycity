@@ -54,4 +54,4 @@ require("games.linden.jobs.extras_schema"), require("games.linden.fate.schema"),
 require("games.linden.social.profile.schema"),
 require("games.linden.social.messages.schema"),
 require("games.linden.social.mail.schema"),
-require("games.linden.social.numbers.schema")}
+require("games.linden.social.numbers.schema"), require("games.linden.treasury.schema")}

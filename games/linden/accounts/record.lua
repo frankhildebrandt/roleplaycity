@@ -3,8 +3,8 @@ local Money = require("games.linden.economy.money")
 local Text = require("games.linden.social.text")
 local Wire = require("games.linden.records.wire")
 -- The account of an organisation as one text record: the balance in cents, the wages that people have earned but not
--- received yet, and the latest entries of the cash book. Wages count in cents times seconds of a whole pay interval, so a
--- second of work needs no rounding. They belong to a pseudonym, so they go on for a figure that starts over.
+-- received yet, and the latest entries of the cash book. Wages count in cents times seconds of a whole pay interval, so
+-- only a pay day rounds. They belong to a pseudonym, so they go on for a figure that starts over.
 local Record = {balance = 999999999999, entries = 1000, wages = 1e15, text = 160}
 local header = "^account1 (%d+) (%d+)\n()"
 
@@ -55,11 +55,11 @@ function Record.due(account, owner)
     return wage and math.floor(wage.sum / Money.interval) or 0
 end
 
--- Strike a wage that is paid. The fraction of a cent stays.
+-- Strike a wage that is paid. Less than a cent lapses, or everybody who ever worked would keep a line.
 function Record.settle(account, owner, cents)
     local wage = account.wages[owner]
     wage.sum = wage.sum - cents * Money.interval
-    if wage.sum == 0 then account.wages[owner] = nil end
+    if wage.sum < Money.interval then account.wages[owner] = nil end
 end
 
 local function wages(lines, account)
@@ -72,14 +72,18 @@ local function wages(lines, account)
     end
 end
 
+-- Entries never change, so the line of each is only worked out once.
+local function line(entry)
+    entry.line = entry.line or Wire.row("entry", entry.id, entry.time, entry.cents, ("%.0f"):format(entry.balance), entry.figure,
+        entry.name, entry.purpose)
+    return entry.line
+end
+
 -- Returns nothing if the record became too long.
 function Record.encode(account)
     local lines = {("account1 %d %.0f"):format(account.revision, account.balance)}
     wages(lines, account)
-    for _, entry in ipairs(account.entries) do
-        lines[#lines + 1] = Wire.row("entry", entry.id, entry.time, entry.cents, ("%.0f"):format(entry.balance), entry.figure,
-            entry.name, entry.purpose)
-    end
+    for _, entry in ipairs(account.entries) do lines[#lines + 1] = line(entry) end
     lines[#lines + 1] = ""
     local data = table.concat(lines, "\n")
     return #data <= limit and data or nil
@@ -116,6 +120,12 @@ function Record.decode(data)
         if not read or not read(account, unpack(fields, 2)) then return end
     end
     return Record.encode(account) == data and account or nil
+end
+
+-- Whether a change can be read again. All entries but the latest were read or checked before.
+function Record.sound(account)
+    return Record.decode(Record.encode({revision = account.revision, balance = account.balance, wages = account.wages,
+                                        entries = {account.entries[#account.entries]}})) ~= nil
 end
 
 return Record

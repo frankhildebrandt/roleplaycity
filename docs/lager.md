@@ -9,7 +9,7 @@ Die Stadt vermietet auch Platz für deine Sachen: **20 Garagen auf Lindenholm** 
 | Platz | 2 Regale und ein Auto | 4 Regale | ein Schrank je Schlafzimmer und die Küche |
 | Zugang | durch das Tor | von außen an der Tür | durch die Wohnungstür |
 
-Jedes Regal und jeder Schrank hat 128 Felder und trägt 96 kg.
+Jedes Regal und jeder Schrank hat 128 Felder und trägt 96 kg. Die Miete geht an die [Stadtkasse](geldkreislauf.md#stadtkasse). Die Projektleitung kann die Preise [ändern](geldkreislauf.md#einen-betrag-ändern), die Tabelle nennt die zu Beginn.
 
 **Finden und mieten.** Die App **Wohnen** zeigt unter **Lager** alle freien Garagen und Container, die nächsten zuerst. Ein Tipp öffnet die Karte. Vor einer freien Garage oder einem freien Container nennt ein Hinweis Größe und Miete. Öffne dort **Wohnen** und bestätige. Verlängern, Schlüssel geben, Erinnerungen und Ablauf funktionieren wie bei einer Wohnung. Unter **Gemietet** stehen alle deine Verträge.
 

@@ -3,6 +3,8 @@ Sessions.__index = Sessions
 
 function Sessions.new(game, store, dt)
     if not store or not game.profile then return end
+    -- A game may look after everything that is written.
+    store = game.ledger and game.ledger(store) or store
     local interval = math.max(1, math.floor(10 / (dt * game.capacity)))
     return setmetatable({
         store = store, codec = game.profile, interval = interval, saved = {}, pending = {},
