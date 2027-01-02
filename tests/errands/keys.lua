@@ -9,7 +9,7 @@ local function deed() return Handle.at({me = nora, world = world, inbox = inbox,
 
 -- F hands over at the recipient and nowhere else, and E still opens the counter there.
 s:board(nora)
-s:ask(nora, "take klinthospital", "taken klinthospital")
+s:take(nora, "klinthospital", "taken klinthospital")
 assert(deed() == "take")
 s:visit(nora, "klinthospital")
 assert(deed() == "deliver")
@@ -73,7 +73,7 @@ assert(hud.closed)
 -- With a parcel the map opens on the recipient and offers no fast travel. "Entfernen" shows the whole island again.
 local Hud, Map = require("games.linden.hud"), require("games.linden.map")
 local screen = setmetatable({map = Map.new(hud.fonts), send = silent}, {__index = Hud})
-s:ask(nora, "take kcpd", "taken kcpd")
+s:take(nora, "kcpd", "taken kcpd")
 view = {me = nora, inbox = inbox, world = world, players = s.f.sim.players}
 screen:show("map", view)
 assert(screen.map.pin and screen.map.pin.name == "KCPD" and screen.map:obstacle(nora):find("Paket"))

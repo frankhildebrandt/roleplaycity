@@ -15,7 +15,7 @@ local function load(s, p)
     s:board(p)
     p.economy.worn = Bags.new("worn")
     Kit.wear(p.economy, "back", Kit.pack(p.economy, {}))
-    for _ = 1, 3 do s:ask(p, "take kcpd", "taken kcpd") end
+    for _ = 1, 3 do s:take(p, "kcpd", "taken kcpd") end
     assert(Scene.count(p.economy) == 3)
 end
 
@@ -77,6 +77,9 @@ local write = os.replace
 os.replace = function() return false end
 s:pass()
 assert(Scene.count(nora.economy) == 3)
+-- It holds nobody back either.
+local Errands, said = require("games.linden.errands.service"), #s.f.sent
+assert(not Errands.holds(s.f.sim.world, nora) and #s.f.sent == said)
 s:visit(nora, "kcpd")
 s:ask(nora, "deliver", "refused recipient")
 os.replace = write

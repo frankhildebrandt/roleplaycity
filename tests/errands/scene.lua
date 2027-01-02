@@ -41,6 +41,17 @@ function Scene:ask(p, request, expected)
     assert(text:find(expected, 1, true), request .. " returned " .. text .. " instead of " .. expected)
 end
 
+-- Hang a recipient on the board, have a look at it and take the parcel.
+function Scene:take(p, id, expected)
+    local errands = self.f.sim.service.errands
+    local served = errands.served
+    errands.served = {}
+    for _, goal in ipairs(Goals) do errands.served[goal.id] = goal.id == id and 0 or 1 end
+    self:ask(p, "look", "offers")
+    errands.served = served
+    self:ask(p, "take " .. id, expected)
+end
+
 -- Let the service look after everything once, or move the clock on first.
 function Scene:pass(seconds)
     local sim = self.f.sim

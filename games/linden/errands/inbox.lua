@@ -14,10 +14,14 @@ Errands.reasons = {
     recipient = "Hier wartet niemand auf dein Paket.",
     missing = "Du hast kein Paket dabei.",
     limit = "Schaffe erst Platz in deinem Geldbeutel.",
-    travel = "Mit Paket nur zu Fuß oder im Auto.",
+    travel = "Leg es ab oder gib es am Brett zurück.",
+    gone = "Das hängt hier nicht mehr. Wähle ein anderes.",
     wait = "Bitte kurz warten.", cuffed = "Mit Handschellen geht das nicht.",
     error = "Das hat nicht geklappt. Versuch es noch einmal.", invalid = "Das geht gerade nicht.",
 }
+
+-- A refusal away from the board names its reason first and then the way out.
+Errands.titles = {travel = "Mit Paket zu Fuß oder im Auto"}
 
 function Errands.new()
     return setmetatable({carried = {}, goals = {}, known = {}}, Errands)
@@ -95,7 +99,7 @@ end
 function actions.refused(errands, reason, inbox)
     local text = Errands.reasons[reason] or Errands.reasons.invalid
     errands.reply = {reason = text}
-    if clock.now() - (errands.seen or -1) >= 1 then inbox:notify(Errands.title, text, "home") end
+    if clock.now() - (errands.seen or -1) >= 1 then inbox:notify(Errands.titles[reason] or Errands.title, text, "home") end
 end
 
 function Errands.actions.errand(inbox, detail)

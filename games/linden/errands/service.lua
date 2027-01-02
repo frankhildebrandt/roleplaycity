@@ -40,8 +40,11 @@ local function tell(self, player, message)
     self.exchange.send(player.id, "errand " .. message)
 end
 
+-- What somebody sees on the board. The server keeps it, because only these recipients can be chosen.
 local function show(self, player)
     local rows = Offers.list(self.exchange, player, self.served)
+    player.offered = {}
+    for _, row in ipairs(rows) do player.offered[row:match("%l+")] = true end
     tell(self, player, ("offers %d %s"):format(Terms.most - #taken(self, player), table.concat(rows, " ")))
 end
 
@@ -101,7 +104,11 @@ function verbs.take(self, player, id)
     if not goal then return "invalid" end
     if not Board.at(player) then return "far" end
     if Actions.busy(player) then return "busy" end
-    if Goals.closed(self.exchange.sim.world, goal) then return "closed" end
+    local offered = player.offered and player.offered[id]
+    if not offered or Goals.closed(self.exchange.sim.world, goal) then
+        show(self, player)
+        return offered and "closed" or "gone"
+    end
     local list = taken(self, player)
     if #list >= Terms.most then return "quota" end
     local draft, parcel = Record.copy(player.economy), Bags.new(Parcels.id)
@@ -185,11 +192,12 @@ function Errands:update()
     end
 end
 
--- The way is the work: nobody is carried across the island with a parcel. Says so and returns true in that case.
+-- The way is the work: nobody is carried across the island with a parcel. Says so and returns true in that case. A void
+-- parcel that could not be cleared away yet holds nobody.
 function Errands.holds(world, player)
-    if not player.economy or Carried.count(player.economy, Parcels.id) == 0 then return false end
     local exchange = world.exchange
-    if exchange then exchange.send(player.id, "errand refused travel") end
+    if not exchange or not exchange.errands or not player.economy or not next((load(exchange.errands, player))) then return false end
+    tell(exchange.errands, player, "refused travel")
     return true
 end
 

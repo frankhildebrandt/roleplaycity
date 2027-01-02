@@ -40,6 +40,26 @@ s:ask(nora, "look", "refused far")
 s:board(nora)
 s:ask(nora, "look", "offers 3 ")
 s:ask(nora, "take at", "refused invalid")
+
+-- Only what hangs on the board can be taken, and only after a look at it.
+local offered = {}
+for _, offer in ipairs(inbox.errands.offers) do offered[offer.goal.id] = true end
+for _, goal in ipairs(Goals) do
+    if not offered[goal.id] then s:ask(nora, "take " .. goal.id, "refused gone") end
+end
+assert(not next(sim.service.errands.open))
+s:board(emil)
+s:ask(emil, "take " .. inbox.errands.offers[1].goal.id, "refused gone")
+assert(not next(sim.service.errands.open))
+
+-- What others took in the meantime stays, until the next look brings a new list.
+local first = inbox.errands.offers[1].goal.id
+sim.service.errands.served = {[first] = 5}
+s:ask(nora, "take " .. first, "taken " .. first)
+s:ask(nora, "back", "offers")
+s:ask(nora, "take " .. first, "refused gone")
+assert(inbox.errands.reply.reason:find("nicht mehr") and #inbox.errands.offers == 4)
+sim.service.errands.served = {}
 s:ask(nora, "take", "refused invalid")
 s:ask(nora, "steal kcpd", "refused invalid")
 s:ask(nora, "back", "refused missing")
@@ -47,18 +67,18 @@ s:ask(nora, "back", "refused missing")
 -- A failed save hands out nothing and leaves no order behind.
 local before = Record.encode(nora.economy)
 f.store.failed = true
-s:ask(nora, "take kcpd", "refused error")
+s:take(nora, "kcpd", "refused error")
 f.store.failed = false
 assert(Record.encode(nora.economy) == before and not next(sim.service.errands.open))
 
 -- Two hands hold two parcels, the third needs a backpack.
-s:ask(nora, "take kcpd", "taken kcpd")
-s:ask(nora, "take kcpd", "taken kcpd")
-s:ask(nora, "take klinthospital", "refused hands")
+s:take(nora, "kcpd", "taken kcpd")
+s:take(nora, "kcpd", "taken kcpd")
+s:take(nora, "klinthospital", "refused hands")
 assert(inbox.errands.carried.kcpd == 2 and #inbox.errands.goals == 1)
 Kit.wear(nora.economy, "back", Kit.pack(nora.economy, {}))
-s:ask(nora, "take klinthospital", "taken klinthospital")
-s:ask(nora, "take klinthospital", "refused quota")
+s:take(nora, "klinthospital", "taken klinthospital")
+s:take(nora, "klinthospital", "refused quota")
 assert(Scene.count(nora.economy) == 3 and inbox.errands.offers.left == 0)
 
 -- No fast way with a parcel, not even inside the backpack.
@@ -71,6 +91,7 @@ Routes.destination = function() return {arrival = {x = x + 500, z = z}} end
 assert(not sim:action(nora, "bus:somewhere") and nora.x == x and f.sent[sent + 1][2] == "errand refused travel")
 Routes.destination = destination
 assert(Errands.holds(world, nora))
+assert(inbox.alert.title == "Mit Paket zu Fuß oder im Auto" and inbox.alert.detail:find("Brett zurück"))
 assert(not Errands.holds(world, emil))
 
 -- Nobody else pays for it, a failed save pays nothing, and then the right desk pays exactly once.
@@ -109,13 +130,13 @@ assert(s:total() == 0 and not next(sim.service.errands.open))
 
 -- Three parcels were handed out, so the board has nothing more for half an hour. A new connection changes nothing.
 s:board(nora)
-s:ask(nora, "take kcpd", "refused quota")
+s:take(nora, "kcpd", "refused quota")
 sim:leave(nora.id)
 nora, inbox = f:join(1, "Nora")
 s:board(nora)
-s:ask(nora, "take kcpd", "refused quota")
+s:take(nora, "kcpd", "refused quota")
 s:pass(Terms.time)
-s:ask(nora, "take kcpd", "taken kcpd")
+s:take(nora, "kcpd", "taken kcpd")
 
 -- Bringing it back pays nothing, and the parcel does not count. That works at the board only.
 cash = nora.economy.cash
@@ -126,7 +147,7 @@ s:ask(nora, "back", "offers 3 ")
 assert(nora.economy.cash == cash and s:total() == 0 and not next(sim.service.errands.open))
 
 -- A full purse keeps the parcel instead of losing it.
-s:ask(nora, "take kcpd", "taken kcpd")
+s:take(nora, "kcpd", "taken kcpd")
 nora.economy.cash = Money.limit
 s:visit(nora, "kcpd")
 s:ask(nora, "deliver", "refused limit")
@@ -136,7 +157,7 @@ s:ask(nora, "deliver", "paid kcpd 1")
 
 -- No hand over from a car, and nothing at all with cuffs on.
 s:board(nora)
-s:ask(nora, "take kcpd", "taken kcpd")
+s:take(nora, "kcpd", "taken kcpd")
 s:visit(nora, "kcpd")
 nora.state.cuffs = 1
 s:ask(nora, "deliver", "refused cuffed")
@@ -170,12 +191,12 @@ assert(not offers(nora)[1].crew)
 s:pass(Terms.time)
 
 -- Nobody is there to hear of the first parcel, so the next one is still announced.
-s:ask(nora, "take klinthospital", "taken klinthospital")
+s:take(nora, "klinthospital", "taken klinthospital")
 s:ask(nora, "back", "offers")
 s:visit(emil, "klinthospital")
 local list = offers(nora)
 assert(list[1].goal.id == "klinthospital" and list[1].crew)
-s:ask(nora, "take klinthospital", "taken klinthospital")
+s:take(nora, "klinthospital", "taken klinthospital")
 assert(f.inbox[emil.id].alert.detail:find("auf dem Weg"))
 local function calls()
     local count = 0
@@ -185,12 +206,12 @@ end
 local heard = calls()
 for _ = 1, 3 do
     s:ask(nora, "back", "offers")
-    s:ask(nora, "take klinthospital", "taken klinthospital")
+    s:take(nora, "klinthospital", "taken klinthospital")
 end
 assert(calls() == heard)
 s:ask(nora, "back", "offers")
 s:pass(300)
-s:ask(nora, "take klinthospital", "taken klinthospital")
+s:take(nora, "klinthospital", "taken klinthospital")
 assert(calls() == heard + 1)
 s:ask(nora, "back", "offers")
 
@@ -206,8 +227,9 @@ for _, goal in ipairs({Goals.kcpd, Goals.klinthospital, Goals.tiefgang}) do
     end
     assert(listed(), goal.id)
     world.open[assert(lock, goal.id)] = true
-    assert(not listed(), goal.id)
     s:ask(nora, "take " .. goal.id, "refused closed")
+    assert(not listed(), goal.id)
+    s:ask(nora, "take " .. goal.id, "refused gone")
     world.open[lock] = nil
 end
 

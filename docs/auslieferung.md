@@ -9,7 +9,7 @@ Die Spedition **Bulkhead Freight** sucht immer jemanden, der Pakete austrägt. D
 3. Oben im Bild stehen Empfänger und Entfernung. **M** zeigt den nächsten Empfänger auf der Karte, solange dort kein geteilter Standort markiert ist.
 4. Geh zum Empfang oder an die Theke und drücke **F**. Du bekommst **36 € bar** je Paket.
 
-Zu Fuß sind es 0,9 bis 1,8 km, gerannt also drei bis gut fünf Minuten. Ein Auto darfst du auch nehmen, zum Übergeben steigst du aus. Schnellreise, Bus und Fähre nehmen dich mit einem Paket nicht mit.
+Zu Fuß sind es 0,9 bis 1,8 km, gerannt also drei bis gut fünf Minuten. Ein Auto darfst du auch nehmen, zum Übergeben steigst du aus. Schnellreise, Bus und Fähre nehmen dich mit einem Paket nicht mit. Leg es vorher ab oder gib es am Brett zurück.
 
 Mit dem [Gamepad](gamepad.md) öffnet **X** das Brett und **B** übergibt das Paket.
 
