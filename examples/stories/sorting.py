@@ -133,6 +133,7 @@ assets = {
     "story_sortierdach": roof, "story_wiegescheine": tickets,
     "story_altpapier": bales,
     "story_metall": partial(skip, paint=ORANGE, text="01   METALL"),
+    "story_metall_en": partial(skip, paint=PAINT, text="01   METAL"),
     "story_pappe": partial(skip, paint="#326996", text="02   PAPPE"),
     "story_glas": partial(skip, paint="#448961", text="03   GLAS"),
 }

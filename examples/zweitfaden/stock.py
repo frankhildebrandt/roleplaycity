@@ -17,7 +17,10 @@ def carton(m, x, z, label, colour):
         m.box(WALNUT, (x, -.184, z+.224), (.119, .006, .029), .002)
 
 
-def shelf(m):
+LABELS = ("WOLLE", "GARNE", "RESTE", "BÄNDER", "LEINEN", "KNÖPFE", "MUSTER", "FUTTER", "ZIPPER")
+
+
+def shelf(m, labels=LABELS):
     """Leave no sightline through the shelf, even at floor level or above the top carton."""
     m.solid("cabinet", (0, 0, 1.17), (1.71, .46, 2.34))
     m.box(WALNUT, (0, .211, 1.17), (1.71, .038, 2.34))
@@ -28,7 +31,6 @@ def shelf(m):
             m.box(INK, (side*.705, .231, 1.139), (.068, .014, .362))
             m.box(GOLD, (side*.705, .248, 1.139), (.024, .023, .294))
     m.box(FIR, (0, -.018, .056), (1.568, .42, .112))
-    labels = ("WOLLE", "GARNE", "RESTE", "BÄNDER", "LEINEN", "KNÖPFE", "MUSTER", "FUTTER", "ZIPPER")
     for row in range(6):
         z = .111+row*.438
         m.box(HONEY, (0, -.018, z), (1.572, .424, .056))

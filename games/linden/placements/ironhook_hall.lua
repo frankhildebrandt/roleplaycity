@@ -25,7 +25,7 @@ local function concourse(site)
     site:place("motel_krug",{x=86.46,z=11.78,lift=1.085})
     site:place("motel_strauss",{x=86.46,z=11.78,lift=1.337})
     site:place("motel_glocke",{x=88.46,z=11.36,lift=1.085})
-    site:place("kcpd_files",{x=89.75,z=11.85,lift=1.085,yaw=9})
+    site:place("klint_files",{x=89.75,z=11.85,lift=1.085,yaw=9})
     for _,p in ipairs({{77,6},{77,11},{89.3,6},{87,18.96},{65.7,33.29}}) do
         site:place("ironhook_terrazzo",{x=p[1],z=p[2],lift=0.025})
     end

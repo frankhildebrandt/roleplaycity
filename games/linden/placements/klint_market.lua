@@ -43,10 +43,10 @@ return function(objects, origin)
     stock.produce(site,-3.72,-2.55)
     for _, side in ipairs({-1, 1}) do
         aisle(site, side)
-        local cooler = site:place("shop_kuehlregal", {x = side*0.78, z = -11.42, lift = 0.01})
+        local cooler = site:place("shop_kuehlregal_en", {x = side*0.78, z = -11.42, lift = 0.01})
         stock.fill(objects, cooler, side > 0 and drinks or nil)
     end
-    site:place("baudi_markt_brotregal", {x = -3.65, z = -11.42, lift = 0.01})
-    site:place("baudi_markt_brottheke", {x = -6.17, z = -6.51, yaw = 90, lift = 0.01})
+    site:place("baudi_markt_brotregal_en", {x = -3.65, z = -11.42, lift = 0.01})
+    site:place("baudi_markt_brottheke_en", {x = -6.17, z = -6.51, yaw = 90, lift = 0.01})
     site:row("baudi_haus_kartons", {x = 5.86, z = -10.94, yaw = -90, lift = 0.01, count = 3, dx = -0.86})
 end

@@ -9,8 +9,8 @@ from signs import text
 
 
 @cache
-def wash():
-    return timer("BAUMWOLLE", "00:32", MINT)
+def wash(program="BAUMWOLLE"):
+    return timer(program, "00:32", MINT)
 
 
 @cache
@@ -19,8 +19,8 @@ def ready():
 
 
 @cache
-def dry():
-    return timer("SCHRANKTROCKEN", "00:18", GOLD)
+def dry(program="SCHRANKTROCKEN"):
+    return timer(program, "00:18", GOLD)
 
 
 def timer(program, remaining, ink):

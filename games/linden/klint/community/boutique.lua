@@ -37,7 +37,7 @@ function Boutique.fit(b)
         cabin(b,s)
         for n=1,2 do b:prop(design.racks[i][n],s*(b.half-0.55),-1.05-n*2.72,-s*90) end
         b:prop(furniture[i].."teppich",s*(b.half-4.1),-5.3,90)
-        b:prop(furniture[i].."tisch",s*(b.half-4.1),-5.3,90,0.008)
+        b:prop(furniture[i].."tisch_en",s*(b.half-4.1),-5.3,90,0.008)
         b:prop("zweitfaden_stapel",s*(b.half-4.1),-4.9,s*12,0.83)
     end
     b:prop("klint_ladentheke",b.half-2.9,-8.5)

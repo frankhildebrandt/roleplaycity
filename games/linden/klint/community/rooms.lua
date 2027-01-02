@@ -27,8 +27,8 @@ end
 local function office(b,x,z)
     b:prop("polizei_schreibtisch",x-0.37,z,-90)
     b:prop("polizei_drehstuhl",x-1.47,z,90)
-    b:prop("kcpd_laptop",x-0.37,z,-90,0.761)
-    b:prop("kcpd_files",x-0.37,z+0.63,-83,0.761)
+    b:prop("klint_laptop",x-0.37,z,-90,0.761)
+    b:prop("klint_files",x-0.37,z+0.63,-83,0.761)
     b:prop("polizei_schreibtischlampe",x-0.17,z-0.72,-58,0.761)
     b:prop("polizei_stuhl",x+0.77,z-0.64,-90)
     b:prop("krankenhaus_gruenpflanze",x-1.93,z+1.95)
@@ -38,7 +38,7 @@ local function office(b,x,z)
         b:box(x+i*0.76,0.51,z+1.88,0.73,0.92,0.05,b.design.trim)
         b:box(x+i*0.76,0.78,z+1.83,0.26,0.044,0.055,0xba985d)
     end
-    b:prop("kcpd_files",x-0.47,z+2.16,165,1.025)
+    b:prop("klint_files",x-0.47,z+2.16,165,1.025)
     if b.design.safe then b:prop("kcpd_safe",x-1.85,z-1.93) end
 end
 

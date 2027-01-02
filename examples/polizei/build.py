@@ -14,7 +14,7 @@ from recipes import MODELS
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--kcpd", action="store_true", help="Build Klint police variants")
+    parser.add_argument("--kcpd", action="store_true", help="Build the English variants for Klint")
     parser.add_argument("models", nargs="*", help="Asset IDs, e.g. polizei_funkgeraet")
     parser.add_argument("--output", type=Path, default=ROOT / "assets/objects")
     parser.add_argument("--work", type=Path, default=ROOT / "build/polizei/source")

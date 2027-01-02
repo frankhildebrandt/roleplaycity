@@ -30,11 +30,11 @@ end
 function Trade.new(b,p)
     local z = p.front-5.3
     stock(b,1,5)
-    b:prop("autohaus_stele",-5.2,-2.5,-11)
-    b:prop("autohaus_felgendisplay",-8.23,p.front-20.4)
-    b:prop("autohaus_lackwand",-10.8,p.front-20.4)
-    b:prop("autohaus_prospektstaender",3.42,z+1.42)
-    for _,h in ipairs({0.514,0.869,1.224}) do b:prop("autohaus_prospekt",3.42,z+1.52,0,h) end
+    b:prop("autohaus_stele_en",-5.2,-2.5,-11)
+    b:prop("autohaus_felgendisplay_en",-8.23,p.front-20.4)
+    b:prop("autohaus_lackwand_en",-10.8,p.front-20.4)
+    b:prop("autohaus_prospektstaender_en",3.42,z+1.42)
+    for _,h in ipairs({0.514,0.869,1.224}) do b:prop("autohaus_prospekt_en",3.42,z+1.52,0,h) end
     for s=-1,1,2 do
         b:prop("autohaus_ringlicht",s*7.16,z,0,4)
         b:box(s*7.16,5.646,z,0.047,1.53,0.047,iron,1)
@@ -72,26 +72,26 @@ function Trade.used(b,p)
         end
         b:part(pennants,s*19.2,-2.3)
     end
-    for _,x in ipairs({-9.17,5.81,12.53}) do b:prop("autohaus_preisaufsteller",x,-3.39) end
+    for _,x in ipairs({-9.17,5.81,12.53}) do b:prop("autohaus_preisaufsteller_en",x,-3.39) end
     reception(b,-7,p.front-7)
     consultation(b,7,p.front-7.8)
-    b:prop("autohaus_felgendisplay",8,p.front-20.4)
+    b:prop("autohaus_felgendisplay_en",8,p.front-20.4)
 end
 
 function Trade.salvage(b,p)
     b:prop("story_magnetkran",-7.25,-13,90)
-    b:prop("story_metall",-7.25,-26.8,90)
+    b:prop("story_metall_en",-7.25,-26.8,90)
     b:prop("story_sortierband",7.58,-24,-90)
     b:prop("story_waage",17,-10,90)
-    b:prop("story_anzeige",12.96,-15,37)
+    b:prop("story_anzeige_en",12.96,-15,37)
     for s=-1,1,2 do
         b:prop("story_bergeisen",s*28,-31,90*s)
         b:prop("story_reifen",s*29,-6)
-        b:prop("story_metall",s*8.46,-40,72*s)
+        b:prop("story_metall_en",s*8.46,-40,72*s)
         for i=1,3 do
             Vehicles.stack(b,s*30,-8-i*4,90*s,palette[4+s+i])
         end
-        for i=1,3 do b:prop("story_metall",s*30,-37-i*9,88*s) end
+        for i=1,3 do b:prop("story_metall_en",s*30,-37-i*9,88*s) end
         b:wall(s*12,3,-29,0.22,6,0.22,iron)
         b:box(s*12,6,-29,1.29,0.28,0.75,iron)
         b:box(s*12,5.847,-29,1.19,0.049,0.625,0x18ffdb9c)
@@ -119,7 +119,7 @@ function Trade.tires(b,p)
     stock(b,1,4)
     for i=1,4 do b:prop("story_reifen",-29,-i*3.04) end
     Workshop.rack(b,-8.32,-10.96)
-    b:prop("autohaus_felgendisplay",-4.82,-10.96)
+    b:prop("autohaus_felgendisplay_en",-4.82,-10.96)
     reception(b,-6.8,p.front-4.1)
 end
 

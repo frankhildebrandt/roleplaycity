@@ -20,10 +20,11 @@ local cold = {
 local shelf = {assortment = dry, floors = {0.20, 0.54, 0.88, 1.22}, width = 0.55, lip = 0.254}
 local cooler = {assortment = cold, floors = {0.36, 0.74, 1.12, 1.50}, width = 0.692, lip = 0.404}
 
-local units = {shop_regalfeld = shelf, shop_kuehlregal = cooler}
+local units = {shop_regalfeld = shelf, shop_kuehlregal = cooler, shop_kuehlregal_en = cooler}
 
+-- Klint prints the same tags in English.
 local function facing(bay, unit, product, side, top, refill)
-    local price = assert(prices[product], "Unknown product " .. product)
+    local price = assert(prices[product], "Unknown product " .. product) .. (bay.z > 10000 and "_en" or "")
     local id = "shop_" .. product
     local shape = bay.world.library[id] or bay.world:define(id, {range = 42})
     local count = math.floor(unit.width / (shape.bounds.w + 0.008))
@@ -80,7 +81,7 @@ function stock.produce(site,center,z)
     for i, fruit in ipairs({"shop_apfel", "shop_birne", "shop_orange"}) do
         local x = center + (i-2)*0.718
         site:place("shop_obstkiste", {x = x, z = z, lift = 0.81})
-        site:place("shop_kilopreis", {x = x, z = z + 0.23, lift = 0.9})
+        site:place("shop_kilopreis_en", {x = x, z = z + 0.23, lift = 0.9})
         for row = -1, 1 do
             site:row(fruit, {x = x-0.238, z = z+row*0.119, lift = 0.836,
                              count = 5, dx = 0.119, yaw = 71*row})

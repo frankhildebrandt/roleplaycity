@@ -12,8 +12,7 @@ from linen import towel
 from paint import AQUA, CLAY, CORAL, GOLD, INK, LINEN, MINT, OIL, SLATE, STEEL, TEAL, TIN, WHITE
 
 
-def controls(m, z, program):
-    dryer = program in (dry, None)
+def controls(m, z, program, dryer=False):
     colour, accent = (CLAY, GOLD) if dryer else (TEAL, AQUA)
     m.box(colour, (0, -.512, z), (1.11, .047, .223), .01)
     if not m.near:
@@ -114,7 +113,7 @@ def drum(m, z):
         m.oval(colour, (dx, dy, z + dz), (.152, .136, .094), (8, dx * 126, 0), 14)
 
 
-def washer(m, opened=False):
+def washer(m, opened=False, program=wash):
     m.solid("washer", (0, -.048, .78), (1.112, 1.096, 1.56))
     m.box(INK, (0, 0, .068), (1.053, .957, .136))
     body = (1.112, 1, 1.112)
@@ -127,7 +126,7 @@ def washer(m, opened=False):
     else:
         m.box(WHITE, (0, 0, .692), body, .021)
     m.box(TIN, (0, 0, 1.404), (1.116, 1.016, .312), .015)
-    controls(m, 1.407, ready if opened else wash)
+    controls(m, 1.407, ready if opened else program)
     hatch(m, .692, empty if opened else wet)
     if m.near:
         m.box(TEAL, (0, -.509, .191), (1.073, .027, .087))
@@ -138,13 +137,13 @@ def washer(m, opened=False):
             m.box(OIL, (-.417, -.531, .314), (.069, .017, .012))
 
 
-def dryer(m):
+def dryer(m, program=dry):
     m.solid("dryer", (0, -.055, 1.275), (1.112, 1.11, 2.55))
     m.box(INK, (0, 0, .063), (1.073, .921, .126))
     for i in (0, 1):
         z = i * 1.212
         m.box(LINEN, (0, 0, z + .732), (1.112, 1, 1.212), .018)
-        controls(m, z + 1.201, dry if i == 0 else None)
+        controls(m, z + 1.201, program if i == 0 else None, True)
         hatch(m, z + .622, warm if i == 0 else None)
         if m.near:
             m.box(CLAY, (0, -.513, z + .162), (1.081, .046, .044))

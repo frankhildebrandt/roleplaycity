@@ -2,7 +2,7 @@ local Doors = require("games.linden.placements.schiebetueren")
 local Furniture = require("games.linden.placements.polizei.moebel")
 local Leaves = require("games.linden.klint.clubs.leaves")
 local lindenholm = {
-    office = "shop_buerotuer", washroom = "shop_wctuer", screen = "shop_bestellmonitor",
+    office = "shop_buerotuer", washroom = "shop_wctuer",
     board = "shop_pinnwand", clock = "polizei_wanduhr", print = "shop_bild_deich", papers = true,
 }
 
@@ -11,7 +11,7 @@ local function fittings(shop, tenant)
     if shop.z < 10000 then return lindenholm end
     local leaves = tenant or Leaves.of(shop.world, "klintshop", 1.4)
     return {
-        office = leaves.office, washroom = leaves.washroom, screen = "klint_kasse", screenYaw = 180,
+        office = leaves.office, washroom = leaves.washroom,
         board = "klint_bild_pylon", boardScale = 0.66, clock = "kcpd_clock",
         print = shop.x < 400 and "klint_bild_gezeiten" or "klint_bild_viadukt",
     }
@@ -21,9 +21,13 @@ local function workstation(site, pieces)
     local desk = Furniture.mount(site, "polizei_schreibtisch", -3.55, -3.6, 0, 0.01)
     local top = 0.771
     desk:place("polizei_drehstuhl", {z = 0.94, lift = 0.01, yaw = 180})
-    desk:place(pieces.screen, {z = -0.19, lift = top, yaw = pieces.screenYaw})
-    desk:place("krankenhaus_tastatur", {z = 0.186, lift = top})
-    if pieces.papers then desk:place("shop_lieferschein", {x = 0.52, z = 0.169, lift = top, yaw = -10}) end
+    if pieces.papers then
+        desk:place("shop_bestellmonitor", {z = -0.19, lift = top})
+        desk:place("krankenhaus_tastatur", {z = 0.186, lift = top})
+        desk:place("shop_lieferschein", {x = 0.52, z = 0.169, lift = top, yaw = -10})
+    else
+        desk:place("klint_laptop", {z = 0.04, lift = top})
+    end
     desk:place("polizei_becher", {x = -0.44, z = 0.17, lift = top, yaw = 15})
     desk:place("polizei_schreibtischlampe", {x = -0.708, z = -0.23, yaw = 38, lift = top})
 end

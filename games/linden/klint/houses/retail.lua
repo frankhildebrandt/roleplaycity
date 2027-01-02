@@ -150,9 +150,6 @@ function Retail.label(fonts,site)
     font:sign(site.brand or site.name,x,3.53,z+0.397,0.62,0,site.ink,0.055,market and 2 or 0)
     if market then
         fonts.bold:sign("24/7",x+5.5,2.19,z+0.23,0.48,0,0xff9834,0.025,4)
-        if site.id=="klintrook" then
-            fonts.bold:sign("FRESH BREAD",x-3.65,2.41,z-10.97,0.16,0,site.ink,0.02)
-        end
     end
 end
 

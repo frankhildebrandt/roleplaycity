@@ -22,6 +22,12 @@ einziges großes Plakat für einen Betrieb aus der Nachbarschaft hängen.
 - Lass die Reklame in die Szene passen. Ein klares Motiv und wenige Worte
   reichen. Die Vorderseite der Wartehäuschen bleibt für die Fahrgäste frei.
   Auf dem Rückweg ist die Reklame von der Straße aus sichtbar.
+- In Klint sind Möbel und Auslagen englisch bedruckt. Modelle mit der Endung `_en`
+  haben dieselben Maße wie ihr Lindenholmer Vorbild und kommen aus demselben
+  Rezept, zum Beispiel [Brotregal und Theke](../examples/baudi/markt/english.py).
+  Produkte der Inselmarken behalten ihre deutsche Verpackung. Ständer und Tische
+  in den Modeläden nennen Größen statt Preise, weil sich mehrere Läden ein Modell teilen.
+  Büros außerhalb der Polizei nutzen `klint_laptop`, `klint_files` und `klint_form`.
 
 ## Ladenfarben und Zeichen
 

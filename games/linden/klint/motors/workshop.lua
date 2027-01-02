@@ -76,7 +76,7 @@ function Workshop.fit(b,p)
         end
     else
         for _,v in ipairs({z-4.1,z,z+4.1}) do Workshop.rack(b,8.2,v) end
-        b:prop("autohaus_felgendisplay",4.87,p.front-1.18,180)
+        b:prop("autohaus_felgendisplay_en",4.87,p.front-1.18,180)
     end
 end
 
