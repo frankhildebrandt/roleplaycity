@@ -1,6 +1,6 @@
 # Wohnen auf Klint
 
-Klint hat **928 abgeschlossene Wohnungen in 96 Häusern**. Jede hat eine Küche mit Spüle und Herd, ein Bad mit WC, Waschbecken und Dusche oder Wanne, einen bis acht Wohn- und Schlafräume und genau eine Wohnungstür. Alle Räume liegen an ihrem tatsächlichen Platz im Haus und sind von der Straße aus zu Fuß erreichbar. Die Häuser gehören der Stadt, gemietet oder gekauft wird noch nichts.
+Klint hat **928 abgeschlossene Wohnungen in 96 Häusern**. Jede hat eine Küche mit Spüle und Herd, ein Bad mit WC, Waschbecken und Dusche oder Wanne, einen bis acht Wohn- und Schlafräume und genau eine Wohnungstür. Alle Räume liegen an ihrem tatsächlichen Platz im Haus und sind von der Straße aus zu Fuß erreichbar. Die Häuser gehören der Stadt. Sie vermietet jede Wohnung [für 30 Tage](#wohnung-mieten), kaufen kann man noch keine.
 
 Die vollständige Liste mit allen Kennungen, Räumen und Türen steht maschinenlesbar in [klint-wohnungen.json](klint-wohnungen.json).
 
@@ -110,9 +110,46 @@ Die Ausstattung in `dressing` entsteht nur im Client und hat keine Kollision. Ke
 
 Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses entstehen mit der Stadtzelle, obere Etagen erst, wenn jemand sie betritt. Der Client zeichnet Innenräume nur in der Nähe, in Häusern mit Glasfronten ab 85 m. [`ahead.lua`](../games/linden/klint/homes/ahead.lua) richtet Erdgeschosse auf dem Weg dorthin ein, höchstens eines pro Bild.
 
-## Vorbereitet, noch nicht angeschlossen
+## Wohnung mieten
 
-**Mieten.** [`leases.lua`](../games/linden/klint/homes/leases.lua) kennt Mieter, weitere Schlüssel und Besucher je Wohnung. Die Türen fragen diese Rechte bereits ab. Ohne Vertrag ist eine Wohnung für alle offen. Es fehlen Vertragsabschluss, Miete, Speicherung und Bedienung.
+Eine freie Wohnung steht allen offen. Geh hinein und sieh sie dir an. Vor der Tür nennt ein Hinweis Größe und Miete. Die App **Wohnen** auf Telefon und Tablet zeigt unter **Frei** alle Häuser mit freien Wohnungen, das nächste zuerst.
+
+**Mieten.** Stell dich vor die Wohnungstür oder in die Wohnung und öffne **Wohnen**. Prüfe Miete, Enddatum und Kontostand und bestätige. Die Miete geht einmalig vom Bankkonto ab, Bargeld nimmt die Stadt nicht. Jede Figur kann eine Wohnung mieten. Bestätigen zwei gleichzeitig, bekommt sie die erste Person. Die zweite zahlt nichts.
+
+**Preis.** Die Miete besteht aus 60 EUR Grundbetrag und einem Preis je Quadratmeter, gerundet auf 5 EUR.
+
+| Kategorie | In der App | Je m² für 30 Tage |
+| --- | --- | ---: |
+| Slum | Einfachst | 4,00 EUR |
+| Arm | Einfach | 5,50 EUR |
+| Mittelstand | Solide | 8,00 EUR |
+| Gehobener Mittelstand | Gehoben | 12,00 EUR |
+| Reich | Luxus | 16,00 EUR |
+
+Die günstigste Wohnung kostet 155 EUR, die größte Villa 11.565 EUR.
+
+**Abschließen.** Nach dem Vertrag ist die Tür abgeschlossen. **E** öffnet sie mit Schlüssel, **F** schließt auf oder ab. Die Tür fällt von selbst zu und bleibt dann verschlossen. Von innen öffnet sie jeder, auch ohne Schlüssel. Niemand ist eingesperrt. Liegt vor dir eine verletzte Person oder eine Tasche, gilt **F** zuerst ihr.
+
+**Schlüssel.** In der App gibst du Kontakten, die neben dir stehen, einen Schlüssel, höchstens acht. Zurückholen geht von überall, auch wenn die Person nicht da ist. Wer einen Schlüssel hat, darf die Tür auf- und abschließen, Besuch einlassen und den Schrank benutzen.
+
+**Klingel.** An einer verschlossenen fremden Tür klingelst du mit **E**. Alle mit Schlüssel bekommen eine Meldung und können dich 30 Sekunden lang von überall einlassen oder ablehnen. Sie sehen deinen Namen aus ihrem Kontaktbuch, sonst „Unbekannt“. Bleib so lange an der Tür. Ob gerade jemand erreichbar ist, erfährst du nicht.
+
+**Schrank.** Jeder Kleiderschrank und die Küchenzeile öffnen mit **E** denselben [Schrank](wirtschaft.md#schrank-in-der-wohnung) mit 128 Feldern und 96 kg.
+
+**Verlängern und Ende.** 72 Stunden, 24 Stunden und eine Stunde vor Ablauf kommt eine Erinnerung, sonst bei der nächsten Anmeldung. Verlängern geht von überall um weitere 30 Tage, höchstens einmal im Voraus. Von selbst wird nie etwas abgebucht. Ohne Verlängerung fällt die Wohnung an die Stadt zurück, und alle Schlüssel verlieren ihre Gültigkeit. Dasselbe passiert bei **Ausziehen**. Geld zurück gibt es dafür nicht.
+
+Deine Sachen bleiben erhalten. Mietest du eine andere Wohnung, liegen sie dort im Schrank. Ohne Wohnung holst du sie am Schalter der **Klint City Hall** ab, 14 Civic Avenue im Erdgeschoss. Die App zeigt den Weg. Die Stadt gibt dort nur heraus.
+
+Wer sich in einer Wohnung abmeldet, die inzwischen jemand anderes gemietet hat, steht beim nächsten Mal vor ihrer Tür.
+
+### Regeln im Code
+
+- [`leases.lua`](../games/linden/klint/homes/leases.lua) führt die Verträge und schreibt sie in die Tabellen `homes` und `home_keys`. Ein Vertrag nennt die Wohnung mit ihrer Kennung aus Haus und Lage, etwa `slate-mason-6/2a`. Neue Häuser und andere Hausnummern ändern daran nichts. Die Kennung eines Hauses darf deshalb nie wechseln.
+- [`rent.lua`](../games/linden/tenancy/rent.lua) rechnet die Miete aus Kategorie und Fläche. Neue Wohnungen sind ohne weiteren Eintrag mietbar. Eine unbekannte Kategorie kostet so viel wie Mittelstand.
+- [`access.lua`](../games/linden/klint/homes/access.lua) entscheidet über jede Wohnungstür, [`service.lua`](../games/linden/tenancy/service.lua) über Miete, Schlüssel und Ablauf, [`bell.lua`](../games/linden/tenancy/bell.lua) über die Klingel. In `charge` steht die Stelle, an der später die Stadtkasse die Miete bekommt.
+- Polizei und Brecheisen öffnen keine Wohnungstür. Der Einbruch folgt später.
+
+## Vorbereitet, noch nicht angeschlossen
 
 **Einrichten.** [`layouts.lua`](../games/linden/klint/homes/layouts.lua) stellt Möbel frei auf, dreht und verschiebt sie, prüft Wände, Türen und andere Möbel und speichert je Wohnung eine Datei. Beim Laden ersetzt sie die losen Möbel, Küche und Bad bleiben. Es fehlen der Editor im Spiel, die Übertragung an andere Clients und das Laden beim Serverstart.
 
@@ -137,6 +174,10 @@ Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses ents
 | `./build/roleplaycity test klint_homes.understair` | Einbauten unter der Treppe schließen ohne Lücke und Flimmern, die Treppe bleibt in beide Richtungen begehbar |
 | `./build/roleplaycity test klint_homes.flanks` | Wände neben jeder Treppe halten bis zur letzten Stufe |
 | `./build/roleplaycity test klint_homes.living` | Wohnungstüren, Mietrechte, alle Aufzüge, jedes Geländer, Möbel speichern und laden |
+| `./build/roleplaycity test tenancy` | Miete, gleichzeitige Zusagen, Speicherfehler, Schlüssel, Klingel, Schrank, Ablauf und Abholung |
+| `./build/roleplaycity test tenancy_flats` | jede Wohnung: Mieten an der Tür, erreichbarer Schrank, Rückkehr vor die Tür |
+| `./build/roleplaycity-server test database` | mit `RPC_TEST_DATABASE`: Vertrag, Schlüssel und Restzeit über Neustart und Abwesenheit |
+| `./build/roleplaycity check3d tenancy` | Bilder der App, der Hinweise und des Schranks unter `build/wohnen-*.png` |
 | `./build/roleplaycity test klint_homes.fitted` | Spüle und Herd, WC, Waschbecken, Dusche oder Wanne in jeder Wohnung, Betten in möblierten Wohnungen, Briefkästen an einer Wand mit freiem Platz davor |
 | `./build/roleplaycity test klint_homes.hangings` | jedes Bild hängt vollständig an einer Wand, mit Platz für Türrahmen und ohne Fenster oder hohe Möbel davor, und jede Tür außer den Schiebetüren kleiner Bäder ist frei von Möbeln |
 | `./build/roleplaycity test klint_homes.together` | Server und zwei Clients: offene Wohnungstür, Etage und Aufzugfahrt kommen bei beiden an |

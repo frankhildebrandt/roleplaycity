@@ -60,6 +60,12 @@ Links im Reiter **Taschen** steht alles, was etwas aufnehmen kann: die Hosentasc
 - **Aufheben und öffnen:** Stell dich vor die Tasche. **E** öffnet sie, **F** hebt sie auf. Mit dem [Gamepad](gamepad.md) sind es **X** und **B**. Eine nähere Tür, ein näherer Sitz und die Kasse haben bei **E** Vorrang. Ein Rucksack kommt beim Aufheben auf den freien Rücken, alles andere in eine freie Hand. Ist dafür kein Platz, steht statt **F** „Hände voll“ da. Steht ein Auto in Reichweite, steigst du mit **F** dann ein.
 - **Für alle offen:** Jeder in Reichweite darf eine abgelegte Tasche öffnen, leeren oder mitnehmen. Sie bleibt liegen, bis sie jemand aufhebt, auch nach dem Abmelden und nach einem Serverneustart.
 
+### Schrank in der Wohnung
+
+Wer auf Klint [eine Wohnung mietet](klint-wohnen.md#wohnung-mieten), hat dort einen Schrank mit 16 × 8 Feldern für 96 kg. Er öffnet mit **E** an jedem Kleiderschrank und an der Küchenzeile und steht im Inventar als **Schrank** in der Liste. Alle mit einem Schlüssel benutzen ihn gemeinsam, Besuch kommt nicht heran. Benutzen und Verkaufen geht erst, wenn du einen Artikel an dich nimmst.
+
+Der Inhalt gehört zum Konto der mietenden Person. Er zieht in die nächste Wohnung mit und wartet sonst am Schalter der Klint City Hall.
+
 ## Packen und Tauschen
 
 Ein **Apfel** braucht ein Feld. Eine **Flasche** braucht zwei Felder direkt übereinander. Ein **Käsebrot** braucht zwei nebeneinander. Zusätzlich zum [Raster](../games/linden/economy/space.lua) gilt die Traglast. Wie viele verschiedene Artikel in einem Behälter liegen, spielt keine Rolle. Ein Stapel fasst acht Stück.
@@ -134,6 +140,8 @@ Bei 100 % Hunger oder Durst tritt ebenfalls Bewusstlosigkeit ein. Die Figur fäl
 
   Dabei geht alles verloren, was seit der ersten Anmeldung mit der neuen Version geschehen ist. Die Dateien `ground-….txt` beachtet der alte Server nicht. Wer danach erneut umstellt, räumt vorher die Kopien und die Bodendateien beiseite. Sonst bleibt die erste Kopie stehen, und Taschen vom Boden gibt es doppelt.
 - Abgelegte Taschen liegen neben den Profilen in Dateien wie `ground-2-m1.txt`, eine je 50 × 50 Meter. Sie gehören zum Profilbestand und müssen in jeder Sicherung enthalten sein. Ablegen, Aufheben und Umpacken buchen Figur und Boden gemeinsam über `profile-pair.txn`. Nach einem Absturz schreibt der Server beide Stände zu Ende. So entsteht nichts doppelt und nichts geht verloren.
+- Der Inhalt eines Schranks liegt in einer Datei wie `cupboard-416e6e61.txt`, eine je Konto mit dem Pseudonym in Hexadezimalschrift. Sie gehört ebenfalls in jede Sicherung. Jede Buchung schreibt Figur und Schrank gemeinsam über `profile-pair.txn`. Eine beschädigte Datei bleibt gesperrt, wird nie überschrieben und frühestens nach 60 Sekunden erneut gelesen.
+- Ein Server ohne Mietwohnungen beachtet die Schrankdateien nicht. Liegt beim Wechsel zurück aber noch eine offene Buchung mit einem Schrank in `profile-pair.txn`, kann er sie nicht lesen und lehnt alle Anmeldungen ab. Starte dann zuerst noch einmal die neue Version und melde dich an, damit sie die Buchung abschließt.
 - Auf ein Feld von 50 × 50 Metern passen [250 Taschen](../games/linden/ground/cells.lua). Danach lehnt der Server das Ablegen ab: „Hier liegen schon zu viele Taschen. Such dir einen anderen Platz.“ Die Tasche bleibt am Körper, und was am Boden liegt, lässt sich weiter öffnen und aufheben. So bleibt auch das Lesen eines Feldes voller gefüllter Taschen unter einem halben Simulationsschritt.
 - Ein beschädigtes Bodenfeld bleibt gesperrt und wird nie überschrieben. Der Server meldet es einmal im Protokoll und liest die Datei frühestens nach 60 Sekunden erneut. Eine reparierte oder zurückgespielte Datei gilt also ohne Neustart.
 - Eine offene Tasche am Boden hat eine eigene Revision. Greifen zwei gleichzeitig zu, bekommt nur die erste Person das Stück. Die zweite sieht den neuen Inhalt und kann neu wählen. Der [Server](../games/linden/ground/handling.lua) prüft bei jedem Zugriff 1,9 Meter Reichweite, Sichtlinie und Stockwerk. Art und Lage einer Tasche gehen nur an Figuren im Umkreis von 70 Metern, der Inhalt nur an die Person, die sie öffnet. Wer an einen Ort kommt, erfährt die nächsten Taschen zuerst. Felder ohne Änderung kosten [nichts](../games/linden/ground/stream.lua), und eine abgelegte oder aufgehobene Tasche ist eine einzige Zeile.
