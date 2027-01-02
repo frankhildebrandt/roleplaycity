@@ -104,7 +104,7 @@ local function check(spec, budgets)
     print(spec.name .. " triangles per LOD " .. table.concat(counts, " / "))
 end
 
-check(transit.truck, {5500, 1950, 350})
+check(transit.truck, {20000, 2700, 400})
 check(transit.ambulance, {20500, 2700, 440})
 check(transit.bus, {8000, 2350, 350})
 -- Every destination must fit the bus at all viewing distances, including the longer return route.

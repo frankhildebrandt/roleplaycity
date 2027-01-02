@@ -55,13 +55,7 @@ local function coach(s)
     return list
 end
 
-local function lorry()
-    local rear, belt = {-1.762, -1.762}, {1.6, 1.6}
-    return {hinged({-3.06}, rear, 1.03, panel({-3.06, -3.06}, rear, 1.022, belt, 0.965),
-        pane({-3.2, -3.03}, {-1.83, -1.83}, belt, 2.47, 0.93, 0.87))}
-end
-
--- The door of a cab, whose joints are drawn by transit/cab. Its window leans back at the front.
+-- The door of a cab, whose joints are drawn by transit/cabin. Its window leans back at the front.
 local function cab(spec)
     local s = spec.cab.coach
     local d = s.door
@@ -69,6 +63,8 @@ local function cab(spec)
     return hinged(front, rear, 1.03, panel(front, rear, d.sill, belt, 0.965),
         pane({d.corner, d.head}, rear, belt, d.top, 0.95, 0.865, true))
 end
+
+local function truck(spec) return {cab(spec)} end
 
 -- The doors of the cab and the sliding door to the sick bay on the right.
 local function ambulance(spec)
@@ -93,7 +89,7 @@ end
 
 local builders = {
     coach, coach, coach, coach, coach, coach, coach,
-    lorry, bus,
+    truck, bus,
     coach, coach,
     [16] = coach, [17] = ambulance,
 }

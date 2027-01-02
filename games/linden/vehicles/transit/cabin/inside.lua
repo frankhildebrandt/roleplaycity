@@ -26,20 +26,25 @@ local function ends(body)
     body:grid(rows, dark, true)
     for _, face in ipairs({{s.back, body.paint, false}, {s.back-0.04, cloth, true}}) do
         local back = {}
-        for i, y in ipairs(body.near and {s.low, s.plastic, s.door.sill, s.door.belt, (s.door.belt+s.roof.top)/2, s.roof.top} or {s.low, s.door.belt, s.roof.top}) do
+        for i, y in ipairs({s.low, s.door.sill, s.door.belt, s.roof.top}) do
             local x = s.width - hull.flank(y)
             back[i] = {{0,y,face[1]}, {x,y,face[1]}}
         end
-        body:grid(back, face[2], face[3])
+        body:grid(back, function(i) return i == 1 and dark or face[2] end, face[3])
     end
 end
 
+-- The floor reaches up to the lining all around. Its lower side covers the frame.
 local function floor(body)
-    local s, g = body.shape, body.g
-    local from = s.nose[1][2] + 0.12
-    g:box(0, s.floor-0.03, (from+s.back)/2, 2*s.width-0.14, 0.05, s.back-from, dark)
-    if body.near then g:box(0, s.floor, (from+s.back)/2, 2*s.width-0.2, 0.012, s.back-from-0.1, mat) end
-    g:box(0, s.low+0.05, (from+s.back)/2, 1.2, 0.08, s.back-from, dark)
+    local s, hull, rows, count = body.shape, body.hull, {}, body:steps(8, 3)
+    local _, _, side = hull:corner(-1)
+    for i = 0, count do
+        local p = hull:at("wall", hull:across(-1, side*i/count), s.floor, 0.045)
+        rows[i+1] = {p, {p[1], s.floor, s.back}}
+    end
+    body:grid(rows, mat)
+    body:grid(rows, dark, true)
+    body.g:box(0, s.low+0.05, (s.nose[1][2]+0.12+s.back)/2, 1.2, 0.08, s.back-s.nose[1][2]-0.12, dark)
 end
 
 -- Pedals below the wheel, and a visor for each of both seats.

@@ -1,6 +1,6 @@
 # Güterverkehr und Inselbus in Lindenholm
 
-Der **Boddengut 72** ist ein zweiachsiger Frontlenker der Inselspedition Boddengut. Über dem Fahrerhaus führt ein Windabweiser zum Koffer. Die beiden Hecktüren haben Drehstangenverschlüsse. Auf beiden Seiten fährt der Frachter vor der Sonne. Bug und rechte Hecktür tragen das [Herstellerzeichen](reklame.md#autohersteller).
+Der **Boddengut 72** ist ein zweiachsiger Frontlenker der Inselspedition Boddengut. Scheinwerfer und Nebelleuchten sitzen in der hohen, dunklen Stoßstange, darüber liegt eine lackierte Klappe mit dem Grill. Zwei Stufen vor dem Rad führen zur Tür. Über dem Fahrerhaus führt ein Windabweiser zum Koffer. Dessen Kanten sind mit Metall eingefasst, die beiden Hecktüren haben Scharniere und Drehstangenverschlüsse. Unter dem Koffer hängen links der Tank, rechts Batterie und Luftkessel, dahinter der seitliche Unterfahrschutz. Auf beiden Seiten fährt der Frachter vor der Sonne. Bug und rechte Hecktür tragen das [Herstellerzeichen](reklame.md#autohersteller).
 
 Der **Dünensprung 86** fährt mit der Anzeige **7 WESTHAFEN**. Sie ist vorn und auf der Einstiegsseite zu lesen, am Heck steht die Liniennummer. Der niedrige Mittelgang führt bis zur Hinterachse. Drei Stufen verbinden ihn mit dem erhöhten Heckbereich. Neben den beiden Doppeltüren bleibt Platz für 18 Fahrgastsitze, Haltestangen und Haltewunschtasten.
 
@@ -35,14 +35,16 @@ Die Flotte ergänzt Räder, Kennzeichen, Lenkrad, Zifferblätter, Zeiger und akt
 
 ## Fahrerhaus und Aufbau
 
-Der Rettungswagen nutzt die Bausteine des [Karosseriebaus](karosserie.md): Haut, Fugen, Fenster, Lampen, Grill, Armaturenbrett und Sitze. Seine Form steht als Kurven in [shape.lua](../games/linden/vehicles/transit/ambulance/shape.lua), getrennt für Fahrerhaus, Koffer, Haube und den Lampenträger über den Hecktüren.
+Lkw und Rettungswagen nutzen die Bausteine des [Karosseriebaus](karosserie.md): Haut, Fugen, Fenster, Lampen, Grill, Armaturenbrett und Sitze. Ihre Formen stehen als Kurven in [truck/shape.lua](../games/linden/vehicles/transit/truck/shape.lua) und [ambulance/shape.lua](../games/linden/vehicles/transit/ambulance/shape.lua), getrennt für Fahrerhaus, Koffer und Aufsätze. [part.lua](../games/linden/vehicles/transit/part.lua) ergänzt, was beide Fahrgestelle gemeinsam haben.
 
 | Datei | Aufgabe |
 | --- | --- |
 | [hull.lua](../games/linden/vehicles/transit/hull.lua) | Außenfläche eines aufrechten Aufbaus. Breite, Front und Heck folgen der Höhe, die Ecken sind rund. Die Fläche heißt wie beim Pkw `wall`, darum passen dessen Teile darauf |
-| [cabin](../games/linden/vehicles/transit/cabin/init.lua) | Front, Türseite mit Trittstufe, Fenster, Innenraum und Spiegel des Fahrerhauses |
-| [arch.lua](../games/linden/vehicles/transit/arch.lua), [roof.lua](../games/linden/vehicles/transit/roof.lua) | Radläufe und Dach für Fahrerhaus und Koffer |
-| [box.lua](../games/linden/vehicles/transit/ambulance/box.lua) | Koffer von außen: Schürzen, Fenster, Schiebetür, Heck und Klimagerät |
+| [cabin](../games/linden/vehicles/transit/cabin/init.lua) | Türseite mit Trittstufen, Fenster, Innenraum und Spiegel des Fahrerhauses |
+| [nose.lua](../games/linden/vehicles/transit/cabin/nose.lua), [forward.lua](../games/linden/vehicles/transit/cabin/forward.lua) | Die Front mit Haube und die aufrechte Front des Lkw. Die Form nennt ihre im Feld `face` |
+| [arch.lua](../games/linden/vehicles/transit/arch.lua), [roof.lua](../games/linden/vehicles/transit/roof.lua), [panels.lua](../games/linden/vehicles/transit/panels.lua) | Radläufe, Dach und ebene Wände für Fahrerhaus und Koffer |
+| [truck](../games/linden/vehicles/transit/truck/init.lua) | `cargo` Koffer und Hecktüren, `crest` Windabweiser und Dachleuchten, `underbody` Tank, Unterfahrschutz und Kotflügel, `livery` Beschriftung |
+| [box.lua](../games/linden/vehicles/transit/ambulance/box.lua) | Koffer des Rettungswagens von außen: Schürzen, Fenster, Schiebetür, Heck und Klimagerät |
 | [crest.lua](../games/linden/vehicles/transit/ambulance/crest.lua) | Haube über dem Fahrerhaus und Lampenträger am Heck mit den Blaulichtern |
 | [ward.lua](../games/linden/vehicles/transit/ambulance/ward.lua) | Krankenraum mit Schränken, Geräten und Sitzen |
 | [fittings.lua](../games/linden/vehicles/transit/ambulance/fittings.lua) | Was sich bewegt oder blinkt: Hecktüren, Trage und Blaulicht |
@@ -51,13 +53,13 @@ Ein Fahrzeug trägt die Form seines Fahrerhauses im Feld `cab`. Daraus schneidet
 
 ## Rundungen
 
-Am Bus laufen die Rundungen der Stoßfänger bis in die Seitenwände. Die Frontscheibe sitzt in der Rundung der A-Säulen, damit der Fahrer seitlich am Spiegel vorbeisehen kann. Das Dach wölbt sich über die Ecken. Beim Lkw bleiben der Koffer, der Kühlergrill und die rechteckigen Leuchten kantig. Fahrerhaus, Stoßfängerenden und Windabweiser folgen weicheren Profilen.
+Am Bus laufen die Rundungen der Stoßfänger bis in die Seitenwände. Die Frontscheibe sitzt in der Rundung der A-Säulen, damit der Fahrer seitlich am Spiegel vorbeisehen kann. Das Dach wölbt sich über die Ecken.
 
-Die Radläufe haben im Nahbereich 24 Segmente und eine gewölbte Einfassung. In den beiden weiteren Stufen genügen zehn und fünf Segmente. Nach dem Aufbau glättet die Flotte mit `g:smooth(spec.smooth)` die Normalen an gemeinsamen Kanten. Beide Modelle verwenden 40 Grad. Bei größeren Winkeln oder Farbwechseln bleibt eine scharfe Kante erhalten.
+Seine Radläufe haben im Nahbereich 24 Segmente und eine gewölbte Einfassung. In den beiden weiteren Stufen genügen zehn und fünf Segmente. Nach dem Aufbau glättet die Flotte mit `g:smooth(spec.smooth)` die Normalen an gemeinsamen Kanten. Alle drei Modelle verwenden 40 Grad. Bei größeren Winkeln oder Farbwechseln bleibt eine scharfe Kante erhalten.
 
 ## Prüfen
 
-`test transit_hull` tastet die Haut des Rettungswagens auf Löcher und verkehrt herum liegende Flächen ab und prüft Türschnitte und die Schwenkrichtung der Hecktüren. `luajit tests/transit.lua` baut alle drei Karosserien mit Standardfarben und mit einer zweiten Lackierung. Der Test prüft Geometriegrenzen, freie Sicht, Radkästen, Montageflächen und Dreieckszahlen. An den Dachbögen und Stoßfängern von Lkw und Bus misst er die Abweichung vom elliptischen Profil und die Winkel zwischen benachbarten Flächennormalen. Die Werte gelten für die Karosserie ohne die gemeinsam gezeichneten Teile.
+`test transit_hull` tastet die Haut beider Fahrerhäuser auf Löcher und verkehrt herum liegende Flächen ab und prüft Türschnitte und die Schwenkrichtung der Hecktüren am Rettungswagen. `luajit tests/transit.lua` baut alle drei Karosserien mit Standardfarben und mit einer zweiten Lackierung. Der Test prüft Geometriegrenzen, freie Sicht, Radkästen, Montageflächen und Dreieckszahlen. An den Dachbögen und Stoßfängern des Busses misst er die Abweichung vom elliptischen Profil und die Winkel zwischen benachbarten Flächennormalen. Die Werte gelten für die Karosserie ohne die gemeinsam gezeichneten Teile.
 
 | Modell | Nah | Mittel und Schatten | Fern |
 | --- | ---: | ---: | ---: |

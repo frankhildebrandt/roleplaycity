@@ -2,7 +2,6 @@ local Ends = require("games.linden.vehicles.coachwork.ends")
 local Joint = require("games.linden.vehicles.coachwork.joint")
 local Outline = require("games.linden.vehicles.coachwork.outline")
 local Arch = require("games.linden.vehicles.transit.arch")
-local Nose = require("games.linden.vehicles.transit.cabin.nose")
 local black, liner, steel, chrome = 0x1a2023, 0x12181b, 0x8f9a9d, 0x3dd9dedd
 local spread = Ends.spread
 -- The side of a cab: the door above the wheel, its step in front of it and the wheel arch below. Places are Z and the
@@ -27,11 +26,11 @@ end
 -- the next panel.
 local function pillar(body)
     local s, hull, across = body.shape, body.hull, {{}, {}, {}, {}}
-    local lines, all, dark = Nose.lines(body), {}, 0
-    lines.screen = spread(s.cowl, s.roof.top, body:steps(12, 3))
-    for _, name in ipairs({"bumper", "field", "lamp", "bonnet", "screen"}) do
-        for i, y in ipairs(lines[name]) do if i > 1 or name == "bumper" then all[#all+1] = y end end
-        dark = name == "bumper" and #all-1 or dark
+    local sections, all, dark = s.face.lines(body), {}, 0
+    sections[#sections+1] = spread(s.cowl, s.roof.top, body:steps(12, 3))
+    for k, section in ipairs(sections) do
+        for i, y in ipairs(section) do if i > 1 or k == 1 then all[#all+1] = y end end
+        if section.dark then dark = #all-1 end
     end
     for i, line in ipairs(all) do
         local y, sink = line, 0
@@ -72,36 +71,39 @@ local function panel(body)
     body:skin("wall", rows, body.paint)
 end
 
--- The metal above the wheel and the short piece behind it.
+-- The metal above the wheel and the short piece behind it. A "dark" arch is a mudguard of plain plastic.
 local function fender(body)
     local s = body.shape
     local top = s.door.sill - body:steps(Joint.edge, 0)
     local from = -body.hull.axle + s.arch.radius
-    Arch.fender(body, -1, top)
+    Arch.fender(body, -1, top, s.arch.dark and black)
     body:skin("wall", {{{from,s.low}, {from,s.plastic}, {from,top}}, {{s.back,s.low}, {s.back,s.plastic}, {s.back,top}}},
-        function(_, k) return k == 1 and black or body.paint end)
+        function(_, k) return (k == 1 or s.arch.dark) and black or body.paint end)
 end
 
--- In front of the wheel a step lies in a dark recess. The plastic below it has a second foothold.
-local function step(body)
-    local s, d, hull = body.shape, body.shape.door, body.hull
+-- In front of the wheel lies a dark recess with one step or several. Where it begins above the sill, the plastic
+-- below it has a foothold of its own.
+local function steps(body)
+    local s, hull, t = body.shape, body.hull, body.shape.step
     local from, to = Side.post(s, 0) - Joint.edge, -hull.axle - s.arch.radius
-    local top = d.sill - body:steps(Joint.edge, 0)
+    local top = s.door.sill - body:steps(Joint.edge, 0)
     local function at(z) return hull:along(z) end
-    Ends.plate(body, -1, {at(from), at(to)}, {s.low, s.plastic}, black)
-    local a, b, c, e = from + 0.035, to - 0.075, s.plastic + 0.03, top - 0.045
+    local a, b, c, e = from + 0.035, to - 0.075, t.low + 0.03, top - 0.045
     local hole = {corners = Ends.box(at(a), c, at(b), e), radius = 0.035}
-    local opening = Ends.opening(body, -1, Ends.box(at(from), s.plastic, at(to), top), hole)
-    local depth = s.step
-    Ends.ring(body, -1, {opening(0, 0), opening(0.006, 0.006), opening(0.01, depth)}, black)
-    Ends.patch(body, -1, Ends.box(at(a+0.01), c+0.01, at(b-0.01), e-0.01), depth, liner)
+    local opening = Ends.opening(body, -1, Ends.box(at(from), t.low, at(to), top), hole, nil, nil, t.dark and black)
+    Ends.ring(body, -1, {opening(0, 0), opening(0.006, 0.006), opening(0.01, t.depth)}, black)
+    Ends.patch(body, -1, Ends.box(at(a+0.01), c+0.01, at(b-0.01), e-0.01), t.depth, liner)
+    if t.low > s.low then Ends.plate(body, -1, {at(from), at(to)}, {s.low, t.low}, black) end
     if not body.near then return end
-    local x = s.width - s.flank[1][2]
+    local x, z, wide = s.width - s.flank[1][2] - t.depth/2 - 0.004, (a+b)/2, b-a
     for side = -1, 1, 2 do
-        body.g:box(side*(x-depth/2-0.004), c+0.016, (a+b)/2, depth-0.02, 0.014, b-a-0.03, steel)
-        for i = -2, 2 do body.g:box(side*(x-depth/2-0.004), c+0.025, (a+b)/2 + i*(b-a)/6.5, depth-0.05, 0.006, 0.022, liner) end
+        for _, y in ipairs(t.rungs) do
+            body.g:box(side*x, y, z, t.depth-0.02, 0.014, wide-0.03, steel)
+            for i = -2, 2 do body.g:box(side*x, y+0.009, z + i*wide/6.5, t.depth-0.05, 0.006, 0.022, liner) end
+        end
     end
-    local y = (s.low+s.plastic)/2
+    if t.low == s.low then return end
+    local y = (s.low+t.low)/2
     Ends.lens(body, -1, Ends.box(at(a+0.02), y-0.05, at(b-0.02), y+0.05), 0.001, liner)
     Ends.lens(body, -1, Ends.box(at(a+0.03), y-0.045, at(b-0.03), y-0.02), 0.012, steel)
 end
@@ -120,7 +122,7 @@ end
 function Side.build(body)
     pillar(body)
     panel(body)
-    step(body)
+    steps(body)
     fender(body)
     Arch.lip(body, -1)
     Arch.well(body, -1)

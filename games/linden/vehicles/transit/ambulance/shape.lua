@@ -1,20 +1,15 @@
-local Hull = require("games.linden.vehicles.transit.hull")
+local Nose = require("games.linden.vehicles.transit.cabin.nose")
+local part = require("games.linden.vehicles.transit.part")
 -- The curves of the ambulance, see transit/hull.lua: {height, metres inwards} for the sides and {height, Z} for both ends.
-local common = {
-    hull = Hull, axle = 2.06, radius = 0.435, seatX = -0.54, seatY = 0.82, seatZ = -2.34, plateY = 0.529, frontZ = -3.536,
-}
-
-local function part(shape)
-    local spec = {coach = shape}
-    for key, value in pairs(common) do spec[key] = value end
-    return spec
-end
 
 -- A transporter with a short steep bonnet, tall lamps and a wide dark grille.
 local cab = part {
-    width = 1.066, corner = 0.2, heel = 0.04, bow = 0.08, low = 0.3, plastic = 0.6, floor = 1.03, back = -1.34, step = 0.16,
+    face = Nose,
+    width = 1.066, corner = 0.2, heel = 0.04, bow = 0.08, low = 0.3, plastic = 0.6, floor = 1.03, back = -1.34,
+    step = {depth = 0.16, low = 0.6, rungs = {0.646}},
     flank = {{0.3,0.022}, {0.5,0}, {1.3,0}, {1.6,0.016}, {2.46,0.105}},
-    nose = {{0.28,-3.46}, {0.36,-3.508}, {0.596,-3.522}, {0.602,-3.502}, {0.8,-3.498}, {1.12,-3.478}, {1.28,-3.436}, {1.46,-3.335}, {1.68,-3.205}, {2.07,-3.04}, {2.46,-2.875}},
+    nose = {{0.28,-3.46}, {0.36,-3.508}, {0.596,-3.522}, {0.602,-3.502}, {0.8,-3.498}, {1.12,-3.478}, {1.28,-3.436},
+        {1.46,-3.335}, {1.68,-3.205}, {2.07,-3.04}, {2.46,-2.875}},
     tail = {{0,-1.34}},
     roof = {top = 2.46, radius = 0.13, rise = 0.11, crown = 0.03},
     cowl = 1.64, bonnet = 0.9, grip = {-1.905, 1.3}, hook = 0.62,
@@ -28,7 +23,7 @@ local cab = part {
     },
     nosepiece = {grille = {low = 0.84, high = 1.17, foot = 0.53, half = 0.58, slats = 5, line = 1.01}},
     door = {sill = 1.022, belt = 1.42, top = 2.38, front = -3.06, corner = -3.045, head = -2.58, rear = -1.762,
-            drop = 0, glass = {0.045,0.05,0.05,0.06}, round = 0.05},
+            glass = {0.045,0.05,0.05,0.06}, round = 0.05},
     windscreen = {low = 1.66, high = 2.4, foot = 0.93, head = 0.9},
     arch = {radius = 0.502, depth = 0.7, lip = 0.05, front = 0.7},
     mirror = {1.245, 1.93, -3.06, width = 0.17, height = 0.4, arms = {-0.13, 0.12}},

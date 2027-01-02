@@ -38,7 +38,7 @@ local function door(body)
     local pieces = body.near and {4,4,4,4} or {1,1,1,1}
     local shape = {{d.corner,d.belt}, {d.rear,d.belt}, {d.rear,d.top}, {d.head,d.top}}
     House.window(body, House.jointed(body, shape, {false,true,true,true}, pieces, same),
-        House.smaller(body, {{d.corner,d.belt-d.drop}, {d.rear,d.belt}, {d.rear,d.top}, {d.head,d.top}}, d.glass, d.round, pieces), same)
+        House.smaller(body, shape, d.glass, d.round, pieces), same)
     local rows, count = {}, body:steps(5, 1)
     for i = 0, count do
         rows[i+1] = {}

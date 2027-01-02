@@ -58,7 +58,7 @@ local function gate(spec)
     end
 end
 
-for _, spec in ipairs({transit.ambulance}) do
+for _, spec in ipairs({transit.truck, transit.ambulance}) do
     for level = 0, 1 do cab(Mesh.new(spec, level), level == 0 and 0.02 or 0.04) end
     doors(spec)
 end

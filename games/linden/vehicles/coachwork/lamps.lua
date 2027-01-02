@@ -73,10 +73,10 @@ local function inset(corners, m)
 end
 
 -- A wide lamp that may reach around the corner of the car: bowls in a dark housing above a bright line, an indicator at
--- the outer end and one clear cover over everything.
-local function band(body, field)
+-- the outer end and one clear cover over everything. The "ground" around it is painted unless it has a colour.
+local function band(body, field, ground)
     local s, floor = body.shape.headlamp, 0.05
-    local at = Ends.opening(body, -1, field, {corners = s.corners, radius = s.round, pieces = s.pieces, far = s.far})
+    local at = Ends.opening(body, -1, field, {corners = s.corners, radius = s.round, pieces = s.pieces, far = s.far}, nil, nil, ground)
     local rim = s.dark and rubber or chrome
     local function fill(corners, depth, color) Ends.patch(body, -1, corners, depth, color) end
     if not body.near then
@@ -97,7 +97,7 @@ end
 -- A mask has several lamps and names each of them with the depth and the colour of its ground.
 function Lamps.head(body, field, lamp, depth, color)
     lamp = lamp or body.shape.headlamp
-    if not lamp.radius then return band(body, field) end
+    if not lamp.radius then return band(body, field, color) end
     return single(body, field, lamp, depth, color)
 end
 

@@ -16,12 +16,12 @@ function Arch.rim(body, sign, radius, low)
 end
 
 -- The metal above the wheel up to a level line.
-function Arch.fender(body, sign, top)
+function Arch.fender(body, sign, top, color)
     local rows = {}
     for i, p in ipairs(Arch.rim(body, sign, body.shape.arch.radius)) do
         rows[i] = {p, {p[1], (p[2]+top)/2}, {p[1], top}}
     end
-    body:skin("wall", rows, body.paint)
+    body:skin("wall", rows, color or body.paint)
 end
 
 -- A well of plain plastic keeps mud out of the body. One sees it from both sides.
