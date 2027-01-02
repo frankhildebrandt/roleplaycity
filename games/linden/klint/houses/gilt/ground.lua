@@ -38,7 +38,7 @@ local function lantern(k,x,z)
     k:box(x,2.04,z+0.28,0.24,0.07,0.24,brass)
 end
 
--- Two leaves with a fanlight of bronze and glass stand deep between heavy jambs.
+-- Two leaves with a fanlight of bronze and glass stand deep between heavy jambs, just in front of the stone base.
 local function portal(k,b,p)
     local z = b.d/2-0.12
     for side=-1,1,2 do
@@ -47,9 +47,9 @@ local function portal(k,b,p)
     end
     k:box(0,3.36,z+0.12,3.6,0.44,0.52,p.trim)
     k:box(0,3.64,z+0.17,3.9,0.16,0.7,p.trim)
-    k:panel(0,1.58,z+0.02,2.28,3.16,iron)
-    for side=-1,1,2 do k:panel(side*0.53,1.34,z+0.04,0.86,2.1,M.lit+0x3e4e53) end
-    k:panel(0,2.8,z+0.04,2.02,0.5,Rooms.tint(Rooms.plan(b,true),b.seed))
+    k:panel(0,1.58,z+0.05,2.28,3.16,iron)
+    for side=-1,1,2 do k:panel(side*0.53,1.34,z+0.06,0.86,2.1,M.lit+0x3e4e53) end
+    k:panel(0,2.8,z+0.06,2.02,0.5,Rooms.tint(Rooms.plan(b,true),b.seed))
     if k.detail>1 then return end
     for side=-1,1,2 do lantern(k,side*2.02,z) end
     if k.detail>0 then return end
