@@ -34,6 +34,8 @@ local Parcels = require("games.linden.errands.parcels")
 local Sale = require("games.linden.ownership.sale")
 local Till = require("games.linden.business.till")
 local Tenancy = require("games.linden.tenancy.service")
+local City = require("games.linden.treasury.city")
+local Treasury = require("games.linden.treasury.service")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
 Exchange.__index = Exchange
@@ -66,9 +68,11 @@ function Exchange.new(sim, send, database)
         end)
         self.companies = Companies.new(self.accounts, sim)
         self.fates = Fate.new(self, database)
+        self.treasury = Treasury.new(self, database)
         self.tenancy = Tenancy.new(self)
     end
     if database then sim.world.roster:adopt() end
+    if self.treasury then City.recall(self) end
     Sale.start(self, database)
     if self.fates then self.fates:reconcile() end
     return self
@@ -126,6 +130,8 @@ end
 
 function Exchange:join(player)
     player.credits, player.refill = 6, self.sim.tick
+    -- The amounts come first, as the lists that follow take their prices from them.
+    if self.treasury then self.treasury:join(player) end
     if not player.managed or player.created then connect(self, player) end
     Ink.join(self, player)
     if self.fates then
@@ -502,6 +508,7 @@ function Exchange:update()
         if self.sim.world.deeds then Ownership.update(self) Sale.update(self) end
         if self.tenancy then self.tenancy:update() end
         if self.errands then self.errands:update() end
+        if self.treasury then self.treasury:update() end
     end
     if self.sim.tick % 600 == 0 and self.sim.world.deeds then Road.watch(self.sim.world) end
     self.turn = (self.turn + 1) % Exchange.shares

@@ -41,12 +41,12 @@ end
 -- Save that purchase. The draft, the pieces and the money reach the disk together. Returns whether that worked.
 function Till:sell(player, draft)
     local cart = self.cart
-    return not self.companies:book(self.job, function(account)
+    local sale = {cents = self.total, by = self.companies.person(self.seller.phone), purpose = receipt(self.shop, cart)}
+    return not self.companies:sell(self.job, sale, function(account)
         for id, count in pairs(cart) do
             local reason = Holdings.move(account, id, -count)
             if reason then return reason end
         end
-        return Record.post(account, self.total, self.companies.person(self.seller.phone), receipt(self.shop, cart))
     end, player, draft)
 end
 

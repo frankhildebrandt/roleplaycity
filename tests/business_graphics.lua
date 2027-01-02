@@ -117,6 +117,8 @@ assert(has("@waive Mira " .. open))
 me.admin = nil
 jobs:update()
 settle()
+-- A sale has the share of the city right below it.
+assert(not companies:sell(cafe, {cents = 640, by = by, purpose = "Verkauf: 2 × Cappuccino"}, function() end))
 press("@go book ledger", "betrieb-kassenbuch")
 press("back")
 
@@ -203,7 +205,7 @@ press("@due " .. id, "langford-rechnung")
 press("@settle " .. id .. " cash", "langford-bar-fern")
 local bank = me.economy.bank
 press("@settle " .. id .. " bank", "langford-bezahlt")
-assert(me.economy.bank == bank - 2500 and #inbox.invoices == 2 and companies:of(bar).balance == 2500)
+assert(me.economy.bank == bank - 2500 and #inbox.invoices == 2 and companies:of(bar).balance == 2250)
 window.resize(560, 420)
 settle("langford-klein")
 press("@due " .. ("invoice %d %d"):format(inbox.invoices[1].job, inbox.invoices[1].id), "langford-klein-rechnung")

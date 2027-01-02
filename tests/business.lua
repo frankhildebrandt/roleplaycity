@@ -13,6 +13,8 @@ local Shops = require("games.linden.business.shops")
 local Till = require("games.linden.business.till")
 local Economy = require("games.linden.economy.record")
 local Carried = require("games.linden.economy.carried")
+local City = require("games.linden.treasury.city")
+local Tax = require("games.linden.treasury.tax")
 local reasons = require("games.linden.jobs.inbox").reasons
 
 -- One server with the people of this test and the words to talk to it.
@@ -77,7 +79,15 @@ end
 function Scene:money()
     local sum = 0
     for _, player in pairs(self.f.sim.players) do sum = sum + player.economy.bank + player.economy.cash end
-    return sum + self:account().balance + self:account(self.bar).balance
+    return sum + self:account().balance + self:account(self.bar).balance + self:city().balance
+end
+
+function Scene:city() return self.f.sim.service.accounts:open(City.key) end
+
+-- What the books know of a source since the beginning.
+function Scene:flow(source)
+    local flow = self.f.sim.profiles.store:books().all[source] or {0, 0}
+    return flow[1] - flow[2]
 end
 
 local s = Scene.new()
@@ -134,7 +144,12 @@ assert(till.open and till.left.coffee == 8 and till.left.pastry == 8 and till.le
 f:action(nora, "cart cafe bank 125 001", "soldout")
 f:action(nora, "cart cafe bank 1365 230", "bought")
 f:action(nora, "buy pastry cash", "bought")
-balance = balance + 1365 + 210
+-- The city gets its tenth of each sale in the same booking. Half a cent stays with the business.
+assert(Tax.sales == 10 and s:city().balance == 136 + 21)
+local entries, share = s:account().entries, s:city().entries
+assert(entries[#entries - 1].cents == 210 and entries[#entries].cents == -21 and entries[#entries].purpose == "Abgabe an die Stadt: 10 %")
+assert(share[#share].cents == 21 and share[#share].name == "Kaffeekontor" and share[#share].purpose == "Abgabe auf einen Verkauf")
+balance = balance + 1365 + 210 - 136 - 21
 assert(s:account().balance == balance and s:account().stock.coffee == 16 and s:account().stock.pastry == 7)
 assert(Carried.count(nora.economy, "coffee") == 3 and Carried.count(nora.economy, "pastry") == 3)
 f:action(nora, "view", "ready")
@@ -157,7 +172,8 @@ f:action(bea, ("invoice %d %d bank"):format(cafe.id, open[1].id), "void")
 f:action(nora, ("invoice %d %d bank"):format(cafe.id, open[1].id), "paid")
 f:action(nora, ("invoice %d %d bank"):format(cafe.id, open[1].id), "void")
 f:action(nora, ("invoice %d %d cash"):format(cafe.id, open[2].id), "paid")
-balance = balance + 9000
+assert(s:city().balance == 136 + 21 + 900)
+balance = balance + 9000 - 900
 assert(s:account().balance == balance and #s:account().bills == 0 and #f.inbox[nora.id].invoices == 0)
 
 -- Cem has worked for some seconds already. Half an hour brings exactly the pay of the rank.
@@ -169,6 +185,8 @@ f:advance(Money.interval - 10)
 assert(cem.economy.bank == bank + Money.salary + 3000 and not s:account().wages.Cem)
 balance = balance - 3000
 assert(s:account().balance == balance and s:money() == before - 19 * 190 - 1300 + 4 * Money.salary)
+assert(s:city().balance == 136 + 21 + 900, "Deposits and wages are free of it")
+assert(s:flow("wholesale") == -19 * 190 - 1300 and s:flow("shops") == 0 and s:flow("unknown") == 0)
 
 -- Every step is in the cash book with a number, a time and what it was for. Everybody else also only learns the number.
 local book = s:read(bea, "book " .. firm .. "999999999")
@@ -292,7 +310,7 @@ assert(stale == 1, "A tablet heard of two changes " .. stale .. " times")
 ada.device = nil
 
 -- Transfers to a phone and to another business.
-local sum = s:money()
+local sum, city = s:money(), s:city().balance
 bank = nora.economy.bank
 s:done(bea, ("transfer %d 1000\t%s\tBlumen"):format(cafe.id, nora.number))
 s:done(bea, ("transfer %d 2000\tnachtanker\tEis"):format(cafe.id))
@@ -302,7 +320,7 @@ s:refused(bea, ("transfer %d 9000000\t%s\tEis"):format(cafe.id, nora.number), "f
 s:refused(bea, ("transfer %d 2000\t%s\t "):format(cafe.id, nora.number), "invalid")
 s:refused(bea, "withdraw " .. firm .. "99999998", "limit")
 s:refused(bea, "deposit " .. firm .. "99999999", "purse")
-assert(nora.economy.bank == bank + 1000 and s:account(s.bar).balance == 2000 and s:money() == sum)
+assert(nora.economy.bank == bank + 1000 and s:account(s.bar).balance == 2000 and s:money() == sum and s:city().balance == city)
 assert(s:account(s.bar).entries[1].purpose == "Von Kaffeekontor: Eis" and f.inbox[nora.id].ledger[1].text == "Kaffeekontor")
 
 -- A wage beyond the money of the business stays open, and both sides see the same sum.
@@ -375,18 +393,19 @@ s:done(bea, "withdraw " .. firm .. s:account().balance - 2500)
 f.store.failed = true
 s:refused(ada, "firm " .. firm .. "0", "error")
 f.store.failed = nil
-local function total() return s:money() + f.sim.service.accounts:open(Payroll.city).balance end
-local sum = total()
+local sum, city = s:money(), s:city().balance
 s:done(ada, "firm " .. firm .. "0")
-local taken = f.sim.service.accounts:open(Payroll.city).entries
-assert(taken[#taken].cents == 0 and taken[#taken].purpose == "Offene Löhne von Kaffeekontor: 25,00 EUR")
+local taken = s:city().entries[#s:city().entries]
+assert(taken.cents == 2500 and taken.purpose == "Offene Löhne von Kaffeekontor" and s:city().balance == city + 2500)
 assert(not s:account().company and s:account().balance == 0 and #s:account().entries == 0 and not next(s:account().shops))
 assert(not f.inbox[bea.id].job.business)
 s:refused(bea, "company " .. cafe.id, "private")
 bank = cem.economy.bank
 f:advance(Money.interval)
 assert(cem.economy.bank == bank + Money.salary + 2500 and Payroll.due(f.sim.service.accounts, cem) == 0)
-assert(total() == sum + 4 * Money.salary, "Closing makes and loses no money")
+assert(s:city().balance == city, "The city pays what it took over")
+assert(s:money() == sum + 4 * Money.salary and s:flow("minimum") == 0, "Closing makes and loses no money")
+assert(s:flow("unknown") == 0, "Money without a source")
 for _, sent in ipairs(f.sent) do
     for _, player in ipairs(sent[2]:find("^jobs answer [cbw]") and {ada, bea, cem, nora} or {}) do
         assert(not sent[2]:find(player.characterName, 1, true), "The name of a person: " .. sent[2])
@@ -468,6 +487,16 @@ for _, message in ipairs({"deposit %d 100", "withdraw %d 100", "order %d coffee 
 assert(state() == same and Carried.count(nora.economy, "coffee") == 0)
 f.store.failed = nil
 
+-- Without the rate the city gets nothing and hears nothing. It can take half at most, and nobody sells past a broken till.
+local paid, lines = s:account().balance, #s:city().entries
+Tax.sales = 0
+f:action(nora, "cart cafe bank 315 010", "bought")
+assert(s:account().balance == paid + 315 and #s:city().entries == lines and not f.sim.service.accounts.list["$city"].company)
+Tax.sales = 50
+f:action(nora, "cart cafe bank 315 010", "bought")
+assert(s:account().balance == paid + 2 * 315 - 157 and s:city().balance == 157)
+Tax.sales = 10
+
 -- Cut off a server at every step that reaches the disk. A new one finds the deal done or never begun, and never half of it.
 local folder = os.tmpname()
 os.remove(folder)
@@ -482,7 +511,7 @@ function deals.wage(run) run:done(run.bea, ("reward %d 800\t%s\tFahrt"):format(r
 -- Everything of value with its place, as one text. Without a database a phone gets a new number with every start.
 local function wealth(run)
     local text = Record.encode(run:account()):gsub("account1 %d+", ""):gsub("entry.-\n", ""):gsub("\t%d%d%d%d%d%d%f[%D]", "\tnumber")
-    local parts = {text, run:account(run.bar).balance}
+    local parts = {text, run:account(run.bar).balance, run:city().balance}
     for _, player in ipairs({run.bea, run.cem, run.nora}) do
         parts[#parts + 1] = player.economy.bank .. "/" .. Carried.count(player.economy, "coffee")
     end

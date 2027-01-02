@@ -45,40 +45,35 @@ local function propose(self, key, change)
     copy.revision = account.revision + 1
     local data = Record.fit(copy)
     if not data then return nil, "full" end
-    assert(Record.decode(data), "An account would be unreadable")
+    assert(Record.sound(copy, Record.last(account)), "An account would be unreadable")
     return {account = copy, data = data}
 end
 
--- Change an account and save it, with a player together with the draft of the own economy. The new state only counts
--- afterwards. Returns why it failed.
-function Accounts:book(key, change, player, draft)
-    local proposal, reason = propose(self, key, change)
-    if not proposal then return reason end
+-- Change several accounts together, each as {key, change}, with a player together with the draft of the own economy. The new
+-- state only counts once everything is saved. Returns why it failed.
+function Accounts:combine(changes, player, draft)
+    local fresh, records = {}, {}
+    for i, entry in ipairs(changes) do
+        local key, change = unpack(entry)
+        local proposal, reason = propose(self, key, change)
+        if not proposal then return reason end
+        fresh[key], records[i] = proposal.account, {key, proposal.data}
+    end
     local saved
     if player then
-        saved = book({[player] = draft}, function()
-            return not self.sessions or self.sessions:saveWith(player, key, proposal.data)
-        end)
+        saved = book({[player] = draft}, function() return not self.sessions or self.sessions:saveAll(player, records) end)
+    elseif #records == 1 then
+        saved = store(self, unpack(records[1]))
     else
-        saved = store(self, key, proposal.data)
+        saved = not self.sessions or self.sessions.store:writeAll(records)
     end
     if not saved then return "error" end
-    self.list[key], self.earned[key] = proposal.account, nil
+    for key, account in pairs(fresh) do self.list[key], self.earned[key] = account, nil end
 end
 
--- Change two accounts together, each with its own function. Returns why it failed.
-function Accounts:pair(first, change, second, other)
-    local drafts = {}
-    for key, edit in pairs({[first] = change, [second] = other}) do
-        local draft, reason = propose(self, key, edit)
-        if not draft then return reason end
-        drafts[key] = draft
-    end
-    if self.sessions and not self.sessions.store:writePair(first, drafts[first].data, second, drafts[second].data) then
-        return "error"
-    end
-    self.list[first], self.list[second] = drafts[first].account, drafts[second].account
-    self.earned[first], self.earned[second] = nil, nil
+-- Change one account, see Accounts:combine.
+function Accounts:book(key, change, player, draft)
+    return self:combine({{key, change}}, player, draft)
 end
 
 -- Count work that an account owes somebody, see Record.earn. That happens every second, so it is saved only now and then.

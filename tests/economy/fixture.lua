@@ -10,12 +10,15 @@ Fixture.__index = Fixture
 function Fixture.new(store, database)
     if not store then
         store = Profiles.temporary(Game.capacity)
-        local write, writePair = store.write, store.writePair
+        local write, writePair, writeAll = store.write, store.writePair, store.writeAll
         function store:write(name, data)
             return not self.failed and write(self, name, data)
         end
         function store:writePair(...)
             return not self.failed and writePair(self, ...)
+        end
+        function store:writeAll(...)
+            return not self.failed and writeAll(self, ...)
         end
     end
     local sim = Simulation.new(Game, store)

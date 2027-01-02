@@ -20,8 +20,7 @@ local function empty(account)
 end
 
 -- Store and bills have to be settled before, and only the money for open wages may be left. Returns why it cannot end yet.
--- The city takes over those wages, so the people get them on their next pay day. It pays from no account of its own, so the
--- money for them ends here, or it would exist twice.
+-- The city takes over those wages with the money for them, so the people get them on their next pay day.
 function Closing.close(exchange, job, by)
     local account = exchange.companies:of(job)
     local wages, total = Wages.open(account)
@@ -29,10 +28,10 @@ function Closing.close(exchange, job, by)
     if #account.bills > 0 then return "billed" end
     if account.balance ~= total then return "unsettled" end
     if total == 0 then return exchange.companies:book(job, empty) end
-    return exchange.accounts:pair(Accounts.key(job), empty, Payroll.city, function(city)
+    return exchange.accounts:combine({{Accounts.key(job), empty}, {Payroll.city, function(city)
         for _, wage in ipairs(wages) do Record.earn(city, wage.owner, wage.name, wage.cents * Money.interval) end
-        return Record.post(city, 0, by, ("Offene Löhne von %s: %s"):format(job.name, Money.format(total)))
-    end)
+        return Record.post(city, total, by, "Offene Löhne von " .. job.name)
+    end}})
 end
 
 return Closing

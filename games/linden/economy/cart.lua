@@ -1,5 +1,6 @@
 local Bags = require("games.linden.economy.bags")
 local Carried = require("games.linden.economy.carried")
+local Flows = require("games.linden.treasury.flows")
 local Goods = require("games.linden.economy.goods")
 local Luggage = require("games.linden.economy.luggage")
 local Places = require("games.linden.economy.places")
@@ -105,8 +106,12 @@ local function purchase(e, site, cart, payment, till)
     if e[payment] < total then return "funds" end
     if not Cart.redeem(e, cart) then return "script" end
     if not add(e, site.stock, cart) then return "full" end
-    e[payment] = e[payment] - total
-    if till then till:note(cart, total) end
+    if till then
+        e[payment] = e[payment] - total
+        till:note(cart, total)
+    else
+        Flows.change(e, payment, -total, "shops")
+    end
     return "bought"
 end
 

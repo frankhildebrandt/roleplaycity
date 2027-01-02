@@ -18,7 +18,7 @@ return function(connect)
         if step == require("games.linden.social.numbers.schema") then break end
         steps[i] = step
     end
-    assert(#steps == #Schema - 1)
+    assert(#steps < #Schema)
     database:migrate(steps)
     -- What a server without this step left behind: numbers that only others still know.
     database:read([[INSERT INTO phones (number, figure) VALUES (100001, 'Ada:0'), (100002, 'Bea:0');

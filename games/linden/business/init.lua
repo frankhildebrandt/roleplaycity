@@ -1,6 +1,9 @@
 local Accounts = require("games.linden.accounts")
+local City = require("games.linden.treasury.city")
+local Record = require("games.linden.accounts.record")
 local Shift = require("games.linden.jobs.shift")
 local Shops = require("games.linden.business.shops")
+local Tax = require("games.linden.treasury.tax")
 -- Jobs that run as a business. Everything such a job owns lies in its account, so each booking is one write: money, pieces
 -- in the store, open bills and the wages it owes.
 local Companies = {}
@@ -31,6 +34,24 @@ function Companies:book(job, change, player, draft)
     return reason
 end
 
+-- Book what a customer pays from a draft, together with the share of the city. `change` does the rest of the deal in the
+-- account, and `sale` has cents, by and purpose. Fractions of a cent stay with the business. Returns why it failed.
+function Companies:sell(job, sale, change, player, draft)
+    local tax = math.floor(sale.cents * Tax.sales / 100)
+    local changes = {{Accounts.key(job), function(account)
+        return change(account) or Record.post(account, sale.cents, sale.by, sale.purpose)
+            or tax > 0 and Record.post(account, -tax, sale.by, ("Abgabe an die Stadt: %d %%"):format(Tax.sales)) or nil
+    end}}
+    if tax > 0 then
+        changes[2] = {City.key, function(account)
+            return Record.post(account, tax, {figure = sale.by.figure, name = job.name}, "Abgabe auf einen Verkauf")
+        end}
+    end
+    local reason = self.accounts:combine(changes, player, draft)
+    if not reason then self.booked[job.id] = true end
+    return reason
+end
+
 -- Strike what a business still owes somebody, see Accounts:forfeit.
 function Companies:forfeit(job, owner, by, purpose)
     self.accounts:forfeit(Accounts.key(job), owner, by, purpose)
@@ -39,7 +60,7 @@ end
 
 -- Move money from one business to another.
 function Companies:transfer(from, out, to, into)
-    local reason = self.accounts:pair(Accounts.key(from), out, Accounts.key(to), into)
+    local reason = self.accounts:combine({{Accounts.key(from), out}, {Accounts.key(to), into}})
     if not reason then self.booked[from.id], self.booked[to.id] = true, true end
     return reason
 end

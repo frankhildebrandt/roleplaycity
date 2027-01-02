@@ -270,7 +270,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff k
               tattoos
               duty
               movable duty_rooms duty_looks permissions admin.ui
-              utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs memberships payroll business
+              utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs memberships payroll business treasury.ledger treasury.rates treasury.sources treasury.ui
               vehicle_power suspension coachwork makers blocks vehicle_damage instruments stations
               maintenance
               drivetrain
@@ -344,7 +344,7 @@ set_tests_properties(
     # Characters, saved outfits and permissions
     characters identity collection hair jewellery separates outfit_layers permissions duty
     # Vehicles
-    vehicles vehicle_power vehicle_damage suspension drivetrain garage tuning_shop jobs memberships payroll business maintenance errands
+    vehicles vehicle_power vehicle_damage suspension drivetrain garage tuning_shop jobs memberships payroll business treasury.ledger treasury.rates treasury.sources treasury.ui maintenance errands
     # Shared physics and occupancy
     replication dynamics occupants movable rest
     # Renderer contracts and launcher

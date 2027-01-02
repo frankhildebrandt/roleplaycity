@@ -92,10 +92,10 @@ function Bills.pay(exchange, player, draft, number, id, source)
     if source == "cash" and not handed(exchange, player, job) then return "teller" end
     if draft[source] < bill.cents then return "funds" end
     draft[source] = draft[source] - bill.cents
-    local reason = companies:book(job, function(copy)
+    local sale = {cents = bill.cents, by = companies.person(player.phone), purpose = ("Rechnung %d bezahlt: %s"):format(id, bill.purpose)}
+    local reason = companies:sell(job, sale, function(copy)
         local _, place = Holdings.bill(copy, id)
         table.remove(copy.bills, place)
-        return Record.post(copy, bill.cents, companies.person(player.phone), ("Rechnung %d bezahlt: %s"):format(id, bill.purpose))
     end, player, draft)
     if reason then return "error" end
     Bills.tell(exchange, player)

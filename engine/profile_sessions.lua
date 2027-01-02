@@ -3,6 +3,8 @@ Sessions.__index = Sessions
 
 function Sessions.new(game, store, dt)
     if not store or not game.profile then return end
+    -- A game may look after everything that is written.
+    store = game.ledger and game.ledger(store) or store
     local interval = math.max(1, math.floor(10 / (dt * game.capacity)))
     return setmetatable({
         store = store, codec = game.profile, interval = interval, saved = {}, pending = {},
@@ -54,10 +56,21 @@ end
 
 -- Something moved between a character and the world. Both sides reach the disk together or not at all.
 function Sessions:saveWith(player, name, data)
-    if not self.saved[player.name] or not self.store.writePair then return false end
+    return self:saveAll(player, {{name, data}})
+end
+
+local function together(store, records)
+    local a, b, c = unpack(records)
+    if c then return store.writeAll and store:writeAll(records) end
+    return store.writePair and store:writePair(a[1], a[2], b[1], b[2])
+end
+
+-- The same with several records of the world, each as {name, data}.
+function Sessions:saveAll(player, records)
+    if not self.saved[player.name] then return false end
     local record = self:record(player)
     if not record then return false end
-    if not self.store:writePair(player.name, record, name, data) then
+    if not together(self.store, {{player.name, record}, unpack(records)}) then
         report("Could not save character profile and bags", "storage")
         return false
     end

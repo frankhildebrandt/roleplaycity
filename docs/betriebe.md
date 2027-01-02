@@ -43,9 +43,15 @@ Eine Rechnung schreibst du einem Kontakt oder einer Rufnummer, mit Betrag und Zw
 
 Das Geld geht aufs Firmenkonto. Wer im Dienst ist und Rechnungen stellen darf, hört davon. Eine falsche Rechnung nimmt der Betrieb zurück. Ablehnen lässt sie sich nicht, von selbst bucht das Spiel aber nie etwas ab. Je Betrieb können 200 Rechnungen offen sein, je Kunde 20.
 
+## Abgabe an die Stadt
+
+Von jedem Verkauf im Laden und jeder bezahlten Rechnung gehen 10 % an die [Stadtkasse](geldkreislauf.md#stadtkasse). Die Kundschaft zahlt den normalen Preis, der Betrieb behält den Rest. Bruchteile eines Cents bleiben beim Betrieb. Im Kassenbuch steht unter dem Verkauf eine eigene Zeile **Abgabe an die Stadt: 10 %**. Einzahlungen, Überweisungen und Löhne kosten nichts. Den Prozentsatz stellt die Projektleitung ein. Ein neuer gilt ab dem nächsten Verkauf.
+
+Von 100 € Umsatz bleiben nach Wareneinkauf und Abgabe etwa 30 € für Löhne und Gewinn.
+
 ## Löhne
 
-- **Nach Dienstzeit:** Der [Lohn des Rangs](jobs.md#gehalt) kommt wie sonst alle 30 Onlineminuten, aber vom Firmenkonto statt von der Stadt. Das Grundgehalt zahlt weiter die Stadt.
+- **Nach Dienstzeit:** Der [Lohn des Rangs](jobs.md#gehalt) kommt wie sonst alle 30 Onlineminuten, aber vom Firmenkonto statt von der Stadt. Einen Mindestlohn gibt es im Betrieb nicht, das Grundgehalt kommt weiter dazu.
 - **Je Auftrag:** Unter **Auftrag bezahlen** wählst du jemanden aus dem Betrieb, Betrag und Zweck. Ist die Person online, hat sie das Geld sofort, sonst an ihrem nächsten Zahltag.
 
 Reicht das Firmenkonto nicht, zahlt es, was da ist. Der Rest bleibt offen. Der Betrieb sieht ihn unter **Offener Lohn**, die betroffene Person unter **Mein Job**, mit dem Stand beim Öffnen der Seite. Auch wer geht, bekommt noch, was offen ist. Einen Lohn, den niemand mehr zahlen kann, streicht die Serverleitung. Sie streicht genau den angezeigten Betrag. Was seitdem dazukam, bleibt offen.
@@ -66,10 +72,10 @@ Stirbt die Leitung, läuft der Betrieb weiter: Die anderen verkaufen und bekomme
 - **Läden übergeben:** Unter **Betrieb → Läden** jeden Laden einzeln übergeben oder zurücknehmen. Ein Laden gehört höchstens einem Betrieb. Die Ware bleibt beim Betrieb. Läden ohne Betrieb verkaufen wie bisher, rund um die Uhr und ohne Lager.
 - **Nicht übergeben** lassen sich Automaten, das Gängeviertel, Three Tides Pawn und die Rezeption des Motels. Die [Nachtklappe](lindwurm.md#nachtklappe) einer Apotheke gehört immer zu ihrer Theke.
 - **Einsehen:** Du siehst Konto, Lager, Rechnungen und Kassenbuch jedes Betriebs. Geld und Ware bewegst du nur mit einem eigenen Rang darin.
-- **Schließen:** Das geht erst, wenn das Lager leer ist, keine Rechnung offen ist und auf dem Konto genau die offenen Löhne liegen. Diese Löhne zahlt danach die Stadt aus. Das Firmenkonto ist dann leer. Ein Job lässt sich erst auflösen, wenn sein Betrieb geschlossen ist.
+- **Schließen:** Das geht erst, wenn das Lager leer ist, keine Rechnung offen ist und auf dem Konto genau die offenen Löhne liegen. Geld und offene Löhne gehen dann an die [Stadtkasse](geldkreislauf.md#stadtkasse). Von dort bekommen die Leute ihren Lohn, wie jeder [Lohn der Stadt](jobs.md#gehalt). Ein Job lässt sich erst auflösen, wenn sein Betrieb geschlossen ist.
 
 Wo die Konten liegen und was bei einer beschädigten Datei geschieht, steht unter [Betrieb](betrieb.md#konten-der-betriebe).
 
 ## Prüfung
 
-`build/roleplaycity test business` spielt einen Tag im Betrieb auf Cent und Stück durch, dazu Speicherfehler, Abstürze und das Schließen. Der Abschnitt zu Betrieben in `test database` prüft die Rechte nach einem Neustart und mit dem vorigen Server. `check3d business` bedient Jobs und Langford Pay und legt Bilder unter `build/betrieb-*.png` und `build/langford-*.png` ab, `check3d counter` die Kasse unter `build/theke-*.png`.
+`build/roleplaycity test business` spielt einen Tag im Betrieb auf Cent und Stück durch, mit der Abgabe an die Stadt, dazu Speicherfehler, Abstürze und das Schließen. Der Abschnitt zu Betrieben in `test database` prüft die Rechte nach einem Neustart und mit dem vorigen Server. `check3d business` bedient Jobs und Langford Pay und legt Bilder unter `build/betrieb-*.png` und `build/langford-*.png` ab, `check3d counter` die Kasse unter `build/theke-*.png`.

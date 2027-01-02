@@ -1,6 +1,8 @@
 -- The business of a job in the app: its page, the store, the bills and its shops. Money lies in the part `funds`.
 local Bills = require("games.linden.business.bills")
+local City = require("games.linden.treasury.city")
 local Closing = require("games.linden.business.closing")
+local Flows = require("games.linden.treasury.flows")
 local Goods = require("games.linden.economy.goods")
 local Holdings = require("games.linden.accounts.holdings")
 local Money = require("games.linden.economy.money")
@@ -75,17 +77,20 @@ function requests.stock(jobs, who, id)
     jobs:answer(who.player, "stock " .. id, rows)
 end
 
--- Order pieces from the wholesaler, or return them with a negative number at the same price.
+-- Order pieces from the wholesaler, or return them with a negative number at the same price. Nobody owns him, so that
+-- money disappears and comes into being.
 function changes.order(jobs, who, data)
     local id, good, count = data:match("^(%d+) (%a+) (%-?[1-9]%d?%d?)$")
     local job, account, companies = Company.find(jobs, who, id, "stock")
     if not job then return account end
     if not Shops.trades(account, good) then return "invalid" end
     count = tonumber(count)
-    return companies:book(job, function(copy)
-        return Holdings.move(copy, good, count) or Record.post(copy, -count * Shops.wholesale(good),
-            companies.person(who.player.phone),
-            ("%s: %d × %s"):format(count > 0 and "Einkauf" or "Rückgabe", math.abs(count), Goods[good].name))
+    local cents, purpose = -count * Shops.wholesale(good), count > 0 and "Einkauf" or "Rückgabe"
+    return Flows.during({wholesale = cents}, function()
+        return companies:book(job, function(copy)
+            return Holdings.move(copy, good, count) or Record.post(copy, cents, companies.person(who.player.phone),
+                ("%s: %d × %s"):format(purpose, math.abs(count), Goods[good].name))
+        end)
     end)
 end
 
@@ -156,7 +161,7 @@ function changes.firm(jobs, who, data)
     if state == "1" and jobs.directory:offline() then return "offline" end
     local reason
     if state == "1" then reason = Closing.open(exchange, job)
-    else reason = Closing.close(exchange, job, exchange.companies.person(who.player.phone)) end
+    else reason = Closing.close(exchange, job, City.by(who.player)) end
     if reason then return reason end
     jobs.jobs:note(who.by, job, {subject = "Betrieb", after = state == "1" and "Eröffnet" or "Geschlossen"})
     jobs:renew(job)
