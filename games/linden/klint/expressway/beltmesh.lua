@@ -10,7 +10,8 @@ local Repairs = require("games.linden.scenery.traces.models.repairs")
 local concrete, base = M.concrete+0x79776d, M.concrete+0x555753
 local Line = require("games.linden.klint.lanes.line")
 local iron, rust = M.iron+0x323d40, M.iron+0x794435
-local road, stripe, yellow = M.road+0x4f4e4c, Line.white, Line.yellow
+local Asphalt = require("games.linden.klint.expressway.asphalt")
+local stripe, yellow = Line.white, Line.yellow
 local rim = Line.rim
 
 -- Intersect each edge of the section with both mitre planes, including the rail caps.
@@ -135,7 +136,7 @@ end
 return function(k,p)
     local edge = Deck.edge
     face(k,p,8.45,-edge,9.049,-edge,concrete)
-    face(k,p,9.049,-edge,9.049,edge,road)
+    face(k,p,9.049,-edge,9.049,edge,Asphalt.tints(k,"deck",-edge,edge))
     face(k,p,9.049,edge,8.45,edge,concrete)
     local coat = Steel.at(p.x,p.z)
     Framing.soffit(k,p,ends)

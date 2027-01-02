@@ -180,12 +180,13 @@ void street(float dist, inout vec3 color, inout Finish finish) {
     vec2 p = position.xz;
     if (isLine()) {
         color = lineBed();
-        Grain chips = cityAsphalt(tint.g < 0.03, color, finish);
+        Grain chips = cityAsphalt(tint.g < 0.02, lineOnBridge(), color, finish);
         paintedLine(chips, color, finish);
         return;
     }
     if (cityRoad()) {
-        cityAsphalt(painted(AVENUE), color, finish);
+        if (isHighway()) color = HIGHWAY;
+        cityAsphalt(painted(AVENUE), painted(BRIDGE), color, finish);
         return;
     }
     if (color.r < 0.6) {

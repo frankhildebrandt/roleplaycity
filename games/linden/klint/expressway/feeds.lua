@@ -5,6 +5,8 @@ local avenue = require("games.linden.klint.lanes.profile").road
 local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
+local Asphalt = require("games.linden.klint.expressway.asphalt")
+local Line = require("games.linden.klint.lanes.line")
 local deck = require("games.linden.klint.expressway.clover.mesh")
 local retainingWall = require("games.linden.klint.expressway.retaining")
 local Feeds = {paths={}}
@@ -100,11 +102,12 @@ function Feeds.apron(distance)
 end
 
 local function approach(k,entry)
-    local road = M.road+0x4f4e4c
+    local half = Width.half
+    local edge,inner = Line.tints(k,Line.white,"highway",-Line.rim,Line.rim)
     local w,h,t = Width.mouth,Feeds.apron(avenue),Feeds.apron(12)
     local start = avenue-12
-    k:tri(-w,h,start,-w,t,0,w,t,0,road)
-    k:tri(-w,h,start,w,t,0,w,h,start,road)
+    k:tri(-w,h,start,-w,t,0,w,t,0,Asphalt.tint(k,"ramp",-half,-half,half))
+    k:tri(-w,h,start,w,t,0,w,h,start,Asphalt.tint(k,"ramp",-half,half,half))
     if k.detail>=3 then return end
     local arrow = k:at(0,(h+t)/2+0.012,start/2,entry and 0 or 180)
     local paint = M.chalk+0xd2cabb
@@ -112,10 +115,10 @@ local function approach(k,entry)
     for s=-1,1,2 do
         arrow:box(s*0.36,0,0.73,0.19,0.014,1.33,paint,-s*34)
         local stripe = (Width.stripe+Width.flare(0))*s
-        local l,r = stripe-0.055,stripe+0.055
+        local l,r = stripe-Line.rim,stripe+Line.rim
         local a,b = h+0.01,t+0.01
-        k:tri(l,a,start,l,b,0,r,b,0,paint)
-        k:tri(l,a,start,r,b,0,r,a,start,paint)
+        k:tri(l,a,start,r,b,0,r,a,start,edge)
+        k:tri(l,b,0,r,b,0,l,a,start,inner)
     end
 end
 

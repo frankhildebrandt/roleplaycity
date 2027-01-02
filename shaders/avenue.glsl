@@ -1,16 +1,18 @@
 // Streets on the grid of Klint. Their meshes carry no coordinates, so the cross-section follows from the grid itself and
 // the colour tells them from other roads. Keep colours and measures in step with klint/lanes/profile.lua.
 const vec3 AVENUE = vec3(0x5f, 0x5d, 0x5a) / 255.0, STREET = vec3(0x5f, 0x5d, 0x5b) / 255.0;
-const vec3 HIGHWAY = vec3(0x4f, 0x4e, 0x4c) / 255.0;
-const float KERB = 7.5, LANE_LINE = 3.65, STOP_LINE = 12.6;
+const vec3 BRIDGE = vec3(0x5f, 0x5d, 0x59) / 255.0, HIGHWAY = vec3(0x4f, 0x4e, 0x4c) / 255.0;
+const float KERB = 7.5, LANE_LINE = 3.65, STOP_LINE = 12.6, STRETCH = 17.4;
+
+bool isHighway();
 
 bool painted(vec3 color) {
     return all(lessThan(abs(tint.rgb - color), vec3(0.0015)));
 }
 
-// Neither the curved streets nor the expressway follow the grid, so they only share the tone.
+// Curved streets follow no grid, so they only share the tone.
 bool cityRoad() {
-    return painted(AVENUE) || painted(STREET) || painted(HIGHWAY);
+    return painted(AVENUE) || painted(BRIDGE) || painted(STREET) || painted(HIGHWAY) || isHighway();
 }
 
 // Metres from the centreline and from the nearest crossing, the size of a pixel both ways, a number for the half of the
@@ -21,13 +23,14 @@ struct Avenue {
     bool inbound;
 };
 
-Avenue avenueHere() {
+// Every bridge runs along X over a place where its streets would cross.
+Avenue avenueHere(bool bridge) {
     vec2 from = mod(position.xz + vec2(24.0, 72.0), 96.0) - 48.0;
     vec2 pixel = abs(vec2(stepX.x, stepX.z)) + abs(vec2(stepY.x, stepY.z));
-    bool column = abs(from.x) < abs(from.y);
+    bool column = !bridge && abs(from.x) < abs(from.y);
     vec2 place = column ? from : from.yx;
     float street = floor((column ? position.x : position.z + 48.0) / 96.0);
-    return Avenue(abs(place.x), abs(place.y), 2.0 * street + step(0.0, place.x) + (column ? 0.0 : 999.0),
+    return Avenue(abs(place.x), bridge ? 48.0 : abs(place.y), 2.0 * street + step(0.0, place.x) + (column ? 0.0 : 999.0),
                   column ? position.z : position.x, column ? pixel : pixel.yx, (from.x * from.y > 0.0) == column);
 }
 
@@ -36,8 +39,12 @@ float laneMiddle(float across) {
     return abs(across - (across < LANE_LINE ? 1.85 : 5.4));
 }
 
-float wheelPath(float across) {
-    return 1.0 - smoothstep(0.16, 0.56, abs(laneMiddle(across) - 0.82));
+float wheelPath(float middle) {
+    return 1.0 - smoothstep(0.16, 0.56, abs(middle - 0.82));
+}
+
+float oilStrip(float middle) {
+    return 1.0 - smoothstep(0.08, 0.52, middle);
 }
 
 // The share of a pixel that a line covers. It fades instead of breaking up once it is thinner than the pixel.
@@ -54,21 +61,32 @@ float cutOut(vec2 from, vec2 halfSize, float pixel, float tone, inout vec3 color
     return inside;
 }
 
-// Every stretch of 24 m may have a trench for pipes, along the lane or across it, and a smaller pit.
+// Each arm of a crossing holds two stretches behind its stop line. Either may have a trench for pipes, along the lane or
+// across it, and a smaller pit. All of them end inside their stretch.
 float repairs(Avenue road, float ragged, inout vec3 color) {
-    float block = floor(road.station / 24.0), at = road.station - 24.0 * block, pixel = max(road.pixel.x, road.pixel.y);
-    vec2 key = vec2(block, road.side);
+    float behind = road.along - STOP_LINE - 0.5, second = step(STRETCH, behind), pixel = max(road.pixel.x, road.pixel.y);
+    if (behind < 0.0) return 0.0;
+    vec2 key = vec2(2.0 * floor((road.station + 24.0) / 48.0) + second, road.side);
     float size = grain(key + 3.1), place = grain(key + 17.7), kind = grain(key + 41.3);
-    vec2 here = vec2(road.across, at) + 0.02 * ragged;
+    vec2 here = vec2(road.across, behind - STRETCH * second) + 0.02 * ragged;
     float closed = 0.0;
-    if (kind < 0.34) closed = cutOut(here - vec2(5.3 + 0.9 * place, 12.0), vec2(0.42, 3.0 + 7.0 * size), pixel, 0.70, color);
-    else if (kind < 0.50) closed = cutOut(here - vec2(3.3, 5.0 + 14.0 * place), vec2(3.5, 0.55), pixel, 0.76, color);
+    if (kind < 0.34) closed = cutOut(here - vec2(5.3 + 0.9 * place, 8.7), vec2(0.42, 3.0 + 5.4 * size), pixel, 0.70, color);
+    else if (kind < 0.50) closed = cutOut(here - vec2(3.3, 1.0 + 15.0 * place), vec2(3.5, 0.55), pixel, 0.76, color);
     if (size > 0.42) {
-        vec2 middle = vec2(mix(1.6, 5.6, grain(key + 77.0)), 3.0 + 18.0 * grain(key + 91.0));
+        vec2 middle = vec2(mix(1.6, 5.6, grain(key + 77.0)), 2.0 + 13.4 * grain(key + 91.0));
         float tone = kind > 0.72 ? 1.13 : 0.66;
         closed = max(closed, cutOut(here - middle, vec2(0.6, 0.5) + vec2(0.7, 1.2) * place, pixel, tone, color));
     }
     return closed;
+}
+
+// Traffic crosses a junction every way, so it stays plain apart from one pit in some of them.
+void junction(Avenue road, float ragged, inout vec3 color) {
+    vec2 centre = floor((position.xz + vec2(24.0, 72.0)) / 96.0);
+    vec2 at = mod(position.xz + vec2(24.0, 72.0), 96.0) - 48.0, size = vec2(grain(centre + 7.0), grain(centre + 23.0));
+    if (size.x + size.y > 1.0) return;
+    vec2 middle = 6.0 * vec2(grain(centre + 61.0), grain(centre + 83.0)) - 3.0;
+    cutOut(at - middle + 0.02 * ragged, vec2(0.7) + 1.3 * size, max(road.pixel.x, road.pixel.y), 0.74, color);
 }
 
 // Bitumen seals the seams between the paver's strips and the cracks that frost opens across the road.
@@ -86,13 +104,16 @@ vec2 cracks(Avenue road, vec4 bends, float ragged) {
     return max(found, open * vec2(hairline(from, 0.034, road.pixel.y), hairline(from, 0.007, road.pixel.y)));
 }
 
-// Tone and gloss across the road: repairs, tracks, oil, seams, rubber before the stop line and dirt by the kerb.
-void avenueWear(vec4 bends, float ragged, inout vec3 color, inout float gloss) {
-    Avenue road = avenueHere();
+// Tone and gloss across the road between two stop lines: repairs, tracks, oil, seams, rubber before the stop line and dirt by the kerb.
+void avenueWear(Avenue road, vec4 bends, float ragged, inout vec3 color, inout float gloss) {
+    if (road.along < STOP_LINE) {
+        junction(road, ragged, color);
+        return;
+    }
     if (road.across > KERB) return;
-    float clear = smoothstep(8.2, 11.0, road.along) * (1.0 - smoothstep(0.7, 2.0, road.pixel.x));
+    float clear = smoothstep(STOP_LINE, STOP_LINE + 2.2, road.along) * (1.0 - smoothstep(0.7, 2.0, road.pixel.x));
     float closed = repairs(road, ragged, color);
-    float wheel = wheelPath(road.across), oil = 1.0 - smoothstep(0.08, 0.52, laneMiddle(road.across));
+    float middle = laneMiddle(road.across), wheel = wheelPath(middle), oil = oilStrip(middle);
     float uneven = 0.65 + 1.4 * (bends.a - 0.5);
     color *= 1.0 + clear * (0.15 * wheel - 0.20 * oil * uneven);
     vec2 split = cracks(road, bends, ragged) * clear * (1.0 - closed);

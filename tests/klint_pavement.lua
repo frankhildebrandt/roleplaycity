@@ -35,7 +35,7 @@ end
 function g:triangle(x,y,z,u,v,w,l,h,r,color)
     if color==M.road+0x4f4e4c then
         if max(y,v,h)>0.055001 then return end
-    elseif color~=Walk.asphalt and color~=M.road+0x5f5d5b then return end
+    elseif color~=Walk.asphalt and color~=Bridges.asphalt and color~=M.road+0x5f5d5b then return end
     x,u,l = x+self.x,u+self.x,l+self.x
     z,w,r = z+self.z,w+self.z,r+self.z
     local face = {{x=x,z=z},{x=u,z=w},{x=l,z=r}}
