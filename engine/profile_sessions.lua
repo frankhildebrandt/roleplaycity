@@ -120,7 +120,7 @@ function Sessions:recall(sim, guest)
         return self.codec.restore(sim.world, fresh, others, self.saved[own], sim.game.radius)
     end)
     if not restored or self.codec.attach and not self.codec.attach(fresh, self.store) then return end
-    fresh.restored, fresh.recalled = true, true
+    fresh.restored, fresh.recalled = true, guest.guest
     return fresh
 end
 

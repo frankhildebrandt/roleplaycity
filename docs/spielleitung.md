@@ -21,7 +21,7 @@ Die Mitte eines Umkreises ist die Stelle, an der du beim Auslösen stehst. Das g
 
 ## Wetter und Uhrzeit
 
-Wetter und Uhrzeit sind zwei getrennte Änderungen. Der Übergang dauert bis zu zehn Minuten. Danach gilt deine Wahl so lange wie eingestellt und geht ebenso sanft in die normale Folge zurück. Eine neue Wahl ersetzt die vorige. Nimmst du eine Änderung selbst zurück, dauert der Übergang höchstens 30 Sekunden, für einen weiten Weg der Uhr bis zu 48.
+Wetter und Uhrzeit sind zwei getrennte Änderungen. Der Übergang dauert bis zu zehn Minuten. Danach gilt deine Wahl so lange wie eingestellt und geht ebenso sanft in die normale Folge zurück. Eine neue Wahl ersetzt die vorige. Nimmst du eine Änderung selbst zurück, dauert der Übergang höchstens 30 Sekunden, für einen weiten Weg der Uhr bis zu 48, nach mehreren Wechseln nacheinander bis zu 96.
 
 Die Uhr springt nicht. Sie läuft auf dem kürzeren Weg zur gewählten Stunde, auch rückwärts, und behält danach ihr normales Tempo. Bei kurzen Übergängen läuft sie im Mittel höchstens 15 Spielminuten pro Sekunde. Zwölf Stunden dauern deshalb mindestens 48 Sekunden. Alle sehen denselben Himmel, auch wer später beitritt. Ein eingestelltes Wetter gilt auf allen Inseln, und die ziehenden Schauer lösen sich so lange auf.
 

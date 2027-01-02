@@ -89,13 +89,13 @@ end
 
 -- Go on with the figure of this profile. A new one begins without money, because an account may have any number of them. An
 -- error in between reserves neither of the two, so the account can still connect.
-local function play(self, player, key)
+local function play(self, player, key, new)
     local sim = self.sim
     local reason = Swap.refusal(self.exchange, player)
     if reason then return reason end
     if not sim.profiles or not sim.profiles:save(player) then return "error" end
     local fresh = sim.game.spawn(player.id, key)
-    fresh.economy.cash, fresh.economy.bank = 0, 0
+    if new then fresh.economy.cash, fresh.economy.bank = 0, 0 end
     if not sim.profiles:join(sim, fresh, player) then return "place" end
     local done, trace = xpcall(function() Swap.hand(sim, player, fresh, "figure") end, debug.traceback)
     sim.profiles:release(player.name)
@@ -113,7 +113,7 @@ function verbs.new(self, player)
     if not player.created then return "denied" end
     self.accounts[account] = self.accounts[account] or {}
     note(self, player)
-    return play(self, player, Alias.figure(account, following(self.accounts[account])))
+    return play(self, player, Alias.figure(account, following(self.accounts[account])), true)
 end
 
 local function chosen(self, player, number)

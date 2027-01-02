@@ -102,13 +102,14 @@ function Bonds:purge(number)
 end
 
 -- Whoever just stands at the border does not trigger one alarm after the other.
-local function outside(player, zone)
-    local limit = player.state.monitor == 2 and zone.radius * Bonds.slack or zone.radius
-    return (player.x - zone.x)^2 + (player.z - zone.z)^2 > limit^2
+local function outside(state, place, zone)
+    local limit = state.monitor == 2 and zone.radius * Bonds.slack or zone.radius
+    return (place.x - zone.x)^2 + (place.z - zone.z)^2 > limit^2
 end
 
 local function check(self, player, place, zone)
-    local state, away = player.state, outside(place, zone)
+    local state = player.state
+    local away = outside(state, place, zone)
     if away == (state.monitor == 2) then return end
     state.monitor = away and 2 or 1
     self.exchange.send(player.id, "police told " .. (away and "alarm" or "inside"))

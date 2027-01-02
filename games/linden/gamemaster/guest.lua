@@ -6,6 +6,7 @@ local Bags = require("games.linden.economy.bags")
 local Characters = require("games.linden.character.service")
 local Closet = require("games.linden.closet")
 local Record = require("games.linden.economy.record")
+local Spot = require("games.linden.tenancy.spot")
 local Swap = require("games.linden.cast.swap")
 local Guest = {}
 
@@ -26,7 +27,7 @@ end
 local function create(sim, player, order)
     local guest = sim.game.spawn(player.id, Alias.role(order.name))
     guest.guest = {name = player.name, characterName = player.characterName, hotline = player.hotline,
-                   unit = player.unit and player.unit.state}
+                   unit = player.unit and player.unit.state, lease = Spot.lease(sim.world, player)}
     guest.x, guest.z, guest.yaw, guest.state.floor, guest.restored = player.x, player.z, player.yaw, player.state.floor, true
     guest.created, guest.characterAge, guest.characterName = true, order.age, order.name
     guest.state.look, guest.closet, guest.economy = order.look, Closet.from(order.look), penniless()

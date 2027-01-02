@@ -105,6 +105,7 @@ end
 -- was there at the collapse threatens somebody who comes back unconscious.
 function Fate:join(player)
     if player.former then
+        player.former.account = player.account
         self:settle(player.former)
         player.former = nil
     end

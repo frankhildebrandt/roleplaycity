@@ -31,6 +31,15 @@ local number, bonds = s:player(1).number, sim.service.police.bonds
 s:direct("stop role", "ended")
 assert(not s:player(1).guest and there(), "The own figure does not come back in front of the door")
 
+-- Somebody else may rent the flat during the role. Then the own figure comes back in front of the door.
+local lease = world.leases:of("Test:0")
+world.leases:finish(lease)
+world.leases:forget(lease)
+s:direct(role, "started")
+world.leases:sign("Ida:0", unit, math.floor(clock.unix()))
+s:direct("stop role", "ended")
+assert(Spot.inside(s:player(1)) ~= unit)
+
 -- A crash in the middle of a role may leave cuffs and a monitor behind.
 bonds.kept[number] = {cuffs = 1, zone = {radius = 50, x = 0, z = 0, place = "Hafen", officer = "Emil", at = 0}}
 s:direct(role, "started")

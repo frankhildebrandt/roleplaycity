@@ -18,6 +18,12 @@ function Spot.inside(player)
     if space and space.unit then return space.unit, Kinds[space.kind].outdoor == true end
 end
 
+-- The contract of the flat somebody is in.
+function Spot.lease(world, player)
+    local unit = Spot.inside(player)
+    return unit and world.leases.units[unit.id]
+end
+
 function Spot.name(unit)
     return unit.building.address .. " · " .. unit.label
 end

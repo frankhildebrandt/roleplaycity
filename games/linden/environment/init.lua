@@ -42,15 +42,15 @@ function Environment:clock(seconds)
 end
 
 -- Run the clock to this hour of the day within so many seconds, or longer if the way needs it, and return how long that
--- takes. The calendar goes on meanwhile, so a longer run also moves its own goal. Without an hour the clock returns to the
--- calendar.
+-- takes. The calendar goes on meanwhile, so a longer run also moves its own goal. That is a day away at most, so the search
+-- ends. Without an hour the clock returns to the calendar.
 function Environment:setHour(hour, seconds)
     local now = clock.now() - self.origin
     local calendar, offset = self.calendar:read(now, clock.unix()), self.shift:read(now)
     local function goal()
         return hour and Shift.nearest(calendar + seconds * self.calendar.rate, hour * 3600, offset) or 0
     end
-    for _ = 1, 3 do seconds = self.shift:span(goal(), seconds, now) end
+    while self.shift:span(goal(), seconds, now) > seconds do seconds = seconds + 1 end
     return self.shift:set(goal(), seconds, now)
 end
 

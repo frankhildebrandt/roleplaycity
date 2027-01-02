@@ -1,5 +1,6 @@
 local Game = require("games.linden")
 local Holdings = require("tests.holdings")
+local Money = require("games.linden.economy.money")
 local Scene = require("tests.cast.scene")
 local Wounds = require("games.linden.combat.wounds")
 -- The death of the main figure ends that one alone. The account goes on with any other.
@@ -16,6 +17,14 @@ local function collapse()
     Wounds.inflict(sim.service, me, 100, "shot")
     assert(me.economy.rest > 0)
     return me
+end
+
+-- A new connection, without the registration that the other tests get for free.
+local function login()
+    local roles = s:player(1).teamRoles
+    sim:leave(1)
+    s.f:join(1, "Test", true)
+    s:grant(1, roles)
 end
 
 local function consent()
@@ -53,11 +62,20 @@ collapse()
 consent()
 entry = sim.service.fates.register:death(second.name .. ":0")
 assert(entry.account == "Test" and entry.person == "Mila Sand")
-s:rejoin(1)
-assert(s:player(1).dead and s:player(1).name == second.name)
-sim.tick = sim.tick + 61
-s.server:receive(1, 0, "depart")
+login()
+assert(s:player(1).name == second.name and not s:player(1).created, "A login goes on with the next figure")
+assert(s:player(1).economy.cash == Money.cash)
 assert(s:figure("back") == nil and s:player(1).characterName == "Lotte Kruse")
+
+-- It is the same one however the player gets there.
+assert(s:figure("main 1") == "main")
+collapse()
+consent()
+assert(s:figure("main 2") == "main")
+login()
+assert(s:player(1).name == second.name and s:figure("play 1") == nil)
+assert(not s:player(1).created and s:player(1).economy.cash == Money.cash and s:player(1).line == 2)
+heir = s:register("Lotte Kruse", 31)
 
 -- The project leadership finds every figure by the account. A guest role can neither be marked nor die.
 s:grant(1, {gamemaster = true})

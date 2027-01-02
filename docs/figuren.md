@@ -6,7 +6,7 @@ Jede Figur hat ein eigenes Leben: Name, Alter, Aussehen, Kleidung, Geld, Inventa
 
 | Knopf | Wirkung |
 | --- | --- |
-| Anlegen | Beginnt eine neue Figur mit Name, Alter und Aussehen wie bei der ersten Anmeldung. Sie kommt am Flughafen an und hat **kein Startgeld** |
+| Anlegen | Beginnt eine neue Figur mit Name, Alter und Aussehen wie bei der ersten Anmeldung. Sie kommt am Flughafen an und hat **kein Startgeld**. Nur wer auf eine verstorbene Figur folgt, bekommt das normale |
 | Wechseln | Meldet die jetzige Figur ab und die gewählte an ihrem letzten Ort an |
 | Als Hauptcharakter | Mit dieser Figur beginnt ab jetzt jede Anmeldung. Die bisherige wird zur Nebenrolle |
 

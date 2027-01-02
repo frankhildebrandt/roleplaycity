@@ -8,6 +8,7 @@ local Stock = require("games.linden.klint.homes.stock")
 local Wire = require("games.linden.records.wire")
 local nearby = require("games.linden.social.nearby")
 local rent = require("games.linden.tenancy.rent")
+local Spot = require("games.linden.tenancy.spot")
 local settle = require("games.linden.tenancy.threshold")
 -- Renting a flat of the city for 30 days, its lock, its keys and the end of the contract. The server decides everything,
 -- the phone only asks. Every payment is a request of the tenant, nothing ever leaves the account by itself.
@@ -126,7 +127,13 @@ function Tenancy:expire()
     end
 end
 
--- A guest role starts and ends where the own figure stands, and that one was let in before.
+-- A guest role starts and ends where the own figure stands. That one was let in before, unless somebody else has rented the
+-- flat meanwhile.
+local function welcome(self, player)
+    local own = player.recalled
+    return player.guest or own and own.lease == Spot.lease(self.exchange.sim.world, player)
+end
+
 function Tenancy:join(player)
     local replaced = Lineage.replaced(player)
     if replaced then self.leases:inherit(replaced, Roster.figure(player)) end
@@ -134,7 +141,7 @@ function Tenancy:join(player)
     ended(self, player)
     self:tell(player)
     remind(self, player)
-    if not player.guest and not player.recalled then settle(self.exchange.sim, player) end
+    if not welcome(self, player) then settle(self.exchange.sim, player) end
 end
 
 -- The dead rent nothing and give back every key. Their flat falls back to the city.
