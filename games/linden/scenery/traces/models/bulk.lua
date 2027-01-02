@@ -34,7 +34,7 @@ function M.matratze(k)
     end
     P.face(k,-0.209,0.231,0.104, 0.295,0.215,0x958870,12)
     P.face(k,-0.148,0.293,0.105, 0.259,0.163,0xa69879,-8)
-    for s = -1, 1, 2 do k:box(0,0.902+s*0.59,0, 0.894,0.037,0.208,C.rope) end
+    for s = -1, 1, 2 do k:box(0,0.902+s*0.59,0, 0.894,0.037,0.214,C.rope) end
 end
 
 function M.waschmaschine(k)
