@@ -8,4 +8,5 @@
 • **The Layover**, das Hotel am Flughafen, hat eine eigene Einrichtung mit Uhren, Streckenkarte und Gepäckwagen.
 • Läden, Autohäuser, Wohnungen und Krankenhaus sind jetzt englisch beschriftet. Lindenholm bleibt deutsch.
 • Krankenhaus und Polizeiwache leuchten nachts auch aus der Ferne.
+• Zwei Tonstudios haben eröffnet: **Foghorn Sound** in 10 Ravenmere Drive und **Dredgeline** in 26 East Cut Avenue. Über den Aufnahmeräumen liegen Ateliers und ein Penthouse mit Dachterrasse.
 • Am **Saltlight** gibt es mehr Parkplätze.

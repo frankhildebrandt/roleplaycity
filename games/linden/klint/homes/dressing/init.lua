@@ -122,6 +122,7 @@ function Dressing.draw(mesh,level,faces,objects,pause)
             pause()
         end
     end
+    if b.fitout then b.fitout(mesh,level,pause) end
     tubs(mesh,level)
 end
 

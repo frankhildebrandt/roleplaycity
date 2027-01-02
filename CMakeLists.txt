@@ -264,7 +264,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff k
               stories fishery asphalt woodland docks
               plant_cache planter flower_boxes rooted_beds window_boxes street_beds
               marsh
-              klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted klint_homes.estate klint_homes.pictures klint_homes.hangings klint_homes.understair klint_homes.dressing
+              klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted klint_homes.estate klint_homes.pictures klint_homes.hangings klint_homes.understair klint_homes.dressing klint_homes.studios
               klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
               tattoo_studios
               tattoos

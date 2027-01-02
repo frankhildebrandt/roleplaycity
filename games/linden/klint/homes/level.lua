@@ -1,3 +1,4 @@
+local Ascent = require("games.linden.klint.homes.studio.ascent")
 local Cabin = require("games.linden.klint.homes.cabin")
 local Doors = require("games.linden.klint.homes.doors")
 local Finish = require("games.linden.klint.homes.finish")
@@ -82,6 +83,7 @@ local function summit(self,e)
     local top = self.y+self.clear
     for _,space in ipairs({e.a or e.b,e.b or e.a}) do
         if space.kind=="stair" and self.rising then top = math.max(top,self.rising) end
+        if space.tall then top = math.max(top,self.y+space.tall) end
     end
     return top
 end
@@ -141,15 +143,16 @@ local function decks(self,space)
     local kind = Kinds[space.kind]
     local x,z,w,d = (space.x1+space.x2)/2,(space.z1+space.z2)/2,space.x2-space.x1,space.z2-space.z1
     if kind.filled then return self:solid(x,self.y,z,w,self.clear+0.26,d) end
-    if kind.closed then return end
+    if kind.closed or space.kind=="ascent" then return end
     local arriving = space.kind=="stair" and #self.building.arrivals[self.plan.level]>0
     if not kind.outdoor and not arriving then
         self:part(x,self.y-0.02,z,w,0.04,d,(Finish.of(self.building,space)))
     end
     if self.plan.level>0 and not arriving and space.kind~="landing" then self:solid(x,self.y-0.25,z,w,0.25,d) end
     if kind.outdoor or space.kind=="stair" and self.rising then return end
-    self:part(x,self.y+self.clear+0.03,z,w,0.06,d,Finish.ceiling(self.building))
-    self:solid(x,self.y+self.clear,z,w,0.26,d)
+    local clear = space.tall or self.clear
+    self:part(x,self.y+clear+0.03,z,w,0.06,d,Finish.ceiling(self.building,space))
+    self:solid(x,self.y+clear,z,w,0.26,d)
 end
 
 local function stairs(self)
@@ -184,7 +187,7 @@ local function lamps(self)
     for _,s in ipairs(self.plan.spaces) do
         local kind = Kinds[s.kind]
         if s.kind=="stair" and #self.plan.flights>0 then landings(self)
-        elseif not kind.closed and not kind.outdoor and s.kind~="lift" then
+        elseif not kind.closed and not kind.outdoor and not kind.venue and not s.scene and s.kind~="ascent" and s.kind~="lift" then
             local long = math.max(s.x2-s.x1,s.z2-s.z1)
             local count = math.max(1,math.floor(long/7+0.5))
             for i=1,count do
@@ -210,6 +213,7 @@ local function construct(b,number,parts)
     Masonry.join(self,plan.walls,summit)
     Cabin.build(self)
     stairs(self)
+    Ascent.build(self)
     Terrace.solids(self)
     return self
 end

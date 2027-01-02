@@ -1,3 +1,4 @@
+local Ascent = require("games.linden.klint.homes.studio.ascent")
 local Stairs = {run=3,edge=0.3}
 
 -- Local U crosses both lanes and local V leads into the flight. Climb on the positive side.
@@ -20,6 +21,8 @@ end
 -- Both lanes and the half landing belong to the lower storey until the return meets the upper lobby.
 -- On the first storey the last tread reaches past the closed lane, so the step across still finds the upper floor.
 function Stairs.height(b,level,x,z)
+    local climb = b.ascent and Ascent.height(b,level,x,z)
+    if climb then return climb end
     for _,f in ipairs(b.plans[level].flights) do
         local u,v = locate(f,x,z)
         local edge = u<0 and not Stairs.paired(b.arrivals[level],f) and -Stairs.edge or 0
@@ -42,6 +45,8 @@ local function crossed(f,x,z,previousX,previousZ)
 end
 
 function Stairs.advance(b,level,x,z,previousX,previousZ)
+    local turn = b.ascent and Ascent.advance(b,level,x,z,previousX,previousZ)
+    if turn then return turn end
     for _,f in ipairs(b.plans[level].flights) do
         if crossed(f,x,z,previousX,previousZ)==1 then return f.upper end
     end

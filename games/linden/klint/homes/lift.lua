@@ -6,6 +6,7 @@ function Lift.storey(b,n)
 end
 
 local function name(b,n)
+    if b.stops then return ("%-6s%s"):format(Lift.storey(b,n),b.stops[n]) end
     if n==0 then return "1     Eingang" end
     local storey = Lift.storey(b,n)
     return ("%s     Wohnungen %sA – %s%s"):format(storey,storey,storey,string.char(64+(b.count[n] or 1)))
@@ -26,8 +27,9 @@ end
 function Lift.cabin(p)
     local b,u,v = Stock.at(p.x,p.z)
     local plan = b and b.plans[p.state.floor or 0]
-    local car = plan and plan.lift
-    if car and math.abs(u-car.x)<car.w/2 and math.abs(v-car.z)<car.d/2+0.1 then return b.elevator or menu(b) end
+    for _,car in ipairs(plan and (plan.lifts or {plan.lift}) or {}) do
+        if math.abs(u-car.x)<car.w/2 and math.abs(v-car.z)<car.d/2+0.1 then return b.elevator or menu(b) end
+    end
 end
 
 return Lift

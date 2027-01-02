@@ -1,6 +1,6 @@
 # Wohnen auf Klint
 
-Klint hat **928 abgeschlossene Wohnungen in 96 Häusern**. Jede hat eine Küche mit Spüle und Herd, ein Bad mit WC, Waschbecken und Dusche oder Wanne, einen bis acht Wohn- und Schlafräume und genau eine Wohnungstür. Alle Räume liegen an ihrem tatsächlichen Platz im Haus und sind von der Straße aus zu Fuß erreichbar. Die Häuser gehören der Stadt, gemietet oder gekauft wird noch nichts.
+Klint hat **938 abgeschlossene Wohnungen in 98 Häusern**. Jede hat eine Küche mit Spüle und Herd, ein Bad mit WC, Waschbecken und Dusche oder Wanne, einen bis acht Wohn- und Schlafräume und genau eine Wohnungstür. Alle Räume liegen an ihrem tatsächlichen Platz im Haus und sind von der Straße aus zu Fuß erreichbar. Die Häuser gehören der Stadt, gemietet oder gekauft wird noch nichts.
 
 Die vollständige Liste mit allen Kennungen, Räumen und Türen steht maschinenlesbar in [klint-wohnungen.json](klint-wohnungen.json).
 
@@ -9,29 +9,29 @@ Die vollständige Liste mit allen Kennungen, Räumen und Türen steht maschinenl
 | Viertel | Häuser | Wohnungen | Prägung |
 | --- | ---: | ---: | --- |
 | Slate Row | 10 | 211 | Tenements mit Feuerleitern, Souterrain und Läden im Erdgeschoss |
-| Ashbank | 28 | 200 | Etagenhäuser mit Aufzug, Reihenhäuser, Doppelhäuser und freistehende Häuser |
+| Ashbank | 29 | 205 | Etagenhäuser mit Aufzug, ein Studiohaus, Reihenhäuser, Doppelhäuser und freistehende Häuser |
 | Press Lane | 4 | 129 | Fabriklofts und ein Apartmenthotel |
 | Gilt Terrace | 4 | 104 | gehobene Etagenhäuser, zwei davon über Läden |
 | The Breakers | 24 | 40 | 17 Villen am Wasser, dazu 23 Etagenresidenzen in sieben vorhandenen Häusern |
 | Mist Wharf | 2 | 70 | Kaihaus und Tidewater Motor Lodge |
 | Spindle Yard | 3 | 60 | umgebaute Fabriken |
 | Cinder Works | 2 | 38 | Laubenganghäuser |
-| Crown Point | 1 | 26 | Wohnturm |
+| Crown Point | 2 | 31 | Wohnturm und Ateliers über einem Tonstudio |
 | Ironhook | 18 | 50 | das Hotel The Layover am Flughafen, sieben Reihenhäuser und zehn Mobilheime |
 
 | Kategorie | Plan | Bestand | Anteil |
 | --- | ---: | ---: | ---: |
-| Reich | 6 % | 47 | 5,1 % |
-| Gehobener Mittelstand | 19 % | 206 | 22,2 % |
-| Mittelstand | 50 % | 448 | 48,3 % |
-| Arm | 21 % | 191 | 20,6 % |
-| Slum | 4 % | 36 | 3,9 % |
+| Reich | 6 % | 49 | 5,2 % |
+| Gehobener Mittelstand | 19 % | 214 | 22,8 % |
+| Mittelstand | 50 % | 448 | 47,8 % |
+| Arm | 21 % | 191 | 20,4 % |
+| Slum | 4 % | 36 | 3,8 % |
 
 Der Plan gilt für die Stadt ohne The Layover, dessen 33 Suiten alle zum gehobenen Mittelstand zählen. Die Kategorie gehört zur Wohnung, nicht zum Haus. In Slate Row wohnen vier der fünf Kategorien, teils im selben Treppenhaus.
 
 | Wohn- und Schlafräume | 1 | 2 | 3 | 4 | 5 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Wohnungen | 199 | 520 | 156 | 39 | 4 | 8 | 2 |
+| Wohnungen | 199 | 529 | 157 | 39 | 4 | 8 | 2 |
 
 | Gebäudetyp | Häuser | Wohnungen |
 | --- | ---: | ---: |
@@ -42,14 +42,14 @@ Der Plan gilt für die Stadt ohne The Layover, dessen 33 Suiten alle zum gehoben
 | Apartmenthotel (`hotel`) | 2 | 103 |
 | Laubengang (`gallery`) | 2 | 38 |
 | Motel (`motel`) | 1 | 38 |
-| Wohnturm (`tower`) | 1 | 26 |
+| Wohnturm (`tower`) | 3 | 36 |
 | Reihenhaus (`row`) | 19 | 19 |
 | Villa (`mansion`) | 17 | 17 |
 | Doppelhaushälfte (`semi`) | 5 Paare | 10 |
 | Mobilheim (`trailer`) | 10 | 10 |
 | Freistehendes Haus (`detached`) | 6 | 6 |
 
-20 Häuser haben einen fahrenden Aufzug, 25 eine begehbare Dachterrasse und zwei einen Keller. Fünf Wohnungen liegen im Souterrain, 59 gehen über mehrere Ebenen. Dazu kommen 293 begehbare Balkone, 17 Waschküchen, 24 Räume für Müll und Fahrräder und 26 Gemeinschaftsräume. 810 Wohnungen sind möbliert, 117 stehen bis auf Küche und Bad leer.
+22 Häuser haben einen fahrenden Aufzug, 27 eine begehbare Dachterrasse und zwei einen Keller. Fünf Wohnungen liegen im Souterrain, 59 gehen über mehrere Ebenen. Dazu kommen 293 begehbare Balkone, 17 Waschküchen, 24 Räume für Müll und Fahrräder und 26 Gemeinschaftsräume. 821 Wohnungen sind möbliert, 117 stehen bis auf Küche und Bad leer.
 
 **The Breakers** ist nicht dichter geworden. In den sieben Apartmenthäusern, die dort schon standen, gehört jede Etage einer einzigen Residenz mit 190 bis 246 m². Gärten, Grundstücke und Abstände sind unverändert.
 
@@ -64,6 +64,10 @@ Jedes Haus in The Breakers trägt die Handschrift eines von neun gedachten Archi
 **The Layover** in 5 Approach Road liegt gegenüber vom Terminal. Über der Lobby mit Rezeption, Sitzgruppen und Frühstücksräumen folgen fünf Etagen mit zusammen 33 Suiten von 74 bis 111 m², darüber eine Dachterrasse mit zwei beschatteten Lounges, Tischen und Liegestühlen. Der Aufzug hält auf allen Ebenen. Im [Bauplan](../games/linden/klint/homes/sites/gateway.lua) setzt `glazed` die Breite und Höhe der Scheiben und verglast auch das Erdgeschoss, `form` nennt die Wohnungen Suite.
 
 **Über Läden** wohnt man in 27 Chain Street über Seradine und in 29 Civic Avenue über Thimble & Tweed. Beide Geschäfte behalten ihre Räume und ihren eigenen Eingang. Die Ladenfronten in 4 und 14 Chain Street sowie 6 East Cut Lane sind ebenfalls geblieben, das Treppenhaus hat dort eine eigene Haustür.
+
+**Foghorn Sound** in 10 Ravenmere Drive ist ein Studiohaus. Über Empfang, Briefkästen und drei leeren Ladenlokalen liegen drei Etagen Tonstudio mit eigener Treppe, darüber die Ateliers 8A, 8B, 9A und 9B auf zwei Etagen, ebenfalls mit eigener Treppe. Ganz oben liegt das Penthouse 12A mit Dachterrasse zum Park. Zwei Aufzüge und das zentrale Treppenhaus führen vom Erdgeschoss bis nach oben. Im Treppenhaus geht es an den verschlossenen Türen der freien Etagen vorbei, der Aufzug hält dort nicht. Der Bauplan steht in [`sites/studios.lua`](../games/linden/klint/homes/sites/studios.lua), `near` und `far` nennen die Höhen der beiden Podeste je Ebene. Das Treppenhaus entsteht in [`studio/ascent.lua`](../games/linden/klint/homes/studio/ascent.lua), die Fassade in [`studio/shell.lua`](../games/linden/klint/homes/studio/shell.lua), Grundriss und Einrichtung in [`studio/foghorn`](../games/linden/klint/homes/studio/foghorn).
+
+**Dredgeline** in 26 East Cut Avenue folgt demselben Aufbau mit eigenem Grundriss. Neben Malik Foods liegen der Empfang und zwei leere Ladenlokale, darüber drei Etagen Tonstudio. Die Ateliers 7A, 7B, 8A und 8B gehören einem Wandmaler, einer Schweißerin, einem Turnschuhdesigner und einer Tänzerin. Das Loft 11A nimmt das Ostende des Daches ein, seine Terrasse das Westende. Den Bauplan enthält [`studio/dredgeline`](../games/linden/klint/homes/studio/dredgeline).
 
 ## Kennungen und Nummern
 
@@ -123,7 +127,7 @@ Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses ents
 ## Bekannte Grenzen
 
 - Hinlegen geht nur in 15 Net Loft Road. In allen anderen Wohnungen sind Betten Möbel, weil die freien Bettnummern im Netzprotokoll nur für ein Haus reichen. `rest=true` im Bauplan vergibt sie. Sitzen funktioniert überall.
-- Eine Figur kann höchstens sechs Ebenen über oder unter dem Erdgeschoss stehen. Im Wohnturm hält der Aufzug deshalb nur an ausgewählten Etagen, die übrigen sind von außen sichtbar und zählen nicht mit.
+- Eine Figur kann höchstens sechs Ebenen über oder unter dem Erdgeschoss stehen. Im Wohnturm und in den Studiohäusern hält der Aufzug deshalb nur an ausgewählten Etagen, die übrigen sind von außen sichtbar und zählen nicht mit.
 - In den sieben Mehrfamilienhäusern in The Breakers bleibt das oberste Geschoss geschlossen.
 - Feuerleitern sind Fassade und nicht begehbar.
 - Fenster lassen sich nicht öffnen. Balkontüren schon.
@@ -135,6 +139,7 @@ Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses ents
 | --- | --- |
 | `./build/roleplaycity test klint_homes.stock` | Anzahl, Kennungen, Küche und Bad, Überlappungen, Fenster, Treppen, Aufzugschächte, Verteilung, The Breakers, eingecheckte Liste |
 | `./build/roleplaycity test klint_homes.estate` | geht 15 Net Loft Road samt Garten ab, setzt sich auf jeden Platz, legt sich auf jede Liege und steht wieder auf |
+| `./build/roleplaycity test klint_homes.studios` | steigt im zentralen Treppenhaus bis unter das Dach und zurück, fährt mit beiden Aufzügen zugleich und benutzt jeden Sitz in beiden Studiohäusern |
 | `./build/roleplaycity test klint_homes.pictures` | jedes gemalte Fenster zeigt die Art des Zimmers dahinter |
 | `./build/roleplaycity test klint_homes.spacious` | Mindestbreiten und offene Schlafbereiche in den breiten Häusern |
 | `./build/roleplaycity test klint_homes.frames` | jede Tür außer Aufzügen hat Futter und Bekleidung auf jeder Raumseite, keine Bekleidung steckt in einer Querwand, Glastüren haben innen und außen Pfosten und Sturz, der Durchgang bleibt frei und kein Türblatt schlägt an einen Rahmen |
