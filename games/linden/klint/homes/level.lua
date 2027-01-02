@@ -2,13 +2,18 @@ local Cabin = require("games.linden.klint.homes.cabin")
 local Doors = require("games.linden.klint.homes.doors")
 local Finish = require("games.linden.klint.homes.finish")
 local Flight = require("games.linden.klint.homes.flight")
+local Frames = require("games.linden.klint.homes.frames")
 local Furnish = require("games.linden.klint.homes.furnish")
-local glaze = require("games.linden.scenery.glazing")
+local Glassframes = require("games.linden.klint.homes.glassframes")
 local inset = require("games.linden.klint.homes.inset")
 local Kinds = require("games.linden.klint.homes.kinds")
 local M = require("games.linden.scenery.materials")
 local Masonry = require("games.linden.klint.homes.masonry")
+local Plan = require("games.linden.klint.homes.plan")
+local Plates = require("games.linden.klint.homes.plates")
 local Stairs = require("games.linden.klint.homes.stairs")
+local Terrace = require("games.linden.klint.rooftops.terrace")
+local Understair = require("games.linden.klint.homes.understair")
 local Walls = require("games.linden.klint.homes.walls")
 local Level = {Doors=Doors}
 Level.__index = Level
@@ -37,12 +42,12 @@ local function coat(self,e,o,middle)
         w=o.to-o.from,h=o.high-o.low,yaw=(e.upright and math.pi/2 or 0)+(e.near<0 and 0 or math.pi)}
 end
 
-local function pane(self,e,o)
+local function pane(self,e,o,paint)
     local middle = e.near<0 and e.near+0.1 or e.far-0.1
     if e.near<0 and e.far>0 then middle = 0 end
     onto(self,e,o.from,o.to,o.low,o.high,middle-0.01,middle+0.01,"part",glass)
     coat(self,e,o,middle)
-    local sash = self.building.sash
+    local sash = paint or self.building.sash
     local frame = sash or frame
     for i,edge in ipairs({{o.from,o.from+0.05},{o.to-0.05,o.to},{(o.from+o.to)/2-0.02,(o.from+o.to)/2+0.02}}) do
         if i<3 or not sash then onto(self,e,edge[1],edge[2],o.low,o.high,middle-0.03,middle+0.03,"part",frame) end
@@ -58,7 +63,7 @@ local function openings(self,e)
         local inside,along = Walls.holds(e,d)
         if inside then
             local half = (d.wide or d.width)/2
-            d.near,d.far = e.near,e.far
+            d.wall,d.near,d.far = e,e.near,e.far
             d.outer = not (Walls.indoor(e.a) and Walls.indoor(e.b))
             d.corner = d.hinge or (along-e.from<e.to-along and -1 or 1)
             list[#list+1] = {from=along-half,to=along+half,low=self.y,high=self.y+(d.height or Doors.height),door=d}
@@ -81,29 +86,36 @@ local function summit(self,e)
     return top
 end
 
+-- Lifts have a portal of their own, glass gets slim profiles instead of joinery.
+local function surround(self,o)
+    if not o.door or o.door.style=="lift" then return end
+    return Frames.fits(self,o) and Frames or Glassframes
+end
+
 local function wall(self,e)
     local top = summit(self,e)
     local barred = top+Masonry.sill
     local at,barrier = e.from,e.from
     for _,o in ipairs(openings(self,e)) do
-        masonry(self,e,at,o.from,self.y,top,true)
-        masonry(self,e,o.from,o.to,o.high,top)
+        local frame = surround(self,o)
+        local edge = frame and frame.lining or 0
+        masonry(self,e,at,o.from-edge,self.y,top,true)
+        masonry(self,e,o.from-edge,o.to+edge,o.high+edge,top)
+        if frame then frame.draw(self,e,o,pane) end
         if o.door then
             onto(self,e,barrier,o.from,self.y,barred,e.near,e.far,"solid")
             onto(self,e,o.from,o.to,o.high,barred,e.near,e.far,"solid")
             barrier = o.to
             local side = ((o.door.wide or 0)-o.door.width)/2
             if side>0.05 then
-                for _,span in ipairs({{o.from,o.from+side},{o.to-side,o.to}}) do
-                    pane(self,e,{from=span[1],to=span[2],low=self.y,high=o.high})
-                    onto(self,e,span[1],span[2],self.y,o.high,e.near,e.far,"solid")
-                end
+                onto(self,e,o.from,o.from+side,self.y,o.high,e.near,e.far,"solid")
+                onto(self,e,o.to-side,o.to,self.y,o.high,e.near,e.far,"solid")
             end
         else
             masonry(self,e,o.from,o.to,self.y,o.low,true)
             pane(self,e,o)
         end
-        at = o.to
+        at = o.to+edge
     end
     masonry(self,e,at,e.to,self.y,top,true)
     onto(self,e,barrier,e.to,self.y,barred,e.near,e.far,"solid")
@@ -154,12 +166,25 @@ local function stairs(self)
         self:part(x,y,z,w,h,d,color)
         self:solid(x,y-h/2,z,w,h,d)
     end,b,plan)
+    Understair.build(self)
+end
+
+-- Nothing hangs in the middle of a stair, the wall between both lanes stands there. Its end carries the lamp instead.
+local function landings(self)
+    local b = self.building
+    for _,f in ipairs(self.plan.flights) do
+        if not b.exterior[f] then
+            self.lamps[#self.lamps+1] = {x=f.x,z=f.z-f.side*(Stairs.run+Flight.bracket),y=(self.y+b.heights[f.upper])/2+Flight.lamp,
+                space=Plan.at(self.plan,f.x,f.z-f.side*0.25),range=6,bracket=true}
+        end
+    end
 end
 
 local function lamps(self)
     for _,s in ipairs(self.plan.spaces) do
         local kind = Kinds[s.kind]
-        if not kind.closed and not kind.outdoor and s.kind~="lift" then
+        if s.kind=="stair" and #self.plan.flights>0 then landings(self)
+        elseif not kind.closed and not kind.outdoor and s.kind~="lift" then
             local long = math.max(s.x2-s.x1,s.z2-s.z1)
             local count = math.max(1,math.floor(long/7+0.5))
             for i=1,count do
@@ -176,7 +201,7 @@ end
 local function construct(b,number,parts)
     local plan = b.plans[number]
     local self = setmetatable({building=b,plan=plan,number=number,y=b.heights[number],clear=b:ceiling(number),
-        parts=parts,coats={},solids={},doors={},lamps={},seats={},items={}},Level)
+        parts=parts,coats={},faces={},solids={},doors={},lamps={},seats={},items={}},Level)
     for _,f in ipairs(plan.flights) do self.rising = b.heights[f.upper] end
     for _,space in ipairs(plan.spaces) do decks(self,space) end
     for _,e in ipairs(plan.walls) do
@@ -185,18 +210,20 @@ local function construct(b,number,parts)
     Masonry.join(self,plan.walls,summit)
     Cabin.build(self)
     stairs(self)
+    Terrace.solids(self)
     return self
 end
 
--- The visible boxes of one storey and the coats of its outer panes. Only a client that comes close asks for them.
+-- The visible boxes of one storey, the coats of its outer panes and the faces of its walls. Only a client that comes close
+-- asks for them.
 function Level.shape(b,number)
     local self = construct(b,number,{})
     for _,d in ipairs(self.plan.doors) do
-        local x,z = Doors.plate(d)
-        if x then self:part(x,self.y+1.56,z,0.2,0.13,0.018,enamel) end
+        local x,z = Plates.place(self.plan,d)
+        if x then self:part(x,self.y+Plates.above,z,Plates.width,Plates.height,0.018,enamel) end
     end
     inset(self.parts,self.plan.walls)
-    return self.parts,self.coats
+    return self.parts,self.coats,self.faces
 end
 
 -- Colliders, doors, lamps and furniture of one storey, all from its rectangles.

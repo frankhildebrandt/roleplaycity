@@ -1,7 +1,5 @@
 local Game = require("games.linden")
 local Protocol = require("engine.protocol")
-local Server = require("engine.server")
-local Session = require("engine.client.session")
 local Text = require("games.linden.social.text")
 local Voice = require("engine.voice")
 
@@ -36,11 +34,7 @@ end
 local playback, frankAudio, listen = endpoint(function() return a end, "b")
 local remote, miraAudio, otherEnd = endpoint(function() return b end, "a")
 
-local host = "127.0.0.1"
-local server = Server.new(Game, {host = host, port = 0})
-local function connect(name)
-    return Session.new(Game, {host = host, port = server.host:port(), name = name})
-end
+local server, connect = require("tests.loopback")()
 a, b, bystander = connect("Frank"), connect("Mira"), connect("Paul")
 local heard, overheard, afterCall = 0, 0, 0
 local function room(id, gain, data, line)

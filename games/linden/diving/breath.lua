@@ -35,7 +35,7 @@ function Breath.step(player, dt)
 end
 
 local function mouth(p)
-    return {x = p.x, y = Water.level(p.x, p.z) - p.state.depth, z = p.z}
+    return {x = p.x, y = Water.surface(p.x, p.z) - p.state.depth, z = p.z}
 end
 
 -- An alternate regulator reaches one nearby diver, never through rock or across floors.

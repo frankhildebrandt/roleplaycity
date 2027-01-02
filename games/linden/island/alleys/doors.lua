@@ -1,6 +1,7 @@
 local buildings = require("games.linden.island.buildings")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Store = require("games.linden.scenery.buildings.coastline.store")
+local block = require("games.linden.scenery.buildings.block.grid")
 
 -- The early skyline models have a single entrance, except for the loading bays and market arches.
 -- Each pair gives the wall depth as a fraction of the footprint and the width of the landing.
@@ -16,6 +17,14 @@ local function entrance(b, dx, dz, offset, inset, width, rear)
         x = b.x + dx*b.w/2 + dz*offset, z = b.z + dz*b.d/2 - dx*offset, dx = dx, dz = dz,
         inset = inset, width = width, rear = rear, building = b,
     }
+end
+
+-- Blocks of flats have a second door to the courtyard. At some of them that is the side of the main street, farther away
+-- than the back lane of a terrace.
+local function courtyard(b)
+    local door = entrance(b, 0, -b.facing, block.rear*b.w, b.d*(1-block.depth)/2, 1.86, true)
+    door.reach = 14
+    return door
 end
 
 -- The centre of a shop window bay is not necessarily the centre of its entrance.
@@ -38,6 +47,7 @@ return function(visit)
                 local offset = i*b.w*(f.spacing or 0)
                 visit(entrance(b, 0, b.facing, offset, b.d*(0.5-f[1]), f[2]))
             end
+            if b.kind == "block" then visit(courtyard(b)) end
         elseif b.kind == "captain" or b.kind == "frontage" or b.kind == "terrace" then
             row(b, visit)
         end

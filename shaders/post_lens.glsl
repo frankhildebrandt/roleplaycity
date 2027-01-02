@@ -49,8 +49,8 @@ float discRadius(float depth, float alpha, vec2 size) {
 #ifdef RPC_GPU
     return 0.0;
 #else
-    if (alpha < 0.5) return 0.0;
-    return lens.y * min(5.0, size.y * 0.004) * abs(confusion(depth, max(lens.z, nearDistance())));
+    if (aperture == 0.0 && alpha < 0.5) return 0.0;
+    return lens.y * min(5.0, size.y * 0.004) * abs(confusion(depth, max(lens.z, nearDistance()), aperture));
 #endif
 }
 

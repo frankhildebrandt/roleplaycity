@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Bottoms = require("games.linden.character.bottoms")
 local Tops = require("games.linden.character.tops")
 local Dresses = require("games.linden.character.dresses")
@@ -27,7 +28,7 @@ function Skirts.fit(look, add, parts, targets, animated, lowerSkin)
     if cut == 1 or not Skirts.names[cut] then return end
     local body = bodies[look.body]
     local pack = cut >= 49 and "street-" .. body or cut >= 25 and "klint-" .. body or cut >= 24 and "kaje-" .. body or cut >= 22 and "service-" .. body or body
-    rigs[pack] = rigs[pack] or Rig.new("assets/characters/skirts-" .. pack .. ".glb")
+    rigs[pack] = rigs[pack] or Backstage.open("assets/characters/skirts-" .. pack .. ".glb")
     local back, shirt = targets.backEase, targets.underShirt
     targets.backEase = Bottoms.backEase(look)
     targets.underShirt = 1 - targets.backEase

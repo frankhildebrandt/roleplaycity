@@ -55,6 +55,7 @@ und ein warmes Weiß für den Schriftzug. Die vier Brillenmarken kommen aus
 | Betrieb | Zeichen | Hausfarben | Schrift | Verwendung |
 | --- | --- | --- | --- | --- |
 | [Lindwurm-Apotheke](lindwurm.md), Nordwall Ecke Marktgasse | Seladongrüner Lindwurm, der sich um einen Mörser windet | Braunglas #5b3413, Seladon #a8cfc0, Messing | Antiqua | Name einmal über der Ecktür, Zeichen ohne Namen am Ausleger, beides auf Verbandschachteln und Salbendosen |
+| [Saltlight](klint-orte.md#am-wasser-und-in-den-vierteln), Beach Club am Net Loft Road in Klint | Halbe Sonne über drei kürzer werdenden Linien, ihrem Licht auf dem Wasser | Kalkweiß #f0e7d6, Nachtblau #16283a, Messing #9a7a45 | Antiqua | Name einmal am niedrigen Stein vor der Vorfahrt. Zeichen ohne Namen über dem Torbogen, am Empfang, am DJ-Pult und leuchtend an der Bühnenwand. Blaue Säume an Schirmen und Cabanas |
 
 ## Kleidermarken ohne eigene Fassade
 
@@ -81,6 +82,65 @@ Tüten zeigen ihr Zeichen auf beiden Seiten, weil man sie links wie rechts träg
 | Waffenholster | Thornvane | Zwei schmale Streifen in Ocker und Creme |
 
 Der Koffer ist das namenlose Stück aus dem Marsh Motel.
+
+## Autohersteller
+
+Jeder Hersteller hat ein Zeichen, das auch einfarbig und in der Größe einer Radnabe für sich steht. Es sitzt als
+gewölbte Plakette mit Chromrand an Bug, Heck und Serienfelge. Lenkrad, Autohaus und Plakate bleiben frei davon.
+Der Lindenkai 4 trägt das Blatt vorerst nur auf der Nabe.
+
+| Hersteller | Modelle | Zeichen | Hausfarbe | Zweitfarbe | Schrift |
+| --- | --- | --- | --- | --- | --- |
+| Lindenkai | Lindenkai 4 | Geneigtes Lindenblatt | #2f6b45 | #e9e4cf | Grotesk |
+| Reetwerft | Luv S, Strandhafer | Geschnürte Reetgarbe mit fünf Halmen | #c79a35 | #f4ead0 | Antiqua |
+| Sielwerk | Vesper, Förde, Tide, Sielbrand | Bogen eines Deichsiels über zwei Wellen | #1f5f9a | #dfe7ea | Grotesk |
+| Kliffwerk | Skar, Orkan | Rote Steilküste mit frei stehender Felsnadel | #c24a2c | #f4e2c8 | Grotesk |
+| Riffwerft | Kapp | Heller Seestern mit orangem Kern | #e0601f | #f4efe2 | Grotesk |
+| Boddengut | 72, 72 R | Frachter mit zwei Ladeblöcken | #2b83a6 | #f3b24a | Grotesk |
+| Dünensprung | 86 | Sicheldüne mit Sonne | #07828a | #f1a536 | Grotesk |
+
+Der Koffer des Boddengut 72 zeigt weiter den Frachter vor der Sonne und den Namen der Spedition. Fahrräder, Roller
+und Motorräder tragen kein Zeichen eines Autoherstellers.
+
+Die Umrisse stehen in [signs.lua](../games/linden/vehicles/makers/signs.lua), die Plakette baut
+[plaque.lua](../games/linden/vehicles/makers/plaque.lua). [makers](../games/linden/vehicles/makers/init.lua) ordnet
+jeder Katalognummer ihren Hersteller zu. Ein Modell nennt unter `signs` nur die Stellen am Blech: X, Y, Z, halbe
+Breite und bei schrägem Blech die Neigung. Die Plaketten gibt es nur in der Nahstufe, eine hat höchstens
+300 Dreiecke. Zubehörfelgen behalten ihre eigene Nabe.
+
+```sh
+./build/roleplaycity test makers
+./build/roleplaycity check3d marken build/marken.png
+```
+
+Der Test vergleicht alle Umrisse auf 24 mal 24 Feldern. Zwei Zeichen dürfen höchstens 60 Prozent ihrer Fläche teilen.
+Vergleiche ein neues Zeichen außerdem mit den Logos echter Autohersteller. Rauten, Doppelwinkel, Flügel, Ringe,
+Sterne mit Zacken und Schilde mit Tier sind dort vergeben.
+
+### Tordalk, Entwurf einer Sportwagenmarke
+
+Tordalk baut Sportwagen. Marke und Zeichen sind vorbereitet, im Spiel gibt es noch keinen Wagen.
+
+Der Tordalk brütet an der Steilküste und jagt tief unter Wasser mit kräftigen Flügelschlägen. Zwei Bootsbauer vom
+Westhafen haben die Firma nach ihm benannt. Sie hatten Rennboote gebaut, bis der Hafen die Rennen verbot, und setzten
+ihren letzten Bootsmotor in ein selbst geschweißtes Fahrgestell. Der Wagen fuhr beim ersten Versuch die Helling hinauf
+statt hinunter. Bis heute prüft die Werkstatt jede Karosserie mit der Straklatte aus dem Bootsbau.
+
+| Zeichen | Hausfarbe | Zweitfarbe | Akzent | Schrift |
+| --- | --- | --- | --- | --- |
+| Gestutzter Schnabel des Tordalks mit heller Querlinie | #14181c | #f4f2ec | Rachengelb #f2b632 für Bremssättel und Nähte | Grotesk, kursiv |
+
+Alle Modelle heißen nach Seevögeln.
+
+| Modell | Charakter | Vorbild der Bauform |
+| --- | --- | --- |
+| Lumme | Rundes 2+2-Coupé mit Heckmotor, alltagstauglich und im Grenzbereich eigenwillig | Porsche 911 |
+| Säbler | Lange Haube, Motor vorn, Antrieb hinten, viel Drehmoment und ein leichtes Heck | Corvette, BMW M4 |
+| Sterntaucher | Leichter Mittelmotorwagen, der seine Zeit in Kurven holt | Porsche Cayman GTS, Ferrari 488 Pista, Noble M600 |
+| Skua | Kompromissloser Hypersportwagen mit viel Abtrieb, Einzelstücke auf Bestellung | McLaren Senna und F1, Koenigsegg Agera, Bugatti Chiron, Pagani Huayra |
+
+Eine Websuche am 1. Januar 2027 fand weder einen Fahrzeughersteller namens Tordalk noch ein Automodell mit einem der
+vier Namen. Die Markenregister sind nicht abgefragt.
 
 ## Dienste auf dem Telefon
 

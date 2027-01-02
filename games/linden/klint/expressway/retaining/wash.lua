@@ -52,7 +52,8 @@ local function runoff(k,top,run,seed)
 end
 
 -- Keep the joint in front of its stain. The worn lip wanders by a few millimetres.
-function Wash.joint(k,top,axis,station,street)
+-- Silt and shoots lie on the ground or paving at the foot of the wall.
+function Wash.joint(k,top,axis,station,street,ground)
     local seed = math.abs(axis*31+station*17)
     local joint = street and leaks[axis] and leaks[axis][station]
     local a,b = -0.018,0.019
@@ -70,8 +71,9 @@ function Wash.joint(k,top,axis,station,street)
     if not joint then return end
     runoff(k,top,joint[1],seed)
     if k.detail>0 or not joint[2] and math.abs(joint[1])<2.8 then return end
-    Foot.silt(k,seed,0.103+seed%9*0.022)
-    if joint[2] then Foot.sprout(k,joint[2],seed) end
+    local foot = k:at(0,ground,0)
+    Foot.silt(foot,seed,0.103+seed%9*0.022)
+    if joint[2] then Foot.sprout(foot,joint[2],seed) end
 end
 
 -- A ragged casting line catches lime along its upper edge.
@@ -89,7 +91,7 @@ local function tie(k,x,y,fall)
     k:tri(x-0.039,y,0.013, x+0.039,y,0.013, x,y+0.038,0.013,tint(k,wet,grit,grit,wet))
 end
 
-function Wash.pour(k)
+function Wash.pour(k,ground)
     ridge(k,-5.43,3.21,3.53)
     ridge(k,-1.68,3.215,1.31)
     ridge(k,0.29,3.228,1.58)
@@ -98,7 +100,7 @@ function Wash.pour(k)
     tie(k,-0.72,3.44,0.47)
     tie(k,0.78,3.46,0.14)
     tie(k,5.23,3.45,0.37)
-    local d = 0.0085
+    local d = ground+0.0085
     for _,chip in ipairs({
         {-0.21,0.052,0.021},{-0.15,0.094,0.008},{-0.14,0.061,0.012},
         {0.19,0.073,0.015},{0.23,0.055,0.009},{0.27,0.11,0.022},{0.31,0.14,0.006},
@@ -110,14 +112,14 @@ function Wash.pour(k)
 end
 
 -- The pour turns the corner under the open end of the ramp.
-function Wash.cap(k,top)
+function Wash.cap(k,top,ground)
     runoff(k:at(0.39,0,0),top,-3.86,13)
     if k.detail>0 then return end
     ridge(k,0.09,3.234,2.69)
     ridge(k,3.61,3.231,3.88)
     tie(k,0.81,3.45,0.29)
     tie(k,5.12,3.47,0.1)
-    Foot.silt(k:at(0.72,0,0),34,0.163)
+    Foot.silt(k:at(0.72,ground,0),34,0.163)
 end
 
 return Wash

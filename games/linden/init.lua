@@ -18,6 +18,7 @@ local Identity = require("games.linden.character.identity")
 local Economy = require("games.linden.economy.record")
 local Service = require("games.linden.economy.service")
 local Aid = require("games.linden.aid")
+local Consume = require("games.linden.consume")
 local Combat = require("games.linden.combat")
 
 local Acts = require("games.linden.activities")
@@ -78,6 +79,7 @@ function Game.step(world, player, move, dt)
         end
         Combat.step(world.exchange, player, dt)
         Aid.step(world.exchange, player, move, dt)
+        Consume.step(world.exchange, player, dt)
     end
     if player.flight then return require("games.linden.admin.flight").step(world, player, move, dt, Game.radius) end
     return locomotion(world, player, move, dt, Game.radius)
@@ -166,6 +168,51 @@ local function cancel(world, player, players)
     return Acts.cancel(player)
 end
 
+local function travel(world, player, players, destination)
+    local state = player.state
+    if state.carry or (state.lift and not state.climb) or state.bed or state.activity == 4 then return false end
+    if state.car then world.vehicles:leave(player) end
+    if not Island.arrive(world, player, destination, Game.radius, players) then return false end
+    Shore.clear(player)
+    return true
+end
+
+-- Do with the surroundings what Game.interaction offers. Every verb without a line of its own is about a door.
+local function use(world, player, players)
+    local state = player.state
+    if not state.car and not state.lift then
+        local granted = Clearance.grant(world, player, players)
+        if granted ~= nil then return granted end
+    end
+    local verb, target = Game.interaction(world, player, players)
+    if not verb or state.cuffs and not Restraint.reaches(state, verb, world.vehicles:guarded(player)) then return false end
+    if verb == "ferry" then return travel(world, player, players, Atlas.targets[target]) end
+    if verb == "pry" or verb == "pick" then
+        return world.exchange ~= nil and world.exchange.police:try(player, verb)
+    end
+    if verb == "air" then return Breath.share(player, target) end
+    if verb == "ladder" then return Ladder.use(world, player, players, target, Game.radius) end
+    if world.litters and world.litters.deeds and world.litters.deeds[verb] then
+        local done, reason = world.litters:act(player, verb, target)
+        if reason and world.exchange then world.exchange.send(player.id, "aid stop " .. reason) end
+        return done
+    end
+    if verb == "rest" then return Rest.use(world, player, players) end
+    if verb == "stand" then return Seats.stand(player, Levels.view(world, state.floor), players, Game.radius) end
+    if verb == "divekit" then
+        state.tank = not state.tank and 1 or nil
+    elseif verb == "sit" then
+        Seats.sit(player, target)
+    elseif verb == "hoist" then
+        Hoists.toggle(world, target)
+        Acts.door(player, target.switch)
+    else
+        if not Doors.toggle(world, player, Levels.peers(player, players), target, Game.radius) then return false end
+        if not state.carry then Acts.door(player, target) end
+    end
+    return true
+end
+
 function Game.action(world, player, players, action)
     if player.managed and not player.created then return false end
     if player.flight and action ~= "voice" then return false end
@@ -173,6 +220,7 @@ function Game.action(world, player, players, action)
     if player.care and action ~= "voice" then
         return action == "cancel" and Aid.stop(world.exchange, player, "moved")
     end
+    if action == "cancel" and Consume.stop(world.exchange, player) then return true end
     local id = action:match("^travel:(%w+)$")
     local destination = id and Island.destination(player, id)
     if id and not destination then return false end
@@ -208,23 +256,8 @@ function Game.action(world, player, players, action)
         local stop = require("games.linden.klint.transit.routes").destination(player,action)
         return Island.arrive(world, player, stop and stop.arrival, Game.radius, players)
     end
-    local verb, target
-    if action == "use" then
-        if not state.car and not state.lift then
-            local granted = Clearance.grant(world, player, players)
-            if granted ~= nil then return granted end
-        end
-        verb, target = Game.interaction(world, player, players)
-        if verb and state.cuffs and not Restraint.reaches(state, verb, world.vehicles:guarded(player)) then return false end
-        if verb == "ferry" then destination = Atlas.targets[target] end
-    end
-    if destination then
-        if state.carry or (state.lift and not state.climb) or state.bed or state.activity == 4 then return false end
-        if state.car then world.vehicles:leave(player) end
-        if not Island.arrive(world, player, destination, Game.radius, players) then return false end
-        Shore.clear(player)
-        return true
-    end
+    if action == "use" then return use(world, player, players) end
+    if destination then return travel(world, player, players, destination) end
     local pose = action:match("^pose:(%d%d?)$")
     if pose then return Postures.take(world, player, tonumber(pose)) end
     local look = action:match("^ch:([%w_~%-]+)$")
@@ -232,35 +265,6 @@ function Game.action(world, player, players, action)
         if require("games.linden.duty.ranks").uniform(state.duty) then return false end
         if player.managed then return Game.characters.equip(player, look) end
         player.state.look = look
-        return true
-    elseif action == "use" then
-        if not verb then return false end
-        if verb == "pry" or verb == "pick" then
-            return world.exchange ~= nil and world.exchange.police:try(player, verb)
-        end
-        if verb == "air" then return Breath.share(player, target) end
-        if verb == "divekit" then
-            state.tank = not state.tank and 1 or nil
-            return true
-        end
-        if verb == "ladder" then return Ladder.use(world, player, players, target, Game.radius) end
-        if world.litters and world.litters.deeds and world.litters.deeds[verb] then
-            local done, reason = world.litters:act(player, verb, target)
-            if reason and world.exchange then world.exchange.send(player.id, "aid stop " .. reason) end
-            return done
-        end
-        if verb == "rest" then return Rest.use(world, player, players) end
-        if verb == "sit" then
-            Seats.sit(player, target)
-        elseif verb == "stand" then
-            return Seats.stand(player, Levels.view(world, state.floor), players, Game.radius)
-        elseif verb == "hoist" then
-            Hoists.toggle(world, target)
-            Acts.door(player, target.switch)
-        else
-            if not Doors.toggle(world, player, Levels.peers(player, players), target, Game.radius) then return false end
-            if not state.carry then Acts.door(player, target) end
-        end
         return true
     elseif action == "voice" and Game.voice then
         player.state.mode = player.state.mode % #Game.voice.modes + 1
@@ -272,6 +276,8 @@ function Game.action(world, player, players, action)
     end
     return true
 end
+
+local precinct = {[3] = "KCPD · Helipad", [4] = "KCPD · Tiefgarage", [5] = "KCPD · Fitness", [6] = "KCPD · Command"}
 
 function Game.location(world, player)
     local floor = player.state and player.state.floor or 0
@@ -290,13 +296,7 @@ function Game.location(world, player)
     if Crown.inside(player.x,player.z) then
         return "6 Crown Walk · "..(floor==3 and "Dachterrasse" or floor==0 and "EG" or floor..". OG")
     end
-    if player.z>=11982 and player.z<=12052 and player.x>=611 and player.x<=677 then
-        if floor==4 then return "KCPD · Tiefgarage" end
-        if floor==3 then return "KCPD · Helipad" end
-        if floor==5 then return "KCPD · Fitness" end
-        if floor==6 then return "KCPD · Command" end
-        return "KCPD"
-    end
+    if player.z>=11982 and player.z<=12052 and player.x>=611 and player.x<=677 then return precinct[floor] or "KCPD" end
     if (floor == 3 or floor == 4) and player.z > 10000 then
         if Belt.height(player.x,player.z) then
             return floor == 4 and "Ironhook Spur" or Belt.name

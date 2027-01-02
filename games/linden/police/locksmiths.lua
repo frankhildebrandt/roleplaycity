@@ -51,14 +51,15 @@ local function hands(work, t, offer)
     return x, y, z
 end
 
-function Locksmiths.perform(set, time, avatars)
+function Locksmiths.perform(set, time, avatars, distance)
     local a, v = set.actor, set.avatar
     local dt = set.time and math.max(0, time - set.time) or 1
     local other, cuffed = guest(a, avatars)
     local goal = other and atan(a.x - other.x, a.z - other.z) or set.post.yaw
     a.yaw = a.yaw + ((goal - a.yaw + pi) % (2 * pi) - pi) * (1 - exp(-3.5 * dt))
     set.offer = set.offer + ((cuffed and 1 or 0) - set.offer) * (1 - exp(-4 * dt))
-    v:animate(a, time)
+    v:animate(a, time, nil, nil, nil, distance)
+    if v.hidden then return end
     set.work = set.work or Worktop.new(v.motion, a)
     set.lock = {hands(set.work, time + 2 * a.id, set.offer)}
     local glance = other and not cuffed and 0.5 + 0.5 * sin(0.7 * time) or 0

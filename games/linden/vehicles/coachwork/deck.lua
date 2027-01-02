@@ -1,0 +1,100 @@
+local Joint = require("games.linden.vehicles.coachwork.joint")
+local Bed = require("games.linden.vehicles.coachwork.bed")
+local boot = require("games.linden.vehicles.coachwork.boot")
+local lid = require("games.linden.vehicles.coachwork.lid")
+-- Everything that lies on top: the rounded edge all around, the bonnet with both wings, the cowl and the
+-- boot or the bed.
+local Deck = {}
+
+-- Columns of the nose or the tail from the middle out to a joint, like those of the flank.
+local function middle(body, sign, x, pieces)
+    local list, columns, plain = {}, {}, sign < 0 and body.shape.bonnet.plain
+    local last = plain and x or x - Joint.edge
+    for i = 0, pieces-1 do list[i+1] = {last*i/pieces, sink = 0} end
+    Joint.insert(list, x, body.near and not plain, function(at, sink) return {at, sink = sink} end)
+    for i, p in ipairs(list) do
+        local u = body.hull:across(sign, p[1])
+        columns[i] = {high = u, edge = u, sink = p.sink, x = p[1]}
+    end
+    return columns
+end
+
+-- A "plain" bonnet reaches to the nose as one shell. Only a joint before the cabin ends it.
+local function edge(body, columns, front, far)
+    local rows, pieces, near = {}, body:fine(3, far or 1), body.near and not (front and body.shape.bonnet.plain)
+    local narrow = math.min(1, 0.06 / body.hull.ledge(body.shape.front))
+    for i, column in ipairs(columns) do
+        if front and near and i > #columns - #Joint.full + 1 then break end
+        rows[i] = {}
+        for k = 0, pieces do
+            local t = k/pieces
+            rows[i][k+1] = {column.high + (column.edge-column.high)*t, t, sink = column.sink}
+        end
+        if front and near then
+            for k, step in ipairs({{0,Joint.floor}, {0.05*narrow,Joint.floor}, {0.18*narrow,0}}) do
+                table.insert(rows[i], k+1, {column.high, step[1], sink = step[2]})
+            end
+        end
+    end
+    body:skin("crown", rows, body.paint)
+end
+
+-- The tailgate or the lid of the boot goes on over the edge, so its joint does too. The list leads on from the flank.
+local function tail(body)
+    local gate = body.shape.gate
+    local columns = middle(body, 1, gate.side[#gate.side][2], body:steps(5, 2))
+    local from, count = columns[#columns].x, body:steps(4, 2)
+    for i = 1, count do
+        local x = from + (body.hull.reach-from)*i/count
+        local u = body.hull:across(1, x)
+        columns[#columns+1] = {high = u, edge = u, sink = 0, x = x}
+    end
+    local result = {}
+    for i = #columns, 1, -1 do result[#result+1] = columns[i] end
+    return result
+end
+
+-- The wing keeps the columns of the flank up to the joint of the bonnet.
+local function wing(body, columns, gap)
+    local s, hull, rows = body.shape.bonnet, body.hull, {}
+    for _, column in ipairs(columns) do
+        if column.edge <= s.rear + 1e-6 and column.sink == 0 then
+            local _, rim = hull:rim(column.edge)
+            local _, first = hull:rim(hull:across(-1, s.front))
+            local t = math.max(0, (rim[3]-first[3]) / (s.rear-first[3]))
+            local inner = first[1] + (s.side-first[1])*t + gap
+            rows[#rows+1] = {{math.min(rim[1], inner), rim[3]}, {rim[1], rim[3]}}
+            if body.near then table.insert(rows[#rows], 2, {(rim[1]+inner)/2, rim[3]}) end
+        end
+    end
+    body:skin("deck", rows, body.paint, true)
+end
+
+-- The cowl fills the way from the bonnet to the foot of the windscreen.
+local function cowl(body, gap)
+    local s, hull, rows = body.shape.bonnet, body.hull, {}
+    local _, rim = hull:rim(s.rear)
+    local count = body:steps(8, 2)
+    for i = 0, count do
+        local foot = hull:foot(2*i/count)
+        local x = rim[1] * foot[1]/hull:foot(2)[1]
+        local start = hull:deck(x, s.rear + gap)
+        rows[i+1] = {start, foot}
+    end
+    body:grid(rows, body.shape.canopy or body.paint)
+end
+
+function Deck.build(body, flank)
+    local front = middle(body, -1, body.shape.bonnet.front, body.shape.bonnet.plain and body:steps(10, 3) or body:steps(6, 2))
+    edge(body, front, true)
+    edge(body, flank, false, body.shape.dense and 2)
+    local rear, s = tail(body), body.shape.bonnet
+    edge(body, rear)
+    lid(body, front, s.front, s.side, s.rear)
+    if body.shape.bed then Bed.build(body, flank, rear)
+    elseif body.shape.boot then boot(body, flank, rear) end
+    wing(body, flank, s.plain and 0 or body:steps(Joint.edge, 0))
+    cowl(body, body:steps(Joint.edge, 0))
+end
+
+return Deck

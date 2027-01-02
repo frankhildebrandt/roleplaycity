@@ -1,5 +1,6 @@
 local Kit = require("tests.luggage")
 local Game = require("games.linden")
+local Plan = require("games.linden.klint.plan")
 local venue = require("games.linden.character.venues")
 local Places = require("games.linden.economy.places")
 local Cart = require("games.linden.economy.cart")
@@ -113,6 +114,7 @@ for _,item in ipairs(world.objects.all) do
     end
     if id:match("^ironhook_") or id:match("^klint_column_") then
         assert(item.fixed and #item.shape.levels==3,id)
+        assert(not id:match("^ironhook_armchair_") or Plan.district(item.x,item.z)~="Ironhook Field",id)
         fittings[id]=(fittings[id] or 0)+1
         if id=="ironhook_seat_teal" then checkPad(item) end
     end
@@ -144,7 +146,6 @@ end
 assert(not next(panels))
 for _,x in ipairs({78.61,89.39}) do assert(world:blocked(x,13108.26,Game.radius)) end
 stand(84,52.26)
-assert(not fittings.ironhook_armchair_blue and not fittings.ironhook_armchair_chestnut)
 for _,name in ipairs({"cigarettes","phone","bin","news","terrazzo","harbor","directory","signal","pier","sterling"}) do
     assert(fittings["ironhook_"..name],name)
 end

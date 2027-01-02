@@ -1,5 +1,7 @@
 local Ferry = require("games.linden.klint.ferry")
+local Dolphins = require("games.linden.klint.ferry_dolphins")
 local Frame = require("games.linden.scenery.coast.frame")
+local City = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
 local ship = require("games.linden.klint.ferry_ship")
 local Moorings = require("games.linden.scenery.coast.moorings")
@@ -12,14 +14,19 @@ local sites, deck = {}, 2
 for _, port in ipairs(Ferry) do
     local yaw = port.sea == 1 and math.pi or 0
     local z = port.z + 24.36 * port.sea
-    sites[#sites + 1] = {
+    local site = {
         x = port.x, y = Terrain.height(port.x, port.z), z = port.z, yaw = yaw, name = port.name,
+        dolphins = port.dolphins,
         ship = {x = port.x, y = Terrain.sea, z = z, yaw = yaw},
         solids = {
             {x = port.x, y = Terrain.sea, z = port.z + 10 * port.sea, w = 3.86, h = 4.3, d = 20},
             {x = port.x, y = Terrain.sea - 1, z = z, w = 26, h = 8.6, d = 8.7},
         },
     }
+    if site.dolphins then
+        for _, box in ipairs(Dolphins.solids(site)) do table.insert(site.solids,box) end
+    end
+    sites[#sites + 1] = site
 end
 
 function Port.populate(cell)
@@ -85,7 +92,10 @@ for _, site in ipairs(sites) do
 end
 
 function Port.draw(g, cell, detail)
-    if cell.ferry then gate(Frame.new(g, cell, cell.ferry, detail)) end
+    local site = cell.ferry
+    if not site then return end
+    gate(Frame.new(g, cell, site, detail))
+    if site.dolphins then Dolphins.draw(City.new(g, cell, site, detail)) end
 end
 
 function Port.label(fonts, cell)

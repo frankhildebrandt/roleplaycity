@@ -1,44 +1,11 @@
 local Kit = require("tests.luggage")
-local Game = require("games.linden")
-local Holdings = require("tests.holdings")
-local Server = require("engine.server")
-local Session = require("engine.client.session")
-local address = "127.0.0.1"
-local server = Server.new(Game, {host = address, port = 0})
-
-local function connect(name)
-    return Session.new(Game, {host = address, port = server.host:port(), name = name})
-end
+local admit = require("tests.admit")
+local server, connect, await = require("tests.loopback")()
 local a, b = connect("Nora"), connect("Emil")
 
-local function await(condition, label)
-    local deadline = clock.now() + 4
-    repeat
-        server:poll(1)
-        server:update()
-        a:poll()
-        b:poll()
-        assert(not a.closed and not b.closed, a.status)
-        if condition() then return end
-    until clock.now() >= deadline
-    error("Timeout: " .. label)
-end
-
 -- Both connections play a created character. The attacker owns a pistol and faces the victim.
-local function admit(session, name, z)
-    local player = server.sim.players[session.id]
-    if not player.created then
-        local look = Holdings.basic(player.state.look)
-        assert(Game.characters.request(server.sim, player, "start 29 " .. look .. " " .. name .. " West") == "saved")
-        player = server.sim.players[session.id]
-    end
-    player.x, player.z, player.yaw = -108, z, 0
-    server.sim.interest:update(player)
-    return player
-end
-
 await(function() return a.count == 2 and b.count == 2 end, "both clients see each other")
-local shooter, victim = admit(a, "Nora", 80), admit(b, "Emil", 72)
+local shooter, victim = admit(server, a, "Nora", 80), admit(server, b, "Emil", 72)
 shooter.economy.pocket = Kit.fill("pocket", {pistol = 1})
 local cash = victim.economy.cash
 

@@ -60,10 +60,10 @@ local standort, licht = klinik(objects, {x = -255, z = 62, yaw = 0})
 - `standort` ist die drehbare Gruppe für lokale Versätze. In einem eigenen Client `licht(renderer)` einmal pro Bild im [Lichthaken](grafik.md#lampen) aufrufen. Dann leuchten alle zehn Deckenlampen. Die normale Lindenholm-Szene aktualisiert Licht und [Türblätter](../games/linden/placements/schiebetueren.lua) automatisch. Für dieselben Türnummern auf Server und Client alle Gebäude mit Schiebetüren in derselben Reihenfolge bauen.
 - Haupthaus, Vorplatz und Vordach haben denselben Anker. Der Ostflügel mit Dach und Weg beginnt am alten Seitendurchgang bei X 8,66 und Z −3,12 m. Beide Dächer sitzen auf `lift = 3.64`. Die Böden liegen bei 0,008 m außen, 0,012 m im Foyer und 0,017 m in den Behandlungs- und Patientenzimmern. Im Ostflur sind es 0,018 m, in Büro und WC 0,023 m.
 
-Für einzelne Möbel genügt eine eigene Gruppe. [Sitzpunkte](../games/linden/placements/krankenhaus_sitze.lua) vor dem ersten Platzieren der Stühle und Hocker registrieren. Die komplette Klinik macht das bereits selbst.
+Für einzelne Möbel genügt eine eigene Gruppe. [Sitzpunkte](../games/linden/placements/seating.lua) vor dem ersten Platzieren der Stühle und Hocker registrieren. Die komplette Klinik macht das bereits selbst.
 
 ```lua
-require("games.linden.placements.krankenhaus_sitze")(objects)
+require("games.linden.placements.seating")(objects, {"krankenhaus_wartestuhl"})
 local platz = objects:group({x = 0, z = 0, yaw = 30})
 platz:place("krankenhaus_rollwagen", {})
 platz:place("krankenhaus_monitor", {lift = 0.9415})

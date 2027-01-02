@@ -11,6 +11,7 @@ for s=-1,1,2 do
         local function triangle(_,x,y,z,u,v,w,a,b,c,color)
             assert(x*s>=12 and x*s<=13.3 and z*t>=Profile.road and z*t<=Profile.road+0.32)
             assert(y>=0.023 and y<=0.181)
+            assert(z*t<=Profile.road+0.03 or y>=0.115,"A chip sinks too far below the standing height")
             local ny = (w-z)*(a-x)-(u-x)*(c-z)
             local nz = (u-x)*(b-y)-(v-y)*(a-x)
             if color==3 then assert(ny>0)

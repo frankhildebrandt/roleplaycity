@@ -5,10 +5,15 @@ Performance.__index = Performance
 local min, max = math.min, math.max
 local none = {}
 -- A dance also moves the hips: "transfer" to the side, "push" ahead, "dip" down, then the turns "twist", "sway" and
--- "tilt" of the pelvis. "lean" bends the waist to the side.
+-- "tilt" of the pelvis. "lean" bends the waist to the side. "spin" turns the whole figure, in radians to the left.
 local traits = {"bow", "chest", "pitch", "yaw", "roll", "smile", "brow", "squint", "still", "shrug", "transfer", "dip",
-                "push", "twist", "sway", "tilt", "lean"}
+                "push", "twist", "sway", "tilt", "lean", "spin"}
 local goal = {}
+
+-- The short way back from a turn.
+local function around(angle)
+    return (angle + math.pi) % (2 * math.pi) - math.pi
+end
 
 local function smooth(t)
     return t * t * (3 - 2 * t)
@@ -39,18 +44,21 @@ local function interrupt(self, dt)
     for _, name in ipairs(traits) do
         self.from[name], self.speed[name] = self[name], self[name] - self.previous[name]
     end
+    self.from.spin, self.speed.spin = around(self.spin), around(self.speed.spin)
 end
 
 -- Run between snapshots. A late join samples the stroke at its actual age. If an existing actor
 -- first receives a short remainder, use the return arc throughout the overlapping lift and descent.
 -- Extending a wave or applause moves only the end of the clip and preserves the beat. A dance stretches the
--- countdown of two seconds over one pass of its loop.
+-- countdown of two seconds over one pass of its loop. Its clock runs at the usual tempo of the dance, and "pace" tells
+-- how much faster the floor is.
 local function perform(self, state, dt, player)
     local left = state.wave or 0
     local chosen = left > 0 and (Emotes[state.emote or 1] or Emotes[Dance.first]) or none
     local period = chosen.period or 2
     left = left * period / 2
-    if chosen.available and player and not chosen.available(player) then chosen, left = none, 0 end
+    if chosen.lasts and player and not chosen.lasts(player) then chosen, left = none, 0 end
+    self.pace = chosen.sustain and state.tempo and state.tempo / chosen.tempo or 1
     local again, snap = left > self.left + 0.10, dt >= 0.25
     self.fresh = false
     if snap or chosen ~= self.emote or again and not chosen.loop then
@@ -62,12 +70,14 @@ local function perform(self, state, dt, player)
         if snap and chosen.sustain then self.time = self.time + period end
     elseif chosen.sustain then
         -- Follow the clock of the loop across lost packets without replaying the lift at each wrap.
-        local step = dt
+        local step = dt * self.pace
         if left ~= self.left then
-            local drift = (1.5 * period - left - self.time - dt) % period - period / 2
+            local drift = (1.5 * period - left - self.time - step) % period - period / 2
             step = step + max(-0.2 * dt, min(0.2 * dt, drift))
         end
         self.time, self.remaining = self.time + step, left
+        -- A link keeps its last moment until the next dance arrives from the server.
+        if chosen.once then self.time = min(self.time, period - 0.001) end
     elseif chosen ~= none then
         local step = dt
         if again then

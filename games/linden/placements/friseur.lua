@@ -2,18 +2,7 @@
 local Lamps = require("games.linden.placements.lamps")
 local rooms = require("games.linden.placements.friseur.raeume")
 local reception = require("games.linden.placements.friseur.empfang")
-
-local function seats(objects)
-    local function register(id, points)
-        local model = objects.library[id] or objects:define(id, {})
-        model.seats = model.seats or points
-    end
-    register("friseur_stuhl", {{z = 0.06}})
-    register("friseur_waschplatz", {{z = 0.06}})
-    register("friseur_wartebank", {{x = -0.79, z = 0.064}, {z = 0.064}, {x = 0.79, z = 0.064}})
-    register("restaurant_stuhl", {{z = 0.035}})
-    register("polizei_wc", {{z = 0.116}})
-end
+local seating = require("games.linden.placements.seating")
 
 -- Keep the entrance rail and the full travel of both automatic leaves clear.
 local function exterior(site, base)
@@ -73,7 +62,7 @@ local function lighting(site, base)
 end
 
 return function(objects, origin)
-    seats(objects)
+    seating(objects, {"friseur_stuhl", "friseur_waschplatz", "friseur_wartebank", "restaurant_stuhl", "polizei_wc"})
     local site = objects:group(origin)
     local base = origin.lift or 0
     local floor = base + 0.012

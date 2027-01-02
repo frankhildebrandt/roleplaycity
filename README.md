@@ -140,8 +140,10 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | L | Auto mit eigenem Schlüssel auf- oder zuschließen |
 | F, Q | Gegenstand oder Tasche aufheben, Gegenstand abstellen, beim Tragen drehen |
 | F an Verletzten | [Erste Hilfe](docs/erste-hilfe.md) leisten, nochmals F bricht ab |
+| X beim Essen oder Trinken | [Essen, Trinken oder Rauchen](docs/konsum.md) abbrechen, der Artikel bleibt |
 | E im stehenden Auto | Tanken, laden, reparieren oder Pannenhilfe rufen |
-| J | [Gesten und Tanzen](docs/emotes.md), Gehstil oder Sitzhaltung wählen. Losgehen beendet den Tanz. |
+| J | [Gesten](docs/emotes.md) und [Tanzen](docs/tanzen.md), Gehstil oder Sitzhaltung wählen |
+| Beim Tanzen: 1 bis 9, Q, Leertaste, F, G, Eingabe | [Tanz und Stil wechseln, Akzent setzen, antanzen, mittanzen, Choreografie bauen](docs/tanzen.md#tasten-beim-tanzen). Umschalttaste + G steigt zu Fuß bei jemandem ein. |
 | G, U | Winken, auf die Uhr schauen |
 | V halten, R | Sprechen, Reichweite ändern |
 | Y halten (US-Tastatur: Z) | Im Dienst [funken](docs/dienst.md#funk) |
@@ -150,7 +152,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | F6 | [Fotomodus](docs/fotomodus.md) bis 8K und 400 % öffnen. WASD bewegt die Kamera, Q und E rollen sie, R setzt sie zurück |
 | F12 | Direkt ein PNG ohne Anzeigen speichern. Im Fotomodus gelten die gewählten Aufnahmeoptionen |
 | F5 | [Adminmenü für die eigene Figur](docs/admin.md) öffnen oder schließen, nur für die bestätigte Serverleitung |
-| Esc | Dialog schließen, Maus freigeben, sonst Spiel verlassen |
+| Esc | Dialog schließen, sonst das [Pausenmenü](docs/pausenmenue.md) mit Einstellungen, Karte und **Spiel beenden** öffnen |
 | Eingabe | Nach Verbindungsabbruch erneut verbinden |
 
 Ein [Gamepad](docs/gamepad.md) funktioniert zu Fuß, am Steuer und in Menüs.

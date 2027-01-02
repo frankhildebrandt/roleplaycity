@@ -1,7 +1,9 @@
 local Rooms = require("games.linden.klint.houses.rook_rooms")
 local Sites = require("games.linden.klint.hospitality.sites")
-local Leaf = require("games.linden.doors.leaf")
+local Sliding = require("games.linden.klint.sliding")
 local Doors = require("games.linden.placements.haustueren")
+local Zones = require("games.linden.klint.room_zones")
+local designs = require("games.linden.klint.hospitality.rooms")
 local Structure = {}
 
 -- Keep the office, lavatory and their hallway inside the original building envelope.
@@ -23,23 +25,16 @@ function Structure.walls(p,b)
     end
     solid(0,0,2.2,0.24,1.08,2.67)
     Rooms.fit(solid)
+    local design = designs[p.id]
+    for _,box in ipairs(design and Zones.solids(design.zones) or {}) do solid(unpack(box)) end
     return boxes
 end
 
--- Sliding leaves are indexed along their full travel, including on oblique waterfront lots. A tint darkens the panes.
+-- A tint darkens the panes.
 function Structure.entrance(objects,p,depth,base,tint)
     local x,z = Sites.point(p,0,depth or 0.17)
-    local d = {id=p.door,x=x,y=base or 0.018,z=z,w=2.2,h=2.65,d=0.14,floor=0,
-        yaw=p.yaw,cos=p.c,sin=p.s,swing=0,depth=0,style="entry",automatic=true,tint=tint,
-        leaves={},reachable=Doors.reachable}
-    objects.kcpdDoors[#objects.kcpdDoors+1] = d
-    x,z = x+objects.size/2,z+objects.size/2
-    objects.doors:add(d,x,z,x,z)
-    for side=-1,1,2 do
-        local box = Leaf.add(d,side)
-        Leaf.pose(d.leaves[#d.leaves],0,box)
-        objects.solids:add(box,x-2.4,z-2.4,x+2.4,z+2.4)
-    end
+    Sliding.install(objects,Sliding.new({id=p.door,x=x,y=base or 0.018,z=z,w=2.2,h=2.65,floor=0,
+        yaw=p.yaw,style="entry",automatic=true,tint=tint,reachable=Doors.reachable}))
 end
 
 return Structure

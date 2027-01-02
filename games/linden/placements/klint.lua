@@ -22,6 +22,7 @@ return function(objects)
         if site.till then branch(objects,site) end
     end
     require("games.linden.klint.transit.office").furnish(objects)
+    require("games.linden.klint.wharf").furnish(objects)
     require("games.linden.klint.breakers.flint").install(objects)
     Projects.load()
     Projects.install(objects)

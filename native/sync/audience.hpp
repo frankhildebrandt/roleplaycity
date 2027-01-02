@@ -23,7 +23,7 @@ class Audience {
   public:
     void add(int slot, double x, double z, int mmX, int mmZ, int yaw, int speed,
              std::string name, std::string extra, std::string full) {
-        if (slot < 1 || slot > 255 || index[slot] || extra.size() > 255)
+        if (slot < 1 || slot > 255 || index[slot])
             throw std::invalid_argument("Invalid audience row");
         people.push_back({x, z, static_cast<char>(slot),
                           {mmX, mmZ, yaw, speed, std::move(name), std::move(extra), std::move(full)}});

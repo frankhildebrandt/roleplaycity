@@ -3,7 +3,10 @@ local Look = require("games.linden.character.look")
 local symbols = require("games.linden.symbols")
 local Posture = require("games.linden.posture")
 local Diving = require("games.linden.diving.codec")
+local Dancing = require("games.linden.dancing.codec")
 local Gear = require("games.linden.gear")
+local Consume = require("games.linden.consume.codec")
+local mend = require("games.linden.mend")
 local State = {}
 
 -- Preserve every legacy code. Two extra levels use the unused range with a 5 ms wave tick.
@@ -19,9 +22,11 @@ function State.encode(state)
     local value = (stamp * modes + state.mode - 1) * 8 + flags
     return symbols[math.floor(value / 4096)] .. symbols[math.floor(value / 64) % 64]
         .. symbols[value % 64] .. state.look .. (state.depth and "" or Posture.encode(state)) .. Diving.encode(state) .. Gear.encode(state)
+        .. Consume.encode(state) .. Dancing.encode(state)
 end
 
-function State.decode(data)
+-- Checking a look takes longer than everything else together, so the one of the last accepted state counts as valid.
+function State.decode(data, previous)
     if type(data) ~= "string" or #data < 3 then return end
     local a, b, c = symbols.index[data:byte(1)], symbols.index[data:byte(2)], symbols.index[data:byte(3)]
     if not a or not b or not c then return end
@@ -37,16 +42,23 @@ function State.decode(data)
     if ms > 2000 then return end
     local state = {floor = level, mode = mode, wave = ms / 1000, sitting = sitting,
                    device = device > 0 and device or nil}
-    local body = Gear.read(state, data:sub(4))
+    local calm = Dancing.read(state, data:sub(4))
+    local worn = calm and Consume.read(state, calm)
+    local body = worn and Gear.read(state, worn)
     local look = body and Diving.read(state, body)
     if not look then return end
     local extra
     local mark = look:find(":", 1, true)
     if mark and not state.depth then look, extra = look:sub(1, mark - 1), look:sub(mark + 1) end
-    if not Look.valid(look) then return end
+    if not (previous and previous.look == look) and not Look.valid(look) then return end
     state.look = look
     if extra then return Posture.read(state, extra) end
     return state
+end
+
+-- The code of a state that the receiver would refuse, without the fields that are to blame.
+function State.mend(state, previous, report)
+    return mend(State, state, previous, report)
 end
 
 return State

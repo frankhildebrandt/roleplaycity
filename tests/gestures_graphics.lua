@@ -63,7 +63,7 @@ local function poses(width)
     me.x, me.z, me.yaw, me.state.sitting, me.state.bed, me.state.pose = x, z, yaw, false, nil, nil
 end
 
-for _, size in ipairs({{1240, 780}, {560, 420}}) do
+for _, size in ipairs({{1240, 780}, {1280, 720}, {560, 420}}) do
     window.resize(unpack(size))
     window.begin()
     window.finish()
@@ -97,4 +97,4 @@ for _, size in ipairs({{1240, 780}, {560, 420}}) do
     poses(w)
     menu:close()
 end
-print("PASS gestures at both resolutions")
+print("PASS gestures at three resolutions")

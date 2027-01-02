@@ -16,13 +16,6 @@ function Doors.id(building,level,index)
     return Doors.first+building.number*10000+level*1000+index
 end
 
--- The number plate hangs on the wall beside the latch, on the side of the visitor. Gives its middle and that side.
-function Doors.plate(spec)
-    if spec.style~="flat" or spec.upright then return end
-    local out = spec.swing>0 and -1 or 1
-    return spec.x-spec.corner*(spec.width/2+0.23),spec.z+(out<0 and spec.near or spec.far)+out*0.016,out
-end
-
 -- Flats and front doors close by themselves. A lock is replicated as a further bit beside the door.
 function Doors.new(level,spec,index)
     local b = level.building

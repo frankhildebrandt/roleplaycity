@@ -1,7 +1,10 @@
 -- The fountain of Ravenmere Park: two bronze bowls on a turned stem above a pool with a rim to sit on.
 local M = require("games.linden.scenery.materials")
 local Water = require("games.linden.scenery.fountains.water")
-local Fountain = {radius = 5.6}
+local Fountain = {radius = 5.6, plates = {
+    {radius = 17.5, sides = 48, top = 0.034, h = 0.084, color = M.pavers+0x62584d},
+    {radius = 16.4, sides = 48, top = 0.041, h = 0.008, color = M.flags+0x928879},
+}}
 local pi, sin, cos = math.pi, math.sin, math.cos
 local limestone, joint = M.concrete + 0xb3a995, 0x4d4a43
 local granite = M.concrete + 0x6f6c68
@@ -59,8 +62,7 @@ end
 
 function Fountain.draw(k)
     local sides = ({[0] = 64, 40, 24})[k.detail] or 10
-    k:post(0,-0.05,0, 17.5,0.084,M.pavers+0x62584d,17.5,48)
-    k:post(0,0.033,0, 16.4,0.008,M.flags+0x928879,16.4,48)
+    for _, p in ipairs(Fountain.plates) do k:post(0,p.top-p.h,0, p.radius,p.h,p.color,p.radius,p.sides) end
     turned(k,rim,limestone,sides)
     level(k,pool,4.92,sides)
     turned(k,bowl,patina,sides)

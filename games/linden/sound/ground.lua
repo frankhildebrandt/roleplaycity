@@ -12,7 +12,9 @@ local Station = require("games.linden.klint.kcpd.site")
 local Parking = require("games.linden.klint.parking")
 local Beach = require("games.linden.klint.beach")
 local Tides = require("games.linden.klint.tides")
+local Saltlight = require("games.linden.klint.saltlight")
 local Estate = require("games.linden.klint.breakers.estate.garden")
+local Quays = require("games.linden.klint.quays")
 local Stairs = require("games.linden.klint.waterfront.stairs")
 local Finish = require("games.linden.klint.homes.finish")
 local Plan = require("games.linden.klint.homes.plan")
@@ -56,18 +58,26 @@ local function streets(x, z)
     local lift, material = Walk.surface(x, z)
     local height, lane = Backstreets:surface(x, z)
     if lane and height > lift then lift, material = height, lane end
-    if lift > 0 then return (material == M.road or material == M.asphalt) and "asphalt" or "paving" end
+    if lift > 0 then return material == M.gravel and "gravel"
+        or (material == M.road or material == M.asphalt) and "asphalt" or "paving" end
     return Park.surface(x, z) or Airfield.surface(x, z) or Beach.surface(x, z) or Estate.surface(x, z)
-        or Tides.surface(x, z)
+        or Tides.surface(x, z) or Saltlight.surface(x, z)
 end
 
-local function klint(x, z, level, open)
+-- Roads and bridges cross some quays above the concrete, so only its own height counts.
+local function quay(x, z, y)
+    local top = Quays.cap(x, z)
+    return top ~= nil and abs(y - top) < 0.03
+end
+
+local function klint(x, z, y, level, open)
     local room = home(x, z, level) or boarded(x, z, level) and "wood"
     if room then return room end
     if level > 0 then
-        if Parking.height(level, x, z) then return "paving" end
+        if Parking.height(level, x, z) or Saltlight.height(level, x, z) then return "paving" end
         return open and "asphalt" or "tile"
     end
+    if open and quay(x, z, y) then return "paving" end
     local street = streets(x, z)
     if street then return street end
     if not open then return "tile" end
@@ -98,7 +108,7 @@ return function(world, x, z, y, level, open, climate)
     if y < Terrain.level(x, z) + 0.22 then return "wet" end
     if open and climate.snow > 0.25 and Underfoot.snowy(x, z, y) then return "snow" end
     local kind
-    if z > 10000 then kind = klint(x, z, level, open)
+    if z > 10000 then kind = klint(x, z, y, level, open)
     else kind = island(world.objects, x, z, y, level, open) end
     return kind, open and climate.moisture > 0.66 and kind ~= "grass" and kind ~= "sand"
 end

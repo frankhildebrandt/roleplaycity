@@ -144,7 +144,12 @@ drop(a)
 a = connect("Mira")
 await(function() return a.inbox.keyRevision == arranged.revision end)
 local use = a.inbox.keyRevision .. " quick 8"
-assert(Kit.count(ask(a, use, "used").pocket, "bread") == 1)
+assert(Kit.count(ask(a, use, "started").pocket, "bread") == 2)
+local eater = server.sim.players[a.id]
+await(function() return stranger.players[a.id] and stranger.players[a.id].state.consume == "bread" end)
+eater.meal.elapsed = eater.meal.elapsed + 60
+await(function() return a.inbox.economy.status == "used" end)
+assert(Kit.count(a.inbox.economy.state.pocket, "bread") == 1)
 assert(Kit.count(ask(a, use, "changed").pocket, "bread") == 1)
 await(function() return stranger.players[a.id] end)
 assert(not b.inbox.keyRevision and not stranger.inbox.keyRevision and not stranger.inbox.economy)

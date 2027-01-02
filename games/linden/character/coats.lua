@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Torso = require("games.linden.character.torso")
 local Fabrics = require("games.linden.character.fabrics")
 local Pieces = require("games.linden.character.separates")
@@ -136,7 +137,7 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
         model = Corvane.cuts.coat[cut]
         library = model.pack .. "-" .. body
     end
-    rigs[library] = rigs[library] or Rig.new("assets/characters/" .. library .. ".glb")
+    rigs[library] = rigs[library] or Backstage.open("assets/characters/" .. library .. ".glb")
     local rig, shape = rigs[library], look.build .. look.fitness
     local piece = (closed and "coat" or "openCoat") .. cut
     local coat = add(piece, Fabrics.texture, 15, Fabrics.palette[look.coatColor or 1], shape, rig)

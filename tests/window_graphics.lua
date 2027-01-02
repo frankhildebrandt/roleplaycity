@@ -76,7 +76,7 @@ if arg[4] ~= "timing" then
 end
 load(Buildings.draw, {kind = "block", x = 0, y = 0, z = -7.395, h = 22, w = 20, d = 17, facing = 1, seed = 143}, 0)
 view("block", -3, 1.64, 12, 0, 5, 0, 45, 13)
-view("laden", -4, 1.7, 4, -3.3, 1.9, 0, 43, 22)
+view("hochparterre", -4, 1.7, 4, -3.3, 1.9, 0, 43, 22)
 load(facade, {x = 0, index = 2}, {seed = 34}, 0)
 view("kai", -2, 1.71, 10, 0, 7, 0, 44, 22)
 if arg[4] == "timing" then return end

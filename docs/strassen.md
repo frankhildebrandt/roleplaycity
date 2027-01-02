@@ -24,6 +24,10 @@ Der [Zellaufbau](../games/linden/island/streets/init.lua) stellt jeden Stamm und
 
 Das [Höhenprofil](../games/linden/island/streets/surface.lua) folgt denselben Bögen und Dreiecken wie das sichtbare Pflaster. `Terrain.height` und `Terrain.sampler()` enthalten die Auflage für Füße, Räder und Regen. `Terrain.sampler(true)` liefert den Untergrund für den Aufbau der Geometrie. Für die wiederkehrenden Rad- und Kollisionsproben hält das Gelände höchstens 64 unveränderliche Rasterpunkte vor. Die Gehweghöhen werden separat aus einem räumlichen Index gelesen.
 
+## Gehwegecken in Klint
+
+An den Rasterkreuzungen fällt der Streifen hinter dem [Gehweg](../games/linden/klint/sidewalk.lua) von 15 cm auf 1,2 cm zur Hauswand ab. Die Streifen beider Straßen treffen sich an der Hausecke auf Gehrung. Steht dahinter bis zu 2 m zurück eine Wand, füllt ebenes Pflaster die Lücke. Die [Suche nach diesen Wänden](../games/linden/klint/flanks.lua) nutzt die Kollisionskörper der fertigen Kachel. Bild, Laufhöhe und Schrittklang lesen dieselben Streifen. `test klint_apron` prüft alle 228 Ecken, `check3d klint build/ecken cornerpress,cornerpress_night` zeichnet ein Beispiel.
+
 ## Lokal prüfen
 
 Aus dem Ressourcenverzeichnis mit dem passenden Pfad zum Programm ausführen.

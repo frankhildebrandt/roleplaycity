@@ -1,3 +1,4 @@
+local Edge = require("games.linden.klint.towers.edge")
 local Frame = require("games.linden.scenery.city.frame")
 local Kit = require("games.linden.scenery.buildings.kit")
 local M = require("games.linden.scenery.materials")
@@ -52,6 +53,7 @@ for i=1,12 do assert(tint(Rooms.stairs,i,stairs)==tint(Rooms.stairs,i)) end
 
 -- Collect the tint of every pane by its place, and the motifs of each row from left to right.
 -- With a reach in pane widths, a wider gap such as a wooden field or an open doorway interrupts the row.
+-- On towers the equal panes side by side belong to one office, and the glass in front of the slabs has no room.
 local function collect(draw,detail,reach)
     local panel,panes,rows,last = Kit.panel,{},{},{}
     local frames,count = {},0
@@ -66,8 +68,18 @@ local function collect(draw,detail,reach)
         last[wall] = at
         table.insert(rows[wall],motif(color))
     end
+    local pane = Edge.pane
+    function Edge.pane(edge,u,_,low,_,_,color)
+        local material,style = color-color%0x1000000,motif(color)
+        if material~=M.lit and material~=M.glass or style<0 or style>12 then return end
+        if not frames[edge] then frames[edge],count = count,count+1 end
+        local wall = frames[edge]..":"..low
+        local row = rows[wall] or {}
+        if last[wall]~=color then row[#row+1] = style end
+        panes[wall..":"..u],rows[wall],last[wall] = color,row,color
+    end
     draw(detail)
-    Kit.panel = panel
+    Kit.panel,Edge.pane = panel,pane
     return panes,rows
 end
 
@@ -84,11 +96,11 @@ local function check(draw,alike,reach)
     local panes,rows = collect(draw,0,reach)
     for _,styles in pairs(rows) do varied(styles,alike) end
     same(panes,(collect(draw,1)),whole)
-    Rooms.tint = function(plan,key) return tint(plan,key) end
+    Rooms.tint = function(plan,key,_,lit) return tint(plan,key,nil,lit) end
     local plain = collect(draw,0)
     Rooms.tint = tint
     same(panes,plain,light)
-    return rows
+    return rows,panes
 end
 
 -- The offices above Velvet Finch, the workshops above Aftercut and a wall with real flats behind two openings.
@@ -136,15 +148,14 @@ for _,b in ipairs(oldHouses) do
         breakers[b.home] = breakers[b.home]+1
     end
 end
-assert(breakers.villa==85 and breakers.apartments==20)
+assert(breakers.villa==82 and breakers.apartments==20)
 
--- Most windows of a hotel still show a guest room.
+-- Most windows above the lobby of a hotel still show a guest room.
 for _,s in ipairs(Sites) do
     local guests,all = 0,0
-    for _,styles in pairs(check(function(detail) shell(mesh,{x=0,z=0},s,detail) end,3)) do
-        for _,style in ipairs(styles) do
-            all,guests = all+1,guests+(style==9 and 1 or 0)
-        end
+    local _,panes = check(function(detail) shell(mesh,{x=0,z=0},s,detail) end,3)
+    for spot,color in pairs(panes) do
+        if not spot:find(":1.98:",1,true) then all,guests = all+1,guests+(motif(color)==9 and 1 or 0) end
     end
-    assert(guests>all*0.6,s.name)
+    assert(guests>all*0.6,("%s · %d of %d"):format(s.name,guests,all))
 end

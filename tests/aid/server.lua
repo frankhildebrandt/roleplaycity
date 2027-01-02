@@ -37,7 +37,7 @@ s:treat("look")
 assert(s:last(p) == "patient 2 1 2 1 0 0 - 0 0 0 stanch:ok,bandage:item", s:last(p))
 p.state.duty = 7
 s:treat("look")
-assert(s:last(p) == "patient 2 1 2 1 0 0 - 0 1 0 stanch:ok,bandage:item,treat:ward", s:last(p))
+assert(s:last(p) == "patient 2 1 2 1 0 0 - 0 1 0 stanch:ok,bandage:item,treat:ward,relief:ok,seeruh:ok,windstille:ok,tiefblau:ok", s:last(p))
 p.state.duty = nil
 
 -- A bleeding wound does not heal. Afterwards it does, and twice as fast below a bandage.

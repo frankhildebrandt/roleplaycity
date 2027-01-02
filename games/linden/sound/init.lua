@@ -3,12 +3,13 @@ local ambience = require("games.linden.sound.ambience")
 local footsteps = require("games.linden.sound.steps")
 local cars = require("games.linden.sound.cars")
 local combat = require("games.linden.combat.sound")
+local consume = require("games.linden.consume.sound")
 local Wind = require("games.linden.environment.wind")
 local Sound = {}
 Sound.__index = Sound
 local clear = {0.17, 0, 0.035, 0, 0}
 local phoneSlot = 50
-local actions = {paid = "coins", bought = "coins", moved = "bag", used = "cap"}
+local actions = {paid = "coins", bought = "coins", moved = "bag", started = "cap"}
 
 function Sound.new(offline)
     local self = setmetatable({bank = Bank.new(offline)}, Sound)
@@ -19,6 +20,7 @@ end
 function Sound:reset()
     self.bank:clear()
     self.people, self.fighters, self.cars, self.doors, self.hoists = {}, {}, {}, {}, {}
+    self.meals = {}
     self.listener, self.now, self.nextScene, self.suspended, self.thunder = nil, nil, nil, nil, nil
     self.inventory, self.receipt, self.credit, self.alert, self.scanner = nil, nil, nil, nil, nil
 end
@@ -95,6 +97,7 @@ function Sound:update(client, player, time)
     if self.suspended ~= suspended then
         self.bank:clear()
         self.people, self.fighters, self.cars, self.doors, self.hoists, self.nextScene = {}, {}, {}, {}, {}, nil
+        self.meals = {}
         self.suspended = suspended
     end
     notices(self, editor and editor.inventory, client.session.inbox)
@@ -110,6 +113,7 @@ function Sound:update(client, player, time)
     self.snow = world.environment and world.environment.snow or 0
     footsteps(self, client.actors.visible, avatars, world)
     combat(self, client.actors.visible, world)
+    consume(self, client.actors.visible)
     if not self.nextScene or self.nextScene <= time then
         self.nextScene = time + 0.05
         ambience(self, world)

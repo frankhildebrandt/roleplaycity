@@ -17,7 +17,7 @@ function Grants.apply(sim, player, action)
     local verb, revision, value = action:match("^(%a+) (%d+) ([%w_]+)$")
     if verb ~= "item" and verb ~= "cash" then return "invalid" end
     if revision ~= tostring(player.economy.revision) then return "changed" end
-    local draft = Record.decode(Record.encode(player.economy))
+    local draft = Record.copy(player.economy)
     local status = verb == "item" and Cart.grant(draft, value) or cash(draft, value)
     if status ~= "added" and status ~= "paid" then return status end
     if not Economy.commit(sim, player, draft) then return "error" end

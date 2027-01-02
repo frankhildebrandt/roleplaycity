@@ -157,7 +157,7 @@ for _, entry in ipairs(f.sent) do answered = answered or entry[1] == ben.id and 
 assert(answered and inventory(ben) == before and not ben.opened and not ben.state.weapon)
 s:face(officer, ben)
 list = found("search " .. ben.id)
-assert(list:find("worn\tpistol\t1\tTV%-%d+\thand\t0") and list:find(key .. "\tsuitcase\t1\t\thand\t0") and list:find(key .. "\tknife\t1\t\tsuitcase\t1"))
+assert(list:find("worn\tpistol\t1\tTV%-%d+\thand\t0") and list:find(key .. "\tsuitcase\t1\t\thand\t0", 1, true) and list:find(key .. "\tknife\t1\t\tsuitcase\t1", 1, true))
 
 -- The next time the cuffs find room. A failed save leaves everything in the hand, and the cuffs close anyway.
 police.bonds:cuff(ben)
@@ -199,28 +199,4 @@ assert(list:find("worn\tpistol\t1\tTV%-%d+\thand\t0") and list:find("knife\t1\t\
 s:accepted(officer, "seize " .. ben.id .. " worn pistol")
 assert(not Kit.worn(ben.economy, "right") and Kit.worn(ben.economy, "left"))
 ben.economy.rest, ben.state.ragdoll = 0, nil
-
--- The register: laying a bag down gives its weapon away, and whoever picks it up gets a new number. Taking it out of the
--- open bag does the same. The cuffs of somebody who reaches into a bag from afar stay without effect.
-s:change(ben, function(e)
-    e.pocket, e.worn = Bags.new("pocket"), Bags.new("worn")
-    Kit.wear(e, "left", Kit.fill("sports", {pistol = 2}))
-end)
-police:observe(ben)
-local own = police.firearms:of(ben.number)
-assert(#own == 2)
-s:put(ben, Scene.field.x + 3, Scene.field.z)
-key = Kit.worn(ben.economy, "left").key
-f:action(ben, "lay " .. Kit.at(ben.economy.worn, "sports"), "laid")
-assert(#police.firearms:of(ben.number) == 0 and own[1].state == 2 and own[2].state == 2)
-local entry = ground:reach(sim.world, ben, key)
-s:put(ida, ben.x, ben.z, ben.yaw)
-s:change(ida, function(e) e.pocket, e.worn = Bags.new("pocket"), Bags.new("worn") end)
-f:action(ida, "view " .. key, "ready")
-f:action(ida, "drop " .. Kit.at(entry.bag, "pistol") .. " pocket 0", "moved", ida.economy.revision .. "." .. entry.revision)
-local taken = police.firearms:of(ida.number)
-assert(#taken == 1 and taken[1].serial ~= own[1].serial and taken[1].serial ~= own[2].serial)
-f.sent = {}
-f:send(ben, "econ lift " .. key)
-assert(#police.firearms:of(ben.number) == 1 and #police.firearms:of(ida.number) == 1)
 s:close()

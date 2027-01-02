@@ -67,7 +67,8 @@ function Ownership.join(exchange, player)
     Ownership.tell(exchange, player)
 end
 
--- Take money only while the database can remember what it was for. Returns the reason why nothing was paid.
+-- Take money only while the database can remember what it was for. Returns the reason why nothing was paid. Work out
+-- everything that can fail beforehand and write down right afterwards what the money was for.
 local function pay(exchange, player, draft, cents, commit)
     draft.bank = draft.bank - cents
     if exchange.sim.world.deeds:offline() or not commit(exchange.sim, player, draft) then return "error" end
@@ -85,11 +86,12 @@ function Ownership.buy(exchange, player, action, draft, commit)
     if draft.bank < price then return "funds" end
     local found, reason = room(exchange, dealer, kind)
     if not found then return reason end
-    reason = pay(exchange, player, draft, price, commit)
-    if reason then return reason end
     local fit = Tuning.decode(models[kind], Tuning.stock)
     fit.paint = paint
-    local deed = world.deeds:issue(Roster.figure(player), kind, Tuning.encode(fit), Dealers.condition(dealer), dealer.id)
+    local figure, code, condition = Roster.figure(player), Tuning.encode(fit), Dealers.condition(dealer)
+    reason = pay(exchange, player, draft, price, commit)
+    if reason then return reason end
+    local deed = world.deeds:issue(figure, kind, code, condition, dealer.id)
     deliver(exchange, player, deed, found)
     return "delivered"
 end
@@ -111,9 +113,10 @@ function Ownership.haul(exchange, player, action, draft, commit)
     local cents, minutes = Transfer.quote(Garages[deed.garage], lot)
     if quote ~= tostring(cents) then return "changed" end
     if draft.bank < cents then return "funds" end
+    local arrival = math.floor(clock.unix()) + minutes * 60
     local reason = pay(exchange, player, draft, cents, commit)
     if reason then return reason end
-    deeds:move(deed, id, math.floor(clock.unix()) + minutes * 60)
+    deeds:move(deed, id, arrival)
     share(exchange, deed)
     return "paid"
 end

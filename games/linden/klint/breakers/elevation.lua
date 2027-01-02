@@ -1,4 +1,5 @@
 local Form = require("games.linden.klint.breakers.form")
+local Garage = require("games.linden.klint.breakers.garage")
 local Skin = require("games.linden.klint.homes.facade.skin")
 local Leaves = require("games.linden.klint.homes.leaves")
 
@@ -139,7 +140,7 @@ return function(k,b,form,x,wing,base)
     if b.garage then
         local f = {from=x-wing/2,to=x+wing/2,at=b.d/2}
         local put = strips(function(...) panel(k,...) end)
-        inset(put,f,base,3.01,f.from+0.17,f.to-0.17,base,2.615,p.stone,p.metal)
+        inset(put,f,base,3.01,f.from+0.17,f.to-0.17,base,2.615,p.stone,Garage.color(b))
         put()
         for s=-1,1,2 do
             panel(k,{upright=true,at=x+s*wing/2,out=s},form[0].z2,f.at,base,3.01,p.stone)

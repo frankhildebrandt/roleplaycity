@@ -1,13 +1,19 @@
 local Camera = require("games.linden.photos.camera")
+local Controls = require("games.linden.photos.controls")
+local Darkroom = require("games.linden.photos.darkroom")
 local Draw = require("games.linden.photos.draw")
 local Exposure = require("games.linden.photos.exposure")
+local Focus = require("games.linden.photos.focus")
 local Layout = require("games.linden.photos.layout")
+local Print = require("games.linden.photos.print")
+local Settings = require("games.linden.photos.settings")
 local quality = require("games.linden.photos.quality")
 local Photo = {}
 Photo.__index = Photo
 
 function Photo.new(fonts)
-    return setmetatable({fonts=fonts, size=3, ultra=true, factor=4, hide=false}, Photo)
+    return setmetatable({fonts=fonts, size=3, ultra=true, factor=4, hide=false,
+                         settings=Settings.new(), field=Settings.fields.stop.index}, Photo)
 end
 
 function Photo:shareable(session)
@@ -22,6 +28,7 @@ local function live(client)
     return not s.closed and s.players[s.id] and s.inbox and not s.inbox.paused
         and not (client.hud and client.hud.device) and not (client.editor and client.editor.active)
         and not (client.gestures and client.gestures.active) and not client.settings.active
+        and not (client.pause and client.pause.page)
 end
 
 local function restore(self, client)
@@ -37,6 +44,7 @@ end
 function Photo:close(client)
     restore(self, client)
     self.mode, self.shot, self.message, self.reviewed, self.camera = nil, nil, nil, nil, nil
+    self.print, self.aim = nil, nil
 end
 
 local function notify(self, text)
@@ -52,7 +60,7 @@ function Photo:update(client)
     local session = client.session
     if self.session and self.session ~= session then
         self:close(client)
-        self.last, self.sent, self.toast = nil, nil, nil
+        self.last, self.sent, self.toast, self.darkroom = nil, nil, nil, nil
     end
     self.session = session
     if (self.mode or self.shot) and not live(client) then self:close(client) end
@@ -68,6 +76,8 @@ function Photo:update(client)
         self.status = self.sent.status
         if not self.sent.key and self.mode~="review" then notify(self, Draw.status(self.sent)) end
     end
+    local saved = self.darkroom and self.darkroom:update(self.mode=="review" or self.mode=="confirm")
+    if saved then notify(self, saved) end
     if not self.pending then return end
     local path,w,h,share = pictures.result()
     if pictures.busy() then return end
@@ -80,6 +90,7 @@ function Photo:update(client)
         return
     end
     self.last = {path=path,w=w,h=h,share=share}
+    self.darkroom = share and Darkroom.new() or nil
     if self.mode=="saving" then self.mode = "review"
     else notify(self, ("Gespeichert   ·   %d × %d   ·   F6 Vorschau"):format(w,h)) end
 end
@@ -89,7 +100,7 @@ function Photo:act(client, action)
     if action=="close" then self:close(client) return end
     if self.mode=="confirm" then
         if action=="back" then self.mode = "review"
-        elseif action=="post" and self:shareable(session) and clock.now() >= self.armed then
+        elseif action=="post" and self:shareable(session) and self.darkroom:settled() and clock.now() >= self.armed then
             self.mode = "review"
             if session.photos:start(session, pictures.attachment(), clock.now()) then
                 self.sent, self.status = session.photos, nil
@@ -98,15 +109,16 @@ function Photo:act(client, action)
         return
     end
     if self.mode=="review" then
-        if action=="share" and self:shareable(session) then
+        if action=="share" and self:shareable(session) and self.darkroom:settled() then
             self.mode, self.armed = "confirm", clock.now()+0.4
+        elseif action=="save" and self.darkroom then self.darkroom:save()
         elseif action=="redo" then self.mode, self.message, self.toast = "finder", nil, nil end
         return
     end
     if self.pending or self.shot then return end
     if action=="last" and self.last then
         restore(self, client)
-        self.mode, self.message, self.reviewed = "review", nil, false
+        self.mode, self.message, self.reviewed, self.toast = "review", nil, false, nil
     elseif action=="finder" then self.mode, self.toast = "finder", nil
     elseif action=="shutter" or action=="quick" then
         if session.photos and session.photos.key then
@@ -139,9 +151,13 @@ function Photo:control(client, dt)
     if pressed(key.escape) or pressed(key.f6) then
         self:act(client,self.mode=="confirm" and "back" or "close")
     elseif not self.shot and not self.pending then
-        if input.clicked(0) then self:act(client,Layout.click(self.mode,input.position()))
+        if self.mode=="review" and self.darkroom and self.darkroom:control(Layout.new()) then return true end
+        local x, y = input.position()
+        local ready = self.mode=="finder" and self.camera and self.print
+        if input.clicked(0) then
+            if not ready or not Controls.click(self, x, y) then self:act(client,Layout.click(self.mode,x,y)) end
         elseif self.mode=="finder" then
-            if self.camera then self.camera:control(client.camera, dt) end
+            if ready then self.camera:control(client.camera, dt, Controls.update(self)) end
             if pressed(key.enter) or pressed(key.f12) then self:act(client,"shutter")
             elseif pressed(string.byte("H")) then self:act(client,"hide")
             elseif pressed(string.byte("U")) then self:act(client,"ultra")
@@ -176,15 +192,36 @@ function Photo:prepare(client, player)
         end
         client.scene.photoCamera = self.camera
         client.scene.hidden = self.hide and player.id or nil
+        if not client.scene.still then
+            self.print = Print.new(self.settings, client.scene, self.camera, player.id)
+            self.print:frame(client.scene.renderer, self.camera, self.settings.peaking and not self.shot)
+            if self.aim then client.scene.renderer:aimRange(self.aim.x, self.aim.y) end
+        end
     end
     if self.shot then
-        Exposure.prepare(self.shot, client)
-        return not self.shot.quick
+        Exposure.prepare(self.shot, client, self.camera and self.print and self.print.developed and self.print or nil)
+        return not self.shot.quick and not self.shot.ready
     end
 end
 
-function Photo:expose()
-    if self.shot then Exposure.expose(self.shot) end
+-- Whether the picture collects many frames, which only the graphics card of Ultra can do.
+function Photo:sampled()
+    return self.ultra and window.photoTarget ~= nil
+end
+
+-- The frame is drawn, so the camera learns what lies below the chosen point.
+local function aimed(self, client)
+    if self.aim then
+        local own = client.session.id
+        self.settings.focus, self.aim = Focus.pick(client.scene, self.camera, self.aim, own), nil
+        self.field = Settings.fields.focus.index
+    end
+    self.print:mark(client.scene.renderer)
+end
+
+function Photo:expose(client)
+    if self.shot then Exposure.expose(self.shot)
+    elseif self.mode=="finder" and self.print then aimed(self, client) end
 end
 
 function Photo:finish(client)

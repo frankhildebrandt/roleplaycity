@@ -7,6 +7,7 @@ local Sights = require("games.linden.combat.sights")
 local Stances = require("games.linden.combat.stances")
 local Swing = require("games.linden.combat.swing")
 local Weapons = require("games.linden.combat.weapons")
+local ease = require("games.linden.ease")
 local Armed = {}
 Armed.__index = Armed
 local exp, max, min = math.exp, math.max, math.min
@@ -14,11 +15,6 @@ local fist = {1.12, 1.18, 1.22, 1.26, -0.03, 0.10, 0.12, 0.36, 0.95}
 local trigger = {0.62, 1.18, 1.22, 1.26, -0.03, 0.06, 0.02, 0.02, 0.35}
 local recoil, spark = 0.13, 0.055
 local cache = {}
-
-local function ease(t)
-    t = max(0, min(1, t))
-    return t * t * (3 - 2 * t)
-end
 
 local function towards(value, target, step)
     return value < target and min(target, value + step) or max(target, value - step)

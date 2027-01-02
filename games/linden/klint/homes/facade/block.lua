@@ -1,3 +1,4 @@
+local Aprons = require("games.linden.klint.homes.aprons")
 local Deck = require("games.linden.klint.homes.facade.deck")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Houses = require("games.linden.klint.houses")
@@ -9,6 +10,7 @@ local Portal = require("games.linden.klint.homes.facade.portal")
 local Shops = require("games.linden.klint.houses.shops")
 local Skin = require("games.linden.klint.homes.facade.skin")
 local Slab = require("games.linden.klint.homes.facade.slab")
+local Terrace = require("games.linden.klint.rooftops.terrace")
 local Wall = require("games.linden.scenery.buildings.wall")
 local frontage = require("games.linden.klint.homes.frontage")
 local roof = require("games.linden.klint.houses.roofs")
@@ -33,13 +35,16 @@ local function ground(k,b,h,scheme)
     local low = b.heights[0]
     if b.storeys[b.top].below then
         Skin.storey(k,b,b.top,-0.5,low-0.12,colors)
+        colors.blind = Masonry.infill
         Skin.storey(k,b,0,low-0.12,4.12,colors,h.shop)
-        k:box(0,-0.02,-b.d/2-2.1,b.w+7.9,0.07,4.2,M.pavers+0x8c877c)
-        for side=-1,1,2 do k:box(side*(b.w/2+1.975),-0.02,0,3.95,0.07,b.d,M.pavers+0x8c877c) end
-    else Skin.storey(k,b,0,-0.5,4.12,colors,h.shop) end
+        for _,a in ipairs(Aprons.block(b)) do k:box(a.x,a.top-0.035,a.z,a.w,0.07,a.d,M.pavers+0x8c877c) end
+    else
+        colors.blind = Masonry.infill
+        Skin.storey(k,b,0,-0.5,4.12,colors,h.shop)
+    end
     if h.shop then shopfront(k,b) end
     for _,d in ipairs(b.plans[0].doors) do
-        if d.street and k.detail<2 then Portal.draw(k,b,d,b.d/2,scheme.trim) end
+        if d.street then Portal.draw(k,b,d,b.d/2,scheme.trim) end
     end
 end
 
@@ -71,15 +76,14 @@ function Block.draw(g,origin,b,detail)
     local deck = b.storeys[b.top].open and b.top
     if deck then Slab.draw(k,b,deck,0,top+0.18,0,w+0.46,0.39,d+0.46,slate)
     else k:box(0,top+0.195,0,w+0.46,0.39,d+0.46,slate) end
-    if not deck then roof(k,h,color) end
+    if deck then Terrace.draw(k,b,color) else roof(k,h,color) end
     if detail<3 then
         for n=1,b.top do Deck.draw(k,b,n,n==deck and scheme.base) end
         if deck then Deck.heads(k,b,deck,color) end
+        Slab.draw(k,b,1,0,4,0,w+0.24,0.2,d+0.24,scheme.trim)
+        Portal.steps(k,b)
+        g:wallUV(first,h.x,h.y,h.z,h.w,h.d)
     end
-    if detail>1 then return end
-    Slab.draw(k,b,1,0,4,0,w+0.24,0.2,d+0.24,scheme.trim)
-    Portal.steps(k,b)
-    g:wallUV(first,h.x,h.y,h.z,h.w,h.d)
 end
 
 return Block

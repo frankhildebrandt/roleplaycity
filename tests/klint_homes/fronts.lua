@@ -115,6 +115,9 @@ local function draw(b,detail,furniture)
         count = count+n*((r>0 and 2 or 0)+(tip>0 and 2 or 0))
     end
     function g:oval(_,_,_,_,_,_,n) count = count+2*n*(n-1) end
+    function g:joint() count = count+2 end
+    function g:plant() end
+    function g:still() end
     function g:vertexCount() return 3*count end
     Facade.draw(g,{x=b.x,z=b.z,homes={b},furniture=furniture},detail)
     if detail==0 and not b.host then
@@ -143,7 +146,10 @@ for _,b in ipairs(Stock.all()) do
     nearFaces,plants,switches,linen = nearFaces+faces,plants+p,switches+s,linen+t
 end
 -- The original meshes had 380052 faces. Allow 6500 for the fittings, 2500 for the round drains, 10000 for the gutters,
--- 13000 for the fins, louvres and planters of the airport hotel and 1000 for the paving of its terrace.
-assert(nearFaces<413052 and plants>25 and switches>60 and linen>0)
+-- 13000 for the fins, louvres and planters of the airport hotel, 1000 for the paving of its terrace, 1500 for the slats
+-- before its stores, 5000 for the walled-up windows of the blocks and 3000 for the lintels, sills and eaves shared with
+-- the other houses of Klint. 62000 stand on the 23 shared roofs and the flat houses with galleries: beds, loungers,
+-- washing, a bar and machines.
+assert(nearFaces<484552 and plants>25 and switches>60 and linen>0)
 print(("Klint housing · %d triangles, %d planted sills, %d bells and intercoms, %d towels")
     :format(nearFaces,plants,switches,linen))

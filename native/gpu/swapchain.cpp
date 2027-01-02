@@ -7,6 +7,7 @@
 #include <SDL3/SDL.h>
 #include <raylib.h>
 
+#include <array>
 #include <limits>
 #include <memory>
 #include <stdexcept>
@@ -116,8 +117,8 @@ void presentCanvas(bool photoPreview) {
 }
 
 // Read the actual bytes, including HUD elements drawn before window.finish().
-void download(SDL_GPUTransferBuffer* transfer, SDL_GPUTexture* picture) {
-    const SDL_GPUTextureRegion source{picture, 0, 0, 0, 0, 0, targetWidth, targetHeight, 1};
+void download(SDL_GPUTransferBuffer* transfer, SDL_GPUTexture* picture, Extent size) {
+    const SDL_GPUTextureRegion source{picture, 0, 0, 0, 0, 0, size.w, size.h, 1};
     const SDL_GPUTextureTransferInfo destination{transfer, 0, 0, 0};
     auto* pass = SDL_BeginGPUCopyPass(buffer);
     if (!pass) displayError("begin screenshot copy");
@@ -198,16 +199,16 @@ void finishDrawing(bool present, bool photoPreview) {
     if (!SDL_SubmitGPUCommandBuffer(std::exchange(buffer, nullptr))) displayError("submit frame");
 }
 
-static bool readPixels(const auto& consume, SDL_GPUTexture* picture, Uint32 pixelBytes = 4) {
+static bool readPixels(const auto& consume, SDL_GPUTexture* picture, Uint32 pixelBytes, Extent size) {
     if (!buffer) return false;
-    const uint64_t bytes = uint64_t{targetWidth} * targetHeight * pixelBytes;
+    const uint64_t bytes = uint64_t{size.w} * size.h * pixelBytes;
     if (bytes > std::numeric_limits<Uint32>::max()) return false;
     const SDL_GPUTransferBufferCreateInfo info{SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, Uint32(bytes), 0};
     const auto release = [](SDL_GPUTransferBuffer* value) { SDL_ReleaseGPUTransferBuffer(device(), value); };
     std::unique_ptr<SDL_GPUTransferBuffer, decltype(release)> transfer(
         SDL_CreateGPUTransferBuffer(device(), &info), release);
     if (!transfer) displayError("allocate screenshot buffer");
-    download(transfer.get(), picture);
+    download(transfer.get(), picture, size);
     auto* pixels = SDL_MapGPUTransferBuffer(device(), transfer.get(), false);
     if (!pixels) displayError("map screenshot buffer");
     const bool written = consume(static_cast<uint8_t*>(pixels), info.size);
@@ -215,14 +216,21 @@ static bool readPixels(const auto& consume, SDL_GPUTexture* picture, Uint32 pixe
     return written;
 }
 
+Vector4 readPixel(SDL_GPUTexture* picture) {
+    Vector4 value{};
+    readPixels([&](const uint8_t* pixels, Uint32 bytes) { return SDL_memcpy(&value, pixels, bytes) != nullptr; }, picture,
+               sizeof(value), {1, 1});
+    return value;
+}
+
 bool screenshot(const std::string& path) {
     if (!buffer) return false;
     endFrame();
     const auto keep = [&](uint8_t* pixels, Uint32 bytes) { return save(path, pixels, bytes); };
-    if (!path.ends_with(".light")) return readPixels(keep, target);
+    if (!path.ends_with(".light")) return readPixels(keep, target, 4, {targetWidth, targetHeight});
     range.prepare();
     const auto light = screenTexture(targetWidth, targetHeight, lightFormat);
-    return range.draw(light.get(), target) && readPixels(keep, light.get(), 8);
+    return range.draw(light.get(), target) && readPixels(keep, light.get(), 8, {targetWidth, targetHeight});
 }
 
 static photo::Frame copyFrame() {
@@ -236,7 +244,7 @@ static photo::Frame copyFrame() {
         SDL_memcpy(frame.pixels.data(), pixels, bytes);
         return true;
     };
-    if (!readPixels(copy, target)) return {};
+    if (!readPixels(copy, target, 4, {targetWidth, targetHeight})) return {};
     return frame;
 }
 
@@ -257,26 +265,31 @@ void releaseTargets() {
 
 namespace rpc::photo {
 namespace {
-gpu::Atlas preview{};
+std::array<gpu::Atlas, size_t(Slot::count)> textures{};
 }
 
 Frame read() {
     return gpu::copyFrame();
 }
 
-bool prepare(const unsigned char* pixels, int width, int height) {
-    preview = gpu::makeAtlas(width, height, pixels);
-    return preview != 0;
+bool prepare(Slot slot, const Frame& image) {
+    clear(slot);
+    textures[size_t(slot)] = gpu::makeAtlas(image.width, image.height, image.pixels.data());
+    return prepared(slot);
 }
 
-void draw(float x, float y, float w, float h) {
-    const gpu::Ink a{{x, y, 0}, {0, 0}, WHITE}, b{{x + w, y, 0}, {1, 0}, WHITE},
-        c{{x + w, y + h, 0}, {1, 1}, WHITE}, d{{x, y + h, 0}, {0, 1}, WHITE};
+bool prepared(Slot slot) {
+    return textures[size_t(slot)] != 0;
+}
+
+void draw(Slot slot, float x, float y, float w, float h, float top, float bottom) {
+    const gpu::Ink a{{x, y, 0}, {0, top}, WHITE}, b{{x + w, y, 0}, {1, top}, WHITE},
+        c{{x + w, y + h, 0}, {1, bottom}, WHITE}, d{{x, y + h, 0}, {0, bottom}, WHITE};
     const gpu::Ink triangles[]{a, b, c, a, c, d};
-    gpu::paint(triangles, preview, false, false);
+    gpu::paint(triangles, textures[size_t(slot)], false, false);
 }
 
-void clear() {
-    gpu::freeAtlas(std::exchange(preview, 0));
+void clear(Slot slot) {
+    gpu::freeAtlas(std::exchange(textures[size_t(slot)], 0));
 }
 } // namespace rpc::photo

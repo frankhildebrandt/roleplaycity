@@ -2,6 +2,8 @@
 if not ... then package.path = "./?.lua;./?/init.lua;" .. package.path end
 local Game = require("games.linden")
 local Objects = require("engine.world.objects")
+local Club = require("games.linden.klint.saltlight.site")
+local Long = require("games.linden.klint.saltlight.counter")
 local world = require("engine.world").new(Game.layout)
 local counters, taps, shelves, stock = {}, {}, {}, {}
 local groups = {
@@ -17,6 +19,13 @@ end
 local function relative(base, point)
     local dx, dz = point.x - base.x, point.z - base.z
     return dx*base.c - dz*base.s, dz*base.c + dx*base.s
+end
+
+-- The beach club draws one long counter of its own. Its tray runs along the shore like the counter.
+local function onLong(b)
+    local u, v = Club.locate(b.x, b.z)
+    return math.abs(b.y - Club.levels.deck - Long.top) < 1e-5 and math.abs(u - Long.u) + b.d/2 <= Long.half
+        and v - b.w/2 >= Long.v1 and v + b.w/2 <= Long.v2
 end
 
 -- A tray may straddle a joint. The long edges lose 6 mm to the roundover.
@@ -37,7 +46,7 @@ local function tray(tap)
         if span[1] <= edge + 1e-5 then edge = math.max(edge, span[2]) end
     end
     local place = Game.location(world, {x = tap.x, z = tap.z, state = {floor = 0}})
-    assert(edge >= b.w/2 and #tap.shape.colliders == 0, place .. " has an unsupported or solid tray")
+    assert((edge >= b.w/2 or onLong(b)) and #tap.shape.colliders == 0, place .. " has an unsupported or solid tray")
     for _, shelf in ipairs(shelves) do
         local x, z = relative(shelf, tap)
         if x*x + z*z < 4.5^2 then assert(z > 0, place .. " has a reversed dresser") end

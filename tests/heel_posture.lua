@@ -69,8 +69,9 @@ local function standing(body, height)
     assert(last(body, 38).gain > 0.04 and last(body, 38).pitch < 0.05)
 end
 
--- Both feet leave the ground only in these dances.
-local jumps = {Pogo = true, Shuffle = true}
+-- Both feet leave the ground only in these dances. A turn begins with a short hop onto the ball of one foot.
+local jumps = {Pogo = true, Shuffle = true, Sprung = true, Drehung = true}
+local hop = 0.25
 
 -- Follow the same chair, camera and hand gesture with and without a pitched foot.
 local function chair(body, height, cut)
@@ -78,6 +79,7 @@ local function chair(body, height, cut)
     local bare, high = Figure.new(body, {}, nil, height), Figure.new(body, {}, nil, height, sole)
     local camera = Camera.new()
     camera.first = true
+    local aloft = 0
     local function step(sitting)
         for _, f in ipairs({bare, high}) do
             f.player.state.sitting = sitting
@@ -100,6 +102,8 @@ local function chair(body, height, cut)
                 assert(low > -0.0001 and (not down or low < 0.0001 and slip < 0.0001))
                 supported = supported or down
             end
+            aloft = supported and 0 or aloft + 1 / 60
+            assert(high.motion.act.emote.label ~= "Drehung" or aloft < hop, "The turn flies")
             assert(not sitting and (supported or jumps[high.motion.act.emote.label]), "Lost the ground")
         else
             planted(high)
@@ -113,14 +117,16 @@ local function chair(body, height, cut)
             for _, f in ipairs({bare, high}) do
                 f.player.state.emote, f.player.state.wave = emote, 2
             end
-            for _ = 1, 60 do step(sit) end
+            -- A seated figure refuses a dance from the first frame on.
+            local frames = sit and action.available and 10 or 60
+            for _ = 1, frames do step(sit) end
             if sit and action.available then
                 assert(high.motion.act.weight == 0 and bare.motion.act.weight == 0, action.label)
             elseif sit and action.arm then
                 local hand = action.side == "left" and "hand_l" or "hand_r"
                 assert(abs(y(high, hand) - y(bare, hand)) < 0.0001, action.label)
             end
-            for _ = 1, 60 do step(sit) end
+            for _ = 1, frames do step(sit) end
         end
     end
 end
@@ -165,20 +171,32 @@ end
 
 local checks = {29, 46}
 for cut = 149, #Footwear.names do checks[#checks + 1] = cut end
--- "footwear heels 1" and "footwear heels 2" check one body each, so that CTest can run both at the same time.
-local bodies = arg and arg[3] == "heels" and arg[4] and {tonumber(arg[4]) or 0} or {1, 2}
+-- "footwear heels 2 1 3" checks the first of three parts of body 2, so that CTest can run them at the same time.
+local split = arg and arg[3] == "heels" and arg[4]
+local bodies = split and {tonumber(arg[4]) or 0} or {1, 2}
+local part, parts = split and tonumber(arg[5]) or 1, split and tonumber(arg[6]) or 1
+assert(part >= 1 and part <= parts, "Expected a part and the number of parts")
+local jobs, done = 0, 0
+
+-- Deal the checks out to the parts in turn.
+local function deal(check, ...)
+    jobs = jobs + 1
+    if (jobs - part) % parts ~= 0 then return end
+    check(...)
+    done = done + 1
+end
+
 for _, body in ipairs(bodies) do
     assert(body == 1 or body == 2, "Expected body 1 or 2")
-    for height = 1, 9 do standing(body, height) end
+    for height = 1, 9 do deal(standing, body, height) end
     for _, cut in ipairs({19, 29, 30, 42, 46, 162, 164, 170, 174, 182}) do
-        for _, speed in ipairs({1.55, 3.25, 5.8, 7.6}) do move(body, cut, speed) end
+        for _, speed in ipairs({1.55, 3.25, 5.8, 7.6}) do deal(move, body, cut, speed) end
     end
     for _, cut in ipairs(checks) do
-        for _, height in ipairs({1, 5, 9}) do chair(body, height, cut) end
+        for _, height in ipairs({1, 5, 9}) do deal(chair, body, height, cut) end
         for _, grade in ipairs({-0.3, -0.15, 0.15, 0.3}) do
-            for _, speed in ipairs({1.55, 3.25}) do slope(body, cut, grade, speed) end
+            for _, speed in ipairs({1.55, 3.25}) do deal(slope, body, cut, grade, speed) end
         end
     end
 end
-local fits = #bodies * 9 * #Footwear.names
-print("PASS heels | " .. fits .. " standing and seated fits, hands, head, knees, stride, slopes, gestures and camera")
+print(("PASS heels | %d of %d checks: fits, hands, head, knees, stride, slopes, gestures and camera"):format(done, jobs))

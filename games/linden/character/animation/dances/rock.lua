@@ -8,7 +8,7 @@ local hornsUp = {"upperarm_r", 0.17, 0.41, 0.15, fingers = {0.04, 0.99, 0.12}, p
 
 -- The chest throws the head forwards on the beat and the chin follows. Both whip back before the next one.
 local headbang = Routine.new{
-    id = 14, label = "Headbangen", note = "Kopf und Oberkörper fliegen auf jeden Schlag nach vorn. Eine Hand hält die Hörner hoch.",
+    id = 14, form = "low", label = "Headbangen", note = "Kopf und Oberkörper fliegen auf jeden Schlag nach vorn. Eine Hand hält die Hörner hoch.",
     beats = 4, shape = {l = "fist", r = "horns"},
     steps = {
         {1, 0.19, -0.10, turn = 0.25, heel = 0.16}, {1.5, 0.19, -0.10, turn = 0.25, heel = 0.02},
@@ -78,7 +78,7 @@ local feet = bounce{{0.13, 0}, {0.16, 0.04}, {0.14, 0.02}, {0.12, -0.05}}
 feet.left = bounce{{0.15, 0.03}, {0.12, -0.03}, {0.15, -0.05}, {0.13, 0.04}}
 
 local pogo = Routine.new{
-    id = 16, label = "Pogo", note = "Springen auf der Stelle, mit beiden Füßen auf jeden Schlag. Die Fäuste gehen mit.",
+    id = 16, form = "open", label = "Pogo", note = "Springen auf der Stelle, mit beiden Füßen auf jeden Schlag. Die Fäuste gehen mit.",
     beats = 4, shape = "fist", steps = feet,
     arms = {{0.1, Arms.fist}, {0.6, Arms.bent}, {1.1, Arms.fist}, {2.5, Arms.low}, {3.5, Arms.low}, shift = 2},
     move = function(p, beat)
@@ -90,4 +90,4 @@ local pogo = Routine.new{
     end,
 }
 
-return {label = "Rock", tempo = 126, headbang, guitar, pogo}
+return {label = "Rock", tempo = 126, range = {108, 140}, accents = {41, 43}, headbang, guitar, pogo}

@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Fabrics = require("games.linden.character.fabrics")
 local Swimwear = require("games.linden.character.swimwear")
 local Torso = require("games.linden.character.torso")
@@ -85,7 +86,7 @@ local function library(look, coverall)
     local body = bodies[look.body]
     local family = coverall and (coveralls[look.costume] or "coveralls-") or "costumes-"
     local key = family .. body
-    rigs[key] = rigs[key] or Rig.new("assets/characters/" .. key .. ".glb")
+    rigs[key] = rigs[key] or Backstage.open("assets/characters/" .. key .. ".glb")
     return rigs[key], look.build .. look.fitness, body
 end
 

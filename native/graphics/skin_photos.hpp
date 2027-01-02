@@ -10,7 +10,7 @@
 #include <utility>
 
 namespace rpc {
-// The render thread owns the queue. Workers only decode independent JPEGs.
+// The render thread owns the queue. Workers only decode independent images.
 class SkinPhotos {
     struct Photo {
         std::future<std::unique_ptr<MeshImage>> pixels;
@@ -34,8 +34,12 @@ class SkinPhotos {
             return it->second.ready();
         }
         if (full()) return false;
-        auto task = std::async(std::launch::async,
-                               [path] { return std::make_unique<MeshImage>(LoadImage(path.c_str())); });
+        // The GPU only takes four channels. Widen the pixels here instead of during the upload.
+        auto task = std::async(std::launch::async, [path] {
+            auto photo = std::make_unique<MeshImage>(LoadImage(path.c_str()));
+            if (IsImageValid(photo->image)) ImageFormat(&photo->image, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+            return photo;
+        });
         pending.emplace(path, Photo{std::move(task)});
         return false;
     }

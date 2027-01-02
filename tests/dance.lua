@@ -47,31 +47,50 @@ for id, name in ipairs(names) do
 end
 assert(Game.state.encode(p.state):sub(-10) == ":017000000")
 Acts.tick(p, 2)
-assert(not command(p, "emote:96") and not command(p, "emote:97") and command(p))
-assert(Game.state.encode(p.state):sub(-10) == ":Fwz000000")
+assert(not command(p, "emote:41") and not command(p, "emote:255") and command(p))
+assert(Game.state.encode(p.state):sub(-6) == ":~0D00")
 Acts.tick(p, 0.5)
 local start = p.dance
 assert(not command(p) and p.dance == start and peer(p).wave == 1.5, "Duplicate start changed the beat")
 assert(command(p, "wave") and peer(p).emote == 1)
 assert(not command(p, stop) and not command(p) and peer(p).emote == 1)
 Acts.tick(p, 2)
--- Without a running gesture even the reserved stamp still describes a legacy hand action.
+-- A hand action without a gesture keeps its place beside the dances.
 local old = Game.spawn(1, "Mila").state
 old.emote, old.activity, old.remaining = 9, 5, 2
 local idle = assert(Game.state.decode(Game.state.encode(old)))
 assert(idle.emote == 9 and idle.activity == 5 and idle.remaining == 2)
 
--- Every dance up to the last ID reaches the others on every floor. Older clients read the same bytes as a gesture.
-for id = Dance.first, Dance.last do
+-- Every dance reaches the others on every floor, with room for far more than there are today.
+local ids = {Dance.last}
+for id = Dance.first, 511 do ids[#ids + 1] = id end
+for _, id in ipairs(ids) do
     for floor = 0, 6 do
         local s = Game.spawn(1, "Mila").state
         s.emote, s.wave, s.floor, s.walk, s.legPose = id, 1.25, floor, 4, 3
+        s.tempo = id % 3 > 0 and 40 + id % 261 or nil
         local back = assert(Game.state.decode(Game.state.encode(s)))
+        assert(back.tempo == s.tempo)
         assert(back.emote == id and back.wave == 1.25 and back.walk == 4 and back.legPose == 3 and not back.activity)
         s.wave = 0
         back = assert(Game.state.decode(Game.state.encode(s)))
         assert(not Dance.is(back.emote), "An ended dance still shows")
     end
+end
+
+-- Nobody accepts a broken dance: a wrong length, a short gesture, an impossible tempo, or one without a running gesture.
+do
+    local s = Game.spawn(1, "Mila").state
+    s.wave = 1.25
+    local plain = Game.state.encode(s)
+    assert(Game.state.decode(plain .. ":~0D00") and Game.state.decode(plain .. ":~__4i"))
+    for _, tail in ipairs({":~", ":~0D", ":~0D000", ":~0C00", ":~0D0A", ":~0D4j", ":~0D__", ":~0D00:~0D00", ":~0D0~"}) do
+        assert(not Game.state.decode(plain .. tail), tail)
+    end
+    s.emote = 5
+    assert(not Game.state.decode(Game.state.encode(s) .. ":~0D00"))
+    s.emote, s.wave = nil, 0
+    assert(not Game.state.decode(Game.state.encode(s) .. ":~0D00"))
 end
 
 -- Cross four-beat boundaries at each floor's clock resolution. The gesture never moves the player.
@@ -106,14 +125,17 @@ for _, key in ipairs({"sitting", "car", "bed", "carry", "device", "ragdoll", "we
     blocks("state", key, 1)
 end
 for id = 1, 7 do blocks("state", "activity", id) end
-for _, key in ipairs({"speed", "wounds", "attack", "flight", "call", "wading"}) do blocks(nil, key, 1) end
+blocks(nil, "speed", Dance.swift)
+for _, key in ipairs({"wounds", "attack", "flight", "call", "wading"}) do blocks(nil, key, 1) end
 blocks("state", "lift", 0)
 blocks("state", "depth", 0)
 blocks("state", "influence", hurt)
 blocks("economy", "rest", 1)
-blocks(nil, "move", {x = 0, z = -1})
+blocks(nil, "move", {x = 0, z = -1, run = true})
 assert(command(p))
 Acts.tick(p, dt, {x = 1, z = 0})
+assert(p.state.wave > 0 and p.dance, "A few steps end the dance")
+Acts.tick(p, dt, {x = 1, z = 0, control = true})
 assert(p.state.wave == 0 and not command(p, stop) and command(p))
 p.tradeTick = 21
 Acts.tick(p, dt)

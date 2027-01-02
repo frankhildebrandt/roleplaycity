@@ -1,6 +1,5 @@
 -- Collect the triangles which the game really draws in one spot, so that a test can feel what lies under a hand.
 -- Stands in for Geometry. Primitives follow native/graphics/geometry.cpp, ovals are left out.
-local Double = require("tests.skinned_double")
 local Surface = {}
 Surface.__index = Surface
 local floor,min,max,abs = math.floor,math.min,math.max,math.abs
@@ -74,8 +73,9 @@ function Surface:wallUV() end
 function Surface:vertexCount() return 0 end
 Surface.triangles = Surface.vertexCount
 
--- Add one placed object at a level of detail.
+-- Add one placed object at a level of detail. Only this needs the packed assets and with them a full LuaJIT.
 function Surface:object(item,level)
+    local Double = require("tests.skinned_double")
     local c,s,k = math.cos(item.yaw),math.sin(item.yaw),item.scale
     local points,indices = Double.mesh(item.shape.file,"LOD"..level)
     local function at(i)

@@ -1,16 +1,12 @@
 local Stroke = require("games.linden.diving.stroke")
 local Water = require("games.linden.island.water")
 local waves = require("games.linden.diving.waves")
+local ease = require("games.linden.ease")
 local min, max, cos, sin = math.min, math.max, math.cos, math.sin
 local Pose = {}
 
 local function mix(a, b, t)
     return a + (b-a)*t
-end
-
-local function ease(t)
-    t = min(1, max(0, t))
-    return t*t*(3-2*t)
 end
 
 -- Use the same sea clock on both clients. Fade out wave displacement before reaching the bed.
@@ -22,7 +18,7 @@ local function place(m, player, cycle, weight, climate)
     m.x, m.z, m.sway = mix(m.x, player.x, weight), mix(m.z, player.z, weight), m.sway*(1-weight)
     local c, s = cos(m.yaw), sin(m.yaw)
     m.eyeX, m.eyeZ = m.x + (x*c+z*s)*weight, m.z + (z*c-x*s)*weight
-    local level = Water.level(m.x, m.z)
+    local level = Water.surface(m.x, m.z)
     local lift = depth < 2 and waves(m.eyeX, m.eyeZ, climate)*(1-ease(depth/2)) or 0
     local bob = 0.028*sin(2*math.pi*cycle.t)
     local eye = level + lift - depth + 0.185*(1-cycle.dive) + bob

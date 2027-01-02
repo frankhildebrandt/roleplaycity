@@ -4,14 +4,8 @@ local Sliding = require("games.linden.placements.schiebetueren")
 local sales = require("games.linden.placements.lindwurm.sales")
 local rooms = require("games.linden.placements.lindwurm.rooms")
 local plan = require("games.linden.island.atlas").targets.lindwurm
+local seating = require("games.linden.placements.seating")
 local floor = 0.012
-
-local function seats(objects)
-    for id, z in pairs({polizei_drehstuhl = .0725, mode_haus_bank = .04, krankenhaus_hocker = 0}) do
-        local shape = objects.library[id] or objects:define(id, {})
-        shape.seats = shape.seats or {{z = z}}
-    end
-end
 
 local function entrance(corner, light)
     corner:place("lindwurm_schriftzug", {z = .06, lift = 2.83})
@@ -24,7 +18,7 @@ local function entrance(corner, light)
 end
 
 return function(objects, origin)
-    seats(objects)
+    seating(objects, {"polizei_drehstuhl", "mode_haus_bank", "krankenhaus_hocker"})
     local lights = {}
     local function light(item, dy, radius, power, open)
         lights[#lights + 1] = {
@@ -41,6 +35,8 @@ return function(objects, origin)
     Sliding.place(house, "lindwurm_tuer", {x = 1.5, z = -6.85, lift = floor}, -1.38)
     Sliding.place(house, "lindwurm_tuer", {x = 2.6, z = -5.5, yaw = -90, lift = floor}, 1.38)
     Sliding.place(house, "lindwurm_tuer", {x = -3.05, z = -7.85, yaw = -90, lift = floor}, -1.38)
+    -- A small lamp marks the night hatch towards Marktgasse.
+    light(house:place("restaurant_laterne", {x = -10.05, z = -7.72, yaw = -90, lift = 1.78}), .29, 3.4, .5, .5)
     sales(place, light)
     rooms(place, light)
     return Lamps.all(lights, 0xffe0ac)

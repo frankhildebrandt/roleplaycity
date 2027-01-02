@@ -89,10 +89,31 @@ local function roof(k)
     k:box(0,11.29,0,2.99,0.23,16.59,iron)
 end
 
+-- Factory glass in a wall, with its bars, a sill and a lintel on both faces.
+local function strip(k,x,z,w)
+    k:box(x,5.78,z,w,2.3,0.58,glass)
+    k:box(x,4.56,z,w+0.32,0.17,0.78,stone)
+    k:box(x,7.02,z,w+0.32,0.22,0.68,stone)
+    if k.detail==3 then return end
+    for i=-1,1 do k:box(x+i*w/4,5.78,z,0.07,2.3,0.64,iron) end
+    k:box(x,6.1,z,w,0.07,0.64,iron)
+end
+
+-- The wall to the avenue. Strips of factory glass above the benches light every stall between two piers.
+local function rear(k)
+    k:box(0,3.89,-11.25,12,7.82,0.5,brick)
+    k:box(0,0.46,-11.5,12,0.92,0.14,stone)
+    for s = -1,1,2 do
+        k:box(s*5.72,3.9,-11.25,0.56,7.8,0.84,brick)
+        strip(k,s*2.72,-11.25,4.52)
+    end
+    k:box(0,3.9,-11.25,0.5,7.8,0.76,brick)
+end
+
 local function stall(k,bay)
     roof(k)
     floor(k,bay)
-    k:box(0,3.89,-11.25,12,7.82,0.5,brick)
+    rear(k)
     k:box(0,6.56,11.25,12,2.54,0.5,brick)
     k:box(0,6.57,11.51,9.91,1.48,0.18,glass)
     for s = -1,1,2 do
@@ -121,8 +142,9 @@ end
 
 local function endwall(k)
     k:box(0,3.9,0,23,7.8,0.5,brick)
-    k:box(0,6.01,0,20.56,2.25,0.62,glass)
+    k:box(0,0.46,0,23.06,0.92,0.62,stone)
     for i = -2,2 do k:box(i*4.85,3.9,0,0.49,7.8,0.84,brick) end
+    for i = -1.5,1.5 do strip(k,i*4.85,0,3.94) end
 end
 
 return function(site)
@@ -143,7 +165,7 @@ return function(site)
         site.part(endwall,1007,z,0)
         site.solid(1007,z,23,0.6,7.8)
     end
-    site.solid(995.75,12120,0.5,48,7.8)
+    site.solid(995.75,12120,0.84,48,7.8)
     site.solid(1018.25,12120,0.55,48,2.55,5.28)
     site.solid(1007,12120,23,48,4.11,7.2)
 end

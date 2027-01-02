@@ -3,16 +3,12 @@ local Foot = require("games.linden.character.animation.foot")
 local Footwork = require("games.linden.character.animation.footwork")
 local Leg = require("games.linden.character.animation.leg")
 local Rotation = require("games.linden.character.animation.rotation")
+local smooth = require("games.linden.ease")
 local Gait = {}
 Gait.__index = Gait
 local sin, cos, pi, sqrt, atan, abs = math.sin, math.cos, math.pi, math.sqrt, math.atan2, math.abs
 local min, max, exp = math.min, math.max, math.exp
 local climb = 0.8     -- metres one step can gain in height
-
-local function smooth(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 function Gait.new(pose, sole)
     local left, right = Leg.new(pose, "l", -1), Leg.new(pose, "r", 1)
@@ -21,7 +17,7 @@ function Gait.new(pose, sole)
         gain = sole and sole.gain or 0, arch = sole and sole.pitch or 0,
         phase = 0, move = 0, run = 0, sag = 0, offset = 0, side = 0, ahead = 0, scale = (left.upper + left.lower) / 0.88,
         x = 0, z = -1, course = 1, grade = 0, pace = 0, length = 1, pivot = 0, lead = 0,
-        stagger = 0, sway = 0, crossed = 0, pelvis = Rotation.new(), inverse = Rotation.new(),
+        stagger = 0, sway = 0, roamed = 0, crossed = 0, pelvis = Rotation.new(), inverse = Rotation.new(),
     }, Gait)
 end
 
@@ -175,8 +171,16 @@ function Gait:solve()
     for i, leg in ipairs(self.legs) do leg:solve(self.feet[i].ankle, self.pelvis, self.inverse, self.offset) end
 end
 
--- Advance the cycle and move both feet, before the hips are turned for the new phase.
-function Gait:walk(now, speed, root, terrain, seated, dt, act)
+-- A dancer who crosses the floor or turns to somebody walks on the beat. Anything slower happens in the dance itself.
+local function roams(self, act, speed, turn, dt)
+    if dt >= 0.25 then return speed >= 0.05 end
+    local calm = self.beat and 0.15 or 0.5
+    return act.emote.feet ~= nil and (speed >= 0.05 or abs(turn) > calm)
+end
+
+-- Advance the cycle and move both feet, before the hips are turned for the new phase. "turn" is how fast the body turns
+-- without the turns of a dance, in radians per second.
+function Gait:walk(now, speed, root, terrain, seated, dt, act, turn)
     local body, snap = 1 - seated, dt >= 0.25
     if self.terrain ~= terrain then self.standX = nil end
     self.now, self.root, self.terrain = now, root, terrain
@@ -184,9 +188,15 @@ function Gait:walk(now, speed, root, terrain, seated, dt, act)
     self.run = smooth((speed - 3.25) / 2.55) * body
     -- A stiff high heel leaves less room to rise onto the balls or to jump.
     self.dip = max(act.dip, -0.11 * self.feet[1].flexion)
-    self.sway = self.sway + 0.136 * self.scale * act.transfer * body
-    self.ahead = act.push * self.scale * body
-    if (act.emote.feet or self.dancing) and Footwork.update(self, act, dt, seated) then return end
+    local roaming = roams(self, act, speed, turn or 0, dt)
+    self.beat = roaming and act.weight > 0 and act.time * act.emote.rate or nil
+    self.cadence = self.beat and act.emote.rate * act.pace / 2
+    self.roamed = self.roamed + ((roaming and 1 or 0) - self.roamed) * (snap and 1 or 1 - exp(-9 * dt))
+    -- The feet no longer follow the steps of the dance, so the hips swing less far.
+    local share = body * (1 - 0.55 * self.roamed)
+    self.sway = self.sway + 0.136 * self.scale * act.transfer * share
+    self.ahead = act.push * self.scale * share
+    if (act.emote.feet or self.dancing) and Footwork.update(self, act, dt, seated, roaming) then return end
     if seated > 0 then return end
     -- Remote speed decays towards zero. Use the same threshold as idle.
     if terrain and speed < 0.05 then

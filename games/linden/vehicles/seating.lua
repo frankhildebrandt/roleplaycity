@@ -22,7 +22,8 @@ local function bench(seats, y, z, places)
     return seats
 end
 
-local function touring(spec)
+-- The bench of the big cars stands right before the rear wheels.
+local function lounge(spec)
     return bench(front(spec), spec.seatY + 0.033, spec.axle - spec.arch - 0.27, {0.41, -0.41})
 end
 
@@ -45,7 +46,8 @@ end
 
 local rows = {
     [1] = function(spec) return bench(front(spec), 0.01, 0.86, {0.38, -0.38}) end,
-    [2] = touring, [3] = touring, [4] = touring,
+    [2] = function(spec) return bench(front(spec), spec.seatY + 0.033, 0.564, {0.41, -0.41}) end,
+    [3] = lounge, [4] = lounge,
     [5] = function(spec) return bench(front(spec), spec.seatY + 0.017, 0.758, {0.455, -0.455, 0}) end,
     [7] = function(spec)
         local seats = bench(front(spec), spec.seatY, 0.32, {0.43, -0.43})

@@ -1,12 +1,12 @@
 -- The register of firearms. Every one carries a serial number and belongs to whoever has it on them or in
--- their locker. Things know no number, so the register follows what everybody online has. A bag that is laid down takes
--- its weapons out of the register, and whoever picks it up gets new numbers for them.
+-- their locker. Things know no number, so the register follows what everybody online has. A weapon in a bag on the ground
+-- goes by the name of the outermost bag and by the person who had it last.
 local Bags = require("games.linden.economy.bags")
 local Carried = require("games.linden.economy.carried")
 local Goods = require("games.linden.economy.goods")
 local Weapons = require("games.linden.combat.weapons")
-local Firearms = {held = 1, gone = 2, seized = 3, destroyed = 4, prefix = "TV",
-                  states = {"Im Besitz", "Abgegeben", "Sichergestellt", "Vernichtet"}}
+local Firearms = {held = 1, gone = 2, seized = 3, destroyed = 4, laid = 5, prefix = "TV",
+                  states = {"Im Besitz", "Abgegeben", "Sichergestellt", "Vernichtet", "Abgelegt"}}
 Firearms.__index = Firearms
 
 function Firearms.is(id)
@@ -15,19 +15,24 @@ end
 
 function Firearms.new(database)
     local self = setmetatable({database = database, list = {}, bySerial = {}}, Firearms)
-    for _, row in ipairs(database and database:read([[SELECT serial, good, owner, state, extract(epoch FROM at)
+    for _, row in ipairs(database and database:read([[SELECT serial, good, owner, state, extract(epoch FROM at), bag
         FROM firearms ORDER BY at, serial]]) or {}) do
-        local entry = {serial = row[1], good = row[2], owner = row[3], state = tonumber(row[4]), at = tonumber(row[5])}
+        local entry = {serial = row[1], good = row[2], owner = row[3], state = tonumber(row[4]), at = tonumber(row[5]),
+                       bag = row[6]}
+        if entry.state == Firearms.gone and entry.bag ~= "" then entry.state = Firearms.laid end
         self.list[#self.list + 1], self.bySerial[entry.serial] = entry, entry
     end
     return self
 end
 
+-- The previous server knows four states only. For it a weapon in a bag on the ground is given away, as it always was.
 local function save(self, entry)
     if not self.database then return end
-    self.database:write([[INSERT INTO firearms (serial, good, owner, state, at) VALUES ($1, $2, $3, $4, to_timestamp($5))
-        ON CONFLICT (serial) DO UPDATE SET owner = excluded.owner, state = excluded.state]],
-        entry.serial, entry.good, entry.owner, entry.state, ("%.0f"):format(entry.at))
+    self.database:write([[INSERT INTO firearms (serial, good, owner, state, at, bag)
+        VALUES ($1, $2, $3, $4, to_timestamp($5), $6) ON CONFLICT (serial)
+        DO UPDATE SET owner = excluded.owner, state = excluded.state, bag = excluded.bag]],
+        entry.serial, entry.good, entry.owner, entry.state == Firearms.laid and Firearms.gone or entry.state,
+        ("%.0f"):format(entry.at), entry.bag)
 end
 
 -- Five digits say nothing about the order of the sales.
@@ -48,14 +53,27 @@ function Firearms:of(number, good)
     return list
 end
 
-function Firearms:set(entry, state)
-    if entry.state == state then return end
-    entry.state = state
+-- The weapons in the bag with this name on the ground, the oldest first.
+local function inside(self, key)
+    local list = {}
+    for _, entry in ipairs(self.list) do if entry.bag == key then list[#list + 1] = entry end end
+    return list
+end
+
+-- `bag` names the bag on the ground around a weapon that is laid down.
+local function update(self, entry, state, owner, bag)
+    if entry.state == state and entry.owner == owner and entry.bag == bag then return end
+    entry.state, entry.owner, entry.bag = state, owner, bag
     save(self, entry)
 end
 
+function Firearms:set(entry, state)
+    update(self, entry, state, entry.owner, "")
+end
+
 local function register(self, player, weapon)
-    local entry = {serial = serial(self), good = weapon.id, owner = player.number, state = Firearms.held, at = clock.unix()}
+    local entry = {serial = serial(self), good = weapon.id, owner = player.number, state = Firearms.held, at = clock.unix(),
+                   bag = ""}
     self.list[#self.list + 1], self.bySerial[entry.serial] = entry, entry
     save(self, entry)
 end
@@ -83,17 +101,48 @@ function Firearms:follow(player)
     end
 end
 
--- The serial number of each firearm in a copy of what the player has, by the thing itself.
-function Firearms:serials(player, e)
+-- Give each firearm of a walk the next entry of its sort. Returns the entries that are left over.
+local function match(entries, list, walk)
+    local sorts = {}
+    for _, entry in ipairs(list) do
+        sorts[entry.good] = sorts[entry.good] or {}
+        table.insert(sorts[entry.good], entry)
+    end
+    walk(function(thing) entries[thing] = sorts[thing.id] and table.remove(sorts[thing.id], 1) end)
+    return sorts
+end
+
+-- The entry of each firearm in a copy of what the player has, by the thing itself.
+function Firearms:entries(player, e)
     self:follow(player)
-    local known, passed, serials = {}, {}, {}
-    visit(e, function(thing)
-        local id = thing.id
-        known[id], passed[id] = known[id] or self:of(player.number, id), (passed[id] or 0) + 1
-        local entry = known[id][passed[id]]
-        serials[thing] = entry and entry.serial
-    end)
+    local entries = {}
+    match(entries, self:of(player.number), function(found) visit(e, found) end)
+    return entries
+end
+
+function Firearms:serials(player, e)
+    local serials = {}
+    for thing, entry in pairs(self:entries(player, e)) do serials[thing] = entry.serial end
     return serials
+end
+
+-- Add the entries of a copy of a bag on the ground. A weapon from before the register knew bags has none. An entry
+-- without a weapon is closed.
+function Firearms:open(entries, bag)
+    local rest = match(entries, inside(self, bag.key), function(found) Bags.each(bag, found) end)
+    for _, sort in pairs(rest) do
+        for _, entry in ipairs(sort) do self:set(entry, Firearms.gone) end
+    end
+end
+
+-- After a booking every known weapon is either in the bag on the ground or belongs to the player.
+function Firearms:hand(player, entries, bag)
+    local laid = {}
+    if bag then Bags.each(bag, function(thing) laid[thing] = true end) end
+    for thing, entry in pairs(entries) do
+        if not laid[thing] then update(self, entry, Firearms.held, player.number, "")
+        elseif entry.bag ~= bag.key then update(self, entry, Firearms.laid, player.number, bag.key) end
+    end
 end
 
 -- Change the state of all weapons an exhibit names.

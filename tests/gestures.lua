@@ -12,6 +12,7 @@ input = {
     clicked = function(button) return button == event.button end,
     pressed = function(code) return code == event.key end,
     repeated = function(code) return code == event.held end,
+    wheel = function() return event.wheel or 0 end,
 }
 
 local player, menu, action = {state = {}}
@@ -33,14 +34,14 @@ end
 
 local function command(i)
     if i < 13 then return "emote:" .. i end
-    return i <= 20 and "walk:" .. (i - 14) or "seat:" .. (i - 20)
+    return i <= 21 and "walk:" .. (i - 15) or "seat:" .. (i - 21)
 end
 
--- Both areas follow the twelve gestures.
-local function paged(i) return i == 13 or i == 14 end
+-- The three areas follow the twelve gestures.
+local function paged(i) return i >= 13 and i <= 15 end
 
 assert(#Catalog.emote == 12 and #Catalog.walk == 6)
-assert(Catalog.area[1] == "Tanzen" and Catalog.area[2] == "Haltung" and #Catalog.area == 2)
+assert(Catalog.area[1] == "Tanzen" and Catalog.area[2] == "Choreografie" and Catalog.area[3] == "Haltung" and #Catalog.area == 3)
 assert( #require("games.linden.gestures.icons") == 12 + #Catalog.area)
 assert(Catalog.emote[1] == "Winken" and Catalog.emote[12] == "Herz")
 assert(#Catalog.seat == 3 and Catalog.seat[1] == "Automatisch" and Catalog.seat[3] == "Übereinander")
@@ -55,9 +56,9 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1240, 780}, {1920, 1080}, {560, 
     local l = Layout.new()
     assert(l.panel.x > 0 and l.panel.x + l.panel.w < width)
     assert(l.panel.y > 0 and l.panel.y + l.panel.h < height)
-    assert(#l.items == 23)
-    assert(math.abs(2 * l.items[13].w + l.gap - l.items[1].w * 3 - l.gap * 2) < 0.01)
-    assert(l.items[13].y + l.items[13].h < l.headings.walk and l.headings.walk < l.items[15].y)
+    assert(#l.items == 24)
+    assert(math.abs(l.items[13].w - l.items[1].w) < 0.01)
+    assert(l.items[13].y + l.items[13].h < l.headings.walk and l.headings.walk < l.items[16].y)
     for i, area in ipairs(l.items) do
         assert(area.w >= 120 and area.h >= 32)
         assert(Layout.itemAt(l, area.x, area.y) == i)
@@ -84,14 +85,14 @@ for i = 1, Layout.count do
     menu:render()
 end
 
--- Cross the wide buttons from each column.
+-- Cross the buttons of the areas from each column.
 for column = 1, 3 do
     menu:open(player)
     for _ = 2, column do step({key = key.right}) end
     for _ = 1, 4 do step({key = key.down}) end
-    assert(menu.index == (column == 1 and 13 or 14))
+    assert(menu.index == 12 + column)
     step({key = key.down})
-    assert(menu.index == 14 + column)
+    assert(menu.index == 15 + column)
     step({key = key.up})
     step({key = key.up})
     assert(menu.index == 9 + column)
@@ -130,7 +131,7 @@ for id in ipairs(Catalog.walk) do
     player.state.walk = id
     menu:open(player)
     step({key = key.tab})
-    assert(menu.index == 14 + id)
+    assert(menu.index == 15 + id)
     step({key = key.enter}, "walk:" .. id)
     assert(player.state.walk == id)
 end
@@ -140,15 +141,15 @@ for id in ipairs(Catalog.seat) do
     menu:open(player)
     step({key = key.tab})
     step({key = key.tab})
-    assert(menu.index == 20 + id)
+    assert(menu.index == 21 + id)
 end
 step({key = key.tab})
 assert(menu.index == 1)
 step({key = key.up})
-assert(menu.index == 21)
+assert(menu.index == 22)
 step({key = key.down})
 step({key = key.left})
-assert(menu.index == 23)
+assert(menu.index == 24)
 step({key = key.right})
 step({held = key.down})
 step({key = key.space}, "emote:4")
@@ -176,7 +177,7 @@ for _, cancel in ipairs({{key = key.escape}, {key = string.byte("J")}, {button =
 end
 menu:open(player)
 width, height = 560, 420
-click(Layout.new().items[19], "walk:5")
+click(Layout.new().items[20], "walk:5")
 assert(player.state.walk == 6)
 input, window = previousInput, previousWindow
 

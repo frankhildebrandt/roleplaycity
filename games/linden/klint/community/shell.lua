@@ -5,6 +5,7 @@ local Slab = require("games.linden.klint.homes.facade.slab")
 local Drain = require("games.linden.klint.houses.drain")
 local windows = require("games.linden.klint.houses.windows")
 local roof = require("games.linden.klint.houses.roofs")
+local Sides = require("games.linden.klint.community.sides")
 local M = require("games.linden.scenery.materials")
 local Shell = {}
 local plaster,stone,brass = M.plaster+0xefe3cc,M.concrete+0xbba88d,0xc3a36a
@@ -72,17 +73,22 @@ local function flats(k,b,rise,color)
     end
 end
 
-function Shell.draw(k,b,site)
+-- Projecting stone ends before the pipe. This is how much a piece of this width loses there.
+local function cut(wing,edge,width)
+    return edge>0 and math.max(0,(width-wing)/2+edge) or 0
+end
+
+function Shell.draw(k,cell,b,site)
     local h,half = site.height,site.half
     local skin,trim = site.design.skin,site.design.trim
     local stone = site.design.stone or stone
     flats(k,b,h+0.2,skin)
-    if b.homes and k.detail<2 then Slab.draw(k,b.homes,1,0,h+0.05,-b.d/2,b.w+0.35,0.26,b.d+0.35,stone,-b.d/2)
+    if b.homes and k.detail<3 then Slab.draw(k,b.homes,1,0,h+0.05,-b.d/2,b.w+0.35,0.26,b.d+0.35,stone,-b.d/2)
     else k:box(0,h+0.1,-b.d/2,b.w+0.35,0.26,b.d+0.35,stone) end
-    if k.detail>1 then
+    if k.detail>2 then
         k:box(0,h/2-0.2,-b.d/2,b.w,h+0.4,b.d,skin)
         k:box(0,h*0.43,0.08,half*1.88,h*0.8,0.21,trim)
-        return
+        return Sides.draw(k,cell,b,site)
     end
     local wing = b.w/2-half
     local left = b.homes and -b.homes.above or -b.w/2
@@ -90,20 +96,22 @@ function Shell.draw(k,b,site)
     if b.homes then k:box(-half,h/2,0.1,0.36,h,0.45,stone) end
     for s=b.homes and 1 or -1,1,2 do
         local x = s*(half+wing/2)
-        -- Terminate the projecting stone before the pipe. Keep the glazed bay on its centreline.
         local edge = s*Drain.position(b)>0 and reveal or 0
-        local cut = edge>0 and math.max(0,1.36-wing/2+edge) or 0
+        local sill,hood = cut(wing,edge,2.3),cut(wing,edge,2.72)
         k:box(x,h/2-0.2,-site.depth/2,wing,h+0.4,site.depth,skin)
         k:box(x-s*edge/2,0.28,0.06,wing-edge,0.56,0.18,stone)
-        k:box(x,1.47,0.13,2.08,2.94,0.22,trim)
-        k:box(x,1.61,0.25,1.76,2.47,0.06,M.glass+0x354543)
-        k:box(x,1.62,0.3,0.075,2.59,0.07,brass)
-        k:box(x-s*cut/2,3.04,0.51,2.72-cut,0.21,1.35,stone)
+        k:box(x,1.79,0.13,2.08,2.3,0.22,trim)
+        k:box(x,1.85,0.25,1.76,1.94,0.06,M.glass+0x354543)
+        k:box(x,1.85,0.3,0.075,1.94,0.07,brass)
+        k:box(x,2.42,0.3,1.76,0.06,0.07,brass)
+        k:box(x-s*sill/2,0.76,0.2,2.3-sill,0.13,0.42,stone)
+        k:box(x-s*hood/2,3.04,0.51,2.72-hood,0.21,1.35,stone)
         -- On narrow wings the case fits on the pilaster. Elsewhere extend its back to the wall.
         if wing<2.8 then k:box(s*half,1.35,0.38,0.25,0.46,0.12,trim)
         else k:box(x+1.24,1.35,0.082,0.25,0.46,0.176,trim) end
         k:box(s*half,h/2,0.1,0.36,h,0.45,stone)
     end
+    Sides.draw(k,cell,b,site)
 end
 
 return Shell

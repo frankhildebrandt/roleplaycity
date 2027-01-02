@@ -10,7 +10,7 @@ return function(ui,sim,me)
     local Collision = require("games.linden.vehicles.collision")
     local Record = require("games.linden.economy.record")
     local id = assert(Fleet.available(world.vehicles,nil,old.kind))
-    me.economy = assert(Record.decode(Record.encode(ui.me.economy)))
+    me.economy = Record.copy(ui.me.economy)
     local driving = ui.me.state.car==old.id
     if driving then
         local spot = ui.me.standing

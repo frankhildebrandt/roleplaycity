@@ -15,6 +15,7 @@ local Street = {}
 local iron, asphalt = M.iron+0x343936, Walk.asphalt
 local Markings = require("games.linden.klint.markings")
 local doorstep = require("games.linden.klint.homes.doorstep")
+local midblock = require("games.linden.klint.streets.midblock")
 local horizon = {x=0,z=0}
 local disc = {1,1,1,1,1,1,1,1,1,1,1,1}
 local junk = {bulk.matratze,bulk.waschmaschine,bulk.schublade,bulk.roehrenfernseher,bulk.stuhlbruch}
@@ -62,6 +63,8 @@ function Street.populate(cell)
     if not block then return end
     cell.variant = math.floor(math.abs(math.sin(x*0.73 + z*0.41))*99991)
     if cell.style=="park" then return end
+    cell.sideLamp = midblock(cell)
+    cell.solids[#cell.solids+1] = cell.sideLamp
     cell.stopSign = parkStop(cell,post)
     cell.fuel = Walk.at(x,z).fuel
     cell.grit = not cell.fuel and (cell.style == "estate" or cell.style == "tenement" or cell.style == "mill")
@@ -82,9 +85,9 @@ end
 -- The light and the signal arm project over perpendicular streets.
 local function lamp(k, signal)
     local close = signal and k.detail == 0
-    if close then signalBase(k,signal) else k:post(0,0,0,0.18,0.6,iron) end
-    k:post(0,0.6,0,0.105,5.9,iron,0.07,close and 12 or 8)
-    k:rod(0,5.7,0, 0,6.55,2.4,0.06,iron)
+    if close then signalBase(k,signal) else k:post(0,0,0,0.18,0.6,iron,nil,k.detail==2 and 4 or nil) end
+    k:post(0,0.6,0,0.105,5.9,iron,0.07,close and 12 or k.detail==2 and 4 or 8)
+    if k.detail < 2 then k:rod(0,5.7,0, 0,6.55,2.4,0.06,iron) end
     k:box(0,6.55,1.6,0.13,0.12,3.2,iron)
     k:box(0,6.53,3.4,0.41,0.21,0.98,iron)
     k:box(0,6.41,3.4,0.36,0.05,0.84,0x18ffd7a3)
@@ -131,9 +134,12 @@ function Street.draw(g, cell, detail)
     end
     if cell.eastWest then lane(k,-s,-t,seed,arcade,walk and walk.row,apron,cell,cell.rowPaint) end
     if cell.northSouth then lane(k:at(0,0,0,90),t,-s,seed+7,false,walk and walk.column,apron,cell,cell.columnPaint) end
+    if apron and detail<3 then Walk.flanks(k,-s,-t,walk.flanks,apron) end
     if not cell.lamp or detail >= 3 then return end
     local turn = cell.signal and math.deg(cell.signal.yaw) or t==1 and 0 or 180
     lamp(k:at(-kerb*s,0,-kerb*t,turn),cell.signal)
+    local side = cell.sideLamp
+    if side then lamp(k:at(side.x-origin.x,0,side.z-origin.z,90*s)) end
     local stop = cell.stopSign
     if stop and not stop.fallen then Stop.draw(k:at(stop.x-origin.x,0,stop.z-origin.z,math.deg(stop.yaw)),true) end
     if not cell.grit or detail > 1 then return end
@@ -148,9 +154,12 @@ end
 
 function Street.lights(renderer, cell, power)
     if power <= 0 or not cell.lamp then return end
+    local function shine(post,dx,dz,radius,strength)
+        renderer:light(post.x+3.4*dx,6.28,post.z+3.4*dz,radius,0xffbb78,power*strength,true)
+    end
     local signal = cell.signal
-    local dx,dz = signal and signal.s or 0,signal and signal.c or cell.sz
-    renderer:light(cell.lamp.x+3.4*dx,6.28,cell.lamp.z+3.4*dz,12,0xffbb78,power*1.38,true)
+    shine(cell.lamp,signal and signal.s or 0,signal and signal.c or cell.sz,12,1.38)
+    if cell.sideLamp then shine(cell.sideLamp,cell.sx,0,9,2.14) end
 end
 
 return Street

@@ -113,12 +113,12 @@ vor der nächsten Lage frei und verwirft die zwei Arbeitsflächen mit zusammen
 GLB-Rückfall nutzt diesen Rig-Lader und dieselbe Futterberechnung.
 
 Beim Laden, nach großen Sprüngen, für Aufnahmen und für die eigene Figur darf die Anprobe
-auf das Ergebnis warten. Im laufenden Spiel übernimmt der Client pro Bild höchstens ein
-vorbereitetes fremdes Crop-Outfit. Dabei wird die nächste wartende Figur zuerst aufgebaut.
-Bei Gruppen erscheinen weiter entfernte Figuren daher unter Umständen einige Bilder später.
-Bei einem Wechsel bleibt die letzte vollständige Kleidung
-sichtbar. Neuankömmlinge erhalten bei Bedarf vorübergehend Shirt 4. Ändert sich der Look,
-verwendet der Client nur das jüngste Ergebnis. Ein bereits laufender Zuschnitt darf fertig werden.
+auf das Ergebnis warten. Alle fremden Figuren teilen sich im laufenden Spiel einen Anteil
+von 2 ms pro Bild, siehe [Fremde Figuren](bildzeit.md#fremde-figuren-kommen-in-sicht). Bis ihre
+Kleidung vollständig ist, bleiben Neuankömmlinge unsichtbar. Dauert der Zuschnitt eines Oberteils
+länger als alles andere, tragen sie bis dahin wie bisher Shirt 4. Bei einem Wechsel bleibt die letzte
+vollständige Kleidung an. Ändert sich der Look, verwendet der Client nur das jüngste Ergebnis.
+Ein bereits laufender Zuschnitt darf fertig werden.
 
 Die Kameraentfernung in der horizontalen Ebene wird durch den LOD-Faktor geteilt.
 Bei Faktor 1 gelten für die Studio-Referenz des SDL-GPU-Piloten die folgenden [Übergänge](../native/graphics/lod_fade.hpp).

@@ -1,6 +1,7 @@
 local Corvane = require("games.linden.character.corvane")
 local Underwear = require("games.linden.character.underwear")
 local Armwear = require("games.linden.character.armwear")
+local Backstage = require("games.linden.character.backstage")
 local BodyHair = require("games.linden.character.body_hair")
 local Eyewear = require("games.linden.character.accessories.eyewear")
 local Harness = require("games.linden.character.harness")
@@ -164,8 +165,9 @@ local function morphs(look)
     return targets
 end
 
--- Cache ink as part of the skin only. An outfit change can keep the same painted surfaces.
-local function surface(file, body, ink, group, owner, preparing)
+-- Cache ink as part of the skin only. An outfit change can keep the same painted surfaces. Look into the cache again after
+-- decoding, because another figure may have needed the same image.
+local function surface(file, body, ink, group, owner)
     if file == Fabrics.texture then
         fabricAtlas = fabricAtlas or Surface.new(directory .. file)
         return fabricAtlas
@@ -173,11 +175,11 @@ local function surface(file, body, ink, group, owner, preparing)
     if group and ink and ink.draft and not ink.draft:touches(group) then ink = ink.original end
     if type(ink) == "table" then
         local layered = ink.canvas or ink.draft
-        if not layered then return surface(file, body, ink.base, group, owner, preparing) end
+        if not layered then return surface(file, body, ink.base, group, owner) end
         ink.textures = ink.textures or setmetatable({}, {__mode="v"})
         local name = file or "canvas"
         local key = body .. ":" .. name
-        if preparing then return ink.textures[key] ~= nil or Surface.prepare(directory .. file) end
+        if file and not ink.textures[key] then Backstage.decode(directory .. file) end
         local texture = ink.textures[key]
         if not texture then
             texture = Surface.new(file and directory .. file or "", body, ink.base, layered, ink.draft or layered,
@@ -195,7 +197,7 @@ local function surface(file, body, ink, group, owner, preparing)
     end
     local key = file
     if ink and ink ~= "" then key = file .. ":" .. ink end
-    if preparing then return surfaces[key] ~= nil or Surface.prepare(directory .. file) end
+    if not surfaces[key] then Backstage.decode(directory .. file) end
     local texture = surfaces[key]
     if not texture then
         local path = directory .. file
@@ -209,13 +211,13 @@ local function skinFile(look)
     return bodies[look.body] .. complexion[look.skin][1] .. look.age .. ".jpg"
 end
 
--- Keep the two base rigs and the default faces ready for a covered first frame.
+-- Keep the two base rigs, the default faces and the atlas of all fabrics ready for the first strangers.
 local defaults
 function Wardrobe.warm(loading)
     if defaults then return end
-    defaults = {surface(clothes[4] .. ".jpg")}
+    defaults = {surface(clothes[4] .. ".jpg"), surface(Fabrics.texture)}
     for id, body in ipairs(bodies) do
-        rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
+        rigs[body] = rigs[body] or Backstage.open(directory .. body .. ".glb")
         local look = Look.neutral()
         look.body = id
         surface(skinFile(look), id, nil, nil, defaults)
@@ -223,26 +225,8 @@ function Wardrobe.warm(loading)
     end
 end
 
-function Wardrobe.photos(look)
-    local file = skinFile(look)
-    return {body = look.body, face = file, layers = "layers-" .. file}
-end
-
-function Wardrobe.available(photos, ink, layers)
-    return surface(layers and photos.layers or photos.face, photos.body, ink, nil, nil, true)
-end
-
--- Lay straps in the background if the caller can wait. Another figure may finish the same ones first.
-local function lay(rig, name, key, targets, animated, parts, pause)
-    targets.straps = rig:lay(name, targets, animated)
-    while not meshes[key] and not targets.straps:ready() do pause(parts, true) end
-    local mesh = meshes[key] or rig:part(name, targets, animated)
-    targets.straps = nil
-    return mesh
-end
-
--- "pause" is called after every part and may yield, so the work can spread over several frames. See Fitting.
-function Wardrobe.fit(look, ink, pause)
+-- Return the pose and the parts. "parts" may name the table to fill. See Backstage for the work that can wait.
+function Wardrobe.fit(look, ink, parts)
     if not look.duty and not look.studio and (look.swim or 1) == 1 then look = Pieces.view(look) end
     if not streetPrints and (look.dress == 120 and look.dressGraphic == 2 or look.top == 226 or look.bottom == 176) then
         streetPrints = surface("street-prints.png")
@@ -251,8 +235,10 @@ function Wardrobe.fit(look, ink, pause)
     -- Lua cannot see the memory owned by the GPU when cycling through outfits.
     collectgarbage("step", 128)
     local body = bodies[look.body]
-    rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
-    local rig, targets, parts = rigs[body], morphs(look), {worn = {}}
+    rigs[body] = rigs[body] or Backstage.open(directory .. body .. ".glb")
+    local rig, targets = rigs[body], morphs(look)
+    parts = parts or {}
+    parts.worn = {}
     local photoOwner = Tops.procedural and parts
     targets.bodyLod, targets.silhouette = bodyLod, (look.straps or "") ~= ""
     Face.rigs[look.body] = rig
@@ -321,8 +307,7 @@ function Wardrobe.fit(look, ink, pause)
         -- Borders and ornaments follow the skirt they are sewn to.
         targets.skirt = skirt
         if support and name == "bra" .. look.bra then key = supportKey end
-        local mesh = meshes[key] or targets.strapBed and pause and lay(library, name, key, targets, animated, parts, pause)
-            or (library or rig):part(name, targets, animated)
+        local mesh = meshes[key] or (library or rig):part(name, targets, animated)
         skirt = skirt or mesh:hangs() and mesh or nil
         targets.foundation, targets.conformity = nil, nil
         targets.appliques, targets.jacketSkin = nil, nil
@@ -341,13 +326,13 @@ function Wardrobe.fit(look, ink, pause)
                              transparent = kind == 8, folds = {folds(name)}}
         local part = parts[#parts]
         if kind == 15 then Zoning.apply(part, look, name) end
-        if pause then pause(parts) end
+        Backstage.rest()
         return part
     end
     -- Drawn hair consists of closed surfaces and soft tips, which blend with everything behind them.
     local function drawn(kind, name, pack, dye, shape, tips)
         local library = ("%s-%s-%d"):format(kind, body, pack)
-        rigs[library] = rigs[library] or Rig.new(directory .. library .. ".glb")
+        rigs[library] = rigs[library] or Backstage.open(directory .. library .. ".glb")
         targets.outfitLod = outfitLod and not targets.picking
         Dyes.apply(add(name, "strands.png", 2, dye, shape, rigs[library]), look, name, tips)
         targets.outfitLod = nil
@@ -447,11 +432,9 @@ function Wardrobe.fit(look, ink, pause)
     return rig:pose(), parts
 end
 
--- Body hair roots in the finished outfit. Return the index of its first part, or nothing without any.
+-- Body hair roots in the finished outfit.
 function Wardrobe.grow(look, pose, parts)
-    local first = #parts + 1
     BodyHair.fit(look, pose, parts, Wardrobe.hair[look.color])
-    return parts[first] and first
 end
 
 return Wardrobe

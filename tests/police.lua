@@ -1,6 +1,7 @@
 require("tests.police.codec")
 require("tests.police.people")
 require("tests.police.luggage")
+require("tests.police.handover")
 require("tests.police.bound")
 require("tests.police.street")
 require("tests.police.private")

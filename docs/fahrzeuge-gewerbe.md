@@ -1,6 +1,6 @@
 # Güterverkehr und Inselbus in Lindenholm
 
-Der **Boddengut 72** ist ein zweiachsiger Frontlenker der Inselspedition Boddengut. Über dem Fahrerhaus führt ein Windabweiser zum Koffer. Die beiden Hecktüren haben Drehstangenverschlüsse. Das Bild des Frachters vor der Sonne findet sich auf beiden Seiten und auf der rechten Hecktür wieder.
+Der **Boddengut 72** ist ein zweiachsiger Frontlenker der Inselspedition Boddengut. Über dem Fahrerhaus führt ein Windabweiser zum Koffer. Die beiden Hecktüren haben Drehstangenverschlüsse. Auf beiden Seiten fährt der Frachter vor der Sonne. Bug und rechte Hecktür tragen das [Herstellerzeichen](reklame.md#autohersteller).
 
 Der **Dünensprung 86** fährt mit der Anzeige **7 WESTHAFEN**. Sie ist vorn und auf der Einstiegsseite zu lesen, am Heck steht die Liniennummer. Der niedrige Mittelgang führt bis zur Hinterachse. Drei Stufen verbinden ihn mit dem erhöhten Heckbereich. Neben den beiden Doppeltüren bleibt Platz für 18 Fahrgastsitze, Haltestangen und Haltewunschtasten.
 
@@ -45,6 +45,6 @@ Die Radläufe haben im Nahbereich 24 Segmente und eine gewölbte Einfassung. In 
 
 | Modell | Nah | Mittel und Schatten | Fern |
 | --- | ---: | ---: | ---: |
-| Boddengut 72 | 5 386 | 1 898 | 348 |
-| Boddengut 72 R | 5 116 | 1 844 | 290 |
-| Dünensprung 86 | 7 994 | 2 278 | 312 |
+| Boddengut 72 | 5 318 | 1 898 | 348 |
+| Boddengut 72 R | 5 092 | 1 844 | 290 |
+| Dünensprung 86 | 7 842 | 2 278 | 312 |

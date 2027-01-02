@@ -1,7 +1,10 @@
 local Kit = require("games.linden.scenery.buildings.kit")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Wall = require("games.linden.scenery.buildings.wall")
+local City = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
+local Rooms = require("games.linden.klint.window_rooms")
+local Sides = require("games.linden.klint.community.sides")
 local windows = require("games.linden.klint.houses.windows")
 local tower = require("games.linden.klint.houses.towers")
 local roof = require("games.linden.klint.houses.roofs")
@@ -27,7 +30,21 @@ local function tier(k,b,scale,low,high,color)
     k:box(0,high-0.195,0,w+0.18,0.39,d+0.18,M.iron+0x393e41)
 end
 
-function Shell.draw(g,cell,house,detail)
+-- The wings beside the shop carry the same framed windows as the side walls.
+local function wings(k,b,colors)
+    local wing = (b.w-14.4)/2
+    local front,plan,count = k:at(0,0,0,0),Rooms.plan(b,true),math.floor(wing/2.5)
+    front.panel,front.b = Kit.panel,b
+    for s=-1,1,2 do
+        k:box(s*(7.2+wing/2),1.88,-6.1,wing,4.24,12.2,stone)
+        for i=1,count do
+            local x = s*(7.2+(i-0.5)*wing/count)
+            Sides.window(front,x,{1.98,2.3},wing/count-1,Rooms.tint(plan,b.seed+29*i+s),colors)
+        end
+    end
+end
+
+function Shell.draw(g,cell,house,site,detail)
     local b = house
     if detail<3 then
         b = setmetatable({x=house.x-cell.x,z=house.z-cell.z},{__index=house})
@@ -41,21 +58,13 @@ function Shell.draw(g,cell,house,detail)
         tier(k,b,1,0,b.h,color)
         roof(k,b,color)
     end
-    local wing = (b.w-14.4)/2
     k:box(0,1.88,-6.1,b.w,4.24,b.d-12.2,stone)
     k:box(0,4.01,0,b.w+0.02,0.24,b.d+0.08,stone)
-    for s=-1,1,2 do
-        k:box(s*(7.2+wing/2),1.88,(b.d-12.2)/2,wing,4.24,12.2,stone)
-        if detail<2 then
-            local count = math.floor(wing/2.5)
-            for i=1,count do
-                local x = s*(7.2+(i-0.5)*wing/count)
-                k:panel(x,1.93,b.d/2+0.015,wing/count-0.48,2.38,M.glass+0x36434b)
-                k:box(x,0.71,b.d/2,wing/count-0.32,0.12,0.34,color)
-            end
-        end
-    end
-    if detail<2 then g:wallUV(first,b.x,b.y,b.z,b.w,b.d) end
+    local colors = {trim=M.iron+site.paint,stone=M.exterior(M.concrete)+0xa89f90}
+    local ground = City.new(g,{x=house.x-b.x,z=house.z-b.z},site.origin,detail)
+    wings(ground,b,colors)
+    Sides.draw(ground,cell,b,{height=4,design={trim=colors.trim,stone=colors.stone,shop=true}})
+    if detail<3 then g:wallUV(first,b.x,b.y,b.z,b.w,b.d) end
 end
 
 function Shell.fit(cell,b)

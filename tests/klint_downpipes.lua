@@ -117,13 +117,13 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
     for level=2,3 do assert(#draw(cell,level).pipes==0) end
 end)
 assert(pressLane and gaps.pane and gaps.post and gaps.shutter and gaps.planter)
-assert(gaps.canopy and gaps["window frame"] and gaps["door frame"])
+assert(gaps.canopy and gaps["window frame"] and gaps["wing window"])
 assert(streets+clubs==199 and homes==26 and rebuilt-clubs==25 and high==3 and mid+clubs==162)
 assert(exposed>0 and exposed<streets+homes)
 print(("Klint · %d downpipes (%d street, %d residential, %d rebuilt, including %d high halls)")
     :format(streets+homes+rebuilt,streets,homes,rebuilt,high))
 print(("  %d bends, %d collars, %d at LOD 1, none at LOD 2 or 3"):format(exposed,collars,mid))
 print(("  27 East Cut Avenue sill clearance %.1f mm"):format(pressLane*1000))
-for _,kind in ipairs({"sill","pane","post","pier","shutter","meter","planter","canopy","door frame","window frame","fitting"}) do
+for _,kind in ipairs({"sill","pane","post","pier","shutter","meter","planter","canopy","wing window","window frame","fitting"}) do
     if gaps[kind] then print(("  %s clearance %.1f mm"):format(kind,gaps[kind]*1000)) end
 end

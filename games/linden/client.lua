@@ -2,7 +2,6 @@ local Chase = require("games.linden.vehicles.chase")
 local Chassis = require("games.linden.vehicles.chassis")
 local Seating = require("games.linden.vehicles.seating")
 local Atlas = require("games.linden.island.atlas")
-local venue = require("games.linden.character.venues")
 local ladderCamera = require("games.linden.walkways.camera")
 local Gamepad = require("games.linden.gamepad")
 local Levels = require("games.linden.levels")
@@ -145,8 +144,9 @@ end
 local function handheld(client, dt)
     local session = client.session
     local me = session.players[session.id]
-    local modal = not me or not me.state or session.closed or session.inbox and session.inbox.paused
-        or client.hud and client.hud.device
+    local pause = client.pause and client.pause.page
+    if session.inbox and session.inbox.paused and not pause then return Gamepad.update("asleep", nil, dt) end
+    local modal = not me or not me.state or session.closed or pause or client.hud and client.hud.device
     for _, view in ipairs({"settings", "gestures", "editor"}) do modal = modal or client[view] and client[view].active end
     if modal or client.photos and client.photos.mode then return Gamepad.update("menu", nil, dt) end
     local car = me.state.car and client.world.vehicles and client.world.vehicles.list[me.state.car]
@@ -173,6 +173,7 @@ return {
     service = require("games.linden.service").at,
     settings = require("games.linden.settings"),
     photos = require("games.linden.photos"),
+    pause = require("games.linden.pause"),
     sound = require("games.linden.sound"),
     view = require("games.linden.view"),
     packages = require("games.linden.packages.runtime"),

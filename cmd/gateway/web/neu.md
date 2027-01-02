@@ -1,45 +1,40 @@
-# Stabiler spielen · Inventar, eigene Autos, Polizei und Erste Hilfe
+# Klint ausgebaut, neue Autos, 112 Tänze und ein Fotomodus
 
-**Korrekturen**
-• Der Server läuft stabiler.
-• Auf manchen Bänken und Hotelmöbeln in Klint brach die Verbindung ab. Jetzt sitzt du dort sicher, und dein Spielstand wird auch im Sitzen gespeichert.
-• Im Laden und im Schrank stürzt das Spiel bei der Unterwäsche nicht mehr ab, und auch nicht, wenn du das Handy während eines Hinweises öffnest oder beim Schreiben einer Nachricht **Tab** drückst.
-• Lädt das Spiel auf deinem PC länger, bricht die Verbindung nicht mehr ab. Auch langsame Downloads laufen bis zum Ende durch.
-• Mit einem neu heruntergeladenen Launcher siehst du bei Problemen den Grund und einen kurzen Fehlercode.
+**Neue Autos**
+• Zehn Modelle haben eine komplett neue Karosserie, vom Lindenkai 4 bis zum Orkan. Dazu kommen neue Felgen, Spoiler und Anbauteile.
+• Jeder Hersteller hat jetzt sein eigenes Logo.
 
-**Inventar**
-• **Tab** zeigt alles, was du bei dir hast: Hosentaschen, Rücken, Hüfte und beide Hände. Überall passt viel mehr hinein.
-• Neu sind Koffer, Sporttasche, Aktentasche, Einkaufstüte, Lebensmitteltüte und Waffenholster. Andere sehen, was du trägst.
-• Zieh eine Tasche auf **Boden**, um sie abzulegen. **E** öffnet sie, **F** hebt sie auf. Vorsicht: Das kann jeder, und sie bleibt auch liegen, wenn du dich abmeldest.
+**Klint**
+• **Saltlight** ist ein neuer Beach Club in The Breakers, mit Pools zum Schwimmen, Bar, Bühne und Liegen am Strand.
+• Das Krankenhaus hat einen Aufzug und einen Bereich nur fürs Personal. Klinikpersonal schließt dort mit **E** auf.
+• Aftercut, Velvet Finch und Ruby Rooms sind neu ausgebaut. Ruby Rooms hat eine zweite Ebene.
+• Fassaden, Dächer, Straßen, Wasserkante, Wohnungen und viele Läden sind liebevoller eingerichtet. Auch die Skyline sieht aus der Ferne besser aus.
+• Der Anleger an der Mist Wharf ist jetzt ein richtiger Platz mit Pavillon und Bänken.
 
-**Dein eigenes Auto**
-• Fünf Händler verkaufen Autos und Zweiräder, von 150 € bis 24.900 €. Drück am Tresen **E**, bezahlt wird vom Konto.
-• Bei **Berth** parkst du kostenlos: gerade in eine Bucht stellen, anhalten, **E**. Am Automaten holst du den Wagen wieder heraus.
-• Die App **Berth** zeigt, wo deine Autos stehen. Dort gibst du auch Schlüssel weiter oder lässt dir den Wagen gegen Gebühr bringen.
-• Abgeschleppte Autos löst du bei Hookline Recovery auf Klint aus.
+**Essen, Trinken, Rauchen**
+• Eine Flasche trinkt sich nicht mehr in einem Augenblick. Alles dauert jetzt seine Zeit, und andere sehen dir dabei zu.
+• Es wirkt erst am Ende. Wer vorher abbricht, behält es.
 
-**Polizeiarbeit**
-• Im Dienst öffnet **Z** zu Fuß das Polizeimenü: Handschellen, Ausweis, Durchsuchen, Fußfessel, Abschleppen und Absperren.
-• Schüsse und Verletzungen hinterlassen Spuren. Sichergestelltes liegt in Rookfold Files unter **Asservate**.
-• Mit einer Brechstange in der Hand brichst du mit **E** Türen auf. Die Polizei erfährt davon.
-• Handschellen bleiben auch nach dem Abmelden dran. In einem Hinterhof auf jeder Insel knackt sie jemand für 80 € bar.
+**Apotheken**
+• Die Klinik stellt Rezepte für Antibiotikum und vier Schmerzmittel aus. Lindwurm und Tansy Drugs lösen sie ein.
+• Nachts von 22 bis 6 Uhr verkaufen beide durch eine Klappe an der Fassade.
 
-**Erste Hilfe**
-• Mit **F** untersuchst du Verletzte, stillst Blutungen und legst Verbände an. Die Klinik im Dienst kann auch wiederbeleben.
-• Verband und Wundsalbe gibt es in zwei neuen Apotheken: **Lindwurm** am Nordwall in Lindenholm und **Tansy Drugs** in der Civic Avenue in Klint.
-• An beiden Krankenhäusern steht ein Rettungswagen mit Martinshorn und Trage.
-• Ist die Klinik im Dienst, bleibst du bis zu zehn Minuten bewusstlos. Nach zwei Minuten kannst du mit **E** selbst aufstehen.
+**Tanzen**
+• **112 Tänze in 19 Stilen** findest du unter **J → Tanzen**, darunter Showtänze für Bühne und Laufsteg und neun Tänze an der Stange.
+• Beim Tanzen kannst du gehen. Mit **1 bis 9** wechselst du den Tanz, mit **Q** den Stil. Jeder Wechsel passt zum Takt.
+• Mit **F** tanzt du jemanden an, mit **G** tanzt du dieselben Schritte mit. Mit **Enter** baust du dir eine eigene Choreografie.
 
-**Tanzen, Sitzen, Liegen**
-• **J** und dann **Tanzen** öffnet 28 Tänze von Techno bis Walzer. In den Ruby Rooms in Klint stehen zwei Stangen für Poledance.
-• Setz dich mit **E** und drück die **Leertaste** für die nächste Haltung. Elf gibt es im Sitzen, acht im Liegen.
+**Fotomodus**
+• **F6** öffnet eine richtige Kamera: Brennweite, Blende mit Tiefenunschärfe, Belichtungszeit, ISO, Körnung und Weißabgleich.
+• Danach legst du Filter und Lichtstimmungen über das Foto.
 
-**Neue Orte**
-• The Breakers hat im Süden und Osten einen langen **Sandstrand** mit Steg und Bar.
-• **Tidebound** am Westkap ist ein Ort zum Heiraten am Meer. Die Villa **15 Net Loft Road** steht offen.
-• **Highside Cycles** in Klint hat eine richtige Werkstatt. Die Hebebühnen bedienst du mit **E**.
+**Pausenmenü**
+• **Esc** beendet das Spiel nicht mehr sofort. Die Kamera fährt vor deine Figur und zeigt Einstellungen, Karte, Links und **Spiel beenden**. Auf dem Gamepad öffnet es **Start**. Die Welt läuft dabei weiter.
+
+**Lindenholm**
+• In den Erdgeschossen der Wohnblöcke wohnt jetzt jemand, und die Kaihäuser haben auch hinten Türen und Fenster.
 
 **Außerdem**
-• An steilen Hängen und Klippen rutschst du jetzt ab. Aus dem Wasser helfen in Klint neue Ufertreppen.
-• Ohne Whitelist kommst du am Flughafen auch wieder zurück aufs Flugfeld.
-• Absätze klingen auf Asphalt, Beton und Gras verschieden.
+• Neue Grafikeinstellung „Oberkörper ohne Kleidung“ mit drei Stufen.
+• Die Kamera springt auf Treppen, vor Wänden und beim Fliegen nicht mehr.
+• Viele kleine Korrekturen und ein stabilerer Server.

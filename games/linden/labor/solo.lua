@@ -40,7 +40,7 @@ function Solo.new(id, hidden)
     local self = setmetatable({
         id=id, sim=sim, world=sim.world, me=sim:join(1, "Probe"), actors=Actors.new(Style.snap),
         scene=Scene.new(sim.world, Style, fonts, loading), packs=packs, camera=camera, fonts=fonts, time=0, lag=0,
-        session={players=sim.players, id=1, inbox={}}, hidden=hidden, photos=Style.photos.new(fonts),
+        session={players=sim.players, id=1, inbox={}}, hidden=hidden, photos=Style.photos.new(fonts), game=Game,
     }, Solo)
     Figure.restore(self)
     Panels.attach(self)
@@ -55,8 +55,11 @@ function Solo.new(id, hidden)
     self.dispatch = function(action)
         if action == "camera" then camera.first = not camera.first
         elseif action == "capture" then camera.locked = not camera.locked
+        elseif action == "settings" then Panels.settings(self)
+        elseif action == "map" then self:map()
         elseif deeds[action] then self.sim:action(self.me, action) end
     end
+    self.pause = Style.pause.new(fonts, self.dispatch)
     if loading then loading:show("Lua-Labor einrichten") end
     self:reload(true)
     if id == "ironhook" then self.admin = Admin.new(self) end
@@ -80,8 +83,24 @@ function Solo:reload(start)
     end
 end
 
+-- Only the probe with the administration has a map to travel with.
+function Solo:map()
+    if self.admin then self.admin:map() else self.note = "Die Karte gibt es nur in der Probe ironhook" end
+end
+
+-- Whether the pause menu is the foremost one.
+function Solo:resting()
+    return self.pause.page and not (self.admin or self).menu
+end
+
 function Solo:control(dt)
     local focused = window.focused()
+    self.pause:update(self, dt)
+    if self:resting() then
+        self.pause:control(self)
+        self.camera:capture(false)
+        return {x=0,z=0}
+    end
     if not self.photos.mode and (Panels.control(self, dt) or self.admin and self.admin:control()) then
         self.camera:capture(false)
         return {x=0,z=0}
@@ -89,6 +108,10 @@ function Solo:control(dt)
     self.photos:update(self)
     if self.photos:control(self, dt) then
         self.camera:capture(false)
+        return {x=0,z=0}
+    end
+    if focused and input.pressed(key.escape) then
+        self.pause:open(self)
         return {x=0,z=0}
     end
     if focused and input.pressed(self.admin and string.byte("U") or key.f5) then self:reload(false) end
@@ -108,7 +131,11 @@ function Solo:control(dt)
 end
 
 function Solo:update(dt, move, use)
-    if self.scene.still then return end
+    local still = self.scene.still
+    if still then
+        if not (still.ready and still.step) then return end
+        dt, move = still:step(), {x = 0, z = 0}
+    end
     self.time = self.time+dt
     Bridge.poll(self.packs, self.world, self.me, self.camera)
     local lab, world, player = self.packs.labor, self.world, self.me
@@ -134,18 +161,21 @@ function Solo:renderWorld(capture)
     local after = self.scene:update(player, actors, self.time, warmup or capture, window.backend ~= nil)
     local style = self.scene.style
     local anchor = style.viewpoint(self.camera, self.me, self.scene.avatars[1])
+    self.scene:fit(self.camera)
     self.camera:place(style.storey(self.world, self.me), anchor or player)
-    self.scene:render(player, actors, self.camera, self.time)
-    self.photos:expose()
+    if self.pause:films() then self.pause.film:render(self, player, self.time)
+    else self.scene:render(player, actors, self.camera, self.time) end
+    self.photos:expose(self)
     if self.photos.mode then
         self.photos:render(self.session)
     elseif self.settings.active then
         self.settings:render(self.scene.lens ~= nil)
-    else
+    elseif not self:resting() then
         if not self.admin or not self.admin.menu then self:badge(lab) end
         if self.admin then self.admin:draw() end
         self.photos:notice()
     end
+    if not (self.admin or self).menu then self.pause:render(self) end
     return after
 end
 
@@ -176,7 +206,7 @@ function Solo:badge(lab)
     local w, h = window.size()
     local keys = self.admin and "M   Karte      Tab   Inventar      F5   Admin      U   Lua" or "F5   Lua laden"
     local note = self.note or (keys.."      K   Figur & Kleidung      O   Einstellungen      R   Zum Start      F2   MCP " ..
-        (self.packs.bridge and "trennen" or "verbinden") .. "      F6   Foto      Esc   Ende")
+        (self.packs.bridge and "trennen" or "verbinden") .. "      F6   Foto      Esc   Pause")
     overlay.rect(w/2-math.min(512,w/2-12), h-56, math.min(1024,w-24), 34, 12, 0xdf11232a)
     Panel.label(self.fonts.body, note, w/2, h-39, 15, 0xfff9ee, math.min(992,w-48), "center")
 end
@@ -184,7 +214,7 @@ end
 function Solo.run(id)
     local self = Solo.new(id)
     local last = clock.now()
-    while not window.closing() and not (not self.photos.mode and not (self.admin or self).menu and window.focused() and input.pressed(key.escape)) do
+    while not window.closing() and not self.quit do
         local now = clock.now()
         local dt = math.min(now-last, 0.1)
         last = now

@@ -4,6 +4,7 @@ local limit = require("engine.profiles").limit
 -- "most" keeps the reading of a square full of stuffed bags within half a simulation tick.
 local Cells = {size = 50, most = 250}
 local header, floor = "ground1\n", math.floor
+local form = "^(%-?%d+%.%d%d) (%-?%d+%.%d%d) (%-?%d%.%d%d) ([0-6]) (%S+)\n$"
 
 function Cells.index(x, z)
     return floor(x / Cells.size), floor(z / Cells.size)
@@ -22,6 +23,11 @@ end
 
 function Cells.line(spot, bag)
     return ("%.2f %.2f %.2f %d %s\n"):format(spot.x, spot.z, spot.yaw, spot.floor, Codec.encode(bag))
+end
+
+-- Whether a line can be read again. One that cannot would close the whole square for everybody.
+function Cells.readable(line)
+    return line:match(form) ~= nil
 end
 
 -- Whether a square takes no further bag. Those that lie there can still be used and picked up.
@@ -44,7 +50,7 @@ function Cells.encode(entries, key, line)
 end
 
 local function read(line)
-    local x, z, yaw, level, code = line:match("^(%-?%d+%.%d%d) (%-?%d+%.%d%d) (%-?%d%.%d%d) ([0-6]) (%S+)\n$")
+    local x, z, yaw, level, code = line:match(form)
     local bag = code and Codec.decode(code)
     if not bag or not bag.slots then return end
     local spot = {x = tonumber(x), z = tonumber(z), yaw = tonumber(yaw), floor = tonumber(level)}

@@ -1,4 +1,4 @@
-local Leaf = require("games.linden.doors.leaf")
+local Sliding = require("games.linden.klint.sliding")
 local Decks = require("games.linden.klint.parking.decks")
 local Sites = require("games.linden.klint.parking.sites")
 local Build = {}
@@ -35,25 +35,10 @@ function Build:light(u,y,v,radius,color,power)
     self.lamps[#self.lamps+1] = {x,self.site.y+y,z,radius,color,power,true}
 end
 
--- A cabin and its stacked neighbours have separate interaction triggers.
-local function reachable(door,player)
-    return (player.state.floor or 0)==door.floor and math.abs(player.x-door.x)<door.w/2+0.18
-        and math.abs(player.z-door.z)<1.3
-end
-
 function Build:door(objects,u,v,id,level)
     local p = self.site
-    local door = {x=p.x+u,y=p.y+(level or 0)*Decks.pitch,z=p.z+v,w=1.5,h=2.3,d=0.1,id=id,
-        style=level and "lift" or "privacy",automatic=level~=nil,
-        floor=level or 0,yaw=0,cos=1,sin=0,swing=0,depth=0,leaves={},reachable=reachable}
-    local x,z = door.x+24,door.z+24
-    for side=-1,1,2 do
-        local box = Leaf.add(door,side)
-        Leaf.pose(door.leaves[#door.leaves],0,box)
-        objects.solids:add(box,x-2,z-1,x+2,z+1)
-    end
-    objects.kcpdDoors[#objects.kcpdDoors+1] = door
-    objects.doors:add(door,x,z,x,z)
+    Sliding.install(objects,Sliding.new({x=p.x+u,y=p.y+(level or 0)*Decks.pitch,z=p.z+v,w=1.5,h=2.3,d=0.1,id=id,
+        style=level and "lift" or "privacy",automatic=level~=nil,floor=level or 0,yaw=0}))
 end
 
 function Build:install(objects)

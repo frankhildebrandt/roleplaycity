@@ -1,6 +1,8 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
-local Crane = {}
+local spreader = require("games.linden.klint.freight.spreader")
+local Stairs = require("games.linden.klint.freight.stairs")
+local Crane = {hook=12}
 local iron, black = M.iron+0x353c3e, 0x26282a
 local oxide, ochre = M.iron+0x90412d, M.iron+0xd09139
 
@@ -11,6 +13,8 @@ function Crane.populate(cell, x, z)
             cell.solids[#cell.solids+1] = {x=x+sx*10,z=z+sz*7,w=2,d=6.2,h=3}
         end
     end
+    local ladder = Stairs.ladder
+    cell.solids[#cell.solids+1] = {x=x+10+ladder.x,z=z+7+ladder.z,w=0.14,d=0.56,h=4}
 end
 
 local function bogie(k, x, z)
@@ -26,22 +30,38 @@ local function bogie(k, x, z)
     end
 end
 
--- A four-rope spreader stays above the quay, clear of the service road below.
-local function trolley(k, h)
+-- The cab hangs below the trolley, the spreader stays clear of the service road.
+local function trolley(k,h,load)
     k:box(0,h-1,0, 5.2,1.5,8.4,iron)
     k:box(0,h-3,3.8, 3.2,2.9,2.62,ochre)
     k:box(0,h-2.84,3.8, 3.29,1.55,2.71,M.glass+0x40585c)
-    k:box(0,12,0, 2.44,0.64,6.08,ochre)
-    for a = -1, 1, 2 do
-        for b = -1, 1, 2 do k:rod(a*1.7,h-1,b*2.7,a,12,b*2.58,0.068,black) end
-        if k.detail < 2 then
-            k:box(a*1.44,h-2.82,5.17, 0.11,1.78,0.1,iron)
-            k:box(a*1.03,11.44,0, 0.31,0.56,6.1,iron)
-        end
+    if k.detail < 2 then
+        for a = -1,1,2 do k:box(a*1.44,h-2.82,5.17, 0.11,1.78,0.1,iron) end
     end
+    spreader(k,h-1,Crane.hook,load)
 end
 
-function Crane.draw(k, h)
+-- The power cable leaves its reel above the bogie and rests beside the rail.
+local function reel(k)
+    k:rod(10.5,4.3,9.1, 10.72,4.3,9.1, 1.25,ochre,k.detail == 0 and 20 or 8)
+    k:rod(10.72,4.3,9.1, 10.98,4.3,9.1, 1.05,black,k.detail == 0 and 20 or 8)
+    k:box(10.5,3.1,9.1, 0.9,1.4,0.5,iron)
+    if k.detail > 1 then return end
+    k:rod(10.98,4.3,9.1, 11.04,4.3,9.1, 1.25,ochre,k.detail == 0 and 20 or 8)
+    k:cord(0.045,black,{10.85,4.3,10.15, 10.9,0.5,10.4, 11.3,0.09,11.4, 11.3,0.09,19.4})
+end
+
+local function seat(h)
+    return h == 32 and -52 or -34
+end
+
+-- Lamps hang below the portal and on the spreader.
+function Crane.lights(renderer,x,z,h,power)
+    renderer:light(x,9.4,z,24,0xffdcae,power*1.6,true)
+    renderer:light(x+seat(h),Crane.hook-3.4,z,19,0xffe2b8,power*1.5,true)
+end
+
+function Crane.draw(k,h,load)
     local top = h+20
     for side = -1, 1, 2 do
         local z = side*3.48
@@ -75,7 +95,9 @@ function Crane.draw(k, h)
     k:box(15,h+3.78,0, 11.46,6.29,7.17,iron)
     k:box(15,h+6.84,0, 11.91,0.49,7.73,oxide)
     k:box(15,h+3.61,0, 11.5,0.56,7.23,ochre)
-    trolley(k:at(h == 32 and -52 or -34,0,0),h)
+    reel(k)
+    Stairs.draw(k,10,7,7,3.48,h)
+    trolley(k:at(seat(h),0,0),h,load)
 end
 
 return Crane

@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Rooms = require("games.linden.placements.moewenhof.rooms")
 
+local Details = require("games.linden.klint.hotels.details")
 local prints = {"regen","fassade","kaskade","werft","nacht","kupfer","pylon","beton"}
 
 -- Positive depth always runs from the corridor towards the window.
@@ -12,6 +13,9 @@ return function(b,x,side,w,d,number)
     local twin = s.index==1 and number%3==0
     local function place(id,u,v,yaw,lift)
         return b:prop(id,x+side*u,side*(v+2),(yaw or 0)+(side<0 and 180 or 0),lift or 0.012)
+    end
+    local function part(draw,u,v,yaw,data)
+        b:part(draw,x+side*u,0.012,side*(v+2),yaw+(side<0 and 180 or 0),data)
     end
     local function lamp(p,offset,depth,range,tint,power)
         local yaw = math.rad(p.yaw)
@@ -42,6 +46,14 @@ return function(b,x,side,w,d,number)
         place(printAt(2),right-0.045,bedZ,-90,1.23)
     else
         place("moewenhof_druck",right-0.01,bedZ,-90,1.39)
+    end
+    part(Details.entry,left+1.02,0.108,0,s.tint)
+    if s.index<3 then
+        b:box(x+side*(right+0.005),1.55,side*(bedZ+2),0.03,2.9,twin and 4 or 2.9,s.decor.raised)
+        part(Details.media,left-0.02,bedZ-0.15,90,s.decor.panel)
+        b:solid(x+side*(left+0.2),0.28,side*(bedZ+1.85),0.44,0.56,1.56)
+    else
+        place(printAt(2),left+0.05,bedZ,90,1.25)
     end
     place("klint_teppich_hotel",right-2.94,bedZ,90)
     place("moewenhof_leuchte",0,bedZ,0,3.04)

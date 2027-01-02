@@ -3,6 +3,7 @@ local Layout = require("games.linden.editor.layout")
 local Slots = require("games.linden.editor.slots")
 local Tiles = require("games.linden.editor.wardrobe_tiles")
 local UI = require("games.linden.ui.panel")
+local arrow = require("games.linden.editor.arrow")
 local Panel = {}
 local rect, label = Layout.rect, UI.label
 local paper, soft, mint = 0xfff9ee, 0xb2c5c6, 0x8ce3c2
@@ -61,14 +62,6 @@ function Panel.layout(picker, l)
         l.rows[i + 1] = r
     end
     return l
-end
-
-local function arrow(r, direction, enabled)
-    local color = enabled and UI.hit(r, input.position()) and border or 0x243b42
-    overlay.rect(r.x, r.y, r.w, r.h, 7, color)
-    for _, dy in ipairs({-5, 5}) do
-        overlay.line(r.cx - direction * 3, r.cy + dy, r.cx + direction * 2, r.cy, 2, enabled and mint or 0x647880)
-    end
 end
 
 local function cards(picker, l, fonts, renderer, size)

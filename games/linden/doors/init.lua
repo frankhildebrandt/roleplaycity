@@ -1,7 +1,9 @@
 local Clearance = require("games.linden.klint.airport.clearance")
+local Clinic = require("games.linden.klint.hospital.clearance")
 local Aside = require("games.linden.doors.aside")
 local Breach = require("games.linden.doors.breach")
 local Motion = require("games.linden.doors.motion")
+local Night = require("games.linden.doors.night")
 local Acts = require("games.linden.activities")
 local Homes = require("games.linden.klint.homes.access")
 local Doors = {}
@@ -129,7 +131,7 @@ local function makeRoom(world, player, players, door, radius)
 end
 
 function Doors.toggle(world, player, players, door, radius)
-    if world.open[door.lockId] then return false end
+    if world.open[door.lockId] and not Night.leaves(world, door, player) then return false end
     if door.access and not Clearance.allowed(world,player,door) then return false end
     if door.teamOnly and not Clearance.escort(player,door) then return false end
     if not Homes.allowed(world,player,door) then return false end
@@ -161,12 +163,14 @@ end
 
 local function automatic(world, door, players, radius, dt)
     local state = Motion.state(world, door)
+    local locked = world.open[door.lockId]
     local approachingDoor
     if state.ignore and (players[state.ignore.id] ~= state.ignore
         or not approaching(door, state.ignore, radius)) then state.ignore = nil end
     for _, player in pairs(players) do
         if player ~= state.ignore and approaching(door, player, radius)
-            and (not door.access or Clearance.allowed(world,player,door)) then
+            and (not door.access or Clearance.allowed(world,player,door))
+            and (not locked or Night.leaves(world, door, player)) then
             approachingDoor = player
             break
         end
@@ -207,19 +211,29 @@ local function update(world, door, players, dt, radius)
     if waits(world, door, players, dt, radius) then return end
     if door.teamOnly and world.open[door.id] and not attended(door, players)
         and not occupied(door, players, radius) then world.open[door.id] = nil end
-    if door.automatic and not world.open[door.lockId] then automatic(world, door, players, radius, dt) end
+    if door.automatic and (not world.open[door.lockId] or Night.keeps(world, door)) then automatic(world, door, players, radius, dt) end
     if not Motion.advance(world, door, dt, players, radius) then
         world.open[door.id] = true
-        if door.lockId then world.open[door.lockId] = nil end
+        if door.lockId and not Night.keeps(world, door) then world.open[door.lockId] = nil end
     end
     world.opening[door] = world.open[door.id] and Motion.state(world, door).phase < 1 or nil
+end
+
+-- The pharmacies close at night. Somebody in the doorway gets the time to leave it.
+function Doors.hours(world, players, radius)
+    Night.step(world, function(door)
+        if occupied(door, players, radius) then return false end
+        world.open[door.id] = nil
+        return true
+    end)
 end
 
 -- Resolve every panel before anyone moves. A zero timestep primes collision before the first spawn.
 function Doors.step(world, players, dt, radius)
     local objects = world.objects
     world.opening = world.opening or {}
-    for _, door in ipairs(objects.kcpdDoors or {}) do
+    Clinic.watch(world, players)
+    for _, door in ipairs(objects.klintDoors or {}) do
         if door.style=="gate" and not world.open[door.lockId] and driven(world,door,7) then
             world.open[door.id] = true
             Motion.state(world,door).remaining = delay

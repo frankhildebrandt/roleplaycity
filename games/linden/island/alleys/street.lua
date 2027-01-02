@@ -6,7 +6,7 @@ local Sections = require("games.linden.island.streets.sections")
 return function(door)
     local x, z, dx, dz = door.x, door.z, door.dx, door.dz
     local gap, road, t = Lanes.nearest(x, z)
-    if not road or gap > (door.rear and 9 or 14) then return end
+    if not road or gap > (door.reach or door.rear and 9 or 14) then return end
     local u, v = road.x + road.tx*t - x, road.z + road.tz*t - z
     local cosine = (dx*u + dz*v) / (road.radius + gap)
     if cosine < 0.79 then return end

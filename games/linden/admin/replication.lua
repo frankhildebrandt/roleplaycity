@@ -1,3 +1,4 @@
+local Bounds = require("games.linden.replication.bounds")
 local Fleet = require("games.linden.admin.fleet")
 local Packet = require("games.linden.replication.packet")
 local Pose = require("games.linden.replication.pose")
@@ -21,8 +22,9 @@ function Temporary.sync(sender, events)
     end
     for _, car in pairs(fleet.list) do
         if car.temporary and not kept[car] then
-            local row = Packet.row(car)
-            records[#records+1] = {object = car, row = row, last = Pose.copy(car)}
+            local pose = Bounds.sound(car, nil, sender.edge)
+            local row = Packet.row(pose)
+            records[#records+1] = {object = car, row = row, last = Pose.copy(pose)}
             events[#events+1] = row
         end
     end

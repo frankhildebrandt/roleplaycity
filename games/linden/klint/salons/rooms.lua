@@ -4,11 +4,11 @@ local glaze = require("games.linden.scenery.glazing")
 local M = require("games.linden.scenery.materials")
 local ivory, tile = M.plaster+0xe1d7bc, M.concrete+0xb3b6af
 
--- Retail.lights supplies the street entrance and both rows of public ceiling lights.
-local function lamp(b,x,y,z,color,retail)
+-- Every ceiling lamp lights the floor below it.
+local function lamp(b,x,y,z,color)
     b:box(x,y-0.045,z,1.27,0.09,0.32,0x35312c)
     b:box(x,y-0.096,z,1.21,0.02,0.27,0x01000000+color)
-    if not retail then b:light(x,y-0.27,z,5.25,color,0.96) end
+    b:light(x,y-0.27,z,6.2,color,1.25)
 end
 
 -- The two doors open independently from the public aisle. Their leaves slide into the partitions.
@@ -19,8 +19,10 @@ local function room(b,s,y,h,side)
     local color = side<0 and ivory or tile
     local function panel(a,c)
         b:wall(side*(a+c)/2,y+h/2,z,c-a,h,0.2,color)
+        b:box(side*(a+c)/2,y+0.1,z+0.113,c-a,0.2,0.026,s.paint)
     end
     b:wall(side*inner,y+h/2,z-1.75,0.16,h,3.5,color)
+    b:box(side*(inner-0.093),y+0.1,z-1.75,0.026,0.2,3.5,s.paint)
     panel(inner,math.abs(x)-0.66)
     panel(math.abs(x)+0.66,s.half)
     b:wall(x,y+(h+2.1)/2,z,1.32,h-2.1,0.2,color)
@@ -42,12 +44,13 @@ local function main(b,s,y,h)
         b:box(side*(w-0.025),y+0.87,-6-d,0.05,0.036,12,s.ink)
         room(b,s,y,h,side)
         local x = side<0 and d>0 and -2.35 or side*3.45
-        lamp(b,x,y+h,-2.6-d,s.light,d==0)
-        lamp(b,x,y+h,-6.12-d,0xfff5e1,d==0)
+        lamp(b,x,y+h,-2.6-d,s.light)
+        lamp(b,x,y+h,-6.12-d,0xfff5e1)
     end
     lamp(b,0,y+h,-10-d,0xffedc9)
     if s.number then
         b:wall(0,y+h/2,rear+3.5,2.12,h,0.14,wall)
+        b:box(0,y+0.1,rear+3.583,2.03,0.2,0.026,s.paint)
         for side=-1,1,2 do
             b:box(side*1.05,y+1.02,rear+3.5,0.074,2.04,0.17,s.paint)
         end
@@ -73,8 +76,8 @@ return function(b)
     b:wall(0,1.875,-12.1,14.4,3.75,0.2,M.brick+0x80483b)
     for side=-1,1,2 do
         b:wall(side*7.1,1.875,-6,0.2,3.75,12,ivory)
-        lamp(b,side*3.45,3.75,-2.6,0xffe8c1,true)
-        lamp(b,side*3.45,3.75,-8.7,0xffd5a5,true)
+        lamp(b,side*3.45,3.75,-2.6,0xffe8c1)
+        lamp(b,side*3.45,3.75,-8.7,0xffd5a5)
     end
     b:box(0,C.base-0.065,-10,12.3,0.13,12.3,floor)
     local h = C.top-0.18-C.base

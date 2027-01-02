@@ -77,6 +77,7 @@ require("games.linden.klint.airport.terminal.welcome")(site)
 require("games.linden.klint.airport.terminal.hall")(site)
 require("games.linden.klint.airport.terminal.rooms")(site)
 require("games.linden.klint.airport.terminal.processing")(site)
+require("games.linden.klint.airport.terminal.inspection").install(site)
 require("games.linden.klint.airport.terminal.baggage").install(site)
 require("games.linden.klint.airport.terminal.washrooms")(site)
 
@@ -110,9 +111,11 @@ end
 
 function Terminal.draw(g,cell,detail)
     if not cell.airportHall then return end
+    local first = g:vertexCount()
     for _, part in ipairs(cell.airportHall.parts) do
         part.draw(Frame.new(g,detail==3 and horizon or cell,part,detail),unpack(part.args))
     end
+    if detail<3 then g:wallUV(first,84-cell.x,0,base+24-cell.z,72,48) end
 end
 
 function Terminal.label(fonts,cell)

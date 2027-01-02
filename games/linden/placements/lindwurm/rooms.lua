@@ -32,7 +32,7 @@ local function storeroom(place)
     place("krankenhaus_rollwagen", -2.5, -9.1, 90)
 end
 
--- The window to Marktgasse is where the night hatch belongs later on.
+-- The night hatch sits outside in front of the window to Marktgasse, see scenery/hatches.lua.
 local function nightRoom(place)
     place("eigenheim_kojenbett", -5.5, -9.5, 90)
     place("polizei_schreibtisch", -9.2, -8.72, 90)

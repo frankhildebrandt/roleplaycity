@@ -5,7 +5,7 @@ end
 -- Which key each button stands for, so everything the keyboard can do has one place. The names are those of SDL, "a"
 -- is always the lowest of the four buttons on the right.
 local common = {
-    x = letter("E"), y = letter("C"), back = letter("M"), start = letter("O"), leftshoulder = letter("V"), dpup = letter("I"),
+    x = letter("E"), y = letter("C"), back = letter("M"), start = key.escape, leftshoulder = letter("V"), dpup = letter("I"),
 }
 
 local function with(base, buttons)
@@ -21,9 +21,19 @@ local menu = {
     dpup = key.up, dpdown = key.down, dpleft = key.left, dpright = key.right,
 }
 
+-- Somebody unconscious presses buttons in a hurry. Only Start asks whether to leave the game.
+local asleep = with(menu, {})
+asleep.b, asleep.back = nil, nil
+
 local foot = with(common, {
     a = key.space, b = letter("F"), rightshoulder = letter("J"), righttrigger = key.shift, lefttrigger = key.ctrl,
     leftstick = key.ctrl, rightstick = letter("X"), dpdown = letter("T"), dpleft = key.tab, dpright = letter("0"),
+})
+
+-- A dancer picks moves and styles with the directional pad and builds a choreography with its lower end, see
+-- dancing/control.lua.
+local dance = with(foot, {
+    dpleft = letter("8"), dpright = letter("9"), dpup = letter("Q"), dpdown = key.enter, leftstick = letter("G"),
 })
 
 -- A drawn weapon is raised with the left trigger. Only then does the right one attack instead of running.
@@ -31,6 +41,7 @@ local armed = with(foot, {lefttrigger = pad and pad.aim})
 
 return {
     foot = foot,
+    dance = dance,
     stop = with(foot, {dpright = letter("N")}),
     armed = armed,
     aim = with(armed, {righttrigger = pad and pad.click}),
@@ -39,5 +50,6 @@ return {
         dpright = letter("N"),
     }),
     menu = menu,
+    asleep = asleep,
     pointer = with(menu, {a = pad and pad.click or key.enter}),
 }

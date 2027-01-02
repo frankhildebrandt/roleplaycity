@@ -4,14 +4,10 @@ local Chassis = require("games.linden.vehicles.chassis")
 local Levels = require("games.linden.levels")
 local Mesh = require("games.linden.aid.litter.mesh")
 local slope = require("games.linden.vehicles.slope")
+local ease = require("games.linden.ease")
 -- The pusher walks this far behind the middle. Getting it in or out takes some seconds, the doors open first.
 local Track = {lead = 1.5, seconds = 2.4, doors = 0.55, half = Mesh.length / 2}
-local sin, cos, pi, max, min = math.sin, math.cos, math.pi, math.max, math.min
-
-local function ease(t)
-    t = max(0, min(1, t))
-    return t*t*(3 - 2*t)
-end
+local sin, cos, pi = math.sin, math.cos, math.pi
 
 -- The place behind the open doors, in the frame of the car.
 function Track.behind(spec)

@@ -1,7 +1,7 @@
 local Slot = require("games.linden.klint.homes.slot")
 local Units = require("games.linden.klint.homes.units")
 local Cottage = {}
-local strip,shaft = 1.3,2.3
+local strip,shaft,passage = 1.3,2.3,1.31
 
 local function ground(plan,s,low,b)
     local w,d = s.width,s.depth
@@ -74,10 +74,10 @@ function Cottage.trailer(b,plan)
     local w,d = s.width,s.depth
     local bed,wet = w*0.27,w*0.27+2.1
     s:space("bed",0,bed,0,d)
-    s:space("hall",bed,wet,0,1.2,"day")
-    s:space("bath",bed,wet,1.2,d)
-    s:across((bed+wet)/2,1.2,1)
-    s:along(bed,0.62,-1).hinge = 1
+    s:space("hall",bed,wet,0,passage,"day")
+    s:space("bath",bed,wet,passage,d)
+    s:across((bed+wet)/2,passage,1)
+    s:along(bed,passage/2,-1).hinge = 1
     s:space("kitchen",wet,wet+2.5,0,d,"day")
     s:space("living",wet+2.5,w,0,d,"day")
     local door = s:across(wet+1.2,0,1,"house",0.94)

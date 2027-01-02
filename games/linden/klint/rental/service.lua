@@ -5,14 +5,16 @@ local Tariff = require("games.linden.klint.rental.tariff")
 local Impound = require("games.linden.police.impound")
 local Rental = {}
 
+-- The car stays with its tenant until it is gone, so that leaving the game can finish what a Lua error broke off.
 function Rental.release(world,p)
     local car = p.rental
     if not car then return end
+    if not Impound.detach(car) then
+        world.vehicles:clear(car)
+        Fleet.remove(world.vehicles,car)
+        world.vehicles.changed = true
+    end
     p.rental = nil
-    if Impound.detach(car) then return end
-    world.vehicles:clear(car)
-    Fleet.remove(world.vehicles,car)
-    world.vehicles.changed = true
 end
 
 local bays = {"first","second","third"}

@@ -4,7 +4,9 @@ local Gateway = {}
 local horizon = {x=0,z=0}
 local store = require("games.linden.klint.gateway.stores")[1]
 local design = require("games.linden.klint.gateway.hoppers")
-local diner = Build.new(15,store.name,store.origin.x,store.origin.z,11,16,design)
+-- The shops of the community count up from 1 and share the range of door numbers.
+local number = 90
+local diner = Build.new(number,store.name,store.origin.x,store.origin.z,11,16,design)
 design.fit(diner)
 
 local function owns(cell)

@@ -112,7 +112,7 @@ local function switch()
     end
 end
 
--- Keys 1 to 3 belong to the indicators in a car and to the quick slots on foot.
+-- Keys 1 to 3 belong to the indicators at the wheel and to the quick slots on foot and beside the driver.
 local function keys()
     local original, focused, sent = input, window.focused, {}
     local down = 0
@@ -125,8 +125,10 @@ local function keys()
         down = string.byte("0") + choice
         controls(camera, 1 / 60, function(action) sent[#sent + 1] = action end, {state = {car = 1}})
     end
+    down = string.byte("2")
+    controls(camera, 1 / 60, function(action) sent[#sent + 1] = action end, {state = {car = 1, seat = 2}}, {keyRevision = 7})
     input, window.focused = original, focused
-    assert(table.concat(sent, ",") == "app signal 1,app signal 2,app signal 3")
+    assert(table.concat(sent, ",") == "app signal 1,app signal 2,app signal 3,app econ 7 quick 2")
 end
 
 local function lamps()

@@ -41,6 +41,8 @@ local function tray(_, up)
     return {"upperarm_r", 0.040, up - 0.255, 0.285, fingers = {-0.22, 0.04, 1}, palm = {0, 1, 0}, elbow = {0.45, -1, -0.45}}
 end
 local round, high = 0.18, 0.09
+-- Grips that leave the arm to its ordinary swing.
+local loose = {club = true, finger = true}
 local cache = {}
 
 local function hang(pitch, chord)
@@ -85,7 +87,7 @@ end
 local function take(hand, id)
     hand.id, hand.bag, hand.good = id, Bags[id], not Bags[id] and Goods(id) or nil
     hand.grip = hand.bag and "hang" or hand.good.grip
-    hand.shape = shapes[hand.grip] or around(hand.good.round)
+    hand.shape = hand.good and hand.good.shape or shapes[hand.grip] or around(hand.good.round)
     hand.pendulum:settle()
 end
 
@@ -180,7 +182,7 @@ function Hold:reach(arm, mix, now, frame, free)
     if weight == 0 then return end
     local key = arm.shown
     if hand.grip == "hang" then key = hanging(self, hand, arm, now, frame)
-    elseif hand.grip ~= "club" then key = carrying(self, hand, arm, now, frame) end
+    elseif not loose[hand.grip] then key = carrying(self, hand, arm, now, frame) end
     mix(arm.shown, key, hand.shape, weight)
 end
 

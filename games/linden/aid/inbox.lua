@@ -6,6 +6,7 @@ local reasons = {
     fine = "Hier ist das gerade nicht nötig", taken = "Jemand hilft bereits", busy = "Gerade nicht möglich",
     item = "Dir fehlt das Material", ward = "Das geht nur in der Klinik", changed = "Hilfe nicht abgeschlossen",
     locked = "Der Wagen ist abgeschlossen", room = "Hier ist kein Platz für die Trage",
+    full = "Kein Platz in den Taschen der Person",
     left = "Die Hilfe wurde unterbrochen",
 }
 local results = {
@@ -35,7 +36,9 @@ end
 
 function actions.done(inbox, id)
     inbox.aid = nil
-    if results[id] then remark(inbox, results[id]) end
+    local measure = Measures[id]
+    local text = type(measure) == "table" and measure.grants and "Rezept ausgestellt" or results[id]
+    if text then remark(inbox, text) end
 end
 
 function actions.stop(inbox, reason)

@@ -2,7 +2,7 @@ local M = require("games.linden.scenery.materials")
 local Shop = require("games.linden.klint.community.shop")
 local Goods = require("games.linden.klint.community.leather_goods")
 local Workshop = require("games.linden.klint.community.leather_workshop")
-local black,copper,tin = 0x1b1a20,0xc9764a,0xcfd6dd
+local black,copper = 0x1b1a20,0xc9764a
 local shade,gloss,satin,drape = 0x111013,M.lacquer+0x0d0c10,M.lacquer+0x1e1b24,M.wear+0x131216
 local neon = 0xff3d68
 local Leather = {
@@ -93,7 +93,7 @@ function Leather.fit(b)
     b:solid(3.2,0.61,-5.5,1.9,1.22,0.8)
     b:solid(3.5,0.51,-7.8,2.3,1.02,0.7)
     b:prop("polizei_schreibtischlampe",-6.5,-3.3,60,0.895)
-    b:prop("friseur_kasse",3.1,-7.8,180,1.02)
+    b:prop("klint_kasse",3.1,-7.8,180,1.02)
     b:prop("mode_salon_kartenleser",3.8,-7.62,-9,1.02)
     b:light(-5.2,2.7,-4.4,5.4,0xffdcb8,1.3)
     b:light(4.6,2.7,-4.9,5.4,0xffdcb8,1.3)

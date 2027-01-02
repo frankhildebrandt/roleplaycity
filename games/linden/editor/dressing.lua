@@ -1,7 +1,6 @@
 local BodyHair = require("games.linden.character.body_hair")
 local Armwear = require("games.linden.character.armwear")
 local Beards = require("games.linden.character.beard_catalog")
-local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Coats = require("games.linden.character.coats")
 local Cosmetics = require("games.linden.character.cosmetics")
@@ -216,11 +215,6 @@ function Dressing.set(look, key, value)
     elseif key == "beard" then
         look.beardCut = 1
     end
-end
-
-function Dressing.toggleable(key)
-    if Collection.labels[key] then return Collection.cuts[key] == true end
-    return key ~= "dye" and key ~= "pants"
 end
 
 -- Show linings only where the current layers reveal them.

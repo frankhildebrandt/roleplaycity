@@ -6,6 +6,7 @@ local Postures = require("games.linden.postures")
 local Choice = require("games.linden.postures.choice")
 local Reach = require("games.linden.aid.reach")
 local Handle = require("games.linden.handle")
+local Dancing = require("games.linden.dancing.control")
 
 local function axis(positive, negative)
     return (input.down(positive) and 1 or 0) - (input.down(negative) and 1 or 0)
@@ -13,6 +14,14 @@ end
 
 local function within(value)
     return math.max(-1, math.min(1, value))
+end
+
+-- The indicators of the driver.
+local function signal(dispatch)
+    for choice = 1, 3 do
+        if input.pressed(string.byte("0") + choice) then dispatch("app signal " .. choice) end
+    end
+    if Gamepad.signal then dispatch("app signal " .. Gamepad.signal) end
 end
 
 -- Keys and sticks add up, so nobody has to choose a device. At the wheel the triggers are the pedals.
@@ -92,15 +101,17 @@ local function read(camera, dt, dispatch, me, inbox, view)
     Gamepad.look(camera, dt, me and me.state and me.state.car)
 
     if pressed("E") and not (me and me.boarding) then dispatch(attend(me, view) or "use") end
-    if pressed("F") and not (me and me.boarding) then dispatch(handle(me, view)) end
-    if pressed("Q") then dispatch("rotate") end
+    local dancing = Dancing.read(me, view, inbox, camera, dispatch)
+    if not dancing and pressed("F") and not (me and me.boarding) then dispatch(handle(me, view)) end
+    if not dancing and pressed("Q") then dispatch("rotate") end
     if pressed("U") then dispatch("watch") end
     if pressed("X") then dispatch(input.down(key.shift) and "fall" or "cancel") end
     if pressed("L") then dispatch("latch") end
     local flying = inbox and inbox.admin and inbox.admin.mode ~= "off"
+    camera.flying = flying
     local swimming, driving = me and me.state and me.state.depth, me and me.state and me.state.car
-    if not flying and not swimming and not driving and input.pressed(key.space) then dispatch(leap(me, view)) end
-    if pressed("G") then dispatch("wave") end
+    if not (flying or swimming or driving or dancing) and input.pressed(key.space) then dispatch(leap(me, view)) end
+    if not dancing and pressed("G") and not (input.down(key.shift) and Dancing.join(me, view, camera, dispatch)) then dispatch("wave") end
     if pressed("R") then dispatch("voice") end
     if input.pressed(key.f8) then dispatch("mute") end
     if pressed("B") then dispatch("microphone") end
@@ -115,14 +126,16 @@ local function read(camera, dt, dispatch, me, inbox, view)
     if driving then
         if pressed("Y") then dispatch("ignition") end
         if pressed("N") then dispatch("app roof") end
-        for choice = 1, 3 do
-            if input.pressed(string.byte("0") + choice) then dispatch("app signal " .. choice) end
+        if (me.state.seat or 1) > 1 then
+            Shortcuts.control(me, inbox, dispatch)
+            if Gamepad.signal then dispatch("cancel") end
+        else
+            signal(dispatch)
         end
-        if Gamepad.signal then dispatch("app signal " .. Gamepad.signal) end
         return right, -forward, input.down(key.space), input.down(string.byte("V")), input.down(key.shift)
     end
     if pressed("Y") then dispatch("police") end
-    Shortcuts.control(me, inbox, dispatch)
+    if not dancing then Shortcuts.control(me, inbox, dispatch) end
     Combat.update(camera, me, dispatch)
     local length = math.max(1, math.sqrt(forward^2 + right^2))
     local c, s = math.cos(camera.yaw), math.sin(camera.yaw)

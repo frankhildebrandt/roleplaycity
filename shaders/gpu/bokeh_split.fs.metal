@@ -49,6 +49,8 @@ struct Draw
     float2 depthScale;
     float focus;
     uint tracked;
+    float reach;
+    float aperture;
 };
 
 struct rpc_main_out
@@ -75,36 +77,51 @@ float viewDepth(thread const float& raw, thread const float& near, thread const 
 }
 
 static inline __attribute__((always_inline))
-float confusion(thread const float& depth, thread const float& focus)
+float confusion(thread const float& depth, thread const float& focus, thread const float& aperture)
 {
+    if (aperture > 0.0)
+    {
+        return fast::clamp(aperture * (1.0 - (focus / depth)), -1.0, 1.0);
+    }
     float behind = (1.0 - smoothstep(24.0, 32.0, focus)) * fast::max(0.0, 1.0 - ((3.0 * focus) / depth));
     float before = fast::clamp(((0.5 * fast::min(focus, 3.0)) / depth) - 1.0, 0.0, 1.0);
     return behind - before;
 }
 
 static inline __attribute__((always_inline))
-float confusionAt(thread const float2& uv, texture2d<float> subjectMap, sampler subjectMapSmplr, constant Draw& _210, texture2d<float> depthMap, sampler depthMapSmplr)
+float confusionAt(thread const float2& uv, texture2d<float> subjectMap, sampler subjectMapSmplr, constant Draw& _223, texture2d<float> depthMap, sampler depthMapSmplr)
 {
     float4 mask = subjectMap.sample(subjectMapSmplr, uv, level(0.0));
-    float _215;
-    if (_210.tracked != 0u)
+    bool _228 = _223.aperture == 0.0;
+    bool _245;
+    if (_228)
     {
-        _215 = mask.z;
+        float _235;
+        if (_223.tracked != 0u)
+        {
+            _235 = mask.z;
+        }
+        else
+        {
+            _235 = mask.x;
+        }
+        _245 = _235 > 0.5;
     }
     else
     {
-        _215 = mask.x;
+        _245 = _228;
     }
-    if (_215 > 0.5)
+    if (_245)
     {
         return 2.0;
     }
     float param = depthMap.sample(depthMapSmplr, uv, level(0.0)).x;
-    float param_1 = _210.depthScale.x;
-    float param_2 = _210.depthScale.y;
+    float param_1 = _223.depthScale.x;
+    float param_2 = _223.depthScale.y;
     float param_3 = viewDepth(param, param_1, param_2);
-    float param_4 = _210.focus;
-    return confusion(param_3, param_4);
+    float param_4 = _223.focus;
+    float param_5 = _223.aperture;
+    return confusion(param_3, param_4, param_5);
 }
 
 static inline __attribute__((always_inline))
@@ -132,42 +149,42 @@ float beyondWhite(thread const float3& color)
     return share * share;
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _210 [[buffer(0)]], texture2d<float> picture [[texture(0)]], texture2d<float> depthMap [[texture(1)]], texture2d<float> subjectMap [[texture(2)]], sampler pictureSmplr [[sampler(0)]], sampler depthMapSmplr [[sampler(1)]], sampler subjectMapSmplr [[sampler(2)]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _223 [[buffer(0)]], texture2d<float> picture [[texture(0)]], texture2d<float> depthMap [[texture(1)]], texture2d<float> subjectMap [[texture(2)]], sampler pictureSmplr [[sampler(0)]], sampler depthMapSmplr [[sampler(1)]], sampler subjectMapSmplr [[sampler(2)]])
 {
     rpc_main_out out = {};
     float2 pixel = float2(0.5) / float2(int2(picture.get_width(), picture.get_height()));
     float2 param = in.fragTexCoord;
-    float2 _264 = renderUV(param);
-    float2 uv = _264;
-    spvUnsafeArray<float2, 4> _291 = spvUnsafeArray<float2, 4>({ uv - pixel, uv + float2(pixel.x, -pixel.y), uv + float2(-pixel.x, pixel.y), uv + pixel });
-    spvUnsafeArray<float2, 4> places = _291;
+    float2 _287 = renderUV(param);
+    float2 uv = _287;
+    spvUnsafeArray<float2, 4> _314 = spvUnsafeArray<float2, 4>({ uv - pixel, uv + float2(pixel.x, -pixel.y), uv + float2(-pixel.x, pixel.y), uv + pixel });
+    spvUnsafeArray<float2, 4> places = _314;
     float chosen = 2.0;
     spvUnsafeArray<float, 4> amounts;
     for (int i = 0; i < 4; i++)
     {
         float2 param_1 = places[i];
-        amounts[i] = confusionAt(param_1, subjectMap, subjectMapSmplr, _210, depthMap, depthMapSmplr);
-        bool _316 = amounts[i] < 1.5;
-        bool _332;
-        if (_316)
+        amounts[i] = confusionAt(param_1, subjectMap, subjectMapSmplr, _223, depthMap, depthMapSmplr);
+        bool _338 = amounts[i] < 1.5;
+        bool _354;
+        if (_338)
         {
-            bool _320 = chosen > 1.5;
-            bool _331;
-            if (!_320)
+            bool _342 = chosen > 1.5;
+            bool _353;
+            if (!_342)
             {
-                _331 = abs(amounts[i]) > abs(chosen);
+                _353 = abs(amounts[i]) > abs(chosen);
             }
             else
             {
-                _331 = _320;
+                _353 = _342;
             }
-            _332 = _331;
+            _354 = _353;
         }
         else
         {
-            _332 = _316;
+            _354 = _338;
         }
-        if (_332)
+        if (_354)
         {
             chosen = amounts[i];
         }

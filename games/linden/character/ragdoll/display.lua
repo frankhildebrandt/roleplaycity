@@ -1,19 +1,15 @@
 local Rotation = require("games.linden.character.ragdoll.rotation")
 local Contacts = require("games.linden.character.ragdoll.contacts")
+local smooth = require("games.linden.ease")
 local Display = {}
-local min, max, cos, sin, pi = math.min, math.max, math.cos, math.sin, math.pi
-local fixed = {"clavicle_l", "clavicle_r", "spine_02", "head"}
+local max, cos, sin, pi = math.max, math.cos, math.sin, math.pi
+local fixed, collar = {"spine_02", "head"}, {"clavicle_l", "clavicle_r"}
 local crouch = {spine_01 = -0.40, spine_03 = -0.21, neck_01 = 0.38, thigh_l = 1.29, thigh_r = 1.29,
                 calf_l = -1.74, calf_r = -1.74, foot_l = 0.45, foot_r = 0.45}
 
--- Use a cubic ease with zero speed at both ends of a transition.
-local function smooth(t)
-    t = max(0, min(1, t))
-    return t*t*(3-2*t)
-end
-
--- Fold the legs beneath the torso before handing them back to the running gait.
-local function joints(rig, gait, rise)
+-- Fold the legs beneath the torso before handing them back to the running gait. Cuffs keep the collarbones forward.
+local function joints(rig, motion, rise)
+    local gait, free = motion.gait, 1 - motion.arms.shackled.amount
     local pose = rig.pose
     local amount = rig.fold or 0
     local fold = smooth(rise/0.55)*amount
@@ -33,6 +29,7 @@ local function joints(rig, gait, rise)
     end
     local settle = weight*smooth(rig.steps/12)
     for _, name in ipairs(fixed) do pose:blend(name, 0, 0, 0, 1, settle) end
+    for _, name in ipairs(collar) do pose:blend(name, 0, 0, 0, 1, settle*free) end
     local s, c = sin(gait.arch/2), cos(gait.arch/2)
     for _, leg in ipairs(gait.legs) do pose:blend(leg.ball, s, 0, 0, c, settle) end
 end
@@ -74,7 +71,7 @@ end
 
 -- Drive the original hierarchy so clothing, skin, hair and attachments share the same matrices.
 function Display.apply(rig, motion, rise)
-    if not rig.frozen or rise > 0 then joints(rig, motion.gait, rise) end
+    if not rig.frozen or rise > 0 then joints(rig, motion, rise) end
     if rise >= 1 then return end
     local weight = 1 - smooth(rise)
     local hip = rig[1]

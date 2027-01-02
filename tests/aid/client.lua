@@ -107,6 +107,19 @@ patient.z = -5
 use(key.f5)
 assert(hud.closed, "The panel stays open without a patient")
 patient.z = -1.2
+-- Prescriptions wait behind a row of their own. Escape leads back to the findings first.
+Aid.receive(inbox, "patient 2 1 2 0 0 1 - 0 1 0 treat:ward,relief:ok,seeruh:ok,germs:ok")
+sheet, hud.closed = Panel.open(hud, inbox.findings), nil
+assert(#sheet.rows == 2 and sheet.row == 2 and not use(key.enter) and #sheet.rows == 3)
+labels = {}
+sheet:draw()
+assert(labels["Rezept ausstellen"] and labels["Seeruh · Tropfen"] and labels["Mittleres Schmerzmittel"])
+use(key.escape)
+assert(not hud.closed and #sheet.rows == 2)
+use(key.enter)
+use(key.down)
+assert(use(key.enter) == "app aid do seeruh 2" and hud.closed)
+hud.closed = nil
 Aid.receive(inbox, "patient 2 1 0 0 0 0 - 0 0 0 -")
 labels = {}
 Panel.open(hud, inbox.findings):draw()

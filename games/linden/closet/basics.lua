@@ -1,6 +1,5 @@
 local Article = require("games.linden.closet.article")
 local Closet = require("games.linden.closet")
-local Dressing = require("games.linden.editor.dressing")
 local Kinds = require("games.linden.closet.kinds")
 local Look = require("games.linden.character.look")
 local Piece = require("games.linden.closet.piece")

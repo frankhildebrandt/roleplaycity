@@ -1,6 +1,7 @@
 local Kit = require("games.linden.scenery.buildings.kit")
 local Rooms = require("games.linden.klint.window_rooms")
 local M = require("games.linden.scenery.materials")
+local Cladding = require("games.linden.klint.breakers.cladding")
 local Balcony = require("games.linden.scenery.traces.models.balcony")
 local Coffee = require("games.linden.scenery.traces.models.coffee")
 local Crate = require("games.linden.scenery.planter.crate")
@@ -15,8 +16,8 @@ local leaves = M.palette(M.leaves,{0x2b3a27,0x354830,0x42573a,0x5a714a,0x72895a}
 
 -- Glass and the opaque spandrels share one plane, even in the horizon mesh. Wood and real openings start a new row of rooms.
 local function elevation(k,b,width,z,height,seed,open)
-    local p = b.palette
-    local bays = math.max(2,math.floor(width/(k.detail<2 and 2.25 or 4.5)))
+    local p,close = b.palette,k.detail<2 or b.fine
+    local bays = math.max(2,math.floor(width/(close and 2.25 or 4.5)))
     local step,rooms = width/bays,{}
     k.b,k.panel = b,Kit.panel
     for i=1,bays do
@@ -25,8 +26,9 @@ local function elevation(k,b,width,z,height,seed,open)
         local frame = id==0 and 0.48 or 0.095
         local color = id<4 and p.lit or id==8 and p.wood or p.glass
         if id==8 or open and open[i] then rooms = {}
-        elseif k.detail<2 then color = Rooms.tint(Rooms.plan(b),seed+i,rooms) end
+        elseif close then color = Rooms.tint(Rooms.plan(b),seed+i,rooms) end
         if not (open and open[i]) then k:panel(x-frame/2,height/2,z,step-frame,height,color) end
+        if id==8 then Cladding.battens(k,x-frame/2,height/2,z,step-frame,height,color) end
         k:panel(x+(step-frame)/2,height/2,z,frame,height,id==0 and p.stone or p.metal)
     end
 end
@@ -152,7 +154,7 @@ return function(k,b)
         if k.detail<2 and b.residents and i<=b.residents.top then
             Slab.draw(k,b.residents,i,0,y+pitch-0.15,(deck+rear)/2,width,0.3,deck-rear,edge,-0.815)
         else k:bevel(0,y+pitch-0.15,(deck+rear)/2,width,0.3,deck-rear,edge,b.variant==1 and 0.29 or 0.025,0.03) end
-        if k.detail==3 then
+        if k.detail==3 and not b.fine then
             floor:box(0,1.52,(front+back)/2,w,3.07,d,p.glass)
         else
             local frame = floor:at(0,0,(front+back)/2)

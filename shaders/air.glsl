@@ -44,7 +44,8 @@ float curtainDensity() {
 // Share of light that a metre of air close to the ground scatters in this weather.
 float airDensity(vec4 sky) {
     float reach = fogDistance > 0.0 ? fogDistance : 3140.0;
-    return 0.00036 * (3140.0 / reach) * (1.0 + 0.7 * duskGlow.a) + curtainDensity() * sky.y + 0.021 * sky.z * sky.z * sky.z;
+    float damp = 0.00002 + 0.00018 * sky.x * sky.x;
+    return (0.00036 * (3140.0 / reach) + damp) * (1.0 + 0.7 * duskGlow.a) + curtainDensity() * sky.y + 0.021 * sky.z * sky.z * sky.z;
 }
 
 // Look through the showers and fog banks on the way. Curtains of rain are darker than fog and snow, and both stand out most from

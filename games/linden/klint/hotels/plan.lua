@@ -9,6 +9,11 @@ function Plan:box(x,y,z,w,h,d,color,angle)
     self.parts[#self.parts+1] = {x,y,z,w,h,d,color,angle}
 end
 
+-- A drawing function of its own receives a frame at this place, with local +Z turned by yaw.
+function Plan:part(draw,x,y,z,yaw,data)
+    self.parts[#self.parts+1] = {x,y,z,yaw,data,draw=draw}
+end
+
 function Plan:solid(x,y,z,w,h,d)
     self.solids[#self.solids+1] = {x=x,y=y-h/2,z=z,w=w,h=h,d=d}
 end
@@ -40,7 +45,20 @@ function Plan:opening(x,z,span,width,style,color,side)
 end
 
 function Plan:draw(k)
-    for _,p in ipairs(self.parts) do k:box(unpack(p)) end
+    for _,p in ipairs(self.parts) do
+        if p.draw then p.draw(k:at(unpack(p,1,4)),p[5]) else k:box(unpack(p)) end
+    end
+end
+
+-- The street front alone, before a wall that stands for the lobby behind it.
+function Plan:facade(k)
+    local s = self.site
+    local front = -s.d/2
+    for _,p in ipairs(self.parts) do
+        if p[3]<front+0.6 and p[3]-p[6]/2<front+0.3 then k:box(unpack(p)) end
+    end
+    k:box(0,self.h/2,front+0.7,s.w-0.2,self.h,0.1,0x6f665a)
+    k:box(0,self.h+0.09,0,s.w,0.18,s.d,s.tint)
 end
 
 function Plan:illuminate(renderer,y)

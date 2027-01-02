@@ -25,7 +25,6 @@ local function nose(g, spec, paint, accent, level)
             g:box(s*0.687,0.924,-3.505, 0.25,0.028,0.022,0xf6efcf)
             g:box(s*0.57,0.876,-3.503, 0.027,0.107,0.022,0xf6efcf)
             g:box(s*0.645,0.464,-3.535, 0.202,0.054,0.028,bright)
-            g:box(s*0.064,1.34,-3.508, 0.143,0.091,0.034,accent, 0,0,s*0.4)
         end
     end
     if level ~= 0 then return end

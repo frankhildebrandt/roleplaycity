@@ -5,9 +5,9 @@
 #include <span>
 
 namespace rpc::gpu {
-// What a pass does with the picture below it: replace it, brighten it, or cover a share of it given by alpha. The last
-// one leaves the alpha of the picture alone.
-enum class Blend { replace, add, veil };
+// What a pass does with the picture below it: replace it, brighten it, or cover a share of it given by alpha. A veil
+// brings light that is weakened already, a mix does not. Both leave the alpha of the picture alone.
+enum class Blend { replace, add, veil, mix };
 
 // One fragment shader over a whole texture. The passes of the film differ only in what they read and write.
 class ScreenPass {

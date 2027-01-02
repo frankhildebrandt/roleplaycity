@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Torso = require("games.linden.character.torso")
 local Fabrics = require("games.linden.character.fabrics")
 local Materials = require("games.linden.character.materials")
@@ -76,7 +77,7 @@ Corvane.extend("briefs", "pack", briefPacks)
 local function library(body, family)
     local pack = (family and family .. "-" or "") .. body
     if not pack:match("^corvane") then pack = "underwear-" .. pack end
-    rigs[pack] = rigs[pack] or Rig.new("assets/characters/" .. pack .. ".glb")
+    rigs[pack] = rigs[pack] or Backstage.open("assets/characters/" .. pack .. ".glb")
     return rigs[pack]
 end
 
@@ -164,7 +165,7 @@ local function minimalBandeau(skin, rig, name, key, targets, animated)
             {rig = rig, name = name, dye = Fabrics.palette[3], cloth = false},
             {rig = rig, name = name, dye = Fabrics.palette[3], cloth = true, front = true, shape = "bandeau"},
         }
-        covered = Surface.lined(skin, layers, targets, animated)
+        covered = Backstage.line(skin, layers, targets, animated)
         cache[key] = covered
     end
     return covered

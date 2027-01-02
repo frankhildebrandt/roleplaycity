@@ -49,9 +49,9 @@ set(suite_timeout 60)
 set(long_suite_timeout 600)
 # These suites talk over real sockets or audio devices against the clock. Nothing else runs beside them.
 set(realtime_server_suites network economy combat aid litter sync.resume admin diving photos)
-set(realtime_suites network link economy combat aid litter diving phone radio intercom audio sound klint_ferry klint_homes.together)
+set(realtime_suites network dancing_network link economy combat aid litter diving phone radio intercom audio sound klint_ferry klint_homes.together)
 # With RPC_TEST_DATABASE the suite database also talks to a real PostgreSQL.
-foreach(suite protocol database network capacity profiles economy records combat aid litter police rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
+foreach(suite protocol outgoing database network capacity profiles faults fuzz_server fuzz_spots economy records combat aid consume litter night_hatch police rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES LABELS core TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -186,11 +186,18 @@ add_executable(photo-samples-test tests/photo_samples.cpp native/photo/samples.c
 target_link_libraries(photo-samples-test PRIVATE rpc-runtime)
 add_test(NAME photo-samples COMMAND photo-samples-test)
 
+add_executable(photo-develop-test tests/photo_develop.cpp native/photo/develop.cpp)
+target_link_libraries(photo-develop-test PRIVATE rpc-runtime raylib Threads::Threads)
+add_test(NAME photo-develop COMMAND photo-develop-test)
+
 add_executable(roleplaycity
     native/main.cpp
+    native/links.cpp
     native/process.cpp
     native/storage.cpp
     native/photo/album.cpp
+    native/photo/darkroom.cpp
+    native/photo/develop.cpp
     native/photo/encode.cpp
     native/photo/samples.cpp
     native/audio/device.cpp
@@ -237,18 +244,18 @@ endif()
 
 include(cmake/launcher.cmake)
 
-foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_homes.flanks klint_homes.landings stairs_walk
-              world seating streaming island klint klint_beach klint_tides klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos
-              klint_apron klint_truss klint_detail_budget klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.gutters klint_homes.corners klint_homes.spacious klint_homes.skin klint_homes.yielding glide slopes street_lights
+foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff klint_gateway klint_homes.flanks klint_homes.landings stairs_walk
+              world seating streaming island klint klint_beach klint_tides klint_saltlight klint_saltlight_rest klint_saltlight_login klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos photo_optics photo_controls photo_filters
+              klint_apron klint_truss klint_detail_budget klint_cladding klint_skyline klint_eaves klint_roofs klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.plates klint_homes.gutters klint_homes.corners klint_homes.frames klint_collision klint_homes.spacious klint_homes.skin klint_homes.yielding glide camera_room slopes street_lights
               venues environment winter fronts moods night station autohaus kneipe kneipe_tresen kneipe_pils krankenhaus motel polizei restaurant shop
-              protocol controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network link database contacts boards records loudspeaker phone capacity
-              look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
+              protocol outgoing numbers controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network link database contacts boards records loudspeaker phone capacity
+              look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles faults fuzz_client economy
               cape
-              baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
-              hair_motion wetness prop_catalog gestures dances pole_dance
-              avenue_crowns sea swell gardens alleys influence combat aid litter police summer
+              baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings crash_report hair hair_picker beards body_hair
+              hair_motion wetness prop_catalog gestures gesture_switches dances dancing dancing_network pole_dance
+              avenue_crowns sea swell gardens alleys influence combat aid consume litter night_hatch police summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
-              outfit_layers separates wardrobe_fit skin_photos workwear
+              outfit_layers separates wardrobe_fit arrivals skin_photos workwear
               stege swimwear diving
               mascots skirts crossing postures postures_motion postures_lying postures_dance belts harness gear gear_poses armwear headwear masks eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure
@@ -257,14 +264,14 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               stories fishery asphalt woodland docks
               plant_cache planter flower_boxes rooted_beds window_boxes street_beds
               marsh
-              klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted klint_homes.estate klint_homes.pictures
+              klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted klint_homes.estate klint_homes.pictures klint_homes.hangings klint_homes.understair klint_homes.dressing
               klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
               tattoo_studios
               tattoos
               duty
               movable duty_rooms duty_looks permissions admin.ui
-              touring utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs
-              vehicle_power suspension vehicle_damage instruments stations
+              utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs
+              vehicle_power suspension coachwork makers blocks vehicle_damage instruments stations
               maintenance
               drivetrain
               grime
@@ -278,7 +285,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               spatial muffling radio intercom
               herrenkontor nordsteg sielkante docklauf backbord kaizeug salzgold herren
               labor
-              rest vehicles vehicle_dynamics brittle parked_cycles cycle_stands vehicle_chase vehicle_rollover passengers car_doors gamepad tuning_parts forecast interactions occupants ragdoll dynamics replication)
+              rest vehicles vehicle_dynamics brittle parked_cycles cycle_stands vehicle_chase vehicle_rollover passengers car_doors gamepad pause tuning_parts forecast interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -286,8 +293,10 @@ add_test(NAME textile_lua COMMAND roleplaycity test textile)
 set_tests_properties(textile_lua PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur tops
                      klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
-                     klint klint_downpipes doors coastline traces stege inselgut gardens alleys motel
-                     headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos motion
+                     klint klint_skyline klint_saltlight_login klint_saltlight_rest klint_downpipes police server-fuzz_spots
+                     doors coastline traces stege inselgut gardens alleys motel
+                     headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos motion dances gestures gesture_switches
+                     pole_dance postures_dance klint_homes.dressing klint_homes.estate coachwork
                      PROPERTIES TIMEOUT ${long_suite_timeout})
 set_tests_properties(${realtime_suites} PROPERTIES RUN_SERIAL ON)
 # Isolate the club probes that replace the native rigs or input globals.
@@ -311,13 +320,17 @@ if(Python3_Interpreter_FOUND)
 endif()
 
 foreach(body 1 2)
-    add_test(NAME footwear-heels-${body} COMMAND roleplaycity test footwear heels ${body})
+    foreach(part RANGE 1 6)
+        add_test(NAME footwear-heels-${body}-${part} COMMAND roleplaycity test footwear heels ${body} ${part} 6)
+        list(APPEND footwear_suites footwear-heels-${body}-${part})
+    endforeach()
     add_test(NAME footwear-wardrobe-${body} COMMAND roleplaycity test footwear wardrobe ${body})
+    list(APPEND footwear_suites footwear-wardrobe-${body})
 endforeach()
 # Start the longest suites first, otherwise they leave the other cores idle at the end.
-set_tests_properties(footwear-heels-1 footwear-heels-2 footwear-wardrobe-1 footwear-wardrobe-2
+set_tests_properties(${footwear_suites}
                      PROPERTIES COST 100 TIMEOUT ${long_suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
-set(native_suites torso-shape figure-shape shirt-fit clipping head-field textile lamp_grid lamps body-lod crop photo-samples)
+set(native_suites torso-shape figure-shape shirt-fit clipping head-field textile lamp_grid lamps body-lod crop photo-samples photo-develop)
 if(TARGET lamp-shadow-edges-test)
     list(APPEND native_suites lamp_shadow_edges)
 endif()

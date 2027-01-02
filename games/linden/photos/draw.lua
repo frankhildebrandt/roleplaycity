@@ -1,4 +1,7 @@
+local Bar = require("games.linden.photos.bar")
 local Layout = require("games.linden.photos.layout")
+local Tray = require("games.linden.photos.tray")
+local drawTray = require("games.linden.photos.tray_draw")
 local Panel = require("games.linden.ui.panel")
 local paper, mint, amber = 0xfff9ee, 0x91e2c6, 0xffc971
 local night, quiet, glass = 0x0d1d23, 0xaac0c2, 0xee0d1d23
@@ -56,6 +59,7 @@ end
 function Draw.finder(photo)
     local l, fonts = Layout.new(), photo.fonts
     shade(l)
+    if photo.print then Bar.guides(photo, l) end
     title(fonts, l, "Fotomodus")
     if window.photoTarget then
         local scale = ("B   %d %%"):format(photo.factor*100)
@@ -79,11 +83,18 @@ function Draw.finder(photo)
     circle(x,y,20,Panel.hit(l.shutter,input.position()) and mint or paper)
     button(fonts.bold,l.ultra,photo.ultra and "Ultra" or "Spielgrafik",photo.ultra,night)
     button(fonts.bold,l.hide,photo.hide and "Ohne Figur" or "Mit Figur",false,night)
+    if photo.print then Bar.draw(photo, l, (Bar.at(l, input.position()))) end
     local width = math.min(l.w-2*l.pad, 720)
-    local y = l.finder.y-34
+    local y = Bar.layout(l).y-(l.small and 23 or 34)
+    if l.small then
+        rect(l.w/2-width/2,y-11,width,26,8,glass)
+        label(fonts.bold,photo.toast or "Klick   Fokus     F   Feld     T / G   Wert     V   Auto     O   Zurück     Enter   Foto",
+              l.w/2,y+2,12,paper,width-18,"center")
+        return
+    end
     rect(l.w/2-width/2,y-26,width,52,10,glass)
-    local keys = "WASD   Flug      Leertaste / Strg   Höhe      Shift   Schnell      C   Fein"
-    local lensKeys = "Rechts ziehen   Blick      Mausrad   Zoom      Q / E   Rollen      X   Gerade      Enter   Foto"
+    local keys = "WASD   Flug      Rechts ziehen   Blick      Leertaste / Strg   Höhe      Shift   Schnell      C   Fein      Q / E   Rollen      X   Gerade"
+    local lensKeys = "Klick   Fokus      Mausrad   Zoom      F   Feld      T / G   Wert      V   Auto      O   Zurücksetzen      Enter   Foto"
     label(fonts.bold, photo.toast or keys, l.w/2,y-10,l.small and 12 or 14,paper,width-18,"center")
     label(fonts.body, lensKeys,l.w/2,y+10,l.small and 12 or 14,mint,width-18,"center")
 end
@@ -128,8 +139,10 @@ function Draw.review(photo, session)
     local info = confirm and "Lindenbote  ·  #bilder-aus-dem-spiel" or
         ("PNG    %d × %d    ·    Bilder / RoleplayCity"):format(last.w,last.h)
     label(fonts.bold, info, l.close.x-12-w/2, l.title.cy, l.small and 13 or 16, confirm and amber or mint,w,"center")
-    local r = l.review
-    photo.reviewed = last.share and pictures.review(r.x, r.y, r.w, r.h)
+    local darkroom = not confirm and photo.darkroom
+    local tray = darkroom and Tray.new(l)
+    local r = tray and tray.photo or l.review
+    photo.reviewed = last.share and pictures.review(r.x, r.y, r.w, r.h, darkroom and darkroom.compare or false)
     if not photo.reviewed then
         label(fonts.bold,"Das Original ist gespeichert. Keine Vorschau verfügbar.",r.cx,r.cy,16,paper,r.w,"center")
     end
@@ -140,12 +153,18 @@ function Draw.review(photo, session)
         button(fonts.bold,l.back,"Abbrechen")
     else
         local share = photo:shareable(session)
-        text = photo.message or (photo.sent and Draw.status(photo.sent)) or
-               (share and "Discord-Vorschau   ·   1920 × 1080" or "Auf diesem Gerät gespeichert")
+        local name = tray and drawTray(fonts, tray, darkroom)
+        text = photo.toast or photo.message or (photo.sent and Draw.status(photo.sent)) or
+               name and name.."   ·   Leertaste oder Maus auf dem Foto halten zeigt das Original" or "Auf diesem Gerät gespeichert"
+        if darkroom and (darkroom.saving or darkroom:changed()) then
+            local savable = darkroom:savable()
+            button(fonts.bold,l.save,darkroom.saving and "Fassung wird gespeichert …" or savable and "S   Fassung speichern"
+                   or "Fassung gespeichert",savable and not share)
+        end
         if share then button(fonts.bold,l.share,"Über Lindenbote teilen",true) end
         button(fonts.bold,l.redo,"Neues Foto",not share)
     end
-    label(fonts.body,text,r.cx,r.y+r.h+l.gap+l.close.h/2,l.small and 13 or 16,quiet,l.w-2*l.pad,"center")
+    label(fonts.body,text,l.w/2,tray and tray.text.cy or r.y+r.h+l.gap+l.close.h/2,l.small and 13 or 16,quiet,l.w-2*l.pad,"center")
 end
 
 return Draw

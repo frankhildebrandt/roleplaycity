@@ -22,6 +22,11 @@ function Lodge.draw(k,b,top)
     end
 end
 
+-- The braces behind the name reach this far onto the roof.
+function Lodge.footing(b)
+    return {x=-b.w*place,z=1.3-b.d/2,w=width+0.4,d=2.6}
+end
+
 function Lodge.label(fonts,b,top)
     local x,z = b:point(-b.w*place-0.55,0.62-b.d/2)
     fonts.bold:sign(b.name,x,b.y+top+1.5,z,0.62,b.yaw+math.pi,cream,0.02)

@@ -1,9 +1,11 @@
+local Bounds = require("engine.bounds")
 local Delta = require("engine.delta")
+local Outgoing = require("engine.outgoing")
 local Views = require("engine.views")
-local Protocol = {events = 0, movement = 1, voice = 2, version = 49, interval = 2, radio = "radio", phone = "phone"}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 50, interval = 2, radio = "radio", phone = "phone"}
 
 -- Reserve room for later features of a figure, in its replicated state and in the request that creates it.
-Protocol.stateLimit, Protocol.requestLimit, Protocol.serviceLimit = 1024, 1024, 8196
+Protocol.stateLimit, Protocol.requestLimit, Protocol.serviceLimit = Bounds.state, 1024, 8196
 
 -- Each talk spurt starts at zero, then advances from 1 to 255 independently of the call tag.
 function Protocol.audio(packet, line, sequence)
@@ -79,14 +81,8 @@ function Protocol.readMove(data)
     return {x = x / scale, z = z / scale, run = c % 128 >= 64, control = c >= 128}, ack, stamp
 end
 
-local function playerRow(p, game)
-    local extra = game.state and game.state.encode(p.state) or "-"
-    assert(#extra <= Protocol.stateLimit and extra:match("^[%w_:~%-]+$"), "Invalid game state")
-    return extra, round(p.x), round(p.z), round(p.yaw), round(p.speed)
-end
-
 function Protocol.rows(sim)
-    return Views.rows(sim, playerRow)
+    return Views.rows(sim, Outgoing.row)
 end
 
 function Protocol.snapshot(sim, player, rows, base)
@@ -94,20 +90,11 @@ function Protocol.snapshot(sim, player, rows, base)
 end
 
 local function decode(game, id, name, x, z, yaw, speed, extra, old)
-    local edge = game.layout.size * (game.layout.extent + 0.5)
     if id < 1 or id > game.capacity or not Protocol.validName(name) then return end
-    if math.max(math.abs(x), math.abs(z)) >= edge * 1000 or math.abs(yaw) > 3150 or speed > 100000 then return end
-    local state
-    if old and old.extra == extra then
-        state = old.state
-    elseif #extra > Protocol.stateLimit or not extra:match("^[%w_:~%-]+$") then
-        return
-    elseif game.state then
-        state = game.state.decode(extra)
-        if not state then return end
-    elseif extra ~= "-" then
-        return
-    end
+    if not Bounds.pose(x, z, yaw, speed, Bounds.edge(game.layout)) then return end
+    local valid, state = true, old and old.state
+    if not old or old.extra ~= extra then valid, state = Bounds.read(game, extra, state) end
+    if not valid then return end
     return {id = id, name = name, x = x / 1000, z = z / 1000, yaw = yaw / 1000,
             speed = speed / 1000, extra = extra, state = state}
 end

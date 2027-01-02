@@ -50,12 +50,15 @@ float wallMoisture(float shade) {
     return mix(retained, weather.w, rainfall()) * (1.0 - cold());
 }
 
-// Shelter keeps fresh rain off the old streaks without erasing them.
+// Moss covers roofs and loose stone in clumps. On the concrete walls of a house it only lives in pores that stay damp.
+// Shelter keeps fresh rain off the old streaks without erasing them. Across town a wall is one even colour, where the
+// clouds of its tile would look like blotches as large as a storey.
 void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color, inout Finish finish) {
     Face face = faceOf(finish.normal, bent);
     bool salt = tag == 0x3c;
     int layer = salt ? BRICK : tag - 0x30;
     Grain surface = material(layer, face, vec2(0.0));
+    surface.tone = mix(surface.tone, vec3(1.0), 0.85 * smoothstep(80.0, 240.0, dist));
     vec4 stain = noiseOn(face, 0.053);
     bool wall = face.up.y >= 0.94 && hasWallUV();
     float shade = clamp(0.48 - dot(finish.normal, vec3(0.16, 0.0, wall ? 0.37 : -0.37)), 0.0, 1.0);
@@ -65,7 +68,7 @@ void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color
     if (near <= 0.0) return;
     vec4 fleck = noiseOn(face, 0.69);
     float island = 0.68 * stain.a + 0.32 * fleck.r;
-    if (layer == ROOF || layer == CONCRETE) {
+    if (layer == ROOF || (layer == CONCRETE && !wall)) {
         float shadeMoss = smoothstep(0.56, 0.78, island + 0.16 * shade);
         float recess = 1.0 - 0.41 * surface.height;
         float moss = near * shadeMoss * recess;
@@ -78,7 +81,10 @@ void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color
     float recess = 1.0 - smoothstep(0.23, 0.87, surface.height);
     Damp wet = wetWall(stain, fleck, streak.a, 0.14 * shade + 0.08 * recess);
     color *= 1.0 - near * (runoff * vec3(0.23, 0.23, 0.19) + drip * vec3(0.20, 0.26, 0.31));
-    if (layer == BRICK) {
+    if (layer == CONCRETE && wall) {
+        float moss = max(wet.base, 0.7 * wet.leak) * (0.35 + 0.65 * shade) * smoothstep(0.42, 0.66, 0.6 * fleck.r + 0.4 * recess);
+        color = mix(color, vec3(0.20, 0.23, 0.14), 0.42 * near * moss);
+    } else if (layer == BRICK) {
         float bloom = max(smoothstep(0.53, 0.745, island), 0.38 * wet.base + 0.60 * wet.rim + 0.42 * wet.leak);
         masonry(salt, recess, fleck, min(1.0, bloom), near, color, finish);
     } else if (layer == PLASTER) {

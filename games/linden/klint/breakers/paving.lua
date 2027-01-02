@@ -84,6 +84,8 @@ function Paving.install(edges,height,houses)
             end
             surface(Frame.new(g,{x=0,z=0},b,0),p)
         end
+        local t = b.lot and b.lot.terrace
+        if t then height.deck({x=t.x,z=t.z,c=t.cos,s=t.sin},t.w,t.d,t.top,stone) end
     end
 end
 

@@ -4,12 +4,7 @@ local Lamps = require("games.linden.placements.lamps")
 return function(objects, first)
     local items = objects.all
     local lamps = {}
-    local function lamp(item, dy, forward, radius, color, power)
-        lamps[#lamps + 1] = {
-            x = item.x + item.s * forward, y = item.y + dy, z = item.z + item.c * forward,
-            radius = radius, color = color, power = power,
-        }
-    end
+    local function lamp(...) Lamps.hang(lamps, ...) end
     for i = first, #items do
         local item = items[i]
         local id = item.shape.id

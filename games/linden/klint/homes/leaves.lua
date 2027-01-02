@@ -24,12 +24,29 @@ function Leaves.tint(b,spec)
     elseif style=="terrace" then return M.lacquer+(class=="arm" and 0xd9d6cb or 0x3a4244) end
 end
 
+-- Frames are matt like the skirting. Flat doors share their tone with it, doors of steel their paint. All others stand
+-- in the light joinery of the rooms, a shade darker than the leaves because the walls are nearly as light.
+function Leaves.frame(b,spec)
+    local style = spec.style
+    if style=="service" then return Leaves.tint(b,spec) end
+    if style=="flat" then return Leaves.tint(b,spec)%0x1000000 end
+    return rooms[spec.unit and spec.unit.category or b.category]-0x26282a
+end
+
 local function handle(g,x,h)
     for side=-1,1,2 do
         g:box(x,1.03,side*0.055,0.05,0.2,0.02,brass)
         g:box(x-(x>0 and 0.05 or -0.05),1.06,side*0.085,0.13,0.022,0.022,brass)
     end
     if h>2 then g:box(x,1.32,0,0.045,0.045,0.1,brass) end
+end
+
+-- A leaf that slides into the wall has shallow grips instead, nothing may stand out into the masonry.
+local function grip(g,x)
+    for side=-1,1,2 do
+        g:box(x,1.05,side*0.033,0.055,0.19,0.004,brass)
+        g:box(x,1.05,side*0.035,0.033,0.15,0.002,dark)
+    end
 end
 
 local function glazed(g,w,h,rail,bottom)
@@ -51,8 +68,8 @@ local function panelled(g,w,h,color,rows)
     end
 end
 
--- The latch sits opposite the hinge. Both faces are finished.
-function Leaves.draw(g,style,w,h,color,hinge)
+-- The latch sits opposite the hinge. Both faces are finished. A sliding leaf disappears in the wall.
+function Leaves.draw(g,style,w,h,color,hinge,sliding)
     local latch = -hinge*(w/2-0.09)
     if style=="lobby" then return glazed(g,w,h,color,0.12)
     elseif style=="terrace" then
@@ -68,7 +85,7 @@ function Leaves.draw(g,style,w,h,color,hinge)
         g:box(0,h/2,0,w,h,0.05,color)
         for side=-1,1,2 do g:box(0,0.16,side*0.03,w-0.08,0.24,0.012,steel) end
     else panelled(g,w,h,color,style=="flat" and 3 or 2) end
-    handle(g,latch,h)
+    if sliding then grip(g,latch) else handle(g,latch,h) end
 end
 
 return Leaves

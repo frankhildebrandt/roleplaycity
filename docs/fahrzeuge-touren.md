@@ -1,61 +1,52 @@
 # Luv S, Vesper und Förde auf Lindenholm
 
-Die drei Modelle stammen von zwei fiktiven Inselherstellern. Für alle gilt die [gemeinsame Fahrzeugsteuerung](autos.md). Die Karosserien entstehen aus Lua-Geometrie.
+Die drei Modelle stammen von zwei fiktiven Inselherstellern. Für alle gilt die [gemeinsame Fahrzeugsteuerung](autos.md). Alle entstehen im [Karosseriebau](karosserie.md) aus ihren Modelldateien [luv.lua](../games/linden/vehicles/coachwork/models/luv.lua), [vesper.lua](../games/linden/vehicles/coachwork/models/vesper.lua) und [foerde.lua](../games/linden/vehicles/coachwork/models/foerde.lua). Die übrigen Werte stehen in [luv.lua](../games/linden/vehicles/luv.lua) und [sielwerk.lua](../games/linden/vehicles/sielwerk.lua).
 
 | Modell | Bauform | Erkennungsmerkmale |
 | --- | --- | --- |
-| Reetwerft Luv S | Sportlicher Kleinwagen | Zwei lange Türen, ansteigende Scheinwerfer, kurzes Kontrastdach mit Spoiler und zwei Endrohre |
-| Sielwerk Vesper | Stufenhecklimousine | Gewölbter Dachbogen, flache Heckscheibe, eigener Kofferraumdeckel und durchgehendes Leuchtenband |
-| Sielwerk Förde | Großer Kombi | Durchgezogene Schulterkante, hoher Dachabschluss mit Reling, drittes Seitenfenster und Leuchten an den hinteren Dachsäulen |
+| Reetwerft Luv S | Sportlicher Kleinwagen | Zwei lange Türen, vier runde Lampen in schwarzer Maske, umlaufendes schwarzes Band, Kontrastdach mit Blende über der schrägen Heckscheibe und zwei Endrohre |
+| Sielwerk Vesper | Lange Limousine | Durchgehende Schulterlinie von den schmalen Breitbandlampen bis zum roten Leuchtenband, flacher Dachbogen, helle Fensterrahmen, Innenraum mit Leder und Holz. Sie fährt elektrisch und hat keinen Auspuff |
+| Sielwerk Förde | Großer Kombi | Gesicht und Schulterlinie der Vesper, lange Dachlinie mit heller Reling, großes drittes Seitenfenster, schräge Heckklappe mit Leuchtenband. Der Diesel hat ein Endrohr rechts |
 
-Der Luv S trägt ein geteiltes Segel. Bei den beiden Sielwerk-Modellen sitzt eine doppelte Schwinge am Kühlergrill und am Heck.
+Der Luv S trägt die Reetgarbe der Reetwerft, Vesper und Förde das Deichsiel von Sielwerk. Alle Zeichen stehen unter [Autohersteller](reklame.md#autohersteller).
 
 ## Maße und Montage
 
 Alle Maße stehen in Metern. Die Länge und Breite sind die vollen Kollisionsmaße einschließlich der Außenspiegel. Der Ursprung liegt auf der Fahrbahn zwischen den Achsen. Die Fahrzeugfront zeigt nach −Z.
 
-| Eintrag | Länge × Breite × Höhe | Radstand | Spurweite | Reifenradius |
+| Modell | Länge × Breite × Höhe | Radstand | Spurweite | Reifenradius |
 | --- | --- | --- | --- | --- |
-| `compact` | 3,92 × 2,04 × 1,55 | 2,48 | 1,508 | 0,320 |
-| `sedan` | 4,78 × 2,16 × 1,54 | 2,87 | 1,606 | 0,347 |
-| `wagon` | 4,98 × 2,20 × 1,70 | 2,96 | 1,648 | 0,360 |
+| Luv S | 3,92 × 2,04 × 1,55 | 2,48 | 1,508 | 0,320 |
+| Vesper | 4,78 × 2,16 × 1,54 | 2,87 | 1,606 | 0,347 |
+| Förde | 4,98 × 2,20 × 1,70 | 2,96 | 1,648 | 0,360 |
 
-Die [Modellwerte](../games/linden/vehicles/touring/init.lua) legen die Radmitten bei `(±track, radius, ±axle)` fest. Die [Radläufe](../games/linden/vehicles/touring/arch.lua) haben nach innen gezogene Kanten und eine dunkle Verkleidung. Bei allen drei Modellen bleiben zwischen Sitzposition und Trennwand über 1,04 m für das linke Bein.
+Die Radmitten liegen bei `(±track, radius, ±axle)`. Bei Vesper und Förde bleiben zwischen Sitzposition und Trennwand über 1,04 m für das linke Bein.
 
-Der [Innenraum](../games/linden/vehicles/touring/interior.lua) umfasst Vordersitze, Rückbank, Mittelkonsole, Armaturenbrett und Lenksäule. Die Fahrerposition liegt links vorn. `seatY` verschiebt die gesamte Sitzpose. Die beiden Instrumente sitzen relativ zu `(seatX, seatY, seatZ)` bei `(±0,087, +0,927, −0,612)`. Der gemeinsame Renderer ergänzt die Instrumente mit ihren Zeigern, Lenkrad, Räder, Kennzeichen und aktive Lichtflächen.
+Die Fahrerposition liegt links vorn, `seatY` verschiebt die gesamte Sitzpose. Die beiden Instrumente sitzen relativ zu `(seatX, seatY, seatZ)` bei `(±0,087, +0,927, −0,612)`. Der gemeinsame Renderer ergänzt die Instrumente mit ihren Zeigern, Lenkrad, Räder, Kennzeichen und aktive Lichtflächen.
 
 | Bauteil | Auflage |
 | --- | --- |
 | Kennzeichen | Mittig auf Höhe `plateY` bei `frontZ` und `rearZ` |
+| Herstellerzeichen | An den Stellen in `signs`, vorn auf Höhe der Scheinwerfer, hinten auf Höhe der Rückleuchten |
 | Leuchten | Vorn bei `(±lightX, lightY, lightZ)`, hinten bei `(±tailX, tailY, tailZ)` |
 | Dachaufbau | Mittig bei `(0, roofY, roofZ)`, beim Förde zwischen den Relingholmen |
-| Seitenfolie | Bis 12 cm hoch und `stripeLength` lang, 5 mm vor der Türfläche bei `(±stripeX, stripeY, stripeZ)` |
+| Seitenfolie | Bis 12 cm hoch und `stripeLength` lang auf der Türfläche bei `(±stripeX, stripeY, stripeZ)` |
 
 ## Lack und Detailstufen
 
-Für einen einzelnen Aufbau lassen sich Hauptlack und Akzentfarbe überschreiben. Ohne Farbangaben gelten `paint` und `accent` des jeweiligen Modells. Die optionalen Zierstreifen am Schweller lassen die Fläche für die Türbeschriftung frei.
+Ohne Farbangaben gilt `paint` des jeweiligen Modells. Eine zweite Farbe bekommt bei Vesper und Förde das Dach, beim Luv S trägt es ab Werk die Farbe aus `accent`.
 
-```lua
-local car = require("games.linden.vehicles.touring").compact
-local g = Geometry.new()
-car.build(g, 0, 0xeda839, 0x243037)
-g:smooth(car.smooth)
-car.decal(g, 0, 0x343b46)
-```
+Die Tabelle zählt die Dreiecke aus `build`, also Karosserie und Innenraum ohne Räder und Instrumente. Die mittlere Stufe dient auch dem Schattenwurf. In der Ferne bilden getönte Flächen die Fenster nach.
 
-Die [Karosserieprofile](../games/linden/vehicles/touring/body.lua) führen die Rundungen von den Kotflügeln über die Front und das Heck. Die Fugen der Motorhaube und des Vesper-Kofferraumdeckels sind in die Fläche eingelassen. Die Glättung folgt direkt auf den Aufbau der Karosserie. Die kleinere Winkelgrenze beim Förde erhält die ausgeprägte Schulterkante.
-
-Die Tabelle zählt nur die Dreiecke aus `build`. In der Nähe bestehen die Radläufe aus 24 Bogenabschnitten. Die mittlere Stufe nutzt neun und dient auch dem Schattenwurf. Beide lassen die Fenster offen. In der Ferne bilden getönte Flächen die Fenster nach. Die schmale untere Hülle lässt die Radaußenseiten bis zur Reifenoberkante sichtbar.
-
-| Modell | Glättung | Nah (0) | Mittel (1) | Fern (2) |
-| --- | ---: | ---: | ---: | ---: |
-| Luv S | 34° | 4.548 | 1.136 | 144 |
-| Vesper | 38° | 4.512 | 1.096 | 132 |
-| Förde | 26° | 3.668 | 1.176 | 140 |
+| Modell | Nah (0) | Mittel (1) | Fern (2) |
+| --- | ---: | ---: | ---: |
+| Luv S | 19.092 | 2.280 | 196 |
+| Vesper | 19.838 | 2.472 | 204 |
+| Förde | 19.838 | 2.466 | 196 |
 
 ## Prüfung
 
-`luajit tests/touring.lua` prüft die [Geometrie](../tests/touring_mesh.lua) aller drei Stufen auf gültige Dreiecke, Kollisionsmaße, Radfreiraum und Lackfarben. In der Nahstufe tastet der Test die Hüllkurve des gelenkten Reifens mit 1 cm Reserve ab. Weitere Prüfungen gelten den Rundungen, den Montageflächen, der Trennwand zum Motorraum und den Sichtlinien am Fahrersitz.
+`test coachwork` prüft [jede Karosserie](../tests/coachwork.lua) auf geschlossenes Blech, Dreiecke je Stufe, Kollisionsmaße, Radfreiraum bei vollem Lenkeinschlag, Leuchten, Kennzeichen, Montageflächen, Armaturen, Beinraum und die Sicht vom Fahrersitz.
 
 ## Conway Car Rental auf Klint
 

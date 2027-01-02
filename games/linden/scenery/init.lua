@@ -6,6 +6,7 @@ local quayLantern = require("games.linden.scenery.city.quay_lantern")
 local quayX, quayZ = 4.8, 8.6
 local Streets = require("games.linden.scenery.streets")
 local facade = require("games.linden.scenery.facade")
+local yardside = require("games.linden.scenery.yardside")
 local Terminal = require("games.linden.scenery.terminal")
 local Stations = require("games.linden.scenery.stations")
 local Berth = require("games.linden.berth")
@@ -138,6 +139,7 @@ function Scenery.tile(cell, detail)
     Doors.frames(g, cell)
     for _, shop in ipairs(cell.shops) do
         facade(g, shop, cell, detail)
+        yardside(g, shop, cell.seed + shop.index, detail)
         if not shop.fitted then store(g, shop, detail) end
         Lamps.drawQuay(g, shop, detail)
     end

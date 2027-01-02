@@ -89,6 +89,15 @@ return function(client, game)
         view()
         ui.cart = {bandage = 2, salve = 1}
         draw("pharmacy")
+        Kit.pack(e, {painscript = 1, germscript = 1, seeruhscript = 2, windstillescript = 1, tiefblauscript = 1})
+        view()
+        ui.cart = {tablets = 1, antibiotic = 1, seeruh = 2, windstille = 1, tiefblau = 1}
+        draw("prescriptions")
+        f:visit(me, "tansy")
+        view()
+        draw("tansy")
+        Kit.wear(e, "back", nil)
+        view()
         f:visit(me, "klintvane")
         view()
         ui.cart = {knife = 1, bat = 1, crowbar = 1, pistol = 1}
@@ -172,7 +181,7 @@ return function(client, game)
         press = string.byte("3")
         Shortcuts.control(me, inbox, client.dispatch)
         press = nil
-        assert(inbox.shortcut.status == "used")
+        assert(inbox.shortcut.status == "started")
         draw("shortcut")
         me.economy.thirst = Needs.thirst - 1
         f:advance(1)

@@ -1,5 +1,5 @@
 local Furniture = require("games.linden.placements.polizei.moebel")
-local seats = require("games.linden.placements.kneipe_sitze")
+local seating = require("games.linden.placements.seating")
 local Sliding = require("games.linden.placements.schiebetueren")
 local lights = require("games.linden.placements.waescherei.lights")
 local public = require("games.linden.placements.waescherei.public")
@@ -45,7 +45,7 @@ return function(objects, origin)
         return site:place(id, {x = x, z = z, yaw = yaw, lift = floor + (lift or 0)})
     end
     Furniture.register(objects)
-    seats(objects)
+    seating(objects, {"kneipe_barhocker", "kneipe_polsterbank"})
     if not objects.library.waescherei_ausbau then objects:define("waescherei_ausbau", {range = 90}) end
     site:place("waescherei_haus", {lift = base})
     site:place("waescherei_ausbau", {lift = base})

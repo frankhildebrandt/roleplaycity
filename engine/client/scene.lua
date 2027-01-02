@@ -19,7 +19,7 @@ function Scene.new(world, style, fonts, loading)
         precipitation = style.scenery.precipitation and style.scenery.precipitation.new(),
         objects = world.objects and Objects.new(world.objects),
         renderer = Renderer.new(style.shadowSize, shader, loading and loading.refresh),
-        tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
+        tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {}, arrivals = {},
         marks = style.scenery.marks and style.scenery.marks.new(),
         trodden = style.scenery.trodden and style.scenery.trodden.new(),
         wakes = style.scenery.wakes and style.scenery.wakes.new(),
@@ -82,26 +82,20 @@ function Scene:stream(player, warmup)
     self.tiles:view()
 end
 
--- Prepare the two closest arrivals. Only the nearest can use this frame's fitting slot.
-local function prepareArrivals(style, actors, player)
-    local nearest, second, best, nextBest = nil, nil, math.huge, math.huge
-    for id, actor in pairs(actors) do
-        if id ~= player.id and style.pending(actor) then
-            local distance = (actor.x - player.x)^2 + (actor.z - player.z)^2
-            if distance < best then
-                second, nextBest = nearest, best
-                nearest, best = id, distance
-            elseif distance < nextBest then
-                second, nextBest = id, distance
-            end
+-- Let go of everybody who has left.
+local function dismiss(avatars, actors, time)
+    for id, avatar in pairs(avatars) do
+        if not actors[id] then
+            if avatar.release then avatar:release(time) end
+            avatars[id] = nil
         end
     end
-    if nearest and style.canShow then
-        local ready = style.canShow(actors[nearest])
-        if second then style.canShow(actors[second]) end
-        if not ready then return nil end
-    end
-    return nearest
+end
+
+-- Show an avatar once it has its clothes. Nothing else in the scene needs to know about the arrivals before that.
+function Scene:admit(id, avatar)
+    self.arrivals[id] = avatar.hidden and avatar or nil
+    self.avatars[id] = not avatar.hidden and avatar or nil
 end
 
 -- Stream ordinary movement after submission. Jumps need the new scenery before we cache its shadows.
@@ -109,7 +103,7 @@ end
 function Scene:update(player, actors, time, warmup, defer)
     local point = self.photoCamera and self.photoCamera.eye or player
     if self.still then
-        if self.still.ready then return end
+        if self.still.ready and not self.still.step then return end
         self.still.time = self.still.time or time
         time = self.still.time
     end
@@ -130,34 +124,23 @@ function Scene:update(player, actors, time, warmup, defer)
     if self.machines then self.machines:update(self.world, point, time, self.lod or 1) end
     if not defer then self:stream(point, warmup) end
     if self.still then
-        self.still.ready = #self.tiles.queue == 0 and not (self.horizon and self.horizon.required)
+        self.still.ready = self.still.ready or #self.tiles.queue == 0 and not (self.horizon and self.horizon.required)
     end
     local loading = self.loading
     if loading and next(actors) then loading:show("Figuren und Kleidung laden") end
     if loading and self.style.avatar and self.style.avatar.warm then self.style.avatar.warm(loading) end
-    for id, avatar in pairs(self.avatars) do
-        if not actors[id] then
-            if avatar.release then avatar:release(time) end
-            self.avatars[id] = nil
-        end
-    end
-    local pending = not loading and not warmup and self.style.avatar.pending
-    local arrival = pending and prepareArrivals(self.style.avatar, actors, player)
+    dismiss(self.avatars, actors, time)
+    dismiss(self.arrivals, actors, time)
     for id, actor in pairs(actors) do
-        local immediate = loading or warmup or id == player.id
-        local avatar = self.avatars[id]
-        local deferFit = pending and id ~= arrival and not immediate and pending(actor)
-        if avatar or not deferFit then
-            avatar = avatar or self.style.avatar.new(id)
-            self.avatars[id] = avatar
-            if avatar.animate then
-                avatar:animate(actor, time, actors, self.world, immediate, deferFit, not loading and not warmup)
-            end
+        local avatar = self.avatars[id] or self.arrivals[id] or self.style.avatar.new(id)
+        if avatar.animate then
+            local immediate = loading or warmup or id == player.id
+            local afar = not loading and not warmup and math.sqrt((actor.x - player.x)^2 + (actor.z - player.z)^2) or nil
+            avatar:animate(actor, time, actors, self.world, immediate, afar)
         end
+        self:admit(id, avatar)
         if loading then loading:pulse() end
     end
-    -- Refill the freed decoder slots while the renderer still has the scene to draw.
-    if arrival and not pending(actors[arrival]) then prepareArrivals(self.style.avatar, actors, player) end
     if self.style.avatar and self.style.avatar.trim then self.style.avatar.trim(time) end
     if loading then
         loading:show("Erstes Bild zeichnen")
@@ -260,6 +243,12 @@ function Scene:fov()
     return math.min(100, (self.graphics and self.graphics.fov or self.style.fov) + (self.widen or 0))
 end
 
+-- Tell the camera how much room the picture needs in front of a wall.
+function Scene:fit(camera)
+    local width, height = window.size()
+    camera:fit(self:fov(), width / math.max(height, 1))
+end
+
 -- Only a mirror nearby costs a pass. It takes the place of the wet street for that frame.
 function Scene:mirror(player, actors, camera, time, climate, widest)
     if not self.mirrors or not self.renderer.beginGlass or camera.overview or camera.centerX then return false end
@@ -298,7 +287,7 @@ end
 function Scene:contents(player, actors, camera, time, climate)
     local renderer = self.renderer
     self:draw(player, actors, camera, time, false)
-    if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate, self.avatars, self.graphics) end
+    if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate, self.avatars, self.graphics, self.world) end
     renderer:halos()
 end
 
@@ -367,7 +356,11 @@ function Scene:render(player, actors, camera, time, guides)
         renderer:sight(distance)
         self.appliedSight = distance
     end
-    if climate and style.look then renderer:grade(style.look(climate, point.x, point.z, camera)) end
+    if climate and style.look then
+        local look = style.look(climate, point.x, point.z, camera)
+        look.exposure = (1 + look.exposure) * (camera.gain or 1) - 1
+        renderer:grade(look)
+    end
     if self.moorings then self.moorings:update(climate, camera.eye, 48 * (self.tiles.radius or 0), self.lod or 1) end
     self:lights(climate)
     if self.interior then self.interior:lights(renderer) end
@@ -395,6 +388,7 @@ function Scene:render(player, actors, camera, time, guides)
     end
     if self.world.vehicles then self.world.vehicles:lights(renderer, self.graphics and self.graphics.dim) end
     if climate and style.scenery.beacon then style.scenery.beacon(renderer, player, climate) end
+    if camera.lamp then camera.lamp(renderer) end
     self.shadows:movers(self, player, actors, camera, time)
     renderer:illuminate(point.x, camera.eye.y, point.z)
     self.shadows:draw(self, player, actors, camera, sun, time)

@@ -2,7 +2,8 @@ local Simulation = require("engine.simulation")
 local Local = require("engine.packages.local_source")
 local Program = require("games.linden.labor.program")
 
-local client = {["engine.client.scene"]=true, ["engine.client.camera"]=true, ["engine.client.glide"]=true}
+local client = {["engine.client.scene"]=true, ["engine.client.camera"]=true, ["engine.client.glide"]=true,
+    ["engine.client.feeler"]=true, ["engine.client.slip"]=true}
 
 -- Only trusted map sources from the running checkout participate in a solo reload.
 local function unload()

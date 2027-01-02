@@ -1,3 +1,4 @@
+local Bounds = require("games.linden.replication.bounds")
 local Packet = require("games.linden.replication.packet")
 local Pose = require("games.linden.replication.pose")
 local Ride = require("games.linden.vehicles.ride")
@@ -34,7 +35,7 @@ function Receiver.new(world)
     world.replicationOrigins = {}
     return setmetatable({
         timeline = Timeline.new(), pilot = Pilot.new(world), world = world, cars = cars, bodies = bodies, ticks = {}, pending = {}, fittings = {}, roofs = {},
-        edge = world.grid and world.grid.edge or 24600,
+        edge = Bounds.edge(world),
     }, Receiver)
 end
 

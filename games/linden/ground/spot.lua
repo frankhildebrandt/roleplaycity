@@ -1,3 +1,4 @@
+local heading = require("engine.bounds").heading
 local Levels = require("games.linden.levels")
 local Reach = require("games.linden.ground.reach")
 -- Where a bag comes to lie: on the floor in front of its owner, otherwise right at the feet. Nowhere if its owner could
@@ -39,12 +40,12 @@ return function(world, player, spots)
         for _, turn in ipairs(turns) do
             local yaw = player.yaw + turn
             local x, z = round(player.x - math.sin(yaw)*distance), round(player.z - math.cos(yaw)*distance)
-            local spot = {x = x, z = z, yaw = round(player.yaw), floor = floor}
+            local spot = {x = x, z = z, yaw = round(heading(player.yaw)), floor = floor}
             if clear(spots, x, z, floor) and free(layer, x, z, from, foot, floor) and Reach.to(world, owner, spot) then
                 return spot
             end
         end
     end
-    local feet = {x = round(owner.x), z = round(owner.z), yaw = round(player.yaw), floor = floor}
+    local feet = {x = round(owner.x), z = round(owner.z), yaw = round(heading(player.yaw)), floor = floor}
     return Reach.to(world, owner, feet) and feet
 end

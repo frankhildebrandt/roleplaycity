@@ -7,6 +7,8 @@ local Path = require("games.linden.klint.beach.path")
 local Site = require("games.linden.klint.beach.site")
 local Bar = require("games.linden.klint.beach.bar")
 local Tides = require("games.linden.klint.tides.plan")
+local Saltlight = require("games.linden.klint.saltlight.plan")
+local Pavement = require("games.linden.klint.lanes.height")
 local dt = require("engine.simulation").dt
 local world = require("engine.world").new(Game.layout)
 local radius = Game.radius
@@ -32,6 +34,19 @@ local function slope()
     assert(faces>17000 and steepest<20,steepest)
     return steepest,faces
 end
+
+-- Both corners of the first board lie under the pavement, so no sand shows between the two.
+local function threshold(points,half)
+    local a,b = points[1],points[2]
+    local dx,dz = b.x-a.x,b.z-a.z
+    local size = math.sqrt(dx*dx+dz*dz)
+    for side=-half,half,2*half do
+        local x,z = a.x-side*dz/size,a.z+side*dx/size
+        assert(Pavement.lift(x,z)>0,("The boards end before the pavement at %.2f / %.2f"):format(x,z))
+    end
+end
+threshold(Path.walk,Path.half)
+threshold(Tides.walk,Tides.half)
 
 -- Both edges of the boards are free and join the pavement and the sand without a step or a gap.
 local function boards()
@@ -129,7 +144,8 @@ for x=1132,1172,4 do
     for z=12792,12838,2 do assert(select(2,Terrain.sample(x,z))~="sand",("Sand on the plot at %d / %d"):format(x,z)) end
 end
 
--- Cabins, shower and bar can be reached from the boards and every foot of a lounger stands in the sand.
+-- Cabins, shower and bar can be reached from the boards and every foot of a lounger stands in the sand. Saltlight has
+-- more of them farther east.
 local p = guest(882,12992)
 for _,cabin in ipairs(Site.cabins) do
     travel(p,{{cabin.x+0.3,12990},{cabin.x+0.3,cabin.z}})
@@ -142,7 +158,7 @@ assert(Places.at(world,p)==Bar.id and Places[Bar.id].name=="Sandglass")
 
 local loungers = 0
 for _,item in ipairs(world.objects.all) do
-    if item.shape.id=="strand_liege" then
+    if item.shape.id=="strand_liege" and item.x<1000 then
         loungers = loungers+1
         for side=-1,1,2 do
             for _,v in ipairs({-0.8,0.84}) do
@@ -185,7 +201,8 @@ local function sounds()
         for z=12670,13060,3 do
             local _,cover = Terrain.sample(x,z)
             local boarded = Path.near(x,z) and Path.nearest(x,z)<=0
-            if boarded or cover=="sand" and not Path.near(x,z) and not Tides.height(x,z) then
+            if boarded or cover=="sand" and not Path.near(x,z) and not Tides.height(x,z)
+                and not Saltlight.surface(x,z) then
                 local kind = ground(world,x,z,world:height(x,z),0,true,dry)
                 assert(kind==(boarded and "wood" or "sand") or kind=="wet" and Terrain.height(x,z)<Terrain.sea+0.22,
                        ("%d / %d sounds like %s"):format(x,z,kind))
@@ -198,3 +215,4 @@ end
 sounds()
 print(("Klint beach · %d faces up to %.1f degrees, %d free spots on the boards, 7 swims, %d loungers"):format(
     faces,steepest,steps,loungers))
+require("tests.klint_beach_life")

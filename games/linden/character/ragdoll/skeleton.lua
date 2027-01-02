@@ -99,7 +99,7 @@ end
 -- Keep the drawing scale and the initial world transform of the animated actor.
 function Skeleton.new(pose, look, motion)
     local yaw = motion.yaw/2
-    local rig = {pose = pose, yaw = motion.yaw, scale = motion.scale, pairs = {}, cx = 0, cy = 0, cz = 0,
+    local rig = {pose = pose, yaw = motion.yaw, scale = motion.scale, pairs = {}, arms = {}, cx = 0, cy = 0, cz = 0,
         x = motion.x, y = motion.ground + motion.offset, z = motion.z,
         qx = 0, qy = math.sin(yaw), qz = 0, qw = math.cos(yaw)}
     rig.workwear = look.trousers == 7
@@ -125,7 +125,9 @@ function Skeleton.new(pose, look, motion)
     separate(rig, lf, rf)
     for _, sign in ipairs({-1, 1}) do
         local upper, lower, hand = arm(rig, chest, sign < 0 and "l" or "r", sign)
-        upper.side, lower.side, hand.side = sign, sign, sign
+        for link, b in ipairs({upper, lower, hand}) do
+            b.side, b.link, rig.arms[#rig.arms + 1] = sign, link, b
+        end
         separate(rig, upper, chest, 3)
         separate(rig, upper, waist)
         for _, part in ipairs({hip, chest, head, sign < 0 and lt or rt}) do

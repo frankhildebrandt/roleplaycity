@@ -2,7 +2,7 @@
 local Avatar = require("games.linden.avatar")
 local Look = require("games.linden.character.look")
 local Ranks = require("games.linden.duty.ranks")
-local Wardrobe = require("games.linden.character.wardrobe")
+local Photos = require("games.linden.character.skin_photos")
 local Studio = require("tests.studio")
 assert(Avatar.prepare, "Enable RPC_CROP_PILOT")
 
@@ -34,7 +34,7 @@ end
 -- The translucent top also holds the body photograph through its lining.
 local function lining(avatar)
     for _, part in ipairs(avatar.parts) do
-        if part.kind == 1 and part.variant == -64 then
+        if part.kind == 1 and (part.variant == -64 or part.variant == -128) then
             assert(avatar.parts.photos[part.texture], "Lining kept an untracked skin texture")
             return part.texture
         end
@@ -44,27 +44,35 @@ end
 
 -- Keep shared photos until the last wearer leaves. A brief return cancels retirement.
 local function returning(avatar, p)
-    local photos = Wardrobe.photos(avatar.look)
+    local kept = Photos.count()
     local face, inset = avatar.parts[1].texture, lining(avatar)
     local second = Avatar.new()
     finish(second, p)
     assert(second.parts[1].texture == face and lining(second) == inset)
     avatar:release(1)
     Avatar.trim(2)
-    assert(Wardrobe.available(photos) and Wardrobe.available(photos, nil, true))
+    assert(Photos.count() == kept)
     second:release(2)
     Avatar.trim(2.25)
     local again = Avatar.new()
     finish(again, p)
     Avatar.trim(3)
-    assert(again.parts[1].texture == face and lining(again) == inset)
-    assert(Wardrobe.available(photos, nil, true))
+    assert(again.parts[1].texture == face and lining(again) == inset and Photos.count() == kept)
     again:release(3)
+    Avatar.trim(3.6)
+    assert(Photos.count() < kept, "Nobody wears these photos any more")
+end
+
+-- Dress a stranger over several frames, as the scene does.
+local function patiently(avatar, p, frames)
     local start = clock.now()
-    while Avatar.trim(3.6) > 0 do assert(clock.now() - start < 5) end
-    assert(not Wardrobe.available(photos) and not Wardrobe.available(photos, nil, true))
-    assert(Avatar.trim(4) == 2)
-    while Avatar.trim(4) > 0 do assert(clock.now() - start < 5, "Abandoned photos remained queued") end
+    for i = 1, frames or math.huge do
+        avatar:animate(p, 1 + i / 60, nil, nil, false, 5)
+        Avatar.trim(1)
+        if not frames and not avatar.fitting and not p.cropJobs then return end
+        assert(clock.now() - start < 5, "Outfit did not arrive")
+        clock.sleep(1)
+    end
 end
 
 return function(renderer)
@@ -79,23 +87,23 @@ return function(renderer)
         for _, duty in ipairs({1, 6}) do
             p.state.duty = duty
             Avatar.prepare(p, false)
-            assert(not p.cropCode and not p.cropJobs and not p.cropSkin)
+            assert(not p.cropCode and not p.cropJobs)
             p.state.duty = Ranks.plain
             Avatar.prepare(p, false)
-            assert(p.cropJobs.top277 == other.cropJobs.top277 and p.cropSkin)
+            assert(p.cropJobs.top277 == other.cropJobs.top277)
         end
         local avatar = Avatar.new()
-        avatar:animate(p, 1, nil, nil, false, true)
+        avatar:animate(p, 1)
         assert(avatar.provisional and avatar.look.top == 1 and avatar.look.outfit == 4)
         change(p, 278)
         assert(p.cropJobs.topCups278 and not p.cropJobs.top277)
         finish(avatar, p)
         change(p, 279)
-        avatar:animate(p, 1, nil, nil, false, true)
+        avatar:animate(p, 1)
         assert(avatar.look.top == 278)
         finish(avatar, p)
         change(p, 16)
-        assert(not p.cropJobs and not p.cropSkin)
+        assert(not p.cropJobs)
         finish(avatar, p)
 
         -- A request may still be decoding when the network replaces the entire look.
@@ -103,20 +111,15 @@ return function(renderer)
         look.top, look.age, look.skin = 271, 3, 5
         p.state.look = Look.encode(look)
         Avatar.prepare(p, false)
-        local old = p.cropSkin.face
-        Avatar.canShow(p)
-        Avatar.trim(1)
+        patiently(avatar, p, 2)
+        assert(avatar.look.top == 16, "The old clothes stay on")
         look.top, look.age, look.skin = 278, 2, 3
         p.state.look = Look.encode(look)
         Avatar.prepare(p, false)
-        assert(old ~= p.cropSkin.face)
+        patiently(avatar, p)
+        assert(avatar.look.top == 278 and avatar.look.age == 2 and avatar.look.skin == 3)
         local start = clock.now()
-        while not Avatar.canShow(p) do
-            Avatar.trim(1)
-            assert(clock.now() - start < 5)
-        end
-        finish(avatar, p)
-        assert(avatar.look.age == 2 and avatar.look.skin == 3 and not p.cropSkin)
+        while Avatar.trim(1) > 0 do assert(clock.now() - start < 5, "Abandoned photos remained queued") end
         returning(avatar, p)
     end
     -- Keep the camera fixed to compare both sides of the distance threshold at readable scale.

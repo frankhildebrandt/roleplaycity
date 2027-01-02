@@ -22,7 +22,8 @@ beginnen an der letzten Diele oder Pflasterreihe des Modells. Das betrifft auch
 Gartentore, Hinterausgänge und den Seiteneingang der Klinik.
 
 An Reihenhäusern bekommen auch die rückwärtigen Türen einen Rahmen und eine
-Steinstufe. Die Trittfläche sitzt 14,7 cm über dem Gebäudeniveau. Am Hang reicht
+Steinstufe. Auch die Wohnblöcke der Altstadt haben eine Tür zum Hof, siehe [Wohnblöcke](wohnbloecke.md).
+Die Trittfläche sitzt 14,7 cm über dem Gebäudeniveau. Am Hang reicht
 die Unterseite der Stufe bis in das Pflaster hinein. In der Ferne bleibt die
 Tür als farbiges Feld in der Fassade sichtbar.
 
@@ -55,7 +56,7 @@ Abfrage gespeichert. Die Simulation und die Darstellung nutzen dieselbe Höhe.
 ./build-gpu/roleplaycity check3d streets build/strassen
 ```
 
-Der [Gehtest](../tests/alleys.lua) kontrolliert 881 Fronten und Tore, 739
+Der [Gehtest](../tests/alleys.lua) kontrolliert 878 Fronten und Tore, 775
 Rückseiten und 60 interaktive Außentüren im Erdgeschoss. Am Motel schließt der
 Weg beide Treppen und die Rezeption ein. Die [Motelprobe](../tests/motel_walk.lua)
 führt über die Laubengänge zu allen 20 Zimmern auf beiden Etagen.

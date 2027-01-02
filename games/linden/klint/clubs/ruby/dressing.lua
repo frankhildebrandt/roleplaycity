@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Doors = require("games.linden.placements.schiebetueren")
 local Furniture = require("games.linden.placements.polizei.moebel")
+local Leaves = require("games.linden.klint.clubs.leaves")
 local Dressing = {}
 local stations = {-4.9,-2.95,-1,0.95}
 local bulb = 0x01fff0dc
@@ -8,7 +9,7 @@ local bulb = 0x01fff0dc
 -- Performers dress behind the stage and walk around a screen into the wing.
 function Dressing.furnish(site)
     Furniture.register(site.world)
-    Doors.place(site,"shop_buerotuer",{x=2.77,z=-20.6,yaw=90},-1.36)
+    Doors.place(site,Leaves.of(site.world,"rubyrooms").office,{x=2.77,z=-20.6,yaw=90},-1.36)
     for _,x in ipairs(stations) do
         site:place("lichtflut_maske",{x=x,z=-23.12,lift=0.01})
         site:place("kneipe_barhocker",{x=x,z=-22.08,lift=0.01})

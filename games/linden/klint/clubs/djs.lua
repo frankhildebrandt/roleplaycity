@@ -1,5 +1,5 @@
 local Staff = require("games.linden.klint.clubs.staff")
-local Sites = require("games.linden.klint.clubs.sites")
+local Venues = require("games.linden.klint.clubs.venues")
 local Worktop = require("games.linden.klint.clubs.worktop")
 local Avatar = require("games.linden.avatar")
 local Look = require("games.linden.character.look")
@@ -11,6 +11,7 @@ local residents = {
     rubyrooms={body=2,skin=3,age=2,hair=9,color=4,outfit=1,trousers=3,dye=3,pants=8,earL=3,earR=3},
     aftercut={body=1,skin=5,hair=17,color=1,outfit=4,trousers=2,dye=2,pants=2,wristR=3,neck=10},
     velvetfinch={body=2,skin=4,age=2,hair=7,color=1,outfit=3,trousers=3,dye=1,pants=8,glasses=4,neck=2},
+    klintsaltlight={body=1,skin=2,hair=12,color=3,outfit=3,trousers=1,dye=4,pants=8,glasses=2,wristL=5},
 }
 
 -- What each hand works on: metres outwards from the middle of the body, above the booth floor and ahead.
@@ -30,16 +31,19 @@ local decks = {
         nod=2*math.pi},
     velvetfinch={cue="left",mix="right",lean=0.17,turn=0.08,record={0.2,1.156,0.55},
         from={0.321,1.13,0.572},to={0.321,1.1385,0.413}},
+    -- The same equipment as in Aftercut on the open-air stage, 1.31 m higher.
+    klintsaltlight={cue="right",mix="left",lean=0.2,turn=0.08,record={0.12,2.466,0.56},
+        from={0.306,2.44,0.602},to={0.306,2.4485,0.443}},
 }
 
 function DJs.new()
     local set = setmetatable({},DJs)
-    for i,p in ipairs(Sites) do
+    for i,p in ipairs(Venues) do
         local dj,look = p.dj,Look.neutral()
         for field,value in pairs(residents[p.id]) do look[field]=value end
         local actor = {id=0,name=dj.name,x=p.origin.x+dj.x,z=p.origin.z+dj.z,yaw=dj.yaw,speed=0,
             state={look=Look.encode(look),wave=0,floor=0}}
-        set[i] = {actor=actor,phase=i*2.7,deck=decks[p.id],avatar=Avatar.new()}
+        set[i] = {actor=actor,floor=dj.floor or 0.01,phase=i*2.7,deck=decks[p.id],avatar=Avatar.new()}
     end
     return set
 end
@@ -60,10 +64,11 @@ local function mix(work,hand,from,to,turn,t)
 end
 
 -- Nod to the record, follow the busy hand and check the dance floor or the show now and then.
-function DJs.perform(set,time)
+function DJs.perform(set,time,_,distance)
     local a,v,deck,t = set.actor,set.avatar,set.deck,time+set.phase
-    v:animate(a,time)
-    v.motion.ground = 0.01
+    v:animate(a,time,nil,nil,nil,distance)
+    if v.hidden then return end
+    v.motion.ground = set.floor
     set.work = set.work or Worktop.new(v.motion,a)
     local work,beat = set.work,sin(8*t)
     local record,control = work[deck.cue],work[deck.mix]

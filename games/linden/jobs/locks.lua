@@ -1,6 +1,7 @@
 -- Which job may lock which door. Every station owns the doors of its building, the server team hands out others. A door
 -- may ask for a lowest rank. Its own owner replaces the one it gets from the building.
 local Breach = require("games.linden.doors.breach")
+local Night = require("games.linden.doors.night")
 local Stations = require("games.linden.jobs.stations")
 local Locks = {offset = 100000000, most = 2000}
 Locks.__index = Locks
@@ -11,7 +12,7 @@ local function lockable(door)
 end
 
 local function each(objects, visit)
-    for _, name in ipairs({"kcpdDoors", "slidingDoors", "polizeiDoors", "motelDoors"}) do
+    for _, name in ipairs({"klintDoors", "slidingDoors", "polizeiDoors", "motelDoors"}) do
         for _, door in ipairs(objects[name] or {}) do visit(door) end
     end
     for _, door in pairs(objects.entrances or {}) do visit(door) end
@@ -132,9 +133,11 @@ local function lasting(self, item)
     return job ~= nil and job.base == 1
 end
 
+-- The night locks its doors again by itself after a restart, and in the morning nobody would open a saved lock.
 local function save(self, item)
     local open = self.world.open
-    local locked, broken = open[item.door.lockId] == true and lasting(self, item), open[item.door.brokenId] == true
+    local locked = open[item.door.lockId] == true and lasting(self, item) and not Night.keeps(self.world, item.door)
+    local broken = open[item.door.brokenId] == true
     if locked == (item.locked or false) and broken == (item.broken or false) then return end
     item.locked, item.broken = locked, broken
     if not locked and not broken then return self.jobs:write("DELETE FROM door_states WHERE door = $1", item.key) end
@@ -147,10 +150,10 @@ function Locks:keepState(door)
     save(self, self.byDoor[door])
 end
 
--- Nobody stays locked out of the other jobs when the last one who could open the door has left.
+-- Nobody stays locked out of the other jobs when the last one who could open the door has left. The night keeps its doors.
 function Locks:release(players)
     for _, item in ipairs(self.doors) do
-        if self.world.open[item.door.lockId] and not lasting(self, item) then
+        if self.world.open[item.door.lockId] and not lasting(self, item) and not Night.keeps(self.world, item.door) then
             local keeper = false
             for _, player in pairs(players) do keeper = keeper or self:may(player, item.door) end
             if not keeper then self.world.open[item.door.lockId] = nil end

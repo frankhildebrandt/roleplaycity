@@ -1,4 +1,5 @@
 local Armwear = require("games.linden.character.armwear")
+local Backstage = require("games.linden.character.backstage")
 local Torso = require("games.linden.character.torso")
 local Footwear = require("games.linden.character.footwear")
 local sole = require("games.linden.character.animation.soles")
@@ -49,7 +50,7 @@ function Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower,
     local body = bodies[look.body]
     local skin = parts[1]
     local function library()
-        rigs[body] = rigs[body] or Rig.new(directory .. "layers-" .. body .. ".glb")
+        rigs[body] = rigs[body] or Backstage.open(directory .. "layers-" .. body .. ".glb")
         return rigs[body]
     end
     local function mesh(name, shape)

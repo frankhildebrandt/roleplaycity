@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Hall = require("games.linden.klint.community.tailor_hall")
 local Shop = require("games.linden.klint.community.shop")
 local loden,brass,cloth = 0x2d3b2f,0xe8c98b,M.wear+0x6b5a45
 local seide,havn = "mode_salon_seide_","mode_salon_havn_"
@@ -36,6 +37,7 @@ function Tailor.fit(b)
     b:prop("mode_haus_muster",-4.2,-12.45,0,1.4)
     b:prop(havn.."bueste",2.3,-12.1,-12)
     b:prop(seide.."staender_blazer",7.4,-3.95,-90)
+    Hall.fit(b)
     b:box(0,0.011,-6.42,2.6,0.022,10.4,M.wear+0x59684f)
 end
 
@@ -69,6 +71,7 @@ end
 function Tailor.draw(k)
     thimble(k,-3.7,3.56,0.3,0.86)
     thimble(k,0,2.2,0.2-18,1.6)
+    Hall.draw(k)
     shelf(k:at(-7.9,0,-7.2,90))
     k:post(5.3,0,-7.2,0.75,0.18,M.planks+0x7a5a40,nil,24)
     k:loop(5.3,0.185,-7.2,0.74,0.74,0.016,brass,false,24)

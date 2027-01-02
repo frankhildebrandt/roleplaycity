@@ -154,10 +154,9 @@ local function klintDesks(objects)
 end
 
 local separate = Objects.new(48, function() return 0 end)
-local register = require("games.linden.placements.krankenhaus_sitze")
+local register = require("games.linden.placements.seating")
 separate:define("krankenhaus_wartestuhl", {})
-register(separate)
-register(separate)
+for _ = 1, 2 do register(separate, {"krankenhaus_wartestuhl", "krankenhaus_hocker"}) end
 separate:place("krankenhaus_hocker", {x = 2, z = 1})
 separate:place("krankenhaus_wartestuhl", {x = 3, z = 1, yaw = 90})
 local cell = {x = 0, z = 0, solids = {}, seats = {}}

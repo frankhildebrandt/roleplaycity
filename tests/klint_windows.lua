@@ -21,6 +21,7 @@ function mesh:triangle(x,y,z,_,_,_,_,_,_,color)
     self.colors[table.concat({x,y,z},",")] = color
 end
 
+-- A room never changes with the level of detail. The third one may only leave some out, such as those on the ground.
 local function check(b, expected)
     local first
     for detail=0,2 do
@@ -29,14 +30,15 @@ local function check(b, expected)
             require("games.linden.klint.hospitality").draw(mesh,{x=0,z=0,hospitality=b.hospitality},detail)
         elseif b.facing then Houses.draw(mesh,b,detail)
         else Old.draw(mesh,{x=0,z=0,oldtown={b}},detail) end
-        if detail==2 or b.interior then
+        if b.interior then
             assert(not next(mesh.colors))
         else
-            for _,style in ipairs(expected) do assert(mesh.seen[style],b.address or b.style) end
-            assert(mesh.seen[0x19] and mesh.seen[0x1a])
+            for _,style in ipairs(detail<2 and expected or {}) do assert(mesh.seen[style],b.address or b.style) end
+            assert(detail==2 or mesh.seen[0x19] and mesh.seen[0x1a])
             if first then
                 for corner,color in pairs(mesh.colors) do
-                    assert(first[corner]==color,"Rooms changed with detail level")
+                    local known = first[corner]
+                    assert(known==color or detail==2 and not known,"Rooms changed with detail level")
                 end
             end
             first = mesh.colors

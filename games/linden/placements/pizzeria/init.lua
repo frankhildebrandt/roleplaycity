@@ -6,6 +6,7 @@ local Dining = require("games.linden.placements.pizzeria.dining")
 local kitchen = require("games.linden.placements.pizzeria.kitchen")
 local rooms = require("games.linden.placements.pizzeria.rooms")
 local cellar = require("games.linden.placements.pizzeria.cellar")
+local seating = require("games.linden.placements.seating")
 
 local function entrance(site, light)
     site:place("pizzeria_haus", {})
@@ -41,8 +42,7 @@ end
 
 return function(objects, origin)
     restaurant(objects)
-    local bench = objects.library.polizei_umkleidebank or objects:define("polizei_umkleidebank", {})
-    bench.seats = bench.seats or {{x = -.478, z = .08}, {x = .478, z = .08}}
+    seating(objects, {"polizei_umkleidebank"})
     local site = objects:group(origin)
     local lights = {}
     local function light(item, height, radius, power, color, forward)

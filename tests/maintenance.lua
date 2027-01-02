@@ -72,6 +72,11 @@ local function forecourt()
     park(car, "service")
     local offer = Assistance.offer(car)
     assert(offer.action == "repair" and offer.price > 0)
+    car.plate, world.deeds.database = "LH AB 12", {failed = true, write = function() end}
+    revision = player.economy.revision
+    f:action(player, command(car, "repair", offer.price), "error")
+    assert(car.damage == 0.4 and player.economy.revision == revision, "Nobody pays for what a restart would forget")
+    car.plate, world.deeds.database = nil, nil
     f:action(player, command(car, "repair", offer.price), "serviced")
     assert(car.dents == 0 and car.damage == 0 and player.economy.bank == Money.bank-offer.price)
 end

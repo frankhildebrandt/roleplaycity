@@ -1,4 +1,6 @@
 local F = require("games.linden.klint.kcpd.lobby.fittings")
+local E = require("games.linden.klint.kcpd.equipment")
+local Boards = require("games.linden.klint.fitout.boards")
 local fitness = require("games.linden.klint.kcpd.fitness")
 
 -- Teams of four share a low divider. The centre aisle leads straight to the case board.
@@ -27,11 +29,29 @@ local function bullpen(b)
         for _,z in ipairs({4.98,12.12}) do F.lamp(b,x,z) end
     end
     b:prop("kcpd_board",-11.4,17.91,180,0.95)
-    b:prop("kcpd_map",-14.48,17.91,180,1.36)
-    b:prop("kcpd_notices",-8.35,17.91,180,1.4)
+    b:part(Boards.cork,-14.48,0,17.91,180,{w=2.1,h=1,seed=3})
+    b:part(Boards.status,-8.35,0,17.91,180,{w=1.9,h=1.1,color=F.navy,seed=6})
+    b:part(E.copier,-16.7,0,17.5,180)
+    b:solid(-16.7,0.57,17.5,0.66,1.14,0.66)
+    for _,z in ipairs({4.6,11.4}) do
+        E.filesSolid(b,-17.45,z,90,{count=8,rows=2,color=0x6c7a80})
+        b:part(E.bag,-17.45,0.68,z+1.2,84,F.navy)
+        for i=0,1 do b:prop("kcpd_files",-17.45,z-1.3+i*0.5,90+i*9,0.68) end
+    end
     b:prop("kcpd_clock",-6.12,17.91,180,2.4)
     b:prop("krankenhaus_gruenpflanze",-16.89,1.19,0)
     b:prop("krankenhaus_gruenpflanze",-5.61,16.75,0)
+end
+
+-- Painted casing around the stone piers that reach through the front of this storey.
+local function casing(b)
+    for s=-1,1,2 do
+        for i,x in ipairs({6.35,12.01,17.3}) do
+            local w = i==1 and 1.39 or i==2 and 0.98 or 1
+            b:box(s*x,2.1,0.29,w,4.2,0.28,F.chalk)
+            b:box(s*x,0.088,0.3,w+0.02,0.176,0.29,F.navy)
+        end
+    end
 end
 
 local function kitchen(b)
@@ -47,7 +67,7 @@ local function kitchen(b)
         F.lamp(b,x,16.24)
     end
     b:prop("krankenhaus_wasserspender",7.19,17.48,180)
-    b:prop("kcpd_notices",7.11,17.91,180,1.64)
+    b:part(Boards.cork,7.11,0.2,17.91,180,{w=1.5,h=0.9,seed=2})
     for i=-1,1 do b:prop("polizei_besprechungstisch",11.36+i*2.12,12.93,90) end
     for s=-1,1,2 do
         for i=-2,2 do
@@ -82,7 +102,10 @@ local function stores(b)
     end
     b:prop("polizei_umkleidebank",-9,20.36,0)
     b:prop("polizei_umkleidebank",-9,22.64,180)
-    b:prop("kcpd_notices",-12.41,21.5,90,1.45)
+    b:part(Boards.cork,-12.41,0,21.5,90,{w=1.9,h=1,seed=5})
+    b:part(E.bag,-9.3,0.45,20.36,6,0x3f4a3d)
+    b:part(E.bag,-8.5,0.45,22.64,-4,F.navy)
+    b:part(E.rack,6.3,0,18.09,0,{count=3,seed=2})
     for i=0,4 do b:prop("kcpd_safe",12,19.36+i*1.07,-90) end
     for i=0,2 do b:prop("kcpd_safe",6.55+i*1.07,24.51,180) end
     b:prop("kcpd_counter",8.65,21.5,90)
@@ -92,6 +115,7 @@ local function stores(b)
 end
 
 return function(b)
+    casing(b)
     bullpen(b)
     kitchen(b)
     stores(b)

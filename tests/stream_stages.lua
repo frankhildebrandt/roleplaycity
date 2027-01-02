@@ -31,7 +31,7 @@ return function(mesh, live)
     local scenery = {tile = function() return mesh("tile") end,
                      labelDetail = function(cell) return cell.j == 1 and 1 or 0 end}
     local tiles = Tiles.new(Grid.new(48, 64, generate), scenery)
-    local scene = setmetatable({tiles = tiles, style = {scenery = scenery, avatar = {}}, avatars = {}}, Scene)
+    local scene = setmetatable({tiles = tiles, style = {scenery = scenery, avatar = {}}, avatars = {}, arrivals = {}}, Scene)
     local function visit(x, capture, defer)
         return scene:update({x = x, z = 0}, {}, 0, capture, defer)
     end

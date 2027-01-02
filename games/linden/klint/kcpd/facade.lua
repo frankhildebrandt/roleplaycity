@@ -2,7 +2,7 @@ local M = require("games.linden.scenery.materials")
 local Site = require("games.linden.klint.kcpd.site")
 local stone,shade = M.concrete+0xd6ceba, M.concrete+0xa19782
 local bronze,ink = M.lacquer+0xad8952, M.lacquer+0x182634
-local black,light = M.glass+0x0f1f29,0x01ffdda3
+local black,light = M.glass+0x0f1f29,0x18ffdda3
 local Facade = {}
 
 -- Share the shaft and projecting plinth dimensions with the street collision.

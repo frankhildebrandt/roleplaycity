@@ -13,11 +13,12 @@ local function rig(path)
     rigs[path] = {part = part}
     return rigs[path]
 end
-local env = setmetatable({Rig = {new = rig}}, {__index = _G})
+local library = require("tests.rig_double")(rig)
+local env = setmetatable({require = library}, {__index = _G})
 local Dresses = setfenv(assert(loadfile("games/linden/character/dresses.lua")), env)()
 function env.require(name)
     if name == "games.linden.character.dresses" then return Dresses end
-    return require(name)
+    return library(name)
 end
 local Skirts = setfenv(assert(loadfile("games/linden/character/skirts.lua")), env)()
 local unique = {}

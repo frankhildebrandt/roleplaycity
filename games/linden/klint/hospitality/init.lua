@@ -1,3 +1,4 @@
+local Fine = require("games.linden.klint.fine")
 local Frame = require("games.linden.scenery.city.frame")
 local Stoop = require("games.linden.klint.oldtown.stoop")
 local Sites = require("games.linden.klint.hospitality.sites")
@@ -6,6 +7,7 @@ local Interior = require("games.linden.klint.hospitality.interior")
 local Front = require("games.linden.klint.hospitality.front")
 local block = require("games.linden.klint.hospitality.block")
 local furnish = require("games.linden.klint.hospitality.furnish")
+local seating = require("games.linden.placements.seating")
 local Hospitality = {sites=Sites}
 local horizon = {x=0,z=0}
 
@@ -39,7 +41,7 @@ function Hospitality.populate(cell)
 end
 
 function Hospitality.install(objects)
-    require("games.linden.placements.kneipe_sitze")(objects)
+    seating(objects, {"kneipe_barhocker", "kneipe_polsterbank"})
     for _,p in ipairs(Sites) do
         Structure.entrance(objects,p)
         furnish(objects,p)
@@ -51,10 +53,10 @@ function Hospitality.draw(g,cell,detail)
     if not p then return end
     local k = Frame.new(g,detail==3 and horizon or cell,p,detail)
     local first = g:vertexCount()
-    block(k,p.house,p)
-    if detail>1 then return end
+    block(k,Fine(cell,p.house),p)
+    if detail>2 then return end
     Front.draw(k,p)
-    Interior.draw(k,p)
+    if detail==2 then Front.backdrop(k) else Interior.draw(k,p) end
     local b = p.house
     g:wallUV(first,b.x-cell.x,b.y,b.z-cell.z,b.w,b.d)
 end

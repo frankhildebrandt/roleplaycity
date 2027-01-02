@@ -76,7 +76,7 @@ function renderer:light(x,y,z)
     end
 end
 for _,x in ipairs({624,672}) do
-    for _,z in ipairs({12000,12048}) do KCPD.lights(renderer,{x=x,z=z}) end
+    for _,z in ipairs({12000,12048}) do KCPD.lights(renderer,{x=x,z=z},1) end
 end
 
 -- The real light pass has to report every floor once, by day as well as by night.

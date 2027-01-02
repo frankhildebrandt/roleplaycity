@@ -1,4 +1,5 @@
 local Buckets = require("engine.world.buckets")
+local Bounds = require("games.linden.replication.bounds")
 local Packet = require("games.linden.replication.packet")
 local Pose = require("games.linden.replication.pose")
 local Garage = require("games.linden.replication.garage")
@@ -23,7 +24,7 @@ function Replication.sender(world)
         end
     end
     return setmetatable({records = records, joined = {}, frame = -1, fleet = world.vehicles, litters = world.litters,
-                         garage = {}, plates = {}}, Sender)
+                         garage = {}, plates = {}, edge = Bounds.edge(world)}, Sender)
 end
 
 function Sender:leave(id)
@@ -40,9 +41,10 @@ end
 
 -- A stationary load or steering wheel can stop changing without going to sleep.
 -- Confirm its last lossy sample once after a short quiet period.
-local function sample(record, tick)
+local function sample(self, record, tick)
     local p, last = record.object, record.last
     if not Pose.same(p, last) then
+        p = Bounds.sound(p, last, self.edge)
         local row = Packet.row(p)
         local event = reliable(p, last)
         Pose.copy(p, last)
@@ -85,7 +87,8 @@ end
 -- Only the driver needs the inner state of a car.
 local function helm(self, id, player, tick, send)
     local car = player.state and self.fleet.list[player.state.car]
-    if car and car.driver == player.id and car.clock then send(id, Helm.write(car, tick), false) end
+    local data = car and car.driver == player.id and car.clock and Helm.write(car, tick)
+    if data then send(id, data, false) end
 end
 
 -- Sample the world once at 20 Hz. Whole 100 m cells cover the 300 m view with some
@@ -98,14 +101,14 @@ function Sender:step(tick, players, send)
     local events, motion, nearby = {}, {}, Buckets.new(100)
     if self.fleet.changed then temporary.sync(self, events) end
     for _, record in ipairs(self.records) do
-        local kind = sample(record, tick)
+        local kind = sample(self, record, tick)
         if kind == "event" then
             events[#events + 1] = record.row
         elseif kind == "motion" then
             if distant then
                 motion[#motion + 1] = record.row
             else
-                local p = record.object
+                local p = record.last
                 nearby:add(record.row, p.x - range, p.z - range, p.x + range, p.z + range)
             end
         end

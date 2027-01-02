@@ -598,7 +598,7 @@ Mit `luajit tests/traces_catalog.lua` die folgenden Tabellen neu ausgeben.
 | `spur_losnummer` | -191…191 | 0…176 | 4…25 | 13 | Rösterei · Tagesangebot | -28,80 / -1,92 |
 | `spur_notizzettel` | -107…107 | 0…240 | 5…11 | 8 | Nordhof · vor dem Umzug | -75,90 / -95,42 |
 | `spur_regattaplakat` | -270…270 | 0…760 | 5…12 | 11 | Alte Werft · vor dem Stapellauf | 386,66 / 3522,19 |
-| `spur_schattenspiel` | -267…267 | 0…783 | 4…52 | 66 | Hofkino · das Programm | 161,68 / -80,54 |
+| `spur_schattenspiel` | -267…267 | 0…783 | 4…52 | 66 | Hofkino · das Programm | 159,96 / -80,58 |
 | `spur_sonnenangebot` | -228…228 | 0…626 | 5…12 | 68 | Dünenweg · Sommerschluss | 3243,09 / -2119,60 |
 | `spur_tapetenwechsel` | -358…381 | 2…756 | 4…44 | 48 | Druckerei · Plakatwand | -67,20 / -3,34 |
 | `spur_wochenkarte` | -171…171 | 0…686 | 0…67 | 165 | Rösterei · Tagesangebot | -28,80 / -1,50 |

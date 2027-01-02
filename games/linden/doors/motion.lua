@@ -84,7 +84,7 @@ function Motion.display(world, time)
         return
     end
     if dt and dt < 0 then dt = nil end
-    for _, door in ipairs(world.objects.kcpdDoors or {}) do Motion.advance(world, door, dt) end
+    for _, door in ipairs(world.objects.klintDoors or {}) do Motion.advance(world, door, dt) end
     for _, door in pairs(world.objects.entrances or {}) do Motion.advance(world, door, dt) end
     for _, door in ipairs(world.objects.slidingDoors or {}) do Motion.advance(world, door, dt) end
     for _, door in ipairs(world.objects.polizeiDoors or {}) do Motion.advance(world, door, dt) end

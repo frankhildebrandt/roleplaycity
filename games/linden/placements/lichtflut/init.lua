@@ -2,18 +2,7 @@ local Doors = require("games.linden.placements.lichtflut.doors")
 local Rooms = require("games.linden.placements.lichtflut.rooms")
 local Production = require("games.linden.placements.lichtflut.production")
 local Lamps = require("games.linden.placements.lamps")
-
-local function seats(objects)
-    local function register(id, points)
-        local model = objects.library[id] or objects:define(id, {})
-        model.seats = model.seats or points
-    end
-    register("lichtflut_sofa", {{x = -.42, z = .097}, {x = .42, z = .097}})
-    register("polizei_drehstuhl", {{z = .0725}})
-    register("polizei_stuhl", {{z = .0725}})
-    register("polizei_wc", {{z = .116}})
-    register("krankenhaus_hocker", {{}})
-end
+local seating = require("games.linden.placements.seating")
 
 local function ceiling(site, base, light)
     local function strip(x, z, yaw, video)
@@ -48,13 +37,8 @@ return function(objects, origin)
     local function place(id, x, z, yaw, lift)
         return site:place(id, {x = x, z = z, yaw = yaw, lift = base + .012 + (lift or 0)})
     end
-    local function light(item, dy, dz, range, colour, power, open)
-        lights[#lights+1] = {
-            x = item.x+item.s*dz, y = item.y+dy, z = item.z+item.c*dz,
-            radius = range, color = colour, power = power, open = open,
-        }
-    end
-    seats(objects)
+    local function light(...) Lamps.hang(lights, ...) end
+    seating(objects, {"lichtflut_sofa", "polizei_drehstuhl", "polizei_stuhl", "polizei_wc", "krankenhaus_hocker"})
     site:place("lichtflut_haus", {lift = base})
     site:place("lichtflut_schilder", {lift = base})
     site:place("lichtflut_schriftzug", {z = 1.61, lift = base + 3.054})

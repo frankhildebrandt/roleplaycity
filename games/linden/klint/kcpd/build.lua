@@ -1,4 +1,4 @@
-local Leaf = require("games.linden.doors.leaf")
+local Sliding = require("games.linden.klint.sliding")
 local Site = require("games.linden.klint.kcpd.site")
 local Build = {}
 Build.__index = Build
@@ -6,11 +6,16 @@ Build.mirror = require("games.linden.klint.kcpd.glass").add
 
 -- Record one floor at a time. Detail meshes are divided at the same boundaries as the street tiles.
 function Build.new(level)
-    return setmetatable({floor=level,y=Site.heights[level],parts={},solids={},props={},doors={},labels={},lights={}},Build)
+    return setmetatable({floor=level,y=Site.heights[level],parts={},solids={},props={},doors={},labels={},lights={},lamps={}},Build)
 end
 
 function Build:box(x,y,z,w,h,d,color,yaw)
     self.parts[#self.parts+1] = {x,y+self.y,z,w,h,d,color,yaw}
+end
+
+-- A drawing function of its own receives a frame at this place, with local +Z turned by yaw.
+function Build:part(draw,x,y,z,yaw,data)
+    self.parts[#self.parts+1] = {x,y+self.y,z,yaw,data,draw=draw}
 end
 
 function Build:post(x,y,z,d,h,color,top,sides)
@@ -42,44 +47,30 @@ function Build:light(x,y,z,range,tint,power)
     self.lights[#self.lights+1] = {Site.x+x,self.y+y,Site.z+z,range,tint,power,true}
 end
 
-local function reachable(door,player)
-    local x,z = player.x-door.x,player.z-door.z
-    return (player.state.floor or 0)==door.floor and math.abs(x*door.cos-z*door.sin)<door.w/2+0.18
-        and math.abs(x*door.sin+z*door.cos)<1.3
+-- Lamps in the open burn together with the street lighting.
+function Build:lamp(x,y,z,range,tint,power)
+    self.lamps[#self.lamps+1] = {Site.x+x,self.y+y,Site.z+z,range,tint,power}
 end
 
 function Build:door(x,z,width,degrees,style)
-    local yaw = math.rad(degrees)
-    local d = {x=Site.x+x,y=self.y+0.012,z=Site.z+z,w=width,h=style=="gate" and 3.15 or 2.45,d=0.14,
-        floor=self.floor,yaw=yaw,cos=math.cos(yaw),sin=math.sin(yaw),style=style,leaves={},depth=0,
-        swing=0,reachable=reachable,automatic=style=="lift" or style=="entry" or style=="gate",id=16000000+self.floor*100+#self.doors+1}
+    local d = Sliding.new({x=Site.x+x,y=self.y+0.012,z=Site.z+z,w=width,h=style=="gate" and 3.15 or 2.45,
+        floor=self.floor,yaw=math.rad(degrees),style=style,id=16000000+self.floor*100+#self.doors+1,
+        automatic=style=="lift" or style=="entry" or style=="gate"})
     self.doors[#self.doors+1] = d
-    for side=-1,1,2 do
-        local box = Leaf.add(d,side)
-        Leaf.pose(d.leaves[#d.leaves],0,box)
-    end
     return d
 end
 
-local function index(bucket,b,rx,rz)
-    local x,z = b.x+24,b.z+24
-    bucket:add(b,x-rx,z-rz,x+rx,z+rz)
-end
-
 function Build:install(objects)
-    local target = objects.polizeiFloors and objects.polizeiFloors[self.floor] or objects
+    local target = objects.floorLayers and objects.floorLayers[self.floor] or objects
     for _,p in ipairs(self.props) do
         local lift = p.y-target.height(p.x,p.z)
         target:place(p.id,{x=p.x,z=p.z,yaw=p.yaw,lift=lift}).fixed = true
     end
-    for _,box in ipairs(self.solids) do index(objects.solids,box,box.w/2,box.d/2) end
-    for _,d in ipairs(self.doors) do
-        objects.kcpdDoors[#objects.kcpdDoors+1] = d
-        index(objects.doors,d,0,0)
-        for _,leaf in ipairs(d.leaves) do
-            objects.solids:add(leaf.box,d.x+23-d.w,d.z+23-d.w,d.x+25+d.w,d.z+25+d.w)
-        end
+    for _,box in ipairs(self.solids) do
+        local x,z = box.x+24,box.z+24
+        objects.solids:add(box,x-box.w/2,z-box.d/2,x+box.w/2,z+box.d/2)
     end
+    for _,d in ipairs(self.doors) do Sliding.install(objects,d) end
 end
 
 return Build

@@ -22,7 +22,7 @@ end
 
 local function welcome(group)
     group:place("friseur_empfang",{x=3.9,z=-2.15})
-    group:place("friseur_kasse",{x=3.25,z=-2.26,lift=1.04})
+    group:place("klint_kasse",{x=3.25,z=-2.26,lift=1.04})
     group:place("friseur_terminal",{x=3.15,z=-1.91,lift=1.04,yaw=-17})
     group:place("friseur_terminbuch",{x=4.14,z=-2.15,lift=1.04,yaw=169})
     group:place("restaurant_klingel",{x=4.98,z=-2.02,lift=1.04})
@@ -108,7 +108,7 @@ return function(objects,s)
     local work = street
     if s.floor>0 then
         gallery(street)
-        work = group(objects.polizeiFloors[s.floor],s,s.offset,C.base)
+        work = group(objects.floorLayers[s.floor],s,s.offset,C.base)
     elseif s.number then
         lounge(street)
         street:place("tattoo_motive_stich",{x=-6.99,z=-2.09,lift=1.13,yaw=90,scale=0.74})

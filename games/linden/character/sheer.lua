@@ -1,4 +1,5 @@
 -- Thin garments show the shape and the colour of the underwear and the skin below them.
+local Backstage = require("games.linden.character.backstage")
 local Bottoms = require("games.linden.character.bottoms")
 local Fabrics = require("games.linden.character.fabrics")
 local Materials = require("games.linden.character.materials")
@@ -47,7 +48,7 @@ end
 
 local function lined(texture, layers, targets, animated)
     local fit = setmetatable({underShirt = 0, backEase = 0, opening = false, cinch = false}, {__index = targets})
-    return Surface.lined(texture, layers, fit, animated)
+    return Backstage.line(texture, layers, fit, animated)
 end
 
 local function silhouette(look, upper, under)

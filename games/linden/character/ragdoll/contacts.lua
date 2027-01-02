@@ -3,7 +3,7 @@ local Joint = require("games.linden.character.ragdoll.joint")
 local Collision = require("engine.world.collision")
 local Levels = require("games.linden.levels")
 local Contacts = {}
-local abs, min, max, sqrt = math.abs, math.min, math.max, math.sqrt
+local abs, min, sqrt = math.abs, math.min, math.sqrt
 
 -- Give a thin wall a solid back on the side opposite the actor. A sprinting foot can
 -- already straddle its centre when the fall starts, and the nearest face would pull it through.
@@ -110,9 +110,10 @@ function Contacts.hit(box, px, py, pz, radius)
     end
 end
 
--- Distribute self-contact between unconnected limbs.
+-- Distribute self-contact between unconnected limbs. Cuffs lead the arms clear of the body and back.
 local function separate(pair)
     local p, q, d = pair[1], pair[2], pair[3]
+    if p.bone.slack then return end
     local x, y, z = p.wx-q.wx, p.wy-q.wy, p.wz-q.wz
     local r = x*x + y*y + z*z
     if r >= d*d or r < 1e-12 then return end

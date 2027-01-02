@@ -5,6 +5,7 @@ local Mesh = require("games.linden.klint.expressway.mesh")
 local Links = require("games.linden.klint.expressway.links")
 local Clover = require("games.linden.klint.expressway.clover")
 local Feeds = require("games.linden.klint.expressway.feeds")
+local Soffit = require("games.linden.klint.expressway.soffit")
 local Expressway = {populate=require("games.linden.klint.expressway.barriers")}
 local horizon = {x=0,z=0}
 
@@ -19,6 +20,7 @@ function Expressway.draw(g,cell,detail)
         local k = Frame.new(g,origin,p,detail)
         draw(k,p)
         if p.column then Mesh.pier(k,p) end
+        if Soffit.lit(p) then Soffit.draw(k) end
     end
 end
 
@@ -32,6 +34,7 @@ function Expressway.lights(renderer,cell,power)
     Links.lights(cell,lamps)
     for _,p in ipairs(Belt.at(cell) or {}) do
         if p.lamp then lamps(p.x,9,p.z,p.yaw) end
+        if Soffit.lit(p) then renderer:light(p.x,7.1,p.z,10,0xffc07e,power*3.5,true) end
     end
 end
 

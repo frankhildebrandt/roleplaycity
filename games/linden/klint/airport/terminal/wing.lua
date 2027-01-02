@@ -13,7 +13,7 @@ return function(site,wall)
         door.automatic,door.teamOnly,door.access=true,false,access
         local w=math.max(2.07,#name*0.244)
         site.part(function(k)
-            k:box(0,4.6,0,width,3.51,0.22,M.plaster+0xc1bdac)
+            k:box(0,4.6,0,width,3.51,0.22,0xc9c5b6)
             k:box(0,3.23,0.16,w,0.62,0.12,navy)
             k:box(0,2.966,0.23,w,0.041,0.03,brass)
             k:box(1.13,1.44,0.15,0.15,0.31,0.076,navy)
@@ -27,7 +27,7 @@ return function(site,wall)
     room(30,"INTERROGATION",105.8,112.8,10.5,107.82,"staff")
     room(31,"ARMORY",112.8,120,10.5,114.65,"staff")
     site.part(function(k)
-        k:box(0,3.91,0,14.18,0.18,16.9,M.plaster+0xc5c1ae)
+        k:box(0,3.91,0,14.18,0.18,16.9,0xd3d0c4)
         for i=-2,2 do k:box(0,3.799,1.69*i,14.05,0.035,0.039,0x797d79) end
         for _,x in ipairs({-3.54,3.54}) do
             for _,z in ipairs({-5.19,0,5.19}) do

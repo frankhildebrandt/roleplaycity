@@ -6,7 +6,7 @@ local Hands = require("games.linden.character.animation.hands")
 local Rotation = require("games.linden.character.animation.rotation")
 local Gesture = {}
 Gesture.__index = Gesture
-local sin, cos, pi, min, max = math.sin, math.cos, math.pi, math.min, math.max
+local cos, pi, min, max = math.cos, math.pi, math.min, math.max
 
 -- Left arm in local space, with the palm facing the thigh. Mirror yaw and roll on the right.
 local rest = {
@@ -39,7 +39,7 @@ local function keys(pose, body)
         return {first, goals[2] and arm:reach(goals[2]) or first}
     end
     local set = {arm = arm, load = solve(loads)}
-    for _, emote in ipairs(Emotes) do
+    for _, emote in pairs(Emotes) do
         if emote.arm then
             local right = Path.solve(arm, emote.arm)
             set[emote] = {r = right, l = emote.left and Path.solve(arm, emote.left) or right}
@@ -152,6 +152,7 @@ local function pose(self, arm, now, frame, act, hold)
     local base = shown.raise
     Path.apply(self.keys, arm, act, frame, free)
     if self.gear then self.gear:reach(arm, mix, now, frame, free * (1 - act.load)) end
+    if self.meal then self.meal:reach(arm, mix, free * (1 - act.load)) end
     if self.shackled then self.shackled:reach(arm, mix, 1) end
     local raise = base + (shown.raise - base) * free
     rig:rotate(arm.clavicle, 0, sign * shown.forward * free, sign * raise)

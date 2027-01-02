@@ -1,3 +1,4 @@
+local Cuffs = require("games.linden.character.ragdoll.cuffs")
 local Display = require("games.linden.character.ragdoll.display")
 local Skeleton = require("games.linden.character.ragdoll.skeleton")
 local Solver = require("games.linden.character.ragdoll.solver")
@@ -19,6 +20,7 @@ function Ragdoll:fall(player, time, motion, layer)
         motion.offset = last.y - motion.ground
     end
     self.rig = Skeleton.new(self.pose, self.look, motion)
+    Cuffs.follow(self.rig, motion.arms.shackled, math.huge)
     Solver.start(self.rig, player, layer, motion.ground)
     self.time, self.recovery = time, nil
     local rig = self.rig
@@ -55,6 +57,7 @@ function Ragdoll:apply(player, time, motion, layer)
         self:release(motion)
     elseif player.state.ragdoll then
         if not self.rig or self.recovery then return self:fall(player, time, motion, layer) end
+        Cuffs.follow(self.rig, motion.arms.shackled, time - self.time)
         Solver.advance(self.rig, time - self.time, layer)
         self.time = time
         Display.apply(self.rig, motion, 0)

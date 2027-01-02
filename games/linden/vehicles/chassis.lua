@@ -3,11 +3,14 @@ local Chassis = {
     axle = 1.23, track = 0.765, radius = 0.325,
     seatX = -0.39, seatY = 0, seatZ = -0.08,
     name = "Lindenkai 4", category = "Stadtwagen",
-    stripeX = 0.897, stripeY = 0.49, stripeZ = 0, stripeLength = 1.62,
-    roofY = 1.613, roofZ = 0.35, lightX = 0.612, lightY = 0.64, lightZ = -2,
-    tailX = 0.671, tailY = 0.702, tailZ = 2.003, third = {1.479,1.43,0.395,0.041},
-    indicators = {{0.79,0.49,-1.971,0.132,0.069}, {0.729,0.606,1.993,0.108,0.057}},
+    stripeX = 0.89, stripeY = 0.49, stripeZ = 0, stripeLength = 1.62,
+    roofY = 1.613, roofZ = 0.35, lightX = 0.612, lightY = 0.622, lightZ = -1.87,
+    tailX = 0.638, tailY = 0.7085, tailZ = 1.896, third = {1.452,1.372,0.34,0.024},
+    plateY = 0.272, plateRear = 0.672, frontZ = -1.93, rearZ = 1.904,
+    indicators = {{0.6375,0.4,-1.97,0.105,0.038}, {0.683,0.619,1.898,0.09,0.06}},
+    signs = {{0, 0.619, -1.908, 0.075}, {0, 0.845, 1.88, 0.075, 0.16}},
     steeringY = 0.955, steeringZ = -0.53, rake = -0.35,
+    coach = require("games.linden.vehicles.coachwork.models.lindenkai"),
     paints = {0x168083, 0xcc5032, 0xeaa53d, 0x415b9a},
 }
 

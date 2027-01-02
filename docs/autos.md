@@ -227,7 +227,7 @@ Server und Client legen mit `require("games.linden.vehicles").new(world)` je ein
 
 Die [Fahrphysik](../games/linden/vehicles/drive.lua) nutzt lokale Eingaben. Positives `move.x` lenkt nach rechts, negatives `move.z` fährt vorwärts `move.run` zieht die Handbremse und `move.control` öffnet das Lachgas. Bei fehlender Eingabe nach einem Verbindungsproblem bremst der Wagen. Die [Kollisionsprüfung](../games/linden/vehicles/collision.lua) bewegt das gedrehte Fahrzeugrechteck in Schritten von höchstens 1/60 Sekunde. Sie prüft Gelände, Weltgrenze, feste Objekte, bewegliche Türflügel und andere Autos.
 
-Alle [Modelle](../games/linden/vehicles/catalog.lua) entstehen aus Lua-Geometrie. Freie Fensteröffnungen erlauben die Sicht ins Cockpit. Die hinteren Dreiecksfenster und die oberen Scheibenränder sind getönt. Der [Renderer](../games/linden/vehicles/render.lua) teilt die Geometrie pro Lackierung und Detailstufe. Bis 25 Meter drehen und lenken die Räder einzeln. Weiter entfernt teilen sie sich ein Netz mit der Karosserie. Ab 53 Metern reicht die vereinfachte Silhouette. Bei Dunkelheit beleuchtet jedes besetzte Auto die Straße vor sich mit einer [bewegten Lichtquelle](grafik.md#lampen).
+Alle [Modelle](../games/linden/vehicles/catalog.lua) entstehen aus Lua-Geometrie. Freie Fensteröffnungen erlauben die Sicht ins Cockpit. Die hinteren Dreiecksfenster und die oberen Scheibenränder sind getönt. Der [Renderer](../games/linden/vehicles/render.lua) teilt die Geometrie pro Lackierung und Detailstufe. Bis 25 Meter drehen und lenken die Räder einzeln. Weiter entfernt teilen sie sich ein Netz mit der Karosserie. Ab 53 Metern reicht die vereinfachte Silhouette. Lindenkai 4, Reetwerft Luv S, Sielwerk Vesper und Förde, Kliffwerk Skar, Riffwerft Kapp, Sielwerk Tide und Kliffwerk Orkan entstehen im [Karosseriebau](karosserie.md) aus wenigen Kurven, die übrigen Pkw folgen. Jedes Modell hat ein eigenes [Serienrad](../games/linden/vehicles/custom/factory.lua). Der Bremssattel lenkt mit, dreht sich aber nicht. Bei Dunkelheit beleuchtet jedes besetzte Auto die Straße vor sich mit einer [bewegten Lichtquelle](grafik.md#lampen).
 
 Der Server setzt `car.braking` aus den Pedalen, denn am Tempo lässt sich Bremsen nicht von einer Steigung oder dem Tempolimit unterscheiden. `car.signal` ist 0 oder eine Auswahl aus [blinkers.lua](../games/linden/vehicles/blinkers.lua). Beides füllt drei freie Bits der Fahrzeugzeile, sie bleibt bei 24 Byte. Dafür ist [Protokoll 35](../engine/protocol.lua) nötig. Der Takt von 0,7 Sekunden folgt der gemeinsamen Uhr, deshalb blinken alle Autos bei allen gleichzeitig. Bei **O → Effekte → Blitzlicht: Gedämpft** leuchten die Blinker dauerhaft. [lenses.lua](../games/linden/vehicles/lenses.lua) baut die Gläser. Ein Modell nennt ihre Plätze in `turn` und die dritte Bremsleuchte in `third`.
 
@@ -246,3 +246,17 @@ Der Server setzt `car.braking` aus den Pedalen, denn am Tempo lässt sich Bremse
 - `luajit tests/vehicles.lua` prüft die Fußwege von der Kartenankunft, die Fahrt von jedem Stellplatz auf die Straße, Fahrerwechsel, Ein- und Ausstieg, Lenkung, Schaltung, Kollisionen und die Wiederverwendung der Geometrie.
 - `luajit tests/vehicle_route.lua` prüft die Straßenmitten und fährt mit normalen Lenkeingaben vom Nordkap bis zum Südhafen. Die Laufzeit pro Schritt bezieht sich auf die Simulation eines Wagens.
 - `./roleplaycity check3d vehicles` prüft die Hände beider Figurenmodelle in neun Körpergrößen und mit fünf Lenkwinkeln. Der unsichtbare Grafiktest schreibt vier Ansichten nach `build/vehicle-*.png`.
+
+## Wagenschau
+
+`check3d wagenschau` stellt jedes Modell auf das Vorfeld von Ironhook Field und fotografiert es auf Ultra von der Seite, schräg vorn, schräg hinten, vorn und hinten. Ordner, Katalognummern, Zustand (`stock` oder `tuned`) und Uhrzeit sind wählbar. Mit `tuned` trägt der Wagen Heckflügel, Anbausatz, Sportfelgen und andere Farben. Statt `tuned` geht auch eine Liste wie `rim=5,kit=2,spoiler=4`, dann trägt er nur diese Teile. Die Zahlen folgen der Reihenfolge in [parts.lua](../games/linden/vehicles/tuning/parts.lua) und [rims.lua](../games/linden/vehicles/custom/rims.lua), 0 steht für die Serie.
+
+Nach der Uhrzeit folgen die gewünschten Ansichten: `seite`, `vorn`, `hinten`, `front` und `heck` zeigen den ganzen Wagen, `rad`, `hinterrad`, `schweller`, `fluegel`, `diffusor` und `lippe` die Teile aus zwei bis drei Metern Nähe.
+
+Wo Spoiler und Anbausätze an der Karosserie ansetzen, steht in [mounts.lua](../games/linden/vehicles/custom/mounts.lua). Ändert sich die Form eines Modells, müssen die Kurven dort mitziehen. Ein Wagen mit [gemeinsamer Karosserie](karosserie.md) berechnet sie selbst.
+
+```sh
+./build/roleplaycity check3d wagenschau build/wagenschau
+./build/roleplaycity check3d wagenschau build/wagenschau 1,2,16 tuned 22
+./build/roleplaycity check3d wagenschau build/wagenschau 2,6 rim=5,kit=2,spoiler=4 14 rad,fluegel,diffusor
+```

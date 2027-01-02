@@ -9,7 +9,7 @@ local profile = {{0,0.16},{5,0.17},{14,0.3},{20,0.62},{26,1.15},{50,3.25},{58,3.
     {112,1.1},{118,0.58},{122,0.4},{128,Site.feast.y}}
 local ax,az = Site.point(0,-52)
 local bx,bz = Site.point(0,Site.feast.v-Site.feast.r+0.25)
-Plan.walk = curve({693,12838.9, 693,12850, 692.5,12866, 686,12888, 672,12908, 664,12927, ax,az, bx,bz},false,2)
+Plan.walk = curve({692.91,12839, 693.15,12840.4, 693,12844, 693,12850, 692.5,12866, 686,12888, 672,12908, 664,12927, ax,az, bx,bz},false,2)
 Plan.length = Boardwalk.climb(Plan.walk,profile)
 local boardwalk = Boardwalk.new(Plan.half,{Plan.walk})
 

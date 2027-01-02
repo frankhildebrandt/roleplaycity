@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local works = require("games.linden.klint.rooftops.works")
 local iron, zinc = M.iron+0x353c3d, M.iron+0x838981
 local stone, asphalt = M.concrete+0x77766f, M.roof+0x464d4b
 local glass, ochre = M.glass+0x354953, M.iron+0xb27c32
@@ -49,6 +50,7 @@ local function office(k)
         k:box(s*4.8,8.33,1,5.4,2.01,7.5,zinc)
         k:post(s*4.8,9.28,1,1.77,0.51,iron)
     end
+    works(k,22,30,7.44,9,{{x=0,z=1,w=16,d=8.5}})
     if k.detail > 1 then return end
     for i=-6,6 do k:box(i*1.59,5.73,15.21,0.103,1.47,0.19,iron) end
     for i=-8,8 do k:box(0,2.23+i*0.252,15.23,7.21,0.028,0.096,zinc) end

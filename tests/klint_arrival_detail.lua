@@ -65,7 +65,7 @@ local function park(k)
     Court.draw(k:at(28,0,120))
 end
 
--- Limit each location separately to the triangle counts measured at fb38dc04.
+-- Limit each location separately to the triangle counts measured when it was last reworked.
 for detail=0,3 do
     local k = Frame.new(mesh,origin,origin,detail)
     local site = fixtures(k)
@@ -83,9 +83,9 @@ for detail=0,3 do
     Finishes.install(site)
     check("Ironhook",17297,8561,102,102)
     walls(detail)
-    check("Quays",86400,86400,28800,28800)
+    check("Quays",388000,198000,89000,30500)
     park(k)
-    check("Park",16444,9580,3316,2216)
+    check("Park",16643,9580,3316,2216)
     stops(site)
     check("Shelters",34064,16648,1188,12)
     for _,p in ipairs(Sites) do

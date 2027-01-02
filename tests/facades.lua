@@ -1,7 +1,9 @@
 local Buildings = require("games.linden.scenery.buildings")
 local Kit = require("games.linden.scenery.buildings.kit")
+local design = require("games.linden.scenery.buildings.block.design")
 local plans = require("games.linden.island.buildings")
 local facade = require("games.linden.scenery.facade")
+local yardside = require("games.linden.scenery.yardside")
 local store = require("games.linden.scenery.shop")
 local layout = require("games.linden.layout")
 local world = require("engine.world").new(layout)
@@ -12,8 +14,9 @@ local epsilon = 1e-5
 local function walls(b, detail, w, d, eave)
     local area, colors = 0, {}
     local g = {}
-    function g:box(_, y, _, _, h)
-        assert(y - h / 2 >= b.y + eave - 0.5, "Solid backing behind distant windows")
+    function g:box(x, y, z, width, h, deep)
+        local porch = abs(x - b.x) - width / 2 > w / 2 or abs(z - b.z) - deep / 2 > d / 2
+        assert(porch or y - h / 2 >= b.y + eave - 0.5, "Solid backing behind distant windows")
     end
     function g:triangle(x, y, z, u, v, t, p, q, r, color)
         if min(y, v, q) >= b.y + eave - epsilon then return end
@@ -30,7 +33,7 @@ local function walls(b, detail, w, d, eave)
     Buildings.draw(g, b, detail)
     assert(abs(area - 2 * (w + d) * (eave + 1.5)) < epsilon, "Gap or overlap in facade")
     assert(colors[Kit.glass % 0x1000000], "Missing glazing")
-    if b.kind == "block" then assert(colors[Kit.iron], "Missing shopfront") end
+    if b.kind == "block" then assert(colors[design(b).door], "Missing entrance") end
 end
 
 for _, b in ipairs(plans) do
@@ -105,6 +108,7 @@ local function quay(cell, detail)
             store(g, shop, detail)
             assert(not g.foliage)
         end
+        yardside(g, shop, cell.seed + shop.index, detail)
     end
     local pane, flat = 1.36 * 1.93, 1.6 * 2.18
     local expected = ({[0] = 2 * pane, pane + flat, flat})[detail]

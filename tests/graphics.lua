@@ -7,17 +7,22 @@ if arg[2] == "underboob" then return require("tests.underboob_graphics") end
 if arg[2] == "waist_layers" then return require("tests.waist_layers_graphics") end
 if arg[2] == "harness" then return require("tests.harness_graphics") end
 if arg[2] == "taschen" then return require("tests.gear_graphics") end
+if arg[2] == "konsum" then return require("tests.consume_graphics") end
 if arg[2] == "taschensitz" then return require("tests.gear_fit") end
 if arg[2] == "taschenkosten" then return require("tests.gear_cost") end
 if arg[2] == "lining" then return require("tests.sheer_lining") end
 if arg[2] == "corvane" then return require("tests.corvane_gallery") end
 if arg[2] == "sheer" then return require("tests.sheer_graphics") end
+if arg[2] == "bare_cover" then return require("tests.bare_cover") end
 if arg[2] == "streetwear" then return require("tests.streetwear_graphics") end
 if arg[2] == "tailor_zones" then return require("tests.zones_graphics") end
 if arg[2] == "appliques" then return require("tests.applique_graphics") end
 if arg[2] == "sets" then return require("tests.sets_graphics") end
+if arg[2] == "auftauchen" then return require("tests.arrival_cost") end
+if arg[2] == "ankunftsbilder" then return require("tests.arrival_pictures") end
 if arg[2] == "activity" then return require("tests.activity_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
+if arg[2] == "ohnmacht" then return require("tests.police.fallen_graphics") end
 if arg[2] == "polizeimenue" then return require("tests.police.menu_graphics") end
 if arg[2] == "join" then return require("tests.join_graphics") end
 if arg[2] == "passengers" then return require("tests.passengers_graphics") end
@@ -25,10 +30,14 @@ if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics")
 if arg[2] == "highside" then return require("tests.highside_graphics") end
 if arg[2] == "klint_cloth" then return require("tests.klint_cloth_graphics") end
 if arg[2] == "klint_map" then return require("tests.klint_map_graphics") end
+if arg[2] == "klint_roofs_cost" then return require("tests.klint_roofs_cost") end
+if arg[2] == "klint_roofs" then return require("tests.klint_roofs_graphics") end
+if arg[2] == "klint_facades" then return require("tests.klint_facades_graphics") end
 if arg[2] == "klint" then return require("tests.klint_graphics") end
 if arg[2] == "estate" then return require("tests.estate_graphics") end
 if arg[2] == "klint_beach" then return require("tests.klint_beach_graphics") end
 if arg[2] == "klint_tides" then return require("tests.klint_tides_graphics") end
+if arg[2] == "klint_saltlight" then return require("tests.klint_saltlight_graphics") end
 if arg[2] == "driver" then
     print("SDL3 GPU driver: " .. window.compiledBackend())
     return
@@ -39,6 +48,7 @@ if arg[2] == "vertex_paint" then return require("tests.vertex_paint_graphics") e
 if arg[2] == "photo_pixels" then return require("tests.photo_pixels") end
 if arg[2] == "readback" then return require("tests.readback") end
 if arg[2] == "windows" then return require("tests.window_graphics") end
+if arg[2] == "wohnblock" then return require("tests.blocks_graphics") end
 if arg[2] == "lod" then return require("tests.lod_graphics") end
 if arg[2] == "alleys" then return require("tests.alleys_graphics") end
 if arg[2] == "gardens" then return require("tests.gardens_graphics") end
@@ -46,6 +56,9 @@ if arg[2] == "marsh" then return require("tests.marsh_graphics") end
 if arg[2] == "districts" then return require("tests.city_graphics") end
 if arg[2] == "summer" then return require("tests.summer_graphics") end
 if arg[2] == "traces" then return require("tests.traces_graphics") end
+if arg[2] == "rundgang" then return require("tests.arrivals_tour") end
+if arg[2] == "wagenschau" then return require("tests.car_show") end
+if arg[2] == "wagenkosten" then return require("tests.car_cost") end
 if arg[2] == "microdetails" then return require("tests.microdetails_graphics") end
 if arg[2] == "traces_cost" then return require("tests.traces_cost") end
 if arg[2] == "coastline" then return require("tests.coastline_graphics") end
@@ -163,6 +176,7 @@ if arg[2] == "gait" then return require("tests.gait_graphics") end
 if arg[2] == "idle" then return require("tests.idle_graphics") end
 if arg[2] == "gestures" then return require("tests.gestures_graphics") end
 if arg[2] == "dances" then return require("tests.dance_graphics") end
+if arg[2] == "dancing" then return require("tests.dancing_graphics") end
 if arg[2] == "sound" then return require("tests.sound_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "apps" then return require("tests.apps_graphics") end
@@ -176,6 +190,7 @@ if arg[2] == "convertibles" then return require("tests.convertibles_graphics") e
 if arg[2] == "cycles" then return require("tests.cycles_graphics") end
 if arg[2] == "rider" then return require("tests.rider_graphics") end
 if arg[2] == "custom_wheels" then return require("tests.custom_wheels_graphics") end
+if arg[2] == "marken" then return require("tests.makers_graphics") end
 if arg[2] == "fleet" then return require("tests.fleet_graphics") end
 if arg[2] == "tuning" then return require("tests.tuning_graphics") end
 if arg[2] == "garage" then return require("tests.garage_graphics") end
@@ -206,6 +221,9 @@ local Templates = require("games.linden.editor.templates")
 
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
 if arg[2] == "photos" then return require("tests.photo_graphics")(client, Game) end
+if arg[2] == "objektiv" then return require("tests.photo_lens_graphics")(client, Game) end
+if arg[2] == "pause" then return require("tests.pause_graphics")(client, Game) end
+if arg[2] == "photo_filters" then return require("tests.photo_filters_graphics")(client, Game) end
 if arg[2] == "packages" then return require("tests.packages.graphics")(client, Game) end
 if arg[2] == "admin" then return require("tests.admin.graphics")(client, Game) end
 if arg[2] == "klint_security" then return require("tests.klint_security_graphics")(client, Game) end
@@ -248,6 +266,9 @@ if arg[2] == "rausch" then return require("tests.influence_graphics")(client, Ga
 if arg[2] == "taschenorte" then return require("tests.gear_places")(client, Game) end
 if arg[2] == "taschenwelt" then return require("tests.gear_world")(client, Game) end
 if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
+if arg[2] == "konsum-welt" then return require("tests.consume_scene")(client, Game) end
+if arg[2] == "konsum-kosten" then return require("tests.consume_cost")(client, Game) end
+if arg[2] == "tanz-kosten" then return require("tests.dance_cost")(client, Game) end
 if arg[2] == "erste-hilfe" then return require("tests.aid_graphics")(client, Game) end
 if arg[2] == "polizeiarbeit" then return require("tests.police.graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end

@@ -12,6 +12,7 @@ local Pieces = require("games.linden.character.separates")
 local Rail = require("games.linden.editor.rail")
 local Sets = require("games.linden.closet.sets")
 local Slots = require("games.linden.editor.slots")
+local typed = require("games.linden.ui.typed")
 
 -- A rail of finished pieces for the selected place. The closet, the shops and character creation only differ in
 -- where their goods come from. An item is one piece or, in some shops, a whole set. Its parts are worn together.
@@ -221,10 +222,6 @@ function Rack:click(l, x, y)
     end
 end
 
-local function pressed(k)
-    return input.pressed(k) or input.repeated(k)
-end
-
 -- Walk along the rail with the arrow keys. The current piece is the one worn on this place.
 function Rack:step(by)
     if #self.items == 0 then return end
@@ -240,8 +237,8 @@ end
 function Rack:control(l, x)
     if self.sets and input.pressed(string.byte("G")) then return self:browse() end
     if input.pressed(string.byte("R")) and not self.open then return self.editor:strip(self.slot) end
-    local by = pressed(key.right) and 1 or pressed(key.left) and -1 or
-               pressed(key.down) and self.columns or pressed(key.up) and -self.columns or 0
+    local by = typed(key.right) and 1 or typed(key.left) and -1 or
+               typed(key.down) and self.columns or typed(key.up) and -self.columns or 0
     if by ~= 0 then return self:step(by) end
     if x >= l.stage then
         local amount, fraction = math.modf(self.wheel - input.wheel())

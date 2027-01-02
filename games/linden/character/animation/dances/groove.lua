@@ -61,4 +61,23 @@ local shoulders = Routine.new{
     end,
 }
 
-return {label = "Wippen", tempo = 104, foot, head, shoulders}
+-- Subtle flirty red-light lounge groove: slow hip sway, relaxed shoulder roll and alternating heel tap at the bar.
+local loungeSway = Routine.new{
+    id = 80, label = "Tresenblick", note = "Lockeres Hüftwiegen an der Bar mit sanftem Schulterrollen und wechselndem Fersentippen.",
+    form = "open", cue = 2, beats = 4, shape = "soft",
+    steps = {
+        {0.5, 0.18, 0.02, turn = 0.24, span = 0.8},
+        {2.0, 0.18, 0.02, turn = 0.24, heel = 0.24, span = 0.85},
+    },
+    arms = {{0, sunk, span = 0.9}, {1, lifted, span = 0.9}, {2, sunk, span = 0.9}, {3, lifted, span = 0.9}, shift = 2},
+    move = function(p, beat)
+        local side, roll = sway(beat, 4, 0.2), sway(beat, 2, 0.8)
+        p.transfer, p.sway = 0.62 * side, 0.08 * side
+        p.lean, p.chest, p.twist = 0.06 * side, -0.10 * side + 0.05 * roll, 0.08 * side
+        p.dip, p.bow = 0.024 + 0.014 * hit(beat, 0.1), 0.01
+        p.roll, p.pitch, p.yaw = 0.05 * side, 0.04 - 0.04 * hit(beat, 0.15), 0.14 * side
+        p.smile, p.brow, p.squint = 0.34, 0.14 + 0.05 * roll, 0.14
+    end,
+}
+
+return {label = "Wippen", tempo = 104, range = {84, 140}, accents = {42, 41}, foot, head, shoulders, loungeSway}

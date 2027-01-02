@@ -18,8 +18,8 @@ endet an der ersten dieser Flächen. Spiegelung und Glanz bleiben auf der Scheib
   Über `secondary` laufen die Nummer und das Gewicht der gemeinsamen unteren Ecke. Ihr Verhältnis
   ergibt eine stabile Zimmerwahl. Die Fenstermaße folgen aus den Bildschirmableitungen der Position
   und von `uv`. Das setzt achsenparallele, nicht indizierte Dreiecke voraus.
-- Zwischen 13 und 34 Metern blendet das Zimmer zur einfachen Glasfarbe über. Danach entfällt seine
-  Berechnung. Gardinen und Rollos bleiben in jeder Entfernung. Es gibt keine zusätzlichen Zeichenaufrufe,
+- Zwischen 13 und 34 Metern blendet das Zimmer in `roomFromAfar` über: helle Decke, ein Möbelstück, Boden. Das ist
+  eine Handvoll Rechenschritte statt des ganzen Zimmers und hält die Scheibe auch auf 60 Metern räumlich. Gardinen und Rollos bleiben in jeder Entfernung. Es gibt keine zusätzlichen Zeichenaufrufe,
   Sampler, Lichtquellen oder Raumgeometrie. Am Kai ersetzt ein Dreieckspaar den früheren Glaskasten.
 
 ## Begehbare Häuser
@@ -30,6 +30,68 @@ Scheibe liegt: Wohnzimmer, Küche, Schlafzimmer, Arbeitszimmer, Bibliothek oder 
 etwa Bad und Flur, bekommen das leere Zimmer (Motiv 12) ohne Möbel und Bilder. Villen und Lobbys mit
 Glasfronten zeichnen ihre echten Räume ab 85 Metern. Weiter entfernt tragen sie schlichtes, abends
 beleuchtetes Glas. `klint_homes.pictures` vergleicht jede gemalte Scheibe mit dem Grundriss.
+
+## Glasfronten
+
+Scheiben ab 2,30 Metern Höhe bekommen schlanke Metallrahmen, ab 2,60 Metern Breite zusätzlich einen Mittelstoß wie
+bei einer Schiebetür (`slimShare` in [sashes.glsl](../shaders/sashes.glsl)). Bei Tag ist der Raum dahinter deutlich
+dunkler als die Straße. Das Glas spiegelt schon bei geradem Blick ein Fünftel, flach gesehen fast alles. Unten zeigt
+das Spiegelbild eine ausgefranste Reihe aus Bäumen und Häusern, darüber den Himmel. Über 25 Metern Höhe tritt sie
+zurück (`outlook` in [glass.glsl](../shaders/glass.glsl)). Gut ein Viertel der Wohnungen hat durchscheinende Vorhänge.
+
+## Mittlere Entfernung
+
+Die dritte Detailstufe behält die Achsen, Zimmer, Pfeiler, Gurte und Fensterbänke der nahen Häuser, damit sich beim
+Wechsel keine Fenster verschieben. Jeder Stein verliert dort nur die Flächen, die man von der Straße nicht sieht: Ein
+Pfeiler behält Stirn und Flanken, ein Gurt Stirn und Unterseite. Das spart gegenüber einem Quader mindestens die Hälfte
+der Dreiecke, und die dunkle Unterseite hält die Wand auch unter Wolken plastisch.
+
+Feuertreppen, Balkone, Erker, Tore, Ladenfronten und Fensterrahmen stehen auf dieser Stufe schon da, nur ohne Stützen,
+Streben und feine Teile. Innenräume der Läden und Hallen ersetzt eine dunkle Wand hinter den Scheiben. So springt beim
+Näherkommen nichts aus der Fassade. Podest und Lauf kommen auf allen Stufen aus
+[landings.lua](../games/linden/klint/houses/landings.lua).
+
+## Skyline
+
+Jenseits der Kacheln zeichnet Klint seine Häuser in großen Feldern auf der gröbsten Stufe. Dort bekommen sie weniger,
+breitere Achsen und schlichtes Glas. Auf **Ultra** behalten sie die Achsen und die Zimmer der nahen Häuser: `Fine` in
+[fine.lua](../games/linden/klint/fine.lua) gibt dem Haus dafür das Kennzeichen `fine`. Alle anderen Stufen zeichnen die
+Ferne mit schlichtem Glas und weniger Achsen.
+
+Bürotürme, Hotels und die Türme über den Läden kommen aus einem gemeinsamen Baukasten in
+[klint/towers](../games/linden/klint/towers). Er gilt für jede Entfernung, damit sich der Umriss beim Näherkommen nicht
+ändert.
+
+- `designs.lua` legt zehn Bauarten mit Stoffen, Achsmaß und Geschosshöhe fest.
+- `district.lua` verteilt sie in Crown Point auf die Grundstücke: Nachbarn unterscheiden sich in Bauart und Farbton, und am Wasser stehen
+  dunkle und gläserne Schäfte zwischen den hellen. Anderswo entscheidet der Startwert des Hauses. Hotels tragen die Bauart
+  ihres Grundstücks in eigenen Farben (`coat` in [sites.lua](../games/linden/klint/hotels/sites.lua)). Auch der Büroturm über
+  dem Parkhaus 11 Pilot Avenue folgt seinem Grundstück.
+- `masses.lua` stapelt die Baukörper: Rücksprünge, eingezogene oder abgeschrägte Ecken, Scheiben und Doppeltürme.
+- `orders.lua` gliedert die Wände in Pfeiler, Fensterbänder, Vorhangfassade oder Raster. Jede Seite bekommt ganze Achsen.
+- `crowns.lua` setzt Attika, Technikgeschoss, Wassertanks, Laternen, Pyramiden und Lamellen aufs Dach.
+- `lights.lua` verteilt das Licht nach Einbruch der Dunkelheit: ganze Etagen und Gruppen von vier Achsen, dazwischen
+  dunkle Geschosse. Einzelne hohe Kronen sind angestrahlt.
+
+Sprossen gehören in den Shader, nicht in die Geometrie. Auf 300 bis 500 Metern ist ein Bildpunkt etwa 30 Zentimeter
+breit, und schmalere Teile flimmern. Der Shader geht deshalb in der Ferne zum mittleren Glasanteil der Scheibe über.
+Aus demselben Grund geht das Muster von Putz und Beton zwischen 80 und 240 Metern in seinen Mittelwert über.
+`klint_skyline` prüft Fenster, Umriss, Nachbarschaft und die Zahl der Dreiecke.
+
+### Niedrigere Häuser
+
+Die Häuser der übrigen Viertel teilen sich drei Mittel:
+
+- `field` in [masonry.lua](../games/linden/klint/houses/masonry.lua) setzt Brüstungsfelder zwischen die Fenster
+  zweier Geschosse. Zusammen stehen sie in hohen Schlitzen zwischen breiten Lisenen in der Hausfarbe. Das kostet kaum
+  Dreiecke, weil die Wand dazwischen ein durchgehender Streifen ist.
+- `belt` legt alle paar Geschosse ein Gesims um Häuser ohne Lisenen.
+- [eaves.lua](../games/linden/klint/houses/eaves.lua) schließt das Dach mit Attika, Kranzgesims oder erhöhtem
+  Mittelfeld ab. Hohe Wohnhäuser enden in ein oder zwei zurückgesetzten Geschossen. Die Dachkante ist auf jeder
+  Detailstufe gleich.
+
+Der Wohnturm 24 Ravenmere Drive trägt auch auf den geschlossenen Etagen Balkone
+([stacks.lua](../games/linden/klint/houses/stacks.lua)). `klint_eaves` prüft Dachkanten und Balkone.
 
 ## Rahmen, Sprossen und Gardinen
 

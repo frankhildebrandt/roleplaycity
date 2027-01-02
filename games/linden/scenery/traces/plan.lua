@@ -41,7 +41,7 @@ function Plan:wall(name, x, z, back)
     return self:group(name, x, z + s*depth, s == 1 and 0 or 180, b.y, b)
 end
 
--- Homes.block centres each slab on the window and raises its walking surface by half its thickness.
+-- The blocks centre each slab on the window and raises its walking surface by half its thickness.
 function Plan:balcony(name, x, z, side, floor)
     local b = building(x, z)
     assert(b.kind == "block")

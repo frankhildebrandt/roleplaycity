@@ -9,6 +9,7 @@ local Gesture = require("games.linden.character.gesture")
 local Outfit = require("games.linden.character.outfit")
 local Armed = require("games.linden.combat.armed")
 local Hold = require("games.linden.gear.hold")
+local Meal = require("games.linden.consume.motion")
 local Grip = require("games.linden.character.grip")
 local Expression = require("games.linden.character.expression")
 local Stature = require("games.linden.character.stature")
@@ -31,16 +32,12 @@ local climb = require("games.linden.walkways.pose")
 local standOnTreads = require("games.linden.walkways.treads")
 local Litter = require("games.linden.aid.litter.numbers")
 local bar = require("games.linden.aid.litter.mesh").handle
+local ease = require("games.linden.ease")
 local Motion = {eyeHeight = Stature.eyeHeight, hair = Hair.step}
 Motion.__index = Motion
 
 local sin, cos, pi = math.sin, math.cos, math.pi
 local min, max = math.min, math.max
-
-local function ease(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 -- Turn the shoulders just enough for the inner edge of the swinging hand to clear a loose shirt.
 local function shirtRoom(body, halfWidth)
@@ -57,6 +54,7 @@ function Motion.new(pose, body, height, collar, sole, look, shirtWidth, shortSki
     local arms = Gesture.new(pose, body, look)
     arms.armed, arms.gear = Armed.new(pose, body), Hold.new(pose, body, look and Figure.belly(look))
     arms.shackled = Shackled.new(pose, body)
+    arms.meal = Meal.new(pose, body, arms.gear, arms.keys.arm)
     gait.hem = skirt and true
     return setmetatable({
         pose = pose, body = body, collar = collar, gait = gait, face = Expression.new(),
@@ -179,6 +177,16 @@ function Motion:look(weight)
     self.eyeY = self.eyeY + (self.offset + (ay + by) * scale / 2 - self.eyeY) * weight
 end
 
+-- A full turn of a dance belongs to the visible figure only. At an edge the feet stay on their prints, and nobody spins
+-- across the floor.
+function Motion:pirouette()
+    local dancing = self.gait.dancing
+    local spin = dancing and not dancing.edge and self.act.spin or 0
+    self.whirl = (spin - (self.spin or 0) + pi) % (2 * pi) - pi
+    self.spin = spin
+    return spin
+end
+
 -- Update once before rendering. Snaps between seats do not add walking distance, and a body that is moved without
 -- speed of its own takes its feet along. Loads and interactions are fitted to the neutral posture, so they suspend
 -- the style.
@@ -192,6 +200,7 @@ function Motion:apply(player, time, actors, world)
     stagger:update(player, dt)
     self.strayX, self.strayZ = stagger.x, stagger.z
     self.x, self.z = self.x + stagger.x, self.z + stagger.z
+    self.yaw = self.yaw + self:pirouette()
     self.leap:update(airborne(player, world), dt)
     local walking = speed > 0 and self.leap.height < 0.03
     local travel = walking and (pace and pace * dt or max(0, distance - (self.distance or 0))) or 0
@@ -206,11 +215,14 @@ function Motion:apply(player, time, actors, world)
     self.arms.armed:update(state, dt)
     self.arms.gear:update(state, self.arms.armed.amount > 0 or self.pole.share > 0, dt)
     self.arms.gear:climb(self.root, dt)
+    self.arms.meal:update(state, dt)
+    act.still = max(act.still, self.arms.meal.still)
     self.arms.shackled:update(state, dt)
     self.hold:update(not state.climb and not state.depth and state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)
+    self.jaw = max(self.jaw, self.arms.meal.jaw)
     torso:balance(speed, self.root.shift.turn, dt)
-    gait:walk(now, speed, self.root, world, seated, dt, act)
+    gait:walk(now, speed, self.root, world, seated, dt, act, (self.root.shift.turn - self.whirl) / dt)
     if seated == 0 and not gait.dancing and not gait.ledge then self.idle:tread(gait.feet) end
     gait.crossed = self.crossing:update(player, world, scale, seated, dt)
     local frame, ease = describe(self, time, player, seated)
@@ -221,6 +233,7 @@ function Motion:apply(player, time, actors, world)
     self:stray(self.sway, gait.ahead * scale)
     torso:apply(now, frame, face, act, ease)
     self.eyeX, self.eyeZ, frame.settled = nil, nil, self:settle(player, world, dt)
+    self.arms.meal:nod()
     self.arms:apply(now, frame, act, self.hold)
     self.arms.armed:bend(self)
     if state.climb then climb(self, player, dt) end

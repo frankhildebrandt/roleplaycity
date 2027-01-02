@@ -10,12 +10,7 @@ function Site:put(id, x, z, yaw, lift, scale)
     return item
 end
 
-function Site:light(item, up, forward, radius, colour, power, open)
-    self.lamps[#self.lamps + 1] = {
-        x = item.x + item.s*forward, y = item.y + up, z = item.z + item.c*forward,
-        radius = radius, color = colour, power = power, open = open,
-    }
-end
+function Site:light(...) Lamps.hang(self.lamps, ...) end
 
 function Site:lantern(x, z, yaw, height)
     local item = self:put("kneipe_wandlaterne", x, z, yaw, height or 2.58)

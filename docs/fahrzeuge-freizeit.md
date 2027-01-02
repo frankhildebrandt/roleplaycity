@@ -1,24 +1,25 @@
 # Freizeitfahrzeuge auf Lindenholm
 
-Alle drei Wagen verwenden die [gemeinsame Fahrzeugsteuerung](autos.md). Die Karosserien entstehen direkt aus Lua-Geometrie. Hersteller und Modelle sind für Lindenholm entworfen.
+Alle drei Wagen verwenden die [gemeinsame Fahrzeugsteuerung](autos.md). Die Karosserien entstehen direkt aus Lua-Geometrie. Hersteller und Modelle sind für Lindenholm entworfen, ihre [Zeichen](reklame.md#autohersteller) sitzen an Bug, Heck und Serienfelge.
 
 | Modell | Bauform | Erkennbar an |
 | --- | --- | --- |
-| [Kliffwerk Skar](../games/linden/vehicles/utility/suv.lua) | SUV | Hohe Schultern, dunkles Dach mit Reling, kupferfarbene Akzente und um die Kotflügel gezogene Leuchten |
-| [Riffwerft Kapp](../games/linden/vehicles/utility/pickup.lua) | Pick-up | Kurze Zweierkabine, Ansaugschnorchel, Trittbretter und offene Ladefläche mit Schutzbügel, Zurrösen und Radhausabdeckungen |
-| [Sielwerk Tide](../games/linden/vehicles/utility/minivan.lua) | Minivan | Kurze, geneigte Front, langes Fensterband, zwei Schiebetürfugen mit Führungsschienen und drei Sitzreihen |
+| [Kliffwerk Skar](../games/linden/vehicles/utility/suv.lua) | SUV | Steiles Heck, langes Fensterband, dunkles Dach mit Reling, eckige Lampen in einer breiten Maske und Kunststoff um Radläufe und Schweller |
+| [Riffwerft Kapp](../games/linden/vehicles/utility/pickup.lua) | Pick-up | Kurze Zweierkabine, Chromgrill mit senkrechten Stäben zwischen breiten Lampen, Ansaugschnorchel, Trittbretter und eine abgesetzte Ladefläche mit Bügel, Zurrösen, Radkästen und Heckklappe |
+| [Sielwerk Tide](../games/linden/vehicles/utility/minivan.lua) | Minivan | Keilförmige Front, helles Dach, langes Fensterband, schmale Lampenmaske mit Chromlinie, grauer Gürtel, Schiebetüren mit Schienen und drei Sitzreihen |
 
-Die Spielfigur sitzt links vorn. Die übrigen Sitze, die Schiebetüren und die Ladefläche gehören zur festen Ausstattung. Die Modelle selbst verwalten weder Mitfahrer noch Fracht.
+Die Spielfigur sitzt links vorn. Beim Tide gleiten die hinteren Türen auf. Die Heckklappe des Kapp bleibt zu, sie hat keine eigene Türnummer.
 
 ## Geometrie und Lackierung
 
-Das [Modul](../games/linden/vehicles/utility/init.lua) liefert die Einträge `suv`, `pickup` und `minivan`. Haupt- und Akzentfarbe lassen sich für jeden Aufbau einzeln wählen. Die Vorgaben `paint` und `accent` im Modell bleiben dabei erhalten.
+Alle drei entstehen im [Karosseriebau](karosserie.md) aus eigenen Modelldateien: [skar.lua](../games/linden/vehicles/coachwork/models/skar.lua), [kapp.lua](../games/linden/vehicles/coachwork/models/kapp.lua) und [tide.lua](../games/linden/vehicles/coachwork/models/tide.lua).
+
+Das [Modul](../games/linden/vehicles/utility/init.lua) liefert die Einträge `suv`, `pickup` und `minivan`. Haupt- und Akzentfarbe lassen sich für jeden Aufbau einzeln wählen. Die Vorgaben `paint` und `accent` im Modell bleiben dabei erhalten. Der Kapp hat keine Akzentfarbe, sein Dach folgt dann dem Lack.
 
 ```lua
 local car = require("games.linden.vehicles.utility").minivan
 local g = Geometry.new()
 car.build(g, 0, 0x345863, 0xf2e5c4)
-g:smooth(car.smooth)
 ```
 
 Der Ursprung liegt auf der Fahrbahn zwischen den Achsen. Die Front zeigt nach −Z, +X nach rechts und +Y nach oben. Alle Maße sind in Metern angegeben. Die Kollisionsbreite schließt die Spiegel ein.
@@ -30,21 +31,17 @@ Der Ursprung liegt auf der Fahrbahn zwischen den Achsen. Die Front zeigt nach �
 | `minivan` | 5,02 × 2,24 × 1,86 | 3,08 | 1,66 | 0,355 |
 
 - Die Radmitten liegen bei `(±track, radius, ±axle)`. Die Radläufe sind ausgeschnitten und innen verkleidet. Beim Kapp folgt auch der Ladeboden den hinteren Radkästen.
-- Der Renderer ergänzt Räder, Lenkrad, Rundinstrumente, Zeiger, Kennzeichen und aktive Lichtflächen. Der Versatz `seatY` hebt die gesamte Fahrerpose an. Die festen Linsen enden bei `lightZ` und `tailZ`. Die Kennzeichen liegen vor den ebenen Flächen bei `frontZ` und `rearZ` auf Höhe `plateY`.
+- Der Renderer ergänzt Räder, Lenkrad, Rundinstrumente, Zeiger, Kennzeichen und aktive Lichtflächen. Der Versatz `seatY` hebt die gesamte Fahrerpose an. Die festen Linsen enden bei `lightZ` und `tailZ`. Die Kennzeichen liegen vor den ebenen Flächen bei `frontZ` und `rearZ` auf den Höhen `plateY` und `plateRear`.
 - Die waagerechte Dachfläche für Aufbauten hat ihre Mitte bei `(0, roofY, roofZ)`. Seitenfolien bis 12 cm Höhe sitzen bei `(±stripeX, stripeY, stripeZ)` und nutzen die Gesamtlänge `stripeLength`. Ein Versatz von 5 mm nach außen hält die Folie vor den Türfugen.
-
-Die [Karosserieprofile](../games/linden/vehicles/utility/profiles.lua) folgen an den Ecken denselben Viertelkreisen wie die Kotflügel und Leuchten. Die Dachbögen haben einen elliptischen Querschnitt. Im Nahbereich bestehen die Radläufe aus 20 Bogenabschnitten beim Skar, 18 beim Kapp und 24 beim Tide. Im mittleren Bereich bleiben zehn, in der Ferne sechs.
-
-Der Renderer glättet die Vertex-Normalen direkt nach dem Aufbau der Karosserie. Die Winkelgrenze `smooth` liegt beim Skar bei 38°, beim Tide bei 42°. Die niedrigere Grenze von 26° lässt am Kapp die kräftigen Kanten der Ladebordwand und der Front stehen.
 
 ## Prüfung
 
-`luajit tests/utility.lua` prüft die [Geometrie](../tests/utility_probe.lua), die [Rundungen](../tests/utility_curves.lua), die Montageflächen, die Sicht am Fahrersitz und die [Reifenfreiheit](../tests/utility_wells.lua) mit einem Zentimeter Reserve. Die Nahstufe durchläuft 21 Lenkeinstellungen. Auch die offene Ladefläche und die Sitzreihen des Minivans werden abgetastet.
+`./roleplaycity test coachwork` prüft Haut, Montageflächen, Sicht und Reifenfreiheit aller Wagen aus dem Karosseriebau. `luajit tests/utility.lua` tastet die offene Ladefläche, die Klappe, die Sitzreihen des Tide und seine Schiebetüren ab.
 
-Die Tabelle zeigt die Dreiecke aus `car.build` ohne die zentral montierten Teile. Die mittlere Stufe dient auch dem Schattenwurf. Erst die Fernstufe ersetzt die offenen Fenster durch getönte Flächen.
+Die Tabelle zählt die Dreiecke der Karosserie mit Rohren und Kästen, ohne die zentral montierten Teile. Die Grenzen in `test coachwork` gelten ohne Rohre.
 
 | Modell | Nah (0) | Mittel (1) | Fern (2) |
 | --- | ---: | ---: | ---: |
-| Skar | 4.560 | 1.278 | 238 |
-| Kapp | 3.878 | 1.282 | 238 |
-| Tide | 5.586 | 1.342 | 258 |
+| Skar | 19.084 | 2.342 | 228 |
+| Kapp | 18.762 | 2.606 | 236 |
+| Tide | 20.674 | 2.382 | 204 |

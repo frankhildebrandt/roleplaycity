@@ -370,7 +370,7 @@ Gemessen auf **Maximal** bei 2.560 × 1.600 Pixeln mit gedrosselter GPU, abwechs
 
 Mit **O → Licht → Glas und Lack spiegeln** zeigt ein Autodach nachts die erleuchteten Fenster gegenüber, und ein polierter Boden spiegelt Möbel und Lampen. [echoes.glsl](../shaders/echoes.glsl) verfolgt den gespiegelten Strahl durch das Bild des vorigen Frames. [echo.fs](../shaders/echo.fs) hebt dafür das Licht und die Entfernung in halber Größe auf. Raue Flächen lesen eine kleinere Stufe davon und spiegeln deshalb unscharf. Ab einer Rauheit von 0,55 entfällt die Suche.
 
-Findet der Strahl nichts, bleibt das bisherige Spiegelbild aus Himmel und Häuserton. Zum Bildrand hin und bei Strahlen zur Kamera geht das eine weich in das andere über. Was verdeckt oder außerhalb des Bilds liegt, kann das Verfahren nicht spiegeln. Das Wasser in der Nähe behält sein eigenes Spiegelbild.
+Der Strahl trifft, sobald er vor dem Bild war und einen Schritt später dahinter liegt. Auf einer flachen Straße kann das gleich ein ganzes Stück sein, denn dort springt die Entfernung von Zeile zu Zeile. Findet der Strahl nichts, bleibt das bisherige Spiegelbild aus Himmel und Häuserton. Zum Bildrand hin und bei Strahlen zur Kamera geht das eine weich in das andere über. Was verdeckt oder außerhalb des Bilds liegt, kann das Verfahren nicht spiegeln. Das Wasser in der Nähe behält sein eigenes Spiegelbild.
 
 Die gemalten Scheiben der Häuser sind leicht gewellt, siehe `paneNormal` in [glass.glsl](../shaders/glass.glsl). Die Wellen müssen breit und flach bleiben. Die Häuser gegenüber vergrößern jede Neigung, feine Wellen zerreißen ihr Spiegelbild in einzelne Punkte. Zwischen 28 und 60 m geht das Bild in Himmel und Häuserton über. Danach hält der [Fensterbaukasten](fenster.md#rahmen-sprossen-und-gardinen) die Scheiben verschieden hell.
 
@@ -429,7 +429,7 @@ Wie der Himmel eines Tages aussieht, bestimmen die [Lichtstimmungen](wetter.md#l
 - **Glut:** Ein Band am Horizont, nahe der Sonne gelb, weiter weg rot. Es färbt auch den Dunst vor fernen Hügeln.
 - **Nachleuchten:** Die Sonne erreicht Wolken noch, wenn sie für den Boden schon untergegangen ist, und beleuchtet sie von unten. Über der Glut steht das Purpurlicht, gegenüber steigt das rosa Band über dem Erdschatten auf.
 - **Hohe Wolken** in [wisps.glsl](../shaders/wisps.glsl) sind Streifen oder Flocken weit über den Haufenwolken. Sie entstehen aus dem vorhandenen Rauschen und brauchen keine eigene Textur.
-- **Dunst** macht die Sonne röter, den Mittagshimmel blasser und die Ferne weicher.
+- **Dunst** macht die Sonne röter, den Mittagshimmel blasser und die Ferne weicher. Auch ohne Nebel nimmt er mit den Wolken zu, damit eine Skyline in ein bis zwei Kilometern Entfernung zurücktritt (`airDensity` in [air.glsl](../shaders/air.glsl)).
 
 Das kostete bei 2.560 × 1.600 Pixeln mit Blick aufs Meer 0,1 ms, in der Stadt lag es im Messrauschen. Es wirkt auch ohne HDR. Das Band am Horizont gibt es auch bei abgeschaltetem Wechsel.
 

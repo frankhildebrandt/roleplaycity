@@ -1,15 +1,12 @@
 local Atlas = require("games.linden.island.atlas")
+local Panel = require("games.linden.ui.panel")
 local Layout = {}
 Layout.__index = Layout
 
 local function clamp(value, lo, hi) return math.max(lo, math.min(hi, value)) end
-local function box(x, y, w, h)
-    return {x = x, y = y, w = w, h = h, cx = x + w / 2, cy = y + h / 2}
-end
+local box = Panel.rect
 
-function Layout.contains(area, x, y)
-    return x >= area.x and x < area.x + area.w and y >= area.y and y < area.y + area.h
-end
+Layout.contains = Panel.hit
 
 function Layout:point(p)
     return self.ox + p.x * self.scale, self.oy + p.z * self.scale

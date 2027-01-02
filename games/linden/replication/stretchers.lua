@@ -1,3 +1,4 @@
+local Corrections = require("engine.corrections")
 -- Stretchers change rarely, so every change travels as one reliable line. Where a moving one is follows from its pusher or
 -- its ambulance, see aid/litter/track.lua.
 local Stretchers = {}
@@ -13,22 +14,6 @@ local function row(id, litter)
         p.x, p.z, p.yaw, litter.floor or 0)
 end
 
-local function packets(rows)
-    if #rows == 0 then return end
-    local result = {}
-    for i = 1, #rows, most do result[#result+1] = "obj L " .. table.concat(rows, ";", i, math.min(#rows, i + most - 1)) end
-    return result
-end
-
--- The changes since the last call, and the whole list for those who have just come.
-function Stretchers.diff(litters, joining)
-    if not litters or not litters.news then return end
-    local changes, all = {}, {}
-    for id in pairs(litters.news) do changes[#changes+1], litters.news[id] = row(id, litters.list[id]), nil end
-    if joining then for id, litter in pairs(litters.list) do all[#all+1] = row(id, litter) end end
-    return packets(changes), packets(all)
-end
-
 local function read(text)
     local id, rest = text:match("^(%d%d?) (.+)$")
     id = tonumber(id)
@@ -40,6 +25,31 @@ local function read(text)
     if not stages[code] or not (x and z and yaw) then return end
     return {id = id, car = tonumber(car), stage = stages[code], taken = taken == "1", x = x, z = z, yaw = yaw,
             floor = tonumber(floor)}
+end
+
+-- A line the receivers would refuse stays out, since it would take all others along.
+local function add(rows, id, litter)
+    local text = row(id, litter)
+    if read(text) then rows[#rows+1] = text else Corrections.tell(litter or rows, "stretcher " .. id, "place") end
+end
+
+local function packets(rows)
+    if #rows == 0 then return end
+    local result = {}
+    for i = 1, #rows, most do result[#result+1] = "obj L " .. table.concat(rows, ";", i, math.min(#rows, i + most - 1)) end
+    return result
+end
+
+-- The changes since the last call, and the whole list for those who have just come.
+function Stretchers.diff(litters, joining)
+    if not litters or not litters.news then return end
+    local changes, all = {}, {}
+    for id in pairs(litters.news) do
+        add(changes, id, litters.list[id])
+        litters.news[id] = nil
+    end
+    if joining then for id, litter in pairs(litters.list) do add(all, id, litter) end end
+    return packets(changes), packets(all)
 end
 
 function Stretchers.receive(litters, data)

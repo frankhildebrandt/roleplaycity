@@ -68,10 +68,20 @@ local function attach(self, i)
     return span
 end
 
--- Only figures in reach grow their body hair, once per outfit.
+-- Only figures in reach grow their body hair, once per outfit. The shader has just faded it in there, so a patient figure
+-- can let it grow over a few frames.
 local function sprout(self)
+    if self.patient then
+        self.growth = self.growth or Fitting.growth(self.look, self.pose, self.parts)
+        if not self.growth:step(self.time) then return end
+        self.growth = nil
+    else
+        Wardrobe.grow(self.look, self.pose, self.parts)
+    end
     self.shaved = true
-    for i = Wardrobe.grow(self.look, self.pose, self.parts) or math.huge, #self.parts do attach(self, i) end
+    for i, part in ipairs(self.parts) do
+        if part.kind == 19 then attach(self, i) end
+    end
 end
 
 -- Start a figure in a new body or in clothes that move differently. "width" is that of a loose hem.
@@ -97,7 +107,7 @@ local function dress(self, fitting, bagged)
     Photos.release(self.parts)
     self.parts, self.batch = parts, SkinBatch.new()
     self.bandage = look.dressed and Bandage.wrap(fitting.pose, parts) or nil
-    self.shaved = bagged and self.shaved or not BodyHair.any(look)
+    self.shaved, self.growth = bagged and self.shaved or fitting.hairy or not BodyHair.any(look), nil
     local loose, width = nil, 0
     for i in ipairs(parts) do
         local span = attach(self, i)
@@ -123,18 +133,14 @@ end
 
 -- Start CPU work as soon as the network look arrives, before terrain streaming and GPU submission.
 if pilot then
-    Avatar.warm = Wardrobe.warm
+    function Avatar.warm(loading)
+        Wardrobe.warm(loading)
+        Appearance.warm()
+    end
 
     function Avatar:release(time)
         abandon(self)
         Photos.release(self.parts, time)
-    end
-
-    -- Give the body image a head start so fewer faces arrive before the full outfit can be drawn.
-    function Avatar.canShow(player)
-        if not player.cropSkin then return true end
-        Wardrobe.available(player.cropSkin, player.ink, true)
-        return Wardrobe.available(player.cropSkin, player.ink)
     end
 
     -- Retire obsolete requests even when the last waiting player has left.
@@ -143,19 +149,13 @@ if pilot then
         return Surface.trim()
     end
 
-    function Avatar.pending(player)
-        return player.cropJobs ~= nil
-    end
-
     function Avatar.prepare(player, priority)
         local code = player.state.look
         if Ranks.uniform(player.state.duty) or player.studio then
-            player.cropCode, player.cropJobs, player.cropSkin = nil, nil, nil
+            player.cropCode, player.cropJobs = nil, nil
         elseif player.cropCode ~= code then
             player.cropCode = code
-            local look = Look.decode(code)
-            player.cropJobs = Outfit.prepare(look, priority)
-            player.cropSkin = player.cropJobs and not priority and Wardrobe.photos(look) or nil
+            player.cropJobs = Outfit.prepare(Look.decode(code), priority)
         end
     end
 end
@@ -204,30 +204,33 @@ local function resolve(player, want, straps, covered)
     return look
 end
 
--- Change the clothes at once. Straps take many times as long as everything else, so a "patient" figure with bags keeps
--- its current clothes until the new ones are ready. A patient arrival shows up without straps and puts them on next.
-local function change(self, player, straps, jobs, covered, time, urgent, patient)
+-- Change the clothes at once. With a distance "afar" in metres a figure keeps its current clothes until the new ones are
+-- ready, and a new arrival stays hidden.
+local function change(self, player, straps, jobs, covered, time, urgent, afar)
     local want, known = self.want, self.look and not self.provisional
-    local later = patient and known and (straps ~= "" or self.strapped ~= "")
-    if patient and not later then straps = "" end
-    if self.fitting and not (self.fitting.strapped == straps and same(want, self.fitting)) then abandon(self) end
     local fitting = self.fitting
+    if fitting and not (fitting.covered == covered and fitting.strapped == straps and same(want, fitting)) then
+        abandon(self)
+        fitting = nil
+    end
     if not fitting then
         local look = resolve(player, want, straps, covered)
         if known and self.coat and self.strapped == straps and same(want, self, "code") and closureOnly(self.look, look) then
             self.coat, self.look = Coat.new(self.parts, look, self.coat, time), look
             return note(self, want, straps)
         end
-        look.cropJobs = not covered and (jobs or later and Outfit.prepare(look, true)) or nil
-        fitting = Fitting.new(look, want.ink)
+        look.cropJobs = not covered and (jobs or afar and Outfit.prepare(look, true)) or nil
+        fitting = Fitting.new(look, want.ink, (afar or hairRange) < hairRange and not (known and same(want, self)))
+        fitting.covered = covered
         note(fitting, want, straps)
     end
-    if later then
+    if afar then
         self.fitting = fitting
         if not fitting:step(time, urgent) then return end
         self.fitting = nil
     else
         fitting:finish()
+        self.fitting = nil
     end
     fitting.look.cropJobs = nil
     dress(self, fitting, known and same(want, self))
@@ -236,22 +239,25 @@ local function change(self, player, straps, jobs, covered, time, urgent, patient
     note(self, want, straps)
 end
 
-function Avatar:animate(player, time, actors, world, immediate, deferFit, patient)
+-- "afar" is the distance in metres of a figure whose clothes may take several frames. Until a new one has them it is
+-- "hidden" and has no motion.
+function Avatar:animate(player, time, actors, world, immediate, afar)
     local want, straps = self.want, Straps.needed(player.state.gear)
     want.code, want.duty, want.kit = player.state.look, Ranks.uniform(player.state.duty), player.kcpd or KCPD.kit(player)
     want.gear, want.ink, want.studio, want.bare = player.state.tank ~= nil, player.ink, player.studio, Underwear.bareMode
     -- A swimmer's state has no room for the bandage, so it stays as it was on the way in.
     if not player.state.depth then want.dressed = player.state.dressed == true end
     local jobs = player.cropCode == want.code and player.cropJobs
-    local waiting = jobs and not immediate and (deferFit or not ready(jobs)
-        or player.cropSkin and not Wardrobe.available(player.cropSkin, player.ink, true))
-    local applied = jobs and not waiting
+    local waiting = jobs and not immediate and not ready(jobs)
+    self.patient, self.time = afar ~= nil, time
     if self.look and not self.provisional and self.strapped == straps and same(want, self) then
         abandon(self)
     elseif not waiting or not self.look then
-        change(self, player, straps, jobs, waiting, time, immediate, patient)
+        change(self, player, straps, jobs, waiting or nil, time, immediate, afar)
     end
-    if applied then player.cropJobs, player.cropSkin = nil, nil end
+    self.hidden = not self.look
+    if self.hidden then return end
+    if jobs and not waiting and not self.fitting then player.cropJobs = nil end
     Influence.advance(player, time)
     local layer = world and Levels.view(world, player.state.floor)
     Hair.forces(self.motion, player, world, time)
@@ -296,6 +302,7 @@ function Avatar:grip(body)
 end
 
 function Avatar:draw(renderer, player, time, distance, owner)
+    if self.hidden then return end
     local motion = self.motion
     local height = motion.ground + motion.offset
     -- Allow for outstretched limbs, long hair and held props even at the edge of a shadow cascade.
@@ -311,7 +318,7 @@ function Avatar:draw(renderer, player, time, distance, owner)
     if Gear.worn(player.state) then Gear.draw(renderer, self.pose, self.look, distance, player.state.depth) end
     prop(renderer, self.pose, motion.hold)
     motion.arms.armed:draw(renderer)
-    if player.state.gear then Appearance.wear(renderer, self.pose, motion, self.look, player.state, distance) end
+    if player.state.gear or player.state.consume then Appearance.wear(renderer, self.pose, motion, self.look, player.state, distance) end
     motion.arms.shackled:draw(renderer, motion, distance, time)
 end
 

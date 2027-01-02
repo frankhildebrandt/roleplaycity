@@ -1,7 +1,10 @@
 local curve = require("games.linden.island.paths").curve
 local Buckets = require("engine.world.buckets")
+local smooth = require("games.linden.ease")
 local min,max,abs = math.min,math.max,math.abs
 local Grade = {}
+-- Steepest rise of the bluff behind the gardens below. It stays walkable and leaves no spikes between two houses.
+local slope = 0.85
 
 -- Crown Walk climbs from the bridge landing and rejoins Beacon Point between numbers 3 and 5.
 Grade.path = curve({
@@ -11,11 +14,6 @@ Grade.path = curve({
 },false,2)
 -- Leave a full paving course for the transition to the raised sidewalk.
 table.remove(Grade.path,2)
-
-local function smooth(t)
-    t = min(1,max(0,t))
-    return t*t*(3-2*t)
-end
 
 -- Project the ground grid onto the path. Keep a shoulder on both sides of the paving.
 local segments = Buckets.new(16)
@@ -61,7 +59,7 @@ function Grade.sample(x,z,d,plots,base)
     -- Leave a bedding layer under the uphill edge of the paving.
     h = h+(max(0,y-0.045)-h)*smooth((11-gap)/7)
     h = min(h,cap+max(0,4-gap)*0.3)
-    return h*smooth((d-0.8)/6)*smooth((clear-2.7)/3)
+    return min(h*smooth((d-0.8)/6),max(0,clear-2.7)*slope)
 end
 
 function Grade.onWalk(x,z)

@@ -94,6 +94,11 @@ function Front.draw(k,p)
     if p.id~="moon" then canopy(k,p) end
 end
 
+-- From afar a dark wall close behind the panes stands for the room.
+function Front.backdrop(k)
+    k:box(0,1.33,-0.5,13.9,2.7,0.1,M.iron+0x16171c)
+end
+
 function Front.label(fonts,p)
     if p.id=="moon" then return end
     local x,z = Sites.point(p,0,0.324)

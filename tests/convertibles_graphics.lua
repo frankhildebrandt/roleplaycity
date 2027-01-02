@@ -1,7 +1,8 @@
 local models = require("games.linden.vehicles.convertibles")
 local Interior = require("games.linden.vehicles.interior")
-local Wheels = require("games.linden.vehicles.wheels")
+local Custom = require("games.linden.vehicles.custom")
 local Environment = require("games.linden.environment")
+local Materials = require("games.linden.scenery.materials")
 window.open(1050, 670, "Lindenholm · Cabrios", true)
 require("tests.render_scenes").resize(1050, 670)
 assert(not window.visible())
@@ -19,29 +20,26 @@ local ground = make(function(g)
     g:box(0,-0.05,0, 100,0.1,100,0x959b9e)
 end)
 local steering = make(Interior.steering)
-local wheel = make(Wheels.build)
 
-local function views(name, spec)
+local function views(name, kind, spec)
+    local wheel = make(Custom.wheel, Custom.rim(kind, 1), spec.radius, 0)
     local climate = Environment.preview(13)
+    local paint, accent = Materials.lacquer + spec.paint, Materials.lacquer + spec.accent
     local cache, level = {}, tonumber(arg[3]) or 0
     local shell = make(function(g)
-        spec.build(g, level)
+        spec.build(g, level, paint, accent)
         if g.smooth then g:smooth(spec.smooth or 32) end
-        if arg[4] then spec.decal(g, level, 0xffdc83) end
         if level == 0 and Interior.dials then Interior.dials(g, spec) end
-        for _, z in ipairs({spec.frontZ-0.002, spec.rearZ+0.002}) do
-            g:box(0,spec.plateY,z, 0.52,0.116,0.004,0xf5ebd7)
-        end
     end)
 
     local function draw(t)
         renderer:draw(ground, 0, 0, 0, 0, 0, 0)
         renderer:draw(shell, 0, 0, 0, 0, 0, 0)
-        spec.roof(renderer, cache, car, 0, 0, level, t)
+        spec.roof(renderer, cache, car, 0, 0, level, t, paint, accent)
         renderer:draw(steering, spec.seatX, spec.seatY+0.955, spec.seatZ-0.45, 0, -0.35, 0)
         for side = -1, 1, 2 do
             for axle = -1, 1, 2 do
-                renderer:draw(wheel, side*spec.track, spec.radius, axle*spec.axle, side*math.pi/2, 0, 0)
+                renderer:draw(wheel, side*spec.track, spec.radius, axle*spec.axle, side < 0 and math.pi or 0, 0, 0)
             end
         end
     end
@@ -76,6 +74,6 @@ local function views(name, spec)
     capture("distance", 0, -0.7*distance,1.7,-0.714*distance, 0,0.77,0, 52)
 end
 
-views("roadster", models.roadster)
-views("cabrio", models.cabrio)
+views("roadster", 10, models.roadster)
+views("cabrio", 11, models.cabrio)
 print("PASS convertible graphics")

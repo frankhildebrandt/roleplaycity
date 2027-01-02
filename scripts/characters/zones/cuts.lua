@@ -5,10 +5,10 @@ local Library = require("scripts.characters.zones.library")
 
 -- Dress a figure without a renderer and note the cloth meshes that every cut brings along.
 local function stage(run)
-    local rig, surface = rawget(_G, "Rig"), rawget(_G, "Surface")
+    local surface = rawget(_G, "Surface")
     local sheet = {patterns = function() end}
     local function placeholder() return sheet end
-    Rig = {new = function(path)
+    local function open(path)
         local names
         local function has(_, name)
             names = names or Library.open(path).names
@@ -18,18 +18,20 @@ local function stage(run)
             return {path = path, name = name, hangs = function() return false end}
         end
         return {has = has, part = part, pose = function() end}
-    end}
-    Surface = {new = placeholder, lined = placeholder}
+    end
+    Surface = {new = placeholder}
     local loaded = {}
     for name in pairs(package.loaded) do
         if name:find("^games%.linden%.character%.") then loaded[name], package.loaded[name] = package.loaded[name], nil end
     end
+    local function nothing() end
+    package.loaded["games.linden.character.backstage"] = {open = open, line = placeholder, decode = nothing, rest = nothing}
     local result = run(require("games.linden.character.wardrobe"))
     for name in pairs(package.loaded) do
         if name:find("^games%.linden%.character%.") then package.loaded[name] = nil end
     end
     for name, module in pairs(loaded) do package.loaded[name] = module end
-    Rig, Surface = rig, surface
+    Surface = surface
     return result
 end
 

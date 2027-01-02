@@ -13,15 +13,21 @@ local notes = {
     hands = "Hände voll · Erst etwas ablegen",
     satisfied = "Kein Bedarf · Artikel behalten", error = "Speichern fehlgeschlagen",
     changed = "Bestand aktualisiert · Erneut wählen", used = "Benutzt",
+    started = "Noch einmal drücken bricht ab", stopped = "Abgebrochen · Artikel behalten", eating = "Erst eins aufbrauchen",
     drawn = "In der Hand · Rechte Maustaste heben, linke angreifen", holstered = "Weggesteckt",
     unhurt = "Keine Verletzung · Artikel behalten", tending = "Behandlung wirkt noch · Artikel behalten",
     tended = "Versorgt · Heilt jetzt schneller", bleeding = "Blutet noch · Erst verbinden",
+    eased = "Die Schmerzen lassen nach", cleared = "Heilt jetzt auch ohne Klinik aus",
+    needless = "Hilft hier nicht · Artikel behalten", redeem = "In einer Apotheke einlösen",
     clinic = "Das muss die Klinik versorgen",
     unarmed = "Keine Waffe auf der Schnellleiste",
     bandaging = "Bleib stehen", others = "An einer bewusstlosen Person mit F",
 }
 local raise = "In der Hand · LT heben, RT angreifen"
-local settled = {used = true, tended = true, drawn = true, holstered = true, bandaging = true}
+local settled = {
+    started = true, stopped = true, used = true, tended = true, eased = true, cleared = true, drawn = true, holstered = true,
+    bandaging = true,
+}
 
 function Hotbar.row(state, x, y, width, height, gap)
     local step = (width + gap) / Slots.keys
@@ -71,7 +77,7 @@ end
 function Hotbar.present(view, fonts, edge)
     local inbox = view.inbox
     local use = inbox and inbox.shortcut
-    if not use or not view.me or not view.me.state or Actions.handsBusy(view.me) or inbox.call then return end
+    if not use or not view.me or not view.me.state or Actions.handsBusy(view.me, true) or inbox.call then return end
     local age = clock.now() - use.at
     if age > (use.pending and 4 or 2.4) then
         inbox.shortcut = nil

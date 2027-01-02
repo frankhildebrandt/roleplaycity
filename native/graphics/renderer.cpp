@@ -39,6 +39,7 @@ class Renderer {
           materials(source("screen.vs"), source("bake.fs")),
           sky(source("screen.vs"), source("skylight.fs")),
           glow(source("glow.vs"), source("glow.fs")), person(source("person.vs"), source("person.fs")),
+          post(source("proof.fs")),
           skin(LoadMaterialDefault()) {
         skin.shader = person.shader();
         joints = person.uniform("joints[0]");
@@ -141,6 +142,11 @@ class Renderer {
     void runoff() {}
     void lawn(float, float, std::span<const Vector4>) {}
     void trance(const rpc::Trance& seen) { post.trance(seen); }
+    void aperture(float radius) { post.aperture(radius); }
+    // The reference has to be content with a ray through the world, see photos/focus.lua.
+    void aimRange(float, float) {}
+    std::optional<float> range() { return {}; }
+    void develop(const rpc::Plate&, const rpc::Proof& proof) { post.develop(proof); }
     void sight(float meters) { frame.fogDistance = meters; }
     bool beginEffects(float motion, float blur, float focus, int rays, float dt) {
         return post.begin(motion, blur, focus, rays, dt);

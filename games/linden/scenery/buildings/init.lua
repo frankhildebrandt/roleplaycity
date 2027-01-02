@@ -10,7 +10,7 @@ local Buildings = {}
 local draw = {
     terrace = require("games.linden.scenery.buildings.terrace"),
     captain = Coastline.home, frontage = Coastline.shop,
-    house = Homes.cottage, chalet = Homes.cottage, block = Homes.block,
+    house = Homes.cottage, chalet = Homes.cottage, block = require("games.linden.scenery.buildings.block"),
     barn = Rural.barn, lookout = Rural.lookout,
     lighthouse = Towers.lighthouse, mill = Towers.mill,
     hall = Civic.hall, clock = Civic.clock,

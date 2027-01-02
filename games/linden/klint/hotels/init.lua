@@ -30,8 +30,8 @@ end
 function Hotels.draw(g,cell,detail)
     local s = cell.hotel
     if not s then return end
-    shell(g,detail==3 and horizon or cell,s,detail)
-    if detail<2 then s.lobby:draw(Frame.new(g,cell,s,detail)) end
+    shell(g,detail==3 and horizon or cell,s,detail,cell.fine)
+    if detail<3 then s.lobby[detail==2 and "facade" or "draw"](s.lobby,Frame.new(g,cell,s,detail)) end
 end
 
 function Hotels.lights(renderer,cell)

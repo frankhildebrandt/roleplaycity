@@ -33,7 +33,9 @@ end
 
 local function rest(motion, way)
     if not way or motion.hold.tablet > 0.1 or motion.hold.amount > 0.1 then return end
-    for _, side in ipairs({"l", "r"}) do motion.pose:turn("upperarm_" .. side, way[4], 0, 0) end
+    for sign = -1, 1, 2 do
+        if not motion.arms.meal:uses(sign) then motion.pose:turn(sign < 0 and "upperarm_l" or "upperarm_r", way[4], 0, 0) end
+    end
 end
 
 -- Rotate the solved person about the same seat as the cabin. The skeleton

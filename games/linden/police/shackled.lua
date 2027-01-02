@@ -13,19 +13,23 @@ local goals = {
     {"pelvis", 0.055, 0.060, -0.165, fingers = {-0.42, -1, -0.10}, palm = {0.10, 0.02, -1}, elbow = {0.85, 0.10, -1},
      forward = -0.10},
 }
-local sight, cache, bracelet, link = 30, {}, nil, nil
+-- Nobody holds up the hands while unconscious. In front they rest flat on the belly.
+local limp = {"pelvis", 0.055, 0.150, 0.185, fingers = {-0.20, -1, -0.12}, palm = {-0.15, 0, -1}, elbow = {1, -0.35, -0.60}}
+local sight, span, cache, bracelet, link = 30, 0.2, {}, nil, nil
 
 local function solve(pose, body)
     if not cache[body] then
         local arm = Arm.new(pose)
-        cache[body] = {arm:reach(goals[1]), arm:reach(goals[2])}
+        local front, behind = arm:reach(goals[1]), arm:reach(goals[2])
+        cache[body] = {{front, behind}, {arm:reach(limp), behind}}
     end
     return cache[body]
 end
 
 function Shackled.new(pose, body)
     local hands = {left = Hand.new(pose, nil, "l", -1), right = Hand.new(pose, nil, "r", 1)}
-    return setmetatable({pose = pose, keys = solve(pose, body), hands = hands, amount = 0}, Shackled)
+    local keys, lying = unpack(solve(pose, body))
+    return setmetatable({pose = pose, keys = keys, lying = lying, hands = hands, amount = 0}, Shackled)
 end
 
 function Shackled:update(state, dt)
@@ -125,12 +129,15 @@ local function device()
     return strap, lamps
 end
 
+-- The chain joins the rings once the hands are together. While the cuffs still close it would run through the body.
 local function cuffs(renderer, pose, motion, near)
     local ends = {}
     for i, side in ipairs({"_l", "_r"}) do
         ends[i] = {clasp(renderer, pose, "lowerarm" .. side, ring(), "lowerarm" .. side, "hand" .. side, 0.020)}
     end
-    if near then hang(renderer, motion, ends[1], ends[2], 0.012) end
+    local a, b = ends[1], ends[2]
+    local together = (a[1]-b[1])^2 + (a[2]-b[2])^2 + (a[3]-b[3])^2 < span^2
+    if near and together then hang(renderer, motion, a, b, 0.012) end
 end
 
 function Shackled:draw(renderer, motion, distance, time)

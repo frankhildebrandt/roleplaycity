@@ -69,7 +69,7 @@ function Room:doors(plan)
         side.taken = {}
         for _,o in ipairs(side.open) do
             self:passage(side,o.low,o.high,o.space)
-            side.taken[#side.taken+1] = {low=o.low,high=o.high}
+            side.taken[#side.taken+1] = {low=o.low,high=o.high,open=true}
         end
         for _,d in ipairs(plan.doors) do
             local on,along = d.upright and d.x or d.z,d.upright and d.z or d.x
@@ -118,9 +118,10 @@ function Room:free(x,z,w,d,ignore)
     return true
 end
 
-function Room:clear(side,low,high,tall)
+-- Beside a stair there is a wall even towards an open neighbour. Whoever has found solid wall there skips that check.
+function Room:clear(side,low,high,tall,walled)
     for _,span in ipairs(side.taken) do
-        if low<span.high and high>span.low then return false end
+        if not (walled and span.open) and low<span.high and high>span.low then return false end
     end
     for _,span in ipairs(tall and side.windows or {}) do
         if low<span.high and high>span.low then return false end

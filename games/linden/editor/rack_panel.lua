@@ -2,6 +2,7 @@ local Makers = require("games.linden.closet.makers")
 local Money = require("games.linden.economy.money")
 local Tiles = require("games.linden.editor.wardrobe_tiles")
 local UI = require("games.linden.ui.panel")
+local arrow = require("games.linden.editor.arrow")
 local Panel = {}
 local rect, label = UI.rect, UI.label
 local paper, soft, mint, gold = 0xfff9ee, 0xb2c5c6, 0x8ce3c2, 0xffcf8f
@@ -61,13 +62,6 @@ local function choice(font, r, selected, size)
     local hot = UI.hit(r, input.position())
     overlay.rect(r.x, r.y, r.w, r.h, 6, selected and mint or hot and border or 0x243b42)
     label(font, r.name, r.cx, r.cy, size, selected and ink or soft, r.w - 8, "center")
-end
-
-local function arrow(r, direction, enabled)
-    overlay.rect(r.x, r.y, r.w, r.h, 7, enabled and UI.hit(r, input.position()) and border or 0x243b42)
-    for _, dy in ipairs({-5, 5}) do
-        overlay.line(r.cx - direction * 3, r.cy + dy, r.cx + direction * 2, r.cy, 2, enabled and mint or 0x647880)
-    end
 end
 
 local function caption(rack, item)

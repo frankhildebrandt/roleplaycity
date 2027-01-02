@@ -92,6 +92,9 @@ for _, spot in ipairs({
     -- Terrace, gravel, pool and lawn of the estate, the sand below it and both parts of a shore stair.
     {"paving", 1145, 12812}, {"paving", 1152, 12812}, {"paving", 1160, 12815}, {"gravel", 1158.5, 12822}, {"wet", 1146, 12820},
     {"grass", 1152, 12832}, {"sand", 1152, 12845}, {"paving", 719.6, 12569.7}, {"wet", 183 + 7 * 0.8988, 11547.4 - 7 * 0.4384},
+    -- On top of the quays beside streets, rocks and grass, and a road that crosses one above the concrete.
+    {"paving", 177, 11535, quay = true}, {"paving", 176, 11533, quay = true}, {"paving", 254, 13059, quay = true},
+    {"asphalt", 714, 11874, quay = true},
 }) do
     local kind, x, z = unpack(spot)
     if spot.trail then
@@ -100,7 +103,7 @@ for _, spot in ipairs({
             if road.kind == "trail" and select(2, Lanes.nearest(a.x, a.z)).road == road then x, z = a.x, a.z end
         end
     end
-    local y = Terrain.height(x, z) + (spot.up or 0)
+    local y = spot.quay and world:height(x, z) or Terrain.height(x, z) + (spot.up or 0)
     local found = ground(world, x, z, y, spot.level or 0, not spot.roof, dry)
     assert(found == kind, ("%.1f/%.1f is %s instead of %s"):format(x, z, tostring(found), kind))
 end

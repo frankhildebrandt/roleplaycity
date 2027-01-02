@@ -61,6 +61,33 @@ local Catalog = {
         sight = {period = 4, roll = 0.003, double = 0, ripple = 0, fringe = 0.0020,
                  rim = 0.40, mist = 0, saturation = -0.32, tint = {0.09, -0.02, -0.02}},
     },
+    -- The strong painkillers of the pharmacies.
+    {   -- Carefree: soft knees, a loose neck and a faint golden haze.
+        id = "seeruh",
+        walk = {times = {stride = 0.95, bounce = 0.85, list = 1.15, swing = 0.88, toe = 0.93},
+                plus = {contact = 0.018, track = 0.008, slouch = 0.10, splay = 0.04, sway = 0.012, fist = -0.06}},
+        body = {period = 6.4, weave = 0.028, stretch = 5.8, hips = 0.014, side = 0.035, lean = 0.030, twist = 0.03, head = 0.07},
+        sight = {period = 10, roll = 0.006, double = 0.0015, ripple = 0.0020, fringe = 0.0008,
+                 rim = 0.12, mist = 0.07, saturation = -0.08, tint = {0.05, 0.03, -0.02}},
+    },
+    {   -- Numb: dragging feet below a sunken trunk, the head nods off. The rim closes around a dull picture.
+        id = "windstille",
+        walk = {times = {stride = 0.86, bounce = 0.60, lift = 0.78, heel = 0.66, toe = 0.78, swing = 0.52, list = 1.15},
+                plus = {contact = 0.034, track = 0.020, sink = 0.018, slouch = 0.26, lean = -0.03, splay = 0.07, sway = 0.020,
+                        fist = -0.08}},
+        body = {period = 8.2, weave = 0.055, stretch = 5.6, hips = 0.028, side = 0.070, lean = 0.060, twist = 0.05, head = 0.14},
+        sight = {period = 12, roll = 0.010, double = 0.0080, ripple = 0.0020, fringe = 0.0015,
+                 rim = 0.46, mist = 0.08, saturation = -0.28, tint = {0.02, -0.01, 0.03}},
+    },
+    {   -- Sunk: the body seems to walk far below its head. Everything is blue, doubled and flowing.
+        id = "tiefblau",
+        walk = {times = {stride = 0.82, bounce = 0.75, list = 1.45, heel = 0.64, toe = 0.76, swing = 0.60, twist = 1.30},
+                plus = {contact = 0.036, track = 0.034, sink = 0.020, slouch = 0.16, back = 0.04, splay = 0.11, sway = 0.040,
+                        flare = 0.12, fist = -0.10}},
+        body = {period = 7.0, weave = 0.080, stretch = 4.6, hips = 0.040, side = 0.120, lean = 0.075, twist = 0.10, head = 0.14},
+        sight = {period = 11, roll = 0.022, double = 0.0100, ripple = 0.0100, fringe = 0.0050,
+                 rim = 0.48, mist = 0.06, saturation = -0.30, tint = {-0.10, -0.01, 0.14}},
+    },
 }
 
 for index, kind in ipairs(Catalog) do

@@ -1,6 +1,6 @@
 local Ferry = {
     {x = 432, z = 3650, sea = 1, target = "klint", name = "Klint", radius = 82},
-    {x = 408, z = 11522, sea = -1, target = "sued", name = "Südhafen", radius = 18},
+    {x = 408, z = 11522, sea = -1, target = "sued", name = "Südhafen", radius = 18, dolphins = true},
 }
 
 -- Only the dry side of the gate admits passengers. The server selects the opposite landing.

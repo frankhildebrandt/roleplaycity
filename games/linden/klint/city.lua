@@ -1,3 +1,4 @@
+local Fine = require("games.linden.klint.fine")
 local Projects = require("games.linden.klint.projects")
 local Retail = require("games.linden.klint.houses.retail")
 local Bridges = require("games.linden.klint.bridges")
@@ -6,10 +7,12 @@ local Freight = require("games.linden.klint.freight")
 local Lanes = require("games.linden.klint.lanes")
 local Old = require("games.linden.klint.oldtown")
 local Gardens = require("games.linden.klint.breakers.gardens")
+local District = require("games.linden.klint.towers.district")
 local Infill = require("games.linden.klint.infill")
 local Waterfront = require("games.linden.klint.waterfront")
 local Plan = require("games.linden.klint.plan")
 local Park = require("games.linden.klint.park")
+local Walk = require("games.linden.klint.sidewalk")
 local Addresses = require("games.linden.klint.houses.addresses")
 local Houses = require("games.linden.klint.houses")
 local Blades = require("games.linden.klint.houses.blades")
@@ -29,6 +32,7 @@ local quarters = require("games.linden.klint.quarters")
 local HouseLamps = require("games.linden.klint.houses.lamps")
 local OldLamps = require("games.linden.klint.oldtown.lamps")
 local Hoists = require("games.linden.klint.motors.highside.hoists")
+local board = require("games.linden.klint.rooftops.boards")
 local City = {}
 Projects.load()
 
@@ -40,11 +44,13 @@ end
 
 function City.lights(renderer, cell, power)
     Projects.lights(renderer,cell,power)
-    KCPD.lights(renderer,cell)
+    KCPD.lights(renderer,cell,power)
     for _,b in ipairs(cell.oldtown or {}) do
         if b.interior then b.interior.lights(renderer) end
     end
     Transit.lights(renderer,cell,power)
+    Freight.lights(renderer,cell,power)
+    Shipyard.lights(renderer,cell,power)
     Retail.lights(renderer,cell)
     Terminal.lights(renderer,cell,power)
     Airfield.lights(renderer,cell,power)
@@ -52,6 +58,8 @@ function City.lights(renderer, cell, power)
     Highway.lights(renderer,cell,power)
     Arcade.lights(renderer,cell,power)
     Street.lights(renderer,cell,power)
+    Furniture.lights(renderer,cell,power)
+    Construction.lights(renderer,cell,power)
     Lanes.lights(renderer,cell,power)
     HouseLamps.lights(renderer,cell,power)
     OldLamps.lights(renderer,cell,power)
@@ -188,6 +196,10 @@ end
 
 function City.populate(cell)
     district(cell)
+    for _,b in ipairs(cell.houses) do
+        if b.style == "finance" then b.look = District.design(b) end
+        b.board = board(b)
+    end
     Blades.populate(cell)
     Transit.populate(cell)
     Terminal.populate(cell)
@@ -204,6 +216,7 @@ function City.populate(cell)
     if not cell.rebuilt and not cell.clubHouse then Trees.populate(cell) end
     Projects.populate(cell)
     if not cell.rebuilt and cell.clubHouse then Trees.populate(cell) end
+    Walk.pave(cell)
 end
 
 function City.draw(g, cell, detail)
@@ -225,6 +238,7 @@ function City.draw(g, cell, detail)
     Bridges.draw(g,cell,detail)
     Trees.draw(g,cell,detail)
     Street.draw(g,cell,detail)
+    Construction.shed(g,cell,detail)
     if cell.freight then return Freight.draw(g,cell,detail) end
     if cell.style == "park" then return Park.draw(g,cell,detail) end
     if cell.furniture and detail < 3 then Furniture.draw(g,cell,detail) end
@@ -232,7 +246,7 @@ function City.draw(g, cell, detail)
         if not b.rebuilt then
             local draw = b.levels and Construction.draw or Houses.draw
             if detail == 3 then
-                draw(g,b,detail)
+                draw(g,Fine(cell,b),detail)
             else
                 local localHouse = setmetatable({x=b.x-cell.x, z=b.z-cell.z}, {__index=b})
                 draw(g,localHouse,detail)
@@ -244,7 +258,7 @@ end
 function City.horizon(g, patch)
     for x = patch.x+24, patch.x+patch.size, 48 do
         for z = patch.z+24, patch.z+patch.size, 48 do
-            local cell = {x=x, z=z, solids={}, seats={}}
+            local cell = {x=x, z=z, solids={}, seats={}, fine=patch.full}
             City.populate(cell)
             City.draw(g, cell, 3)
             City.lights(patch.lamps, cell, 1)

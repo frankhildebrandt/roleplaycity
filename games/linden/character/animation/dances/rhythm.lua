@@ -1,3 +1,4 @@
+local ease = require("games.linden.ease")
 local Rhythm = {}
 local cos, pi = math.cos, math.pi
 
@@ -11,14 +12,15 @@ function Rhythm.hit(beat, late, power)
     return (0.5 + 0.5 * cos(2 * pi * (beat - (late or 0)))) ^ (power or 1)
 end
 
+-- The brows answer every second beat, so the face stays awake in a slow dance.
+function Rhythm.awake(beat)
+    return 0.06 * Rhythm.sway(beat, 2, 0.3)
+end
+
 -- Rise smoothly after one beat and fall again after another, in a loop of this length.
 function Rhythm.between(beat, from, to, beats, rise)
     rise = rise or 0.5
     local t = (beat - from) % beats
-    local function ease(x)
-        x = math.max(0, math.min(1, x))
-        return x * x * (3 - 2 * x)
-    end
     return ease(t / rise) * (1 - ease((t - (to - from)) / rise))
 end
 

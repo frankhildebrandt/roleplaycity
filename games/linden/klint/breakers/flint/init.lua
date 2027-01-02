@@ -68,7 +68,7 @@ function Flint.install(objects)
     local first = #objects.all+1
     local rooms = require("games.linden.klint.breakers.flint.rooms")
     for n=0,2 do
-        local layer = n==0 and objects or objects.polizeiFloors[n]
+        local layer = n==0 and objects or objects.floorLayers[n]
         local base = setmetatable({height=function() return Site.floor(n) end},{__index=layer})
         local group = base:group({x=Site.x,z=Site.z,yaw=math.deg(Site.yaw)})
         rooms[n](function(id,x,z,yaw,lift,scale)

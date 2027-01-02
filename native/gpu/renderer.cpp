@@ -212,6 +212,13 @@ class Renderer {
     void grade(const Look& look) { scene().post.grade(look); }
     // Applies to the next frame with effects only.
     void trance(const Trance& seen) { scene().post.trance(seen); }
+    // The disc of a real lens for the next frame with effects, as its radius at infinity in heights of the picture.
+    void aperture(float radius) { scene().post.aperture(radius); }
+    // Ask how far away a place of the next frame with effects is, as shares from the upper left corner, and take the answer.
+    void aimRange(float x, float y) { scene().post.range().aim({x, y}); }
+    std::optional<float> range() { return scene().post.range().take(); }
+    // Develop the next frame with effects as a photograph, or as a part of one.
+    void develop(const Plate& plate, const Proof& proof) { scene().post.develop(plate, proof); }
     void sight(float meters) { scene().frame.fogDistance = meters; }
     bool beginEffects(float motion, float blur, float focus, int rays, float dt) {
         scene().targets.protectSubject(blur > 0);

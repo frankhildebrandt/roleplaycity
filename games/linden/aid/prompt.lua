@@ -6,10 +6,11 @@ local Reach = require("games.linden.aid.reach")
 local stretcher = require("games.linden.aid.litter.prompt")
 local Prompt = {}
 
-local function box(fonts, text, color, share)
+-- One line above the lower edge, with a bar for the "share" that is done.
+function Prompt.box(fonts, text, color, share, above)
     local w, h = window.size()
     local width = math.min(w - 24, math.max(share and 300 or 0, fonts.bold:width(text, 15, 0) + 36))
-    local x, y = (w - width)/2, h - 112
+    local x, y = (w - width)/2, h - 112 - (above or 0)
     overlay.rect(x, y, width, 38, 10, 0xee142127)
     if share then overlay.rect(x + 12, y + 31, math.max(3, (width - 24) * share), 3, 1, 0x91e2c6) end
     Panel.label(fonts.bold, text, w/2, y + (share and 16 or 19), 15, color, width - 16, "center")
@@ -20,22 +21,22 @@ function Prompt.draw(view, fonts)
     local me, inbox = view.me, view.inbox
     if not me or not me.state or not inbox or inbox.paused then return end
     local now, aid, note = clock.now(), inbox.aid, inbox.aidNote
-    if aid and aid.patient then return box(fonts, aid.measure.felt, 0xf3f2eb) end
+    if aid and aid.patient then return Prompt.box(fonts, aid.measure.felt, 0xf3f2eb) end
     if aid then
         local stop = (Gamepad.used() and "B" or "F") .. "   ·   Abbrechen"
         local share = math.min(1, (now - aid.from) / aid.measure.seconds)
-        return box(fonts, aid.measure.doing .. "          " .. stop, 0xf3f2eb, share)
+        return Prompt.box(fonts, aid.measure.doing .. "          " .. stop, 0xf3f2eb, share)
     end
-    if note and note.untilTime > now then return box(fonts, note.text, 0xffdc92) end
+    if note and note.untilTime > now then return Prompt.box(fonts, note.text, 0xffdc92) end
     inbox.aidNote = nil
     local seated = me.state.car ~= nil
     if seated and view.world and Reach.find(view.world, me, view.players or {}) or Handle.at(view) == "aid" then
         local button = Gamepad.used() and (seated and "X" or "B") or seated and "E" or "F"
-        return box(fonts, button .. "   ·   Erste Hilfe", 0xffc16a)
+        return Prompt.box(fonts, button .. "   ·   Erste Hilfe", 0xffc16a)
     end
     local litter, full = stretcher(view)
-    if full then return box(fonts, litter .. "   ·   Hände voll", 0xffc16a) end
-    if litter then return box(fonts, (Gamepad.used() and "X" or "E") .. "   ·   " .. litter, 0xffc16a) end
+    if full then return Prompt.box(fonts, litter .. "   ·   Hände voll", 0xffc16a) end
+    if litter then return Prompt.box(fonts, (Gamepad.used() and "X" or "E") .. "   ·   " .. litter, 0xffc16a) end
 end
 
 local function minutes(seconds)

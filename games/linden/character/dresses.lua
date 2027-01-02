@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Bridal = require("games.linden.character.bridal")
 local Corvane = require("games.linden.character.corvane")
 local Coats = require("games.linden.character.coats")
@@ -62,7 +63,7 @@ Corvane.extend("dress", "hemRoom", Dresses.hemRoom)
 
 local function base(body, family)
     local key = (family or "dresses") .. "-" .. body
-    rigs[key] = rigs[key] or Rig.new("assets/characters/" .. key .. ".glb")
+    rigs[key] = rigs[key] or Backstage.open("assets/characters/" .. key .. ".glb")
     return rigs[key]
 end
 

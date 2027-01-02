@@ -47,7 +47,7 @@ Ein Schuss lässt eine Hülse mit der Seriennummer der Waffe zurück, eine Verle
 
 ## Register und Erlaubnisse
 
-Unter **Register** stehen alle Fahrzeuge mit Kennzeichen und Halter und alle Waffen mit Seriennummer und Besitz. Halter ist, wem das [eigene Auto](autos.md#eigenes-auto) gehört, wer das Auto gemietet hat, wem es dienstlich gehört oder wer den Schlüssel hat. Eigene Autos stehen auch dort, wenn sie geparkt oder abgeschleppt sind. Jede Pistole bekommt ihre Nummer, sobald jemand sie bei sich oder im Schließfach hat. Legt die Person eine Tasche mit einer Pistole ab oder gibt sie anders weiter, steht die Nummer auf **Abgegeben**. Wer die Pistole danach nimmt, bekommt für sie eine neue Nummer.
+Unter **Register** stehen alle Fahrzeuge mit Kennzeichen und Halter und alle Waffen mit Seriennummer und Besitz. Halter ist, wem das [eigene Auto](autos.md#eigenes-auto) gehört, wer das Auto gemietet hat, wem es dienstlich gehört oder wer den Schlüssel hat. Eigene Autos stehen auch dort, wenn sie geparkt oder abgeschleppt sind. Jede Pistole bekommt ihre Nummer, sobald jemand sie bei sich oder im Schließfach hat. Die Nummer bleibt auch in einer abgelegten Tasche erhalten: Das Register zeigt **Abgelegt** und nennt, wer die Pistole zuletzt hatte. Nimmt jemand sie heraus oder hebt die Tasche auf, steht dieselbe Nummer auf diese Person. Verkaufte Pistolen stehen auf **Abgegeben**. Eine neue Nummer gibt es nur, wenn das Register die Pistole in der Tasche nicht kennt, etwa weil die Figur dazu neu begonnen hat.
 
 Jede Figur hat zu Beginn einen Führerschein und keinen Waffenschein. Beides ändert die Polizei in der Personenakte. Kein Auto und kein Laden fragt danach. Was ein fehlender Schein bedeutet, spielt ihr aus.
 

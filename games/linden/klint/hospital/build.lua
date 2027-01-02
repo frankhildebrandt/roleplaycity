@@ -1,5 +1,5 @@
 local Site = require("games.linden.klint.hospital.site")
-local Leaf = require("games.linden.doors.leaf")
+local Sliding = require("games.linden.klint.sliding")
 local Buckets = require("engine.world.buckets")
 local Build = {}
 Build.__index = Build
@@ -14,6 +14,11 @@ end
 
 function Build:rod(x,y,z,u,v,t,r,color,sides)
     self.parts[#self.parts+1] = {x,self.y+y,z,u,self.y+v,t,r,color,sides,rod=true,detail=self.detail}
+end
+
+-- A drawing function of its own receives a frame at this place, with local +Z turned by yaw.
+function Build:part(draw,x,y,z,yaw,data)
+    self.parts[#self.parts+1] = {x,self.y+y,z,yaw,data,draw=draw,detail=self.detail}
 end
 
 function Build:solid(x,y,z,w,h,d)
@@ -41,19 +46,13 @@ function Build:door(x,z,width,degrees,style)
     self.doors[#self.doors+1] = {x=x,z=z,w=width,yaw=math.rad(degrees),style=style}
 end
 
-local function reachable(d,p)
-    local x,z = p.x-d.x,p.z-d.z
-    return (p.state.floor or 0)==d.floor and math.abs(x*d.cos-z*d.sin)<d.w/2+0.18
-        and math.abs(x*d.sin+z*d.cos)<1.3
-end
-
 -- The animated leaves and their collision poses are private to each world.
 function Build:install(objects)
     local n,half = self.floor,objects.size/2
-    local layer = n==0 and objects or objects.polizeiFloors[n]
+    local layer = n==0 and objects or objects.floorLayers[n]
     if not layer then
         layer = setmetatable({floor=n,seats=Buckets.new(objects.size)},{__index=objects})
-        objects.polizeiFloors[n] = layer
+        objects.floorLayers[n] = layer
     end
     local base = setmetatable({height=function() return self.y end},{__index=layer})
     local group = base:group(Site)
@@ -63,17 +62,9 @@ function Build:install(objects)
         objects.solids:add(s,x-s.w/2,z-s.d/2,x+s.w/2,z+s.d/2)
     end
     for i,p in ipairs(self.doors) do
-        local d = {x=Site.x+p.x,y=self.y+0.01,z=Site.z+p.z,w=p.w,h=2.45,d=0.14,floor=n,
-            id=16100000+n*100+i,yaw=p.yaw,cos=math.cos(p.yaw),sin=math.sin(p.yaw),
-            style=p.style,automatic=p.style=="clinic",swing=0,depth=0,leaves={},reachable=reachable}
-        local x,z,r = d.x+half,d.z+half,d.w+0.25
-        objects.kcpdDoors[#objects.kcpdDoors+1] = d
-        objects.doors:add(d,x,z,x,z)
-        for side=-1,1,2 do
-            local box = Leaf.add(d,side)
-            Leaf.pose(d.leaves[#d.leaves],0,box)
-            objects.solids:add(box,x-r,z-r,x+r,z+r)
-        end
+        Sliding.install(objects,Sliding.new({x=Site.x+p.x,y=self.y+0.01,z=Site.z+p.z,w=p.w,h=2.45,floor=n,
+            id=16100000+n*100+i,yaw=p.yaw,style=p.style,automatic=p.style~="privacy",
+            access=p.style=="staff" and "clinic" or nil}))
     end
 end
 

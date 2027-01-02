@@ -14,6 +14,7 @@ Wer bewusstlos am Boden liegt oder verletzt humpelt, braucht Hilfe. Geh nah hera
 | Überdosis behandeln | Klinik im Dienst | 8 s | Keins | Beendet den Rausch und die Bewusstlosigkeit |
 | Auf die Trage legen | Klinik im Dienst | 4 s | Eine freie [Trage](#trage) direkt daneben | Hebt eine bewusstlose Person auf die Trage |
 | Wunden versorgen | Klinik im Dienst | 15 s | Nur in einer der beiden Kliniken | Heilt alle Verletzungen |
+| Rezept ausstellen | Klinik im Dienst | 3 s | Die Person ist wach und mindestens angeschlagen, beim Antibiotikum ein Fall für die Klinik | Rezept für eins von fünf [Mitteln](waffen.md#mittel-auf-rezept) |
 
 Ein Schritt, ein Treffer, das Telefon oder ein zweiter Druck auf **F** bricht die Hilfe ab. Ein Verband ist erst verbraucht, wenn er sitzt. Er und der Defibrillator zählen überall, wo du sie bei dir trägst: in der Hand, in den Hosentaschen und in Taschen, auch wenn diese in einer anderen Tasche stecken. Hältst du etwas in der Hand, ist es während der Hilfe nicht zu sehen. Pro Person hilft immer nur eine andere.
 
@@ -25,9 +26,19 @@ Dich selbst verbindest du über **Tab** oder eine Taste der [Schnellleiste](wirt
 
 **Verband** (12 €) und **Defibrillator** (390 €) gibt es am Empfang des Krankenhauses in Lindenholm und des East Cut Medical Center auf Klint. Denselben Verband verkaufen auch die [Lindwurm-Apotheke](lindwurm.md) und [Tansy Drugs](klint-orte.md#geschäfte-und-werkstätten). Dort gibt es außerdem [Wundsalbe](waffen.md#verletzungen-versorgen), die zusätzlich zum Verband wirkt.
 
+## Rezepte
+
+![Auswahl der Rezepte bei einer Untersuchung](erste-hilfe/rezepte.jpg)
+
+**Rezept ausstellen** öffnet die Auswahl. Rechts steht, wie stark ein Schmerzmittel ist. Die stärkeren lassen sich auch [missbrauchen](waffen.md#mittel-auf-rezept), deshalb entscheidet die Klinik, wer sie bekommt.
+
+Das Rezept landet als Artikel in den Taschen der behandelten Person. Solange sie es hat, gibt es kein zweites derselben Art. Sind ihre Taschen voll, wird keins ausgestellt. Ausstellen darf jeder Rang der Klinik im Dienst, auch unterwegs.
+
+Die [Lindwurm-Apotheke](lindwurm.md) und [Tansy Drugs](klint-orte.md#geschäfte-und-werkstätten) behalten pro Packung ein Rezept ein. Rezepte stehen auf keinen Namen. Du kannst sie weitergeben, aber nicht verkaufen.
+
 ## Was die Untersuchung zeigt
 
-Alle erkennen, wie schwer jemand verletzt ist, ob die Wunde blutet und ob ein Verband sitzt. Wer für die [Klinik im Dienst](dienst.md) ist, sieht zusätzlich die Zahl der Schusswunden, Stichwunden und Prellungen sowie die Ursache einer Bewusstlosigkeit: Verletzungen, Überdosis oder Erschöpfung. Die Klinik erkennt auch Berauschte am Gang und kann sie untersuchen. Den Namen der Person nennt die Untersuchung nicht.
+Alle erkennen, wie schwer jemand verletzt ist, ob die Wunde blutet und ob ein Verband sitzt. Wer für die [Klinik im Dienst](dienst.md) ist, sieht zusätzlich die Zahl der Schusswunden, Stichwunden und Prellungen sowie die Ursache einer Bewusstlosigkeit: Verletzungen, Überdosis oder Erschöpfung. Die Klinik erkennt auch Berauschte am Gang und kann sie untersuchen, ebenso alle mit Verband. In den eigenen Gebäuden untersucht sie jede Person außer Kollegen im Dienst, denn Schmerzmittel können eine Verletzung verbergen. Den Namen der Person nennt die Untersuchung nicht.
 
 ## Bewusstlos
 
@@ -35,7 +46,7 @@ Ist niemand von der Klinik im Dienst und bei Bewusstsein, wachst du wie bisher n
 
 Ist jemand im Dienst, bleibst du bis zu **zehn Minuten** liegen, damit Hilfe kommen kann. Nach zwei Minuten kannst du mit **E** selbst aufstehen. Es zählt die Zeit, die du online bist. Auf dem Bildschirm steht, was gerade möglich ist.
 
-Warst du durch Verletzungen bewusstlos, bist du danach noch **schwer verletzt** und kannst nur gehen. Ein Teil der Verletzung bleibt, bis die Klinik dich versorgt, längstens 15 Minuten. Nach einer Überdosis oder Erschöpfung bleibt nichts zurück.
+Warst du durch Verletzungen bewusstlos, bist du danach noch **schwer verletzt** und kannst nur gehen. Ein Teil der Verletzung bleibt, bis die Klinik dich versorgt oder du ein verschriebenes [Antibiotikum](waffen.md#mittel-auf-rezept) nimmst, längstens 15 Minuten. Nach einer Überdosis oder Erschöpfung bleibt nichts zurück.
 
 Hilfe holt ihr im Spiel selbst: Wer jemanden findet, ruft die [Hotline](jobs.md#hotline) an. Eine automatische Meldung an die Klinik gibt es bewusst nicht.
 
@@ -66,7 +77,7 @@ Neben dem Beifahrersitz gibt es zwei Plätze im Krankenraum hinter der Schiebet�
 
 ## Noch nicht umgesetzt
 
-Rollstuhl, Rezepte, Blutproben und entnommene Kugeln gibt es noch nicht. Die Klinik bezahlt ihr Material bisher aus der eigenen Tasche.
+Rollstuhl, Blutproben und entnommene Kugeln gibt es noch nicht. Die Klinik bezahlt ihr Material bisher aus der eigenen Tasche.
 
 ## Regeln und Übertragung
 
@@ -76,10 +87,10 @@ Rollstuhl, Rezepte, Blutproben und entnommene Kugeln gibt es noch nicht. Die Kli
 - Die Haltung beim Helfen nutzt im [Figurenzustand](../games/linden/posture.lua) zwei bisher freie Werte des Felds für Betten und Lasten. Ein Verband teilt sich dort das Zeichen mit dem [Rausch](rausch.md).
 - Die [Trage](../games/linden/aid/litter/init.lua) ist ein Bett auf Rädern. Liegen und Schieben belegen eigene [Nummern](../games/linden/aid/litter/numbers.lua) der vorhandenen Felder für Betten und Lasten, deshalb gelten alle Regeln dafür weiter. Ein [Datensatz](../games/linden/replication/stretchers.lua) geht nur bei Änderungen an die Clients. Wo die Trage gerade rollt, [berechnet](../games/linden/aid/litter/track.lua) jeder selbst.
 - Karosserie, Krankenraum und Lichter stehen unter [transit/ambulance](../games/linden/vehicles/transit/ambulance/init.lua). Fahrgestell und Fahrerhaus teilt sich der Wagen mit dem [Boddengut 72](fahrzeuge-gewerbe.md).
-- Alles zusammen setzt [Protokoll 49](../engine/protocol.lua) voraus.
+- Alles zusammen setzt [Protokoll 50](../engine/protocol.lua) voraus.
 
 ## Prüfung
 
 `roleplaycity-server test aid` prüft Reichweite, Material, Abbruch, Heilung, beide Fristen und eine Wiederbelebung zwischen zwei Clients über eine lokale Netzwerkverbindung. `roleplaycity test aid` ergänzt Menü, Hinweise und Tasten. `roleplaycity check3d erste-hilfe` legt Bilder der Haltungen und Anzeigen in `build/erste-hilfe` ab.
 
-`roleplaycity-server test litter` spielt einen ganzen Transport durch, erst auf dem Server und dann mit zwei Clients, einem Nachzügler und Martinshorn. Dazu kommen Handschellen, Durchsuchen und Abschleppen. `roleplaycity check3d` zeichnet mit `trage`, `rettungswagen` und `verband` die Modelle in Ruhe und in Bewegung.
+`roleplaycity-server test litter` prüft die Trage erst in der Simulation und dann mit zwei Clients über eine lokale Netzwerkverbindung: ausladen, abstellen, hinlegen, schieben und einladen, leer und mit Person. Geprüft werden auch das Martinshorn und ein Client, der erst später beitritt. Dazu kommen Handschellen, Durchsuchen und Abschleppen. Die Fahrt mit Person auf der Trage läuft dabei nicht über das Netz. `roleplaycity check3d` zeichnet mit `trage`, `rettungswagen` und `verband` die Modelle in Ruhe und in Bewegung.

@@ -16,6 +16,7 @@ local Parts = require("games.linden.vehicles.articulation")
 local Aero = require("games.linden.vehicles.custom.aero")
 local Custom = require("games.linden.vehicles.custom")
 local Flames = require("games.linden.vehicles.custom.flames")
+local Makers = require("games.linden.vehicles.makers")
 local Crush = require("games.linden.vehicles.damage.crush")
 local Debris = require("games.linden.vehicles.doors.debris")
 local Doors = require("games.linden.vehicles.doors.draw")
@@ -55,13 +56,14 @@ end
 local function shell(g, car, level, fit, paint, accent, trim, separate)
     local spec = car.spec
     if spec == Chassis then
-        body(g, car.model, level, paint, accent, true)
+        body(g, car.model, level, paint, accent)
     else
         spec.build(g, level, paint, accent, car.display)
     end
+    if level == 0 then Makers.fit(g, car.kind, spec) end
     if g.smooth and level < 2 then g:smooth(spec.smooth or 32) end
     if spec.cycle then return end
-    if level ~= 0 and not separate then Wheels.fixed(g, level == 2, spec, trim) end
+    if level ~= 0 and not separate then Wheels.fixed(g, car, level, trim) end
     if level == 0 and spec ~= Chassis then Interior.dials(g, spec) end
     if level == 0 then Wipers.fit(g) end
     Aero.build(g, spec, car.kind, level, fit, paint or lacquer(Chassis.paints[car.model]))
@@ -206,7 +208,7 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
     if spec.cycle then
         Parts.cycle(renderer, lod, car, pitch, roll, level, paint, accent, lamps and lamps.signal)
     elseif separate then
-        Parts.wheels(renderer, lod, car, pitch, roll, level, trim or 0xc3cecf)
+        Parts.wheels(renderer, lod, car, pitch, roll, level, trim)
     end
     dry(renderer, look)
     if spec.cycle or separate then return end
@@ -224,12 +226,7 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
         Interior.gauges(renderer, cache, car, pitch, roll, climate and climate.stamp or 0)
     end
     weather(renderer, look, true)
-    if spec == Chassis and fit.rim == 0 and fit.trim == 0 then
-        cache.wheel = cache.wheel or build(Wheels.build)
-        Wheels.draw(renderer, cache.wheel, car, pitch, roll)
-    else
-        Parts.wheels(renderer, lod, car, pitch, roll, level, trim or 0xc3cecf)
-    end
+    Parts.wheels(renderer, lod, car, pitch, roll, level, trim)
     dry(renderer, look)
     cache.steering = cache.steering or build(Interior.steering)
     local x, y, z = Chassis.mount(car, pitch, roll, spec.seatX, spec.seatY+0.955, spec.seatZ-0.45)
@@ -240,7 +237,7 @@ end
 local function detail(meshes, car, camera, distance2)
     if camera.reflected then return distance2 > 53^2 and 2 or 1 end
     local previous = not camera.overview and meshes.levels[car.id]
-    local close = previous == 0 and 28 or 25
+    local close = previous == 0 and 18 or 16
     local middle = previous and previous <= 1 and 58 or 53
     local level = distance2 > middle^2 and 2 or distance2 > close^2 and 1 or 0
     if not camera.overview then meshes.levels[car.id] = level end

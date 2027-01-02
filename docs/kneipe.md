@@ -88,10 +88,10 @@ Bei mehreren Gruppen im [Lichthaken](grafik.md#lampen) jede Lichtfunktion einmal
 | Sieben Hocker, zwei Zweierbänke | Bodenmitte, Blick nach +Z. Sitzhöhe 0,47 m bei Originalgröße. |
 | Schilder, Leuchten, Dartscheibe | Wandanker bzw. Mitte der Aufhängung. Scheibenmitte 1,73 m hoch, Wurflinie 2,37 m davor. |
 
-Für einzelne Möbel die [Sitzpunkte](../games/linden/placements/kneipe_sitze.lua) vor dem Platzieren registrieren. Die Gesamtgruppe erledigt das selbst. Der automatische Werkstattkatalog lädt nur Geometrie und Manifest.
+Für einzelne Möbel die [Sitzpunkte](../games/linden/placements/seating.lua) vor dem Platzieren registrieren. Die Gesamtgruppe erledigt das selbst. Der automatische Werkstattkatalog lädt nur Geometrie und Manifest.
 
 ```lua
-require("games.linden.placements.kneipe_sitze")(objects)
+require("games.linden.placements.seating")(objects, {"kneipe_barhocker"})
 local bar = objects:group({x = 15, z = 0, yaw = 90})
 bar:place("kneipe_tresen", {})
 bar:place("kneipe_zapfanlage", {z = -0.16, lift = 1.056})

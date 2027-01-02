@@ -1,8 +1,9 @@
+local Corrections = require("engine.corrections")
 local Bags = require("games.linden.economy.bags")
+local book = require("games.linden.economy.booking")
 local Cells = require("games.linden.ground.cells")
 local Keys = require("games.linden.economy.keys")
 local Reach = require("games.linden.ground.reach")
-local Record = require("games.linden.economy.record")
 -- Bags that lie in the world with everything in them. They stay until somebody picks them up. Each square of the
 -- island is read from disk once somebody comes near it. A damaged one stays closed and is tried again after "patience"
 -- seconds.
@@ -90,17 +91,20 @@ function Ground:book(player, draft, key, spot, bag)
     if not cell or bag and cell[key] and cell[key].spot ~= spot then return "error" end
     if bag and not cell[key] and Cells.full(cell) then return "crowded" end
     local line = bag and Cells.line(spot, bag)
-    local data = Cells.encode(cell, key, line)
-    if not data then return "crowded" end
-    local before = player.economy
-    draft.ground, draft.revision, player.economy = nil, Record.next(draft), draft
-    if self.sessions and not self.sessions:saveWith(player, name, data) then
-        player.economy = before
+    if line and not Cells.readable(line) then
+        Corrections.tell(player, "player " .. player.id, "the place of a bag", spot.yaw)
         return "error"
     end
-    if not bag or not cell[key] then self.versions[name] = self:version(name) + 1 end
-    local revision = cell[key] and cell[key].revision + 1 or 1
-    cell[key] = bag and {spot = spot, bag = bag, line = line, revision = revision} or nil
+    local data = Cells.encode(cell, key, line)
+    if not data then return "crowded" end
+    draft.ground = nil
+    local booked = book({[player] = draft}, function()
+        return not self.sessions or self.sessions:saveWith(player, name, data)
+    end)
+    if not booked then return "error" end
+    local old = cell[key]
+    cell[key] = bag and {spot = spot, bag = bag, line = line, revision = old and old.revision + 1 or 1} or nil
+    if not bag or not old then self.versions[name] = self:version(name) + 1 end
 end
 
 return Ground

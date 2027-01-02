@@ -8,6 +8,7 @@
 #include "grade.hpp"
 #include "hot_air.hpp"
 #include "lamp_grid.hpp"
+#include "proof.hpp"
 #include "looking_glass.hpp"
 #include "spots.hpp"
 #include "objects.hpp"
@@ -59,6 +60,16 @@ inline Trance readTrance(const sol::table& values) {
     return {{at("roll"), at("double"), at("ripple"), at("phase")},
             {at("fringe"), at("rim"), at("mist"), at("saturation")},
             {at("red"), at("green"), at("blue"), at("zoom")}};
+}
+
+inline Plate readPlate(const sol::table& values) {
+    return {values.get_or("raster", 0), values.get_or("share", 1.0f)};
+}
+
+inline Proof readProof(const sol::table& values) {
+    const auto at = [&](const char* name, float usual) { return values.get_or(name, usual); };
+    return {{at("red", 1), at("green", 1), at("blue", 1)}, at("vignette", 0), {at("width", 1), at("height", 1)},
+            {at("x", 0), at("y", 0)}, at("grain", 0), at("peaking", 0)};
 }
 
 // The part of an imported model that hangs loose, from a pole or below an edge.
@@ -129,6 +140,16 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("resolution", &Renderer::resolution);
     renderer.set_function("grade", [](Renderer& renderer, sol::table values) { renderer.grade(readLook(values)); });
     renderer.set_function("trance", [](Renderer& renderer, sol::table values) { renderer.trance(readTrance(values)); });
+    renderer.set_function("aperture", &Renderer::aperture);
+    renderer.set_function("aimRange", &Renderer::aimRange);
+    renderer.set_function("range", [](Renderer& renderer) {
+        const auto metres = renderer.range();
+        return metres ? sol::optional<float>(*metres) : sol::nullopt;
+    });
+    // The raster and its share, then the development, see proof.hpp.
+    renderer.set_function("develop", [](Renderer& renderer, const sol::table& values) {
+        renderer.develop(readPlate(values), readProof(values));
+    });
     renderer.set_function("sight", &Renderer::sight);
     renderer.set_function("beginEffects", &Renderer::beginEffects);
     renderer.set_function("endEffects", &Renderer::endEffects);
