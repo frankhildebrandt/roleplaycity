@@ -1,4 +1,5 @@
 local Joint = require("games.linden.vehicles.coachwork.joint")
+local Waist = require("games.linden.vehicles.coachwork.waist")
 local liner = 0x12181b
 -- The side of the car from the corner of the nose to the corner of the tail. It is one skin of columns that rise from
 -- the sill or the wheel arch to the belt. A column knows its lower end {u, y}, its upper end "high" and the depth of
@@ -130,6 +131,8 @@ local function heights(body, column)
     end
     local last = 1 - 0.006/(fold-s.low)
     if s.scoop then banks(body, z, fold, add, from)
+    elseif s.waist then
+        for _, below in ipairs(Waist.rows(s.waist, near, fold - s.sill - 0.03)) do add(1 - below/(fold-s.low)) end
     else
         local count = body:steps(3, 1)
         for i = 1, count-1 do add(from + (last-from)*i/count) end

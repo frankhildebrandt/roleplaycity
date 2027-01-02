@@ -21,6 +21,7 @@ local Visor = require("games.linden.vehicles.coachwork.visor")
 local seams = require("games.linden.vehicles.coachwork.seams")
 local distant = require("games.linden.vehicles.coachwork.distant")
 local grille = require("games.linden.vehicles.coachwork.grille")
+local skirt = require("games.linden.vehicles.coachwork.skirt")
 local snout = require("games.linden.vehicles.coachwork.snout")
 local engine = require("games.linden.vehicles.coachwork.engine")
 local vents = require("games.linden.vehicles.coachwork.vents")
@@ -55,6 +56,7 @@ local function shape(spec, level)
     Bumper.build(body)
     Fittings.build(body, flank)
     if spec.coach.cladding then cladding(body) end
+    if spec.coach.skirt then skirt(body) end
     if spec.coach.vents then vents(body) end
     if spec.coach.engine and body.near then engine(body) end
     if spec.coach.gear then Gear.build(body) end
