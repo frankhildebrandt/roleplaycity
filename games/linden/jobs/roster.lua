@@ -5,7 +5,7 @@ local Listing = require("games.linden.jobs.listing")
 local Posts = require("games.linden.jobs.posts")
 local KCPD = require("games.linden.duty.kcpd")
 local Ranks = require("games.linden.duty.ranks")
-local Roster = {}
+local Roster = {unnamed = "Figur ohne Namen"}
 Roster.__index = Roster
 
 -- A character reset changes the suffix. Old assignments cannot follow the previous identity.
@@ -32,7 +32,7 @@ function Roster:adopt()
     local people = self.jobs.register.serial == 0 and self.imported or {}
     self.imported = nil
     for figure, rank in pairs(people) do
-        self:assign(figure, self.jobs.ranks[rank.id], figure:match("^[^:]+"), {name = "fraktionen.txt", account = "-"})
+        self:assign(figure, self.jobs.ranks[rank.id], Roster.unnamed, {name = "fraktionen.txt", account = "-"})
     end
 end
 

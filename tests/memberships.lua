@@ -1,11 +1,16 @@
 -- One figure in several jobs: doors and cars of all of them, the duty in one, and leaders who never
 -- learn about the other jobs of their people.
+local Characters = require("games.linden.character.service")
+local Chassis = require("games.linden.vehicles.chassis")
 local Fixture = require("tests.economy.fixture")
 local Game = require("games.linden")
+local Holdings = require("tests.holdings")
 local Hotline = require("games.linden.social.hotline")
 local Locks = require("games.linden.jobs.locks")
+local Tumble = require("games.linden.vehicles.dynamics.tumble")
 local Own = require("games.linden.jobs.own")
 local Rooms = require("games.linden.duty.rooms")
+local Seating = require("games.linden.vehicles.seating")
 local Shift = require("games.linden.jobs.shift")
 local Studios = require("games.linden.tattoos.studios")
 local reasons = require("games.linden.jobs.inbox").reasons
@@ -177,12 +182,32 @@ assert(act(worker, "duty:5") and worker.rank == driver and act(worker, "duty:5")
 
 -- A car stays with its job. Losing another one does not take the wheel away.
 local function car(job) return {job = job.id} end
-assert(Shift.drives(car(club), worker) and Shift.drives(car(cabs), worker) and not Shift.drives({base = 2}, worker))
+assert(Shift.drives(car(club), worker) and Shift.drives(car(cabs), worker) and not Shift.drives({station = 2}, worker))
 done(admin, "car 5 1 0")
 done(admin, "car 4 2 0")
 refused(worker, "take 4 1", "rights")
 refused(worker, "take 2 1", "rights")
 refused(worker, "take 5 1", "far")
+
+-- An ambulance belongs to the clinics, also after it has lain on its roof. Losing the last right to it frees the wheel.
+local ambulance
+for _, item in pairs(world.vehicles.list) do if item.station == 2 then ambulance = item end end
+local medic = catalog.ranks[7]
+set(admin, worker, nil, medic)
+Tumble.start(ambulance, 0, 0, 0, 0, 0)
+ambulance.base = ambulance.y
+Tumble.stop(ambulance)
+assert(Shift.drives(ambulance, worker) and not Shift.drives(ambulance, plain), "Anybody takes an ambulance that tipped over")
+local door = Seating.door(ambulance, 1)
+worker.x, worker.z = Chassis.point(ambulance, door.x + 0.47 * door.side, door.z)
+worker.state.floor = 0
+world.occupants:update(worker)
+assert(world.vehicles:use(worker, sim.players) and ambulance.driver == worker.id)
+set(admin, worker, medic, catalog.ranks[8])
+assert(ambulance.driver == worker.id, "Another rank with the right keeps the wheel")
+set(admin, worker, catalog.ranks[8], nil)
+assert(not ambulance.driver and not worker.state.car, "Somebody without a right goes on driving the ambulance")
+enter(worker, 3)
 
 -- Losing a job with a uniform ends that shift and nothing else.
 local officer = catalog.ranks[2]
@@ -209,6 +234,9 @@ set(admin, plain, nurse, nil)
 
 -- A leader of two jobs manages both, and whoever rests in one does not.
 set(admin, chief, nil, catalog.ranks[15])
+assert(roster.list["Cem:0"] == wolf and ask(chief, "person " .. worker.number) == nil)
+rows = inbox(chief).jobs.answers["person " .. worker.number].rows
+assert(#rows == 2 and rows[1][3] == "Werkstatt" and rows[2][3] == "Moorwölfe", "The order tells which job comes first")
 set(chief, worker, mechanic, catalog.ranks[14])
 set(chief, worker, wolf, nil)
 
@@ -217,8 +245,15 @@ set(admin, worker, driver, nil)
 done(admin, ("drop 4 %d"):format(club.revision))
 assert(chief.rank == catalog.ranks[15] and #chief.others == 0 and not roster:rank("Bea:0", club))
 set(admin, worker, nil, driver)
-worker.resetUsed = true
-jobs:retire(worker)
-roster:check(worker)
-assert(not worker.rank and #roster:ranks("Cem:0") == 0 and not next(roster.extras["Cem:0"]))
+worker.resetGranted = true
+local old = worker.number
+assert(Characters.request(sim, worker, "reset 30 " .. Holdings.basic(worker.state.look) .. " Cem Ost") == "reset")
+worker = sim.players[worker.id]
+assert(worker.number ~= old and not worker.rank and #roster:ranks("Cem:0") == 0 and not next(roster.extras["Cem:0"]))
+
+-- Leaders read the log, so it names figures and never an account. Who is unknown has no name there.
+roster:assign("Pseudonym:0", mechanic, "Dana", {name = "Ada", account = "Ada"})
+done(admin, ("set Pseudonym:0 %d 0"):format(mechanic.id))
+local entries = catalog.register.list
+assert(entries[#entries].subject == "Figur ohne Namen" and entries[#entries - 2].subject == "Cem West")
 print("PASS memberships | doors, cars, one shift, radio, hotline, leaving and silence towards leaders")

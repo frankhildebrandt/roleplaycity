@@ -208,6 +208,15 @@ f:send(guest, "ring " .. cabs.id)
 assert(guest.call and worker.call and inbox(worker).alert.title == "Hotline Klint Cabs")
 f:send(worker, "hang " .. worker.call.key)
 
+-- Whoever asks for help learns that somebody comes, but not who. The colleagues at the hotline see the name.
+f:send(guest, ("alarm %d Hilfe"):format(cabs.id))
+f:send(worker, "take " .. inbox(worker).cases[1].id)
+assert(inbox(worker).cases[1].helper == worker.characterName)
+assert(inbox(guest).alert.title == "Klint Cabs" and inbox(guest).alert.detail == "Hilfe ist unterwegs")
+for _, message in ipairs(f.sent) do
+    assert(message[1] ~= guest.id or not message[2]:find("^case") or not message[2]:find(worker.characterName, 1, true), message[2])
+end
+
 -- The wage for the time on duty comes on top of the basic pay.
 worker.economy.online = 0
 f:advance(720)

@@ -31,10 +31,11 @@ local function row(jobs, figure, who, here, job)
         entry and entry.name or account(figure), admin and #jobs.roster:ranks(figure) or "")
 end
 
+-- The figure that a request means, with its name for the log. Leaders read that, so it never is the pseudonym.
 local function find(jobs, id, who)
     local entry = jobs.directory.numbers[id]
     if entry then return entry.figure, entry.name end
-    if who.role == "admin" and jobs.roster.list[id] then return id, account(id) end
+    if who.role == "admin" and jobs.roster.list[id] then return id, Roster.unnamed end
 end
 
 local function name(jobs, figure)
@@ -90,12 +91,15 @@ function requests.find(jobs, who, data)
     jobs:answer(who.player, "find " .. data, figures)
 end
 
--- The jobs of one person, as far as the one who asks may read about them.
+-- The jobs of one person, as far as the one who asks may read about them. They follow by number, because the order of the
+-- roster would tell a leader that there is another one.
 function requests.person(jobs, who, id)
     local figure, rows = find(jobs, id, who), {}
     if who.role == "member" then return "rights" end
     if not figure then return "gone" end
-    for _, rank in ipairs(jobs.roster:ranks(figure)) do
+    local ranks = jobs.roster:ranks(figure)
+    table.sort(ranks, function(a, b) return a.job.id < b.job.id end)
+    for _, rank in ipairs(ranks) do
         if reads(who, rank.job) then rows[#rows + 1] = Wire.row(rank.id, rank.job.id, rank.job.name, rank.title) end
     end
     jobs:answer(who.player, "person " .. id, rows)

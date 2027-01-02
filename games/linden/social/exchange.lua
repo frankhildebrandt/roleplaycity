@@ -78,13 +78,13 @@ end
 -- A number belongs to a figure, not to a connection or an ENet slot. It comes with the first registration.
 local function connect(self, player)
     local retired
+    if player.resetUsed then self.jobs:retire(player) end
     player.phone, retired = self.directory:claim(player)
     if retired then
         self.board:purge(retired)
         self.records:purge(retired)
         self.history:purge(retired)
         self.police:purge(retired)
-        self.jobs:retire(player)
     end
     player.number, player.strangers = player.phone.number, {}
     self.online[player.number] = player
