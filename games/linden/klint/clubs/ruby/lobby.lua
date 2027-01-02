@@ -11,7 +11,7 @@ local rail = {y=1.76,radius=0.018}
 local counter = {x=2.3,z=-2.06,w=0.52,d=1.12,h=1.04}
 
 function Lobby.furnish(site)
-    site:place("klint_wohn_tischlampe",{x=counter.x-0.03,z=-2.42,lift=counter.h})
+    site:place("klint_wohn_tischlampe",{x=counter.x-0.14,z=-2.42,lift=counter.h,scale=0.65})
     site:row("motel_kleiderbuegel",{x=5.85,z=rails[2][3],count=4,dx=0.13,lift=rail.y-0.2})
 end
 
