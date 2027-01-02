@@ -6,7 +6,7 @@ local Spills = require("games.linden.scenery.traces.models.spills")
 local wall = require("games.linden.klint.lanes.profile").wall
 local gutter = M.concrete+0x6d6960
 local rubber, oil, slab = {M.asphalt+0x55524c,M.asphalt+0x4d4a45}, M.concrete+0x57524a, M.concrete+0x6f6a60
-local first, last = wall-0.1, 48
+local first, drain, last = wall, wall+0.7, 48
 local blot = {1,0.71,1.13,0.82,1.24,0.66,0.97,1.16}
 local stains = {Spills.oelhaut,Spills.fassabdruck,Spills.wasserstand,Spills.schlammfahne}
 
@@ -41,6 +41,7 @@ local function wear(k,s,t,deep,seed)
 end
 
 -- Neighbouring stretches share an edge, so that the rolled gravel reads as one uneven track.
+-- It runs out of sight below the paving of set-back walls and the poured slabs.
 local function track(k,s,t,seed)
     local x,a,b = first,0.72,1.18
     for i=1,8 do
@@ -49,7 +50,7 @@ local function track(k,s,t,seed)
         local color = rubber[(seed+i)%2+1]
         local function face(x1,z1,x2,z2,x3,z3)
             if s*t>0 then x2,z2,x3,z3 = x3,z3,x2,z2 end
-            k:tri(-x1*s,0.012,z1*t,-x2*s,0.012,z2*t,-x3*s,0.012,z3*t,color)
+            k:tri(-x1*s,0.009,z1*t,-x2*s,0.009,z2*t,-x3*s,0.009,z3*t,color)
         end
         face(x,a,x,b,u,d)
         face(x,a,u,d,u,c)
@@ -58,14 +59,15 @@ local function track(k,s,t,seed)
 end
 
 -- Delivery vans polish two tracks beside the runnel in the middle of the alley.
+-- The drain slab meets the lowest edge of the apron, and the runnel starts behind it.
 return function(g,cell,detail)
     local deep = depth(cell)
     if not deep then return end
     local s,t,seed = cell.sx,cell.sz,cell.variant
     local k = Frame.new(g,cell,{x=cell.x+24*s,y=0,z=cell.z-24*t,yaw=0},detail)
-    local length,middle = last-first,(first+last)/2
+    local length,middle = last-drain,(drain+last)/2
     k:box(-middle*s,0.001,0.2*t,length,0.034,0.4,gutter)
-    k:box(-(first+0.35)*s,0.003,deep/2*t,0.7,0.034,deep,slab)
+    k:box(-(first+drain)/2*s,0.003,deep/2*t,drain-first,0.034,deep,slab)
     for _,b in ipairs(cell.houses) do pad(k,b.x-cell.x-24*s,deep,t,b.seed) end
     if detail>1 then return end
     track(k,s,t,seed)
