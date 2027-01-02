@@ -9,3 +9,6 @@
 • Läden, Autohäuser, Wohnungen und Krankenhaus sind jetzt englisch beschriftet. Lindenholm bleibt deutsch.
 • Krankenhaus und Polizeiwache leuchten nachts auch aus der Ferne.
 • Am **Saltlight** gibt es mehr Parkplätze.
+
+**Technik**
+• Das Spiel läuft stabiler.

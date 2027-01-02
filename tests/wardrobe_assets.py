@@ -66,7 +66,7 @@ class Library:
         points = self.read(part["attributes"]["POSITION"]).reshape(-1, 3)
         faces = self.read(part["indices"]).reshape(-1, 3)
         morphs = dict(zip(mesh["extras"]["targetNames"], part["targets"], strict=True))
-        offsets = {key: self.read(value["POSITION"]) for key, value in morphs.items()}
+        offsets = {key: self.read(value["POSITION"]).reshape(-1, 3) for key, value in morphs.items()}
         return points, faces, offsets
 
 
