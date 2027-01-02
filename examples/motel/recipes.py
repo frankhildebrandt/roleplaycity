@@ -10,6 +10,7 @@ import chart
 import coast
 import counter
 import directions
+import english
 import guestbook
 import guide
 import kitchen
@@ -99,5 +100,6 @@ RECIPES = {
     "motel_rezeptionsschild": signs.entrance,
     "motel_kuestenbild": signs.coast_print,
 }
+RECIPES |= english.RECIPES
 for i in range(1, 21):
     RECIPES[f"motel_nummer_{i:02}"] = partial(signs.room_number, index=i)

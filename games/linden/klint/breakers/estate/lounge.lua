@@ -26,7 +26,7 @@ local function screen(place)
     place("leinwand",-0.72,-4.1)
     place("beamer",-0.72,0,180,beam)
     place("partybox",-2.52,-3.55,18)
-    place("spielplan",-3.005,3.1,90,1.5)
+    place("spielplan_en",-3.005,3.1,90,1.5)
 end
 
 local function flags(place)
@@ -61,7 +61,7 @@ local function outside(place,prop)
     place("gartensessel",-0.5,6.5,195)
     prop("klint_wohn_beistelltisch",-1.2,6.35)
     prop("kneipe_windlicht",-1.2,6.35,0,0.56)
-    prop("motel_fussmatte",2.34,4.75)
+    prop("motel_fussmatte_en",2.34,4.75)
     prop("kneipe_windlicht",1.35,4.62)
     prop("eigenheim_kraeutertopf",0.95,4.7)
 end

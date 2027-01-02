@@ -66,7 +66,7 @@ local lights = motel(objects, {x = -10.5, z = 0, yaw = 0})
 
 ## Nachbauen und prüfen
 
-[recipes.py](../examples/motel/recipes.py) ordnet jeder ID ihre Quelle zu. Der [Bau](../examples/motel/build.py) mit Python 3.12, Greenware 0.1.7, NumPy und Pillow schreibt Zwischenmodelle nach `build/motel/source/` und importiert sie gemäß [bauen.md](bauen.md) als `assets/objects/motel_<id>/{model.glb,manifest.lua}`. Ohne IDs entstehen alle 93 Modelle. Jede GLB hat eine eingebettete PNG-Basistextur und drei Detailstufen mit je einer bis drei Materialgruppen. 36 Modelle verwenden zusammen 80 Kollisionsboxen, 57 bleiben durchlässig.
+[recipes.py](../examples/motel/recipes.py) ordnet jeder ID ihre Quelle zu. Der [Bau](../examples/motel/build.py) mit Python 3.12, Greenware 0.1.7, NumPy und Pillow schreibt Zwischenmodelle nach `build/motel/source/` und importiert sie gemäß [bauen.md](bauen.md) als `assets/objects/motel_<id>/{model.glb,manifest.lua}`. Ohne IDs entstehen alle 95 Modelle, darunter zwei [englische Drucke](../examples/motel/english.py) für Klint. Jede GLB hat eine eingebettete PNG-Basistextur und drei Detailstufen mit je einer bis drei Materialgruppen. 36 Modelle verwenden zusammen 80 Kollisionsboxen, 59 bleiben durchlässig.
 
 Die elf Modelle des Empfangs und der Tischszenen haben je eine Materialgruppe pro Stufe. Die Inselkarte bleibt matt. Für die anderen zehn Modelle legt der [Atlas](../examples/motel/model.py) Rauheit und Metallanteil auf dieselben UV-Koordinaten wie die Farbe. Die Holzmaserung der Theke, die Drehrillen der Glocke, das Messing des Fachschlüssels und der gewebte Etuistoff erhalten zusätzlich [Normalen und Umgebungsverdeckung](../examples/finish.py). Reine Materialpaletten brauchen nur ein Viertel der Kantenlängen.
 

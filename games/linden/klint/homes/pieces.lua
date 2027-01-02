@@ -135,7 +135,7 @@ Pieces.loose = {
         return {{{"polizei_regal","moewenhof_regal"},"wall"},{{"baudi_haus_kartons","motel_kofferablage","-"},"corner"}}
     end,
     laundry=function()
-        return {{{"waescherei_waschmaschine"},"wall"},{{"waescherei_waschmaschine"},"wall"},{{"waescherei_trockner"},"wall"},
+        return {{{"waescherei_waschmaschine_en"},"wall"},{{"waescherei_waschmaschine_en"},"wall"},{{"waescherei_trockner_en"},"wall"},
             {{"waescherei_buegeltisch","waescherei_wagen"},"free"}}
     end,
     bins=function()
