@@ -64,7 +64,10 @@ local function repeatGesture(id)
     assert(act.time == 0 and act.weight == 0 and act.fade == 0)
 end
 
-for id in ipairs(Emotes) do
-    for _, rate in ipairs({30, 60, 120}) do snapshots(id, rate) end
-    repeatGesture(id)
+-- Nobody starts a link between two dances on its own, see tests/dancing.lua.
+for id, emote in ipairs(Emotes) do
+    if not emote.once then
+        for _, rate in ipairs({30, 60, 120}) do snapshots(id, rate) end
+        repeatGesture(id)
+    end
 end

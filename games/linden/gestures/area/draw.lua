@@ -28,6 +28,12 @@ local function entry(self, l, r, i)
     if running then Parts.check(r.x + r.w - l.pad - 4, r.cy, bg == mint and ink or mint, bg) end
 end
 
+local function bar(track)
+    local thumb = track.thumb
+    rect(track.x, track.y, track.w, track.h, track.w / 2, tile)
+    rect(thumb.x, thumb.y, thumb.w, thumb.h, thumb.w / 2, soft)
+end
+
 -- Break a description into lines at the spaces.
 local function wrap(font, text, size, width)
     local lines, current = {}, ""
@@ -59,8 +65,9 @@ return function(self, l)
     local refused = self:refused()
     Parts.frame(fonts, l, self.page.label, pad and "RB" or "J")
     Parts.back(l, l.back)
-    for i, r in ipairs(l.groups) do group(self, l, r, i) end
-    for i, r in ipairs(l.items) do entry(self, l, r, i) end
+    for i, r in pairs(l.groups) do group(self, l, r, i) end
+    for i, r in pairs(l.items) do entry(self, l, r, i) end
+    for _, track in pairs(l.bars) do bar(track) end
     card(self, l, refused)
     local verb = not self.entries and "Öffnen" or self:runs(self.item) and self.page.leave or self.page.start or "Starten"
     local third, x = (l.panel.w - 2 * l.pad) / 3, l.panel.x + l.pad

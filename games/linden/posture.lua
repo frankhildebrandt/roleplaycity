@@ -17,23 +17,6 @@ local floor, min = math.floor, math.min
 local stride, activities = 65536, 9
 assert(101 * activities * 12 * 6 < stride and #Plan.sites <= 3)
 
--- A watch lasts only 1.85 seconds and is never active during a gesture. Its stamps above that are
--- unreachable and leave room for 84 dances that older clients can still read as a gesture. The first
--- dance keeps the two-second stamp with applause.
-local watch, late, applause = 5, 94, 8
-local room = (101 - late) * 12
-assert(Dance.last - Dance.first + 1 == room)
-
-local function pack(id)
-    local index = (id - Dance.first + applause) % room
-    return ((100 - floor(index / 12)) * activities + watch) * 12 + index % 12
-end
-
-local function unpackDance(activity, ticks, gesture)
-    if activity ~= watch or ticks < late then return end
-    return Dance.first + ((100 - ticks) * 12 + gesture - applause) % room
-end
-
 -- Numbers below the beds tell how a standing person leans over somebody hurt: 1 kneeling, 2 bent over a bed.
 local leans = 2
 
@@ -85,10 +68,11 @@ local function tail(state)
     return symbols[effect] .. arms .. (pose or "") .. (bonds and symbols[bonds] or "")
 end
 
+-- A dance travels behind everything else, see dancing/codec.lua, and only leaves the first gesture here.
 function Posture.encode(state)
     local hand = (state.activity or 0) + activities * math.ceil((state.remaining or 0) * 50)
-    local code = Dance.is(state.emote) and pack(state.emote) or (state.emote or 1) - 1 + hand * 12
-    local gesture = code * 6 + (state.walk or 1) - 1
+    local emote = Dance.is(state.emote) and 1 or state.emote or 1
+    local gesture = (emote - 1 + hand * 12) * 6 + (state.walk or 1) - 1
     if state.climb then
         gesture = state.climb * stride + floor(state.grip * 100 + 0.5) * 6 + (state.walk or 1) - 1
     end
@@ -132,13 +116,10 @@ function Posture.read(state, data)
     local hand = floor(gesture / 72)
     local activity, ticks = hand % activities, floor(hand / activities)
     if ticks > 100 or (activity == 0) ~= (ticks == 0) then return end
-    state.walk, state.emote = gesture % 6 + 1, floor(gesture / 6) % 12 + 1
-    local dance = (state.wave or 0) > 0 and unpackDance(activity, ticks, state.emote - 1)
-    if dance then
-        state.emote = dance
-    elseif activity > 0 then
-        state.activity, state.remaining = activity, ticks / 50
-    end
+    local emote = floor(gesture / 6) % 12 + 1
+    if state.emote and emote > 1 then return end
+    state.walk, state.emote = gesture % 6 + 1, state.emote or emote
+    if activity > 0 then state.activity, state.remaining = activity, ticks / 50 end
     local object, lift = n[4] * 64 + n[5], n[6] * 64 + n[7]
     -- Beds never set the seated flag. Preserve their existing numbers when extending the fleet.
     if state.sitting and object > 0 then

@@ -2,7 +2,7 @@
 
 Mit **J** oder **RB** am Controller öffnest du die Auswahl. Die ersten zwölf Gesten dauern jeweils zwei Sekunden, einschließlich Anlauf und Ausklang. Erneutes Winken und Klatschen verlängert die laufende Bewegung im selben Takt. Bei einem Wechsel nehmen Arme, Kopf und Oberkörper ihren Schwung kurz mit und gehen in die nächste Geste über.
 
-**Tanzen** öffnet eine eigene Seite. Links stehen die Stile, rechts ihre Tänze. **↑ ↓** wählt aus, **← →** wechselt die Spalte, **Enter** oder **A** startet. **Esc**, **B** oder der Pfeil oben führen zurück zu den Gesten, **J** oder **RB** schließt das Menü. Bleib zum Tanzen mit freien Händen stehen. Die Figur tanzt auf der Stelle, bis du losgehst, **X** drückst oder eine andere Aktion beginnst. Während des Tanzens öffnet **J** direkt den laufenden Tanz. **Enter** beendet ihn, jeder andere Eintrag löst ihn ab.
+**Tanzen** öffnet eine eigene Seite. Links stehen die Stile, rechts ihre Tänze. Passen nicht alle auf die Seite, blätterst du mit dem Mausrad, den Pfeiltasten, dem rechten Stick oder einem Klick auf den Balken. **↑ ↓** wählt aus, **← →** wechselt die Spalte, **Enter** oder **A** startet. **Esc**, **B** oder der Pfeil oben führen zurück zu den Gesten, **J** oder **RB** schließt das Menü. Zum Tanzen brauchst du freie Hände. Die Figur tanzt, bis du joggst, **X** drückst oder eine andere Aktion beginnst. Dabei kannst du gehen, Tänze mit einer Taste wechseln, andere antanzen und Choreografien bauen. Das beschreibt [Tanzen](tanzen.md). Während des Tanzens öffnet **J** direkt den laufenden Tanz. **Enter** beendet ihn, jeder andere Eintrag löst ihn auf den Schlag ab.
 
 | ID | Geste | Ablauf |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Mit **J** oder **RB** am Controller öffnest du die Auswahl. Die ersten zwölf G
 
 ## Tänze
 
-Jeder Stil hat eine eigene Datei mit seinem Tempo und seinen Bewegungen. Das Tempo steht in Schlägen pro Minute in `tempo` und lässt sich später an Musik angleichen. Die Länge ist die Schleife in Schlägen.
+Jeder Stil hat eine eigene Datei mit seinem Tempo und seinen Bewegungen. Das Tempo steht in Schlägen pro Minute in `tempo`, der erlaubte Bereich in `range`. Die Länge ist die Schleife in Schlägen. Die IDs 41 bis 49 gehören den [Übergängen und Akzenten](tanzen.md#wie-ein-wechsel-abläuft).
 
 | Stil | Tempo | ID | Tanz | Länge | Ablauf |
 | --- | --- | --- | --- | --- | --- |
@@ -41,18 +41,102 @@ Jeder Stil hat eine eigene Datei mit seinem Tempo und seinen Bewegungen. Das Tem
 | | | 26 | Discofox | 6 | Zwei Schritte vor, antippen, zwei zurück, antippen. Die Hände führen vor dem Körper. |
 | | | 27 | Schunkeln | 8 | Wiegen wie eingehakt auf der Bank, danach viermal klatschen. |
 | | | 28 | Polonaise | 8 | Im Gleichschritt, die Hände auf den Schultern vor dir. Zum Schluss winkt ein Arm. |
-| [Poledance](../games/linden/character/animation/dances/pole.lua) | 90 | 38 | Umrunden | 12 | Mit langem Arm um die Stange gehen und sich nach außen lehnen. |
-| | | 39 | Drehschwung | 12 | Anlauf, das Schienbein an die Stange legen und im Schwung um sie kreisen. |
-| | | 40 | Klettern | 12 | In drei Zügen hinauf, oben einen Arm öffnen und wieder hinuntergleiten. |
 | [Gogo](../games/linden/character/animation/dances/gogo.lua) | 128 | 29 | Hüftschwung | 4 | Breiter Stand, die Hüfte weit zur Seite. Der Arm gegenüber zieht in die Länge. |
 | | | 30 | Kickschritt | 4 | Schritt und Kick im Wechsel, die Arme weit offen. |
 | | | 31 | Große Kreise | 8 | Ausfallschritte zur Seite mit großen Armkreisen, dann zweimal nach oben strecken. |
+| | | 74 | Podestwippe | 4 | Schnelles Hüftwippen auf den Ballen, die Arme ziehen rhythmisch seitlich hoch. |
+| | | 75 | Kreuzschritt | 8 | Flotte Schritte im Wechsel vor und zurück mit weit geöffneten Armen. |
+| | | 76 | Hochzug | 4 | Beide Arme im Takt nach oben pumpen, dazu federnde Knie und Fersenakzente. |
+| | | 77 | Tiefpuls | 4 | Breiter, tiefer Stand mit sattem Wippen auf jedem Schlag und tief geführten Armen. |
+| | | 78 | Armfächer | 8 | Abwechselnd große Armbögen über die Schultern zu kräftigen Ausfallschritten. |
+| | | 79 | Bühnenkick | 8 | Schritt, lockerer Kick und hohe Seitenpose auf den Ballen im Wechsel. |
 | [Unbeholfen](../games/linden/character/animation/dances/awkward.lua) | 112 | 32 | Papa-Tanz | 4 | Daumen hoch, Ellenbogen raus, und der Kopf nickt etwas zu spät. |
 | | | 33 | Neben dem Takt | 8 | Klatscht daneben, schaut auf die Füße, verbessert sich und strahlt. |
 | | | 34 | Rasensprenger | 8 | Eine Hand am Hinterkopf, der andere Arm ruckt nach außen und schnurrt zurück. |
 | [Wippen](../games/linden/character/animation/dances/groove.lua) | 104 | 35 | Fußwippen | 8 | Die Fußspitze tippt mit, sonst bleibt alles ruhig. |
 | | | 36 | Kopfnicken | 8 | Der Kopf nickt im Takt, die Knie geben leicht nach. |
 | | | 37 | Schulterwippen | 4 | Die Schultern heben sich abwechselnd, das Gewicht wandert mit. |
+| | | 80 | Tresenblick | 4 | Lockeres Hüftwiegen an der Bar mit sanftem Schulterrollen und wechselndem Fersentippen. |
+| [Poledance](../games/linden/character/animation/dances/pole.lua) | 90 | 38 | Umrunden | 12 | Mit langem Arm um die Stange gehen und sich nach außen lehnen. |
+| | | 39 | Drehschwung | 12 | Anlauf, das Schienbein an die Stange legen und im Schwung um sie kreisen. |
+| | | 40 | Klettern | 12 | In drei Zügen hinauf, oben einen Arm öffnen und wieder hinuntergleiten. |
+| | | 50 | Stangenwelle | 12 | Mit beiden Händen an der Stange tief in die Knie gehen und in einer Welle wieder aufrichten. |
+| | | 51 | Feuerwehr | 12 | Mit beiden Händen hoch greifen, die Beine um die Stange kreuzen und tief hinunterkreisen. |
+| | | 52 | Stangensitz | 12 | Hochziehen, die Stange mit den Beinen halten und sich freihändig mit offenen Armen drehen. |
+| | | 53 | Bogenlauf | 12 | Langsam um die Stange schreiten, tief einsinken und sich weit nach außen zurücklehnen. |
+| | | 61 | Karussell | 12 | Mit Schwung hoch an der Stange abheben, angewinkelt zweimal kreisen und weich landen. |
+| | | 62 | Stangenlehne | 12 | Mit gestrecktem Arm weit von der Stange weglehnend wiegen und den freien Arm hochführen. |
+| [Stripclub](../games/linden/character/animation/dances/stripclub.lua) | 96 | 54 | Hüftrolle | 4 | Breiter Stand, langsame runde Hüftkreise und weiche Armbögen seitlich am Körper. |
+| | | 55 | Seidenwelle | 8 | Fließende Brust- und Hüftwelle mit zurückgelehntem Oberkörper und weit öffnenden Armen. |
+| | | 56 | Nackenwurf | 8 | Beide Hände hoch über die Schultern, Kopf im Takt zurückwerfen und Gewicht auf die Ballen verlagern. |
+| | | 57 | Tiefschwung | 8 | Tief in den Knien wippen, Hüften im Takt kreisen lassen und langsam wieder aufsteigen. |
+| | | 58 | Catwalk | 8 | Selbstbewusste Schritte auf der Stelle mit markantem Hüftknick und kurzem Posenhalt. |
+| | | 59 | Schulterspiel | 4 | Abwechselndes Schulterrollen und lockende Handbewegung vor dem Oberkörper. |
+| | | 60 | Bühnenpose | 8 | Weiter Ausfallschritt, beide Arme hoch ins Licht strecken und die Pose auf den Spitzen halten. |
+| | | 63 | Spiegelpose | 8 | Langsame Seitschritte auf den Ballen, die Arme rahmen im Wechsel hoch und tief. |
+| | | 64 | Kniebogen | 8 | Tief in die Knie gehen, den Oberkörper aufspannen und weich auf die Ballen aufsteigen. |
+| [Bühne](../games/linden/character/animation/dances/buehne.lua) | 96 | 97 | Körperwelle | 8 | Die Brust hebt sich, die Hüfte folgt. Dann die andere Seite. |
+| | | 98 | Haarwurf | 8 | Auf einer Hüfte stehen, die Hand ins Haar, der Kopf wirft es zur Seite. |
+| | | 99 | Tiefgang | 4 | Breiter Stand, tief in die Knie und mit der Hüfte wieder hoch. |
+| | | 100 | Hüftkreis | 8 | Die Hüfte kreist langsam, die Füße bleiben stehen, die Hände an der Taille. |
+| | | 101 | Bodenwelle | 8 | Die Brust faltet sich, die Hüfte schiebt nach hinten, dann rollt die andere Seite hoch. |
+| | | 102 | Präsentieren | 8 | Beide Arme öffnen sich zum Raum, die Brust hebt sich, jede Hüfte kommt einmal vor. |
+| | | 103 | Schulterblick | 8 | Eine Schulter dreht sich zurück, der Blick hält, dann kommt die andere Seite. |
+| [Laufsteg](../games/linden/character/animation/dances/laufsteg.lua) | 96 | 104 | Laufschritt | 4 | Gewicht von einer Hüfte zur anderen, die freie Ferse löst sich, der Blick bleibt vorn. |
+| | | 105 | Kniegang | 4 | Eng in den Knien federn, die Hüfte bleibt in der Mitte, die Hände an den Oberschenkeln. |
+| | | 106 | Aufrichten | 8 | Aus den Knien hoch, beide Arme steigen, die Brust öffnet sich zum Licht. |
+| | | 107 | Drehstand | 8 | Langsam auf der Stelle drehen, der Blick streicht, die freie Ferse löst sich. |
+| | | 108 | Pendel | 4 | Die Hüfte pendelt weit, auf jeden Schlag tippt die freie Ferse. |
+| | | 109 | Auslage | 8 | Eine Hüfte und die Schulter dazu bieten die Seite an, dann übernimmt die andere. |
+| | | 110 | Überkreuz | 4 | Die Arme kreuzen und öffnen sich im Takt, das Gewicht bleibt in einem engen Stand. |
+| [Schein](../games/linden/character/animation/dances/schein.lua) | 96 | 124 | Streckung | 8 | Beide Arme steigen, die Brust hebt sich, die Figur streckt sich ins Licht. |
+| | | 125 | Flügel | 8 | Die Arme öffnen sich weit, die Brust folgt, jede Hüfte kommt einmal. |
+| | | 126 | Rücklage | 8 | Die Brust hebt sich, der Kopf legt sich zurück, die Figur lehnt ins Licht und kommt wieder. |
+| [Rotlicht](../games/linden/character/animation/dances/rotlicht.lua) | 88 | 65 | Samtschritt | 8 | Langsamer Seitschritt mit weichem Hüftschwung und nachziehenden Armen. |
+| | | 66 | Fächerarm | 8 | Beide Arme wie ein Fächer von unten weit über den Kopf aufspannen. |
+| | | 67 | Hüftacht | 4 | Die Hüfte zeichnet auf den Ballen eine liegende Acht, die Hände fließen tief mit. |
+| | | 68 | Rückschwung | 8 | Zurückgelehnter Schritt auf die Ballen mit hoch aufziehendem Gegenarm. |
+| | | 69 | Tiefwelle | 8 | Langsam tief einsinken, die Wirbelsäule durchrollen und weich wieder aufrichten. |
+| | | 70 | Spitzenstand | 8 | Auf den Spitzen schmale Schritte setzen und die Arme im Wechsel hochführen. |
+| | | 71 | Schleierzug | 8 | Weiche Armzüge vor der Brust kreuzen lassen und weit zur Seite öffnen. |
+| | | 72 | Seitenknick | 4 | Akzentuierter Hüftknick zu jeder Seite mit gehobener Ferse und schrägem Blick. |
+| | | 73 | Schlusspose | 8 | Breiter Schritt, tiefer Bogen im Rücken und beide Arme weit oben im Scheinwerferlicht. |
+| [Samt](../games/linden/character/animation/dances/samt.lua) | 96 | 111 | Hüftfedern | 4 | Die Hüfte federt auf jeden Schlag, die Knie geben nach, die Hände an der Taille. |
+| | | 112 | Rückwelle | 8 | Die Welle beginnt in der Hüfte und rollt die Wirbelsäule hoch. Dann die andere Seite. |
+| | | 113 | Tiefkreis | 8 | Enger Hüftkreis tief in den Knien, die Hände an den Oberschenkeln. |
+| | | 114 | Blickfang | 8 | Der Blick sucht jemanden im Raum, hält, dann kommt die andere Seite. |
+| | | 115 | Spirale | 8 | In die Knie winden, dann die andere Richtung wieder hoch. |
+| | | 116 | Seitneige | 8 | Der Oberkörper neigt sich zur Seite und hält, dann kommt die andere. |
+| | | 117 | Verneigung | 8 | Eine flache Verbeugung zum Raum, die Arme öffnen sich, dann wieder hoch. |
+| [Nische](../games/linden/character/animation/dances/nische.lua) | 96 | 118 | Schulterkreis | 8 | Eine Schulter rollt nach hinten, dann die andere, das Gewicht bleibt eng. |
+| | | 119 | Nacken | 8 | Eine Hand in den Nacken, der Kopf neigt sich, dann die andere Seite. |
+| | | 120 | Acht | 8 | Die Hüfte zeichnet eine Acht, oben langsam, unten enger. |
+| | | 121 | Halten | 8 | Fast still: eine Haltung, ein Atem, dann die andere Hüfte. |
+| | | 122 | Seitblick | 8 | Der Blick geht über eine Schulter und bleibt, dann antwortet die andere Seite. |
+| | | 123 | Kniepuls | 4 | Kleiner Impuls in den Knien, die Hüfte bleibt in der Mitte, die Hände hängen. |
+| [Privat](../games/linden/character/animation/dances/privat.lua) | 84 | 81 | Vorlehnen | 8 | Langsam zum Sitzenden vorlehnen, den Blick senken und die Hüfte weich wiegen. |
+| | | 82 | Hüftwiege | 4 | Enger Stand auf wechselnden Ballen, die Hüfte wiegt langsam vor dem Platz. |
+| | | 83 | Augenspiel | 8 | Ruhiger Blick nach unten und eine langsame, lockende Handbewegung nach vorn. |
+| | | 84 | Taillenzug | 8 | Die Hände fahren langsam an Taille und Schultern entlang, während die Hüfte eng kreist. |
+| | | 85 | Tiefhalt | 8 | Tief vor der Couch einsinken, die tiefe Haltung ruhig wiegend halten und wieder aufsteigen. |
+| | | 86 | Flüsterbogen | 8 | Mit geneigtem Kopf kurz nah heranlehnen und sich dann weich zurückbiegen. |
+| | | 87 | Kniewippe | 4 | Tiefes, weiches Wippen in den Knien mit kleinen Fersenakzenten dicht vor dem Platz. |
+| | | 88 | Aufstieg | 8 | Aus der tiefen Hocke Wirbel für Wirbel hochrollen, die Hände ziehen weich mit nach oben. |
+| [Sofa](../games/linden/character/animation/dances/couch.lua) | 80 | 89 | Nähern | 8 | Ein kleiner Schritt näher zur Couch, ruhiges Wiegen mit Blick nach unten und sanft zurück. |
+| | | 90 | Schmeicheln | 8 | Weiche, abwechselnde Handbewegungen nach vorn mit ruhigem Wiegen über den Knien. |
+| | | 91 | Engkreis | 4 | Kleine, langsame Beckenkreise auf der Stelle mit tief ruhenden Händen an den Seiten. |
+| | | 92 | Tiefblick | 8 | Tief in die Knie sinken, vorgebeugt den Blick halten und die Arme ruhig öffnen. |
+| | | 93 | Schulterneige | 8 | Langsames Neigen von Schulter und Kopf zum Gast auf weichen Ballenschritten. |
+| | | 94 | Haltemoment | 8 | Ruhiges Innehalten in halbtiefer Position mit leisem Atemwiegen und gehobenem Arm. |
+| | | 95 | Gleitbogen | 8 | Tief absinken, beide Arme weich zur Seite öffnen und in einem Bogen wieder aufsteigen. |
+| | | 96 | Abschiedsblick | 8 | Langsam einen Schritt zurücksetzen, über die Schulter blicken und den Arm ausklingen lassen. |
+| [Kabine](../games/linden/character/animation/dances/kabine.lua) | 84 | 127 | Zuneigen | 8 | Nach vorn lehnen, halten, zurückkommen, die andere Hüfte anbieten. Geht auch allein. |
+| | | 128 | Wiegen | 4 | Langsames Hüftwiegen auf engem Stand, fast auf der Stelle. Zum Üben im kleinen Raum. |
+| | | 129 | Entlang | 8 | Beide Hände fahren die Seiten hinunter, als zögen sie die Figur nach, dann zurück an die Taille. |
+| | | 130 | Tieflage | 8 | Tief gehen, ein paar Schläge halten, wieder hoch. Ohne Weg, nur Knie und Hüfte. |
+| | | 131 | Senken | 8 | Der Blick sinkt zu dem, der sitzt, hält, hebt sich wieder. Das Gewicht bleibt fast stehen. |
+| | | 132 | Nahkreis | 8 | Kleiner Hüftkreis zu einem Platz, dann zum anderen, ohne den Standort zu wechseln. |
+| | | 133 | Empor | 8 | Aus der Tiefe hochkommen, die Brust öffnen, zum Platz stehen bleiben. |
 
 ## Beine im Sitzen
 
@@ -110,7 +194,7 @@ Für die Wechsel in den Schneidersitz, zu angezogenen Knien und zu seitlich gene
 
 ## Bereiche im Menü
 
-Ein [Bereich](../games/linden/gestures/area/init.lua) ist eine Seite hinter einer Schaltfläche der Gesten. Er trägt bis zu neun Gruppen mit je sieben Einträgen. Mehrere Bereiche teilen sich eine Zeile. Ein neuer Bereich ist eine Tabelle wie [Tanzen](../games/linden/gestures/dances.lua) und ein Eintrag in `areas` im [Katalog](../games/linden/gestures/catalog.lua), dazu ein Symbol am Ende von [icons.lua](../games/linden/gestures/icons.lua). Der Kopf von `Area` beschreibt alle Felder. Mit `current` markiert ein Bereich, was gerade gilt, mit `refuse` nennt er den Grund, warum etwas hier nicht geht. Mit `view` zeigt er je nach Lage der Figur eine andere Seite, wie bei den [Haltungen](../games/linden/gestures/poses.lua).
+Ein [Bereich](../games/linden/gestures/area/init.lua) ist eine Seite hinter einer Schaltfläche der Gesten. Er trägt beliebig viele Gruppen und Einträge. Neun Gruppen und sieben Einträge sind zugleich zu sehen, der Rest [blättert](../games/linden/gestures/area/scroll.lua). Mehrere Bereiche teilen sich eine Zeile. Ein neuer Bereich ist eine Tabelle wie [Tanzen](../games/linden/gestures/dances.lua) und ein Eintrag in `areas` im [Katalog](../games/linden/gestures/catalog.lua), dazu ein Symbol am Ende von [icons.lua](../games/linden/gestures/icons.lua). Der Kopf von `Area` beschreibt alle Felder. Mit `current` markiert ein Bereich, was gerade gilt, mit `refuse` nennt er den Grund, warum etwas hier nicht geht. Mit `view` zeigt er je nach Lage der Figur eine andere Seite, wie bei den [Haltungen](../games/linden/gestures/poses.lua).
 
 ## Zusammenspiel
 
@@ -118,11 +202,11 @@ Ein Handy belegt die rechte Hand. Einhändige Gesten wechseln nach links. Beim S
 
 Die [Gesten](../games/linden/character/animation/emotes.lua) verwenden die Restzeit in `state.wave`. Die [lokale Uhr](../games/linden/character/animation/performance.lua) läuft zwischen den Nachrichten weiter. Ein neu sichtbarer Spieler zeigt sofort die aktuelle Phase. Trifft eine kurze Geste bei einer bereits sichtbaren Figur spät ein, überlappen sich Anheben und Absenken.
 
-Jeder Tanz ist eine Beschreibung aus Schritten, Armzielen und einer Funktion für den Körper. [Routine](../games/linden/character/animation/dances/routine.lua) macht daraus eine Schleife im Tempo des Stils. [Footwork](../games/linden/character/animation/footwork.lua) setzt die Füße für alle Tänze. Ein belasteter Ballen bleibt auf seiner Stelle, auch wenn sich der Fuß darüber dreht oder die Ferse hebt. Beim Einstieg, beim Wechsel und beim Beenden gehen die Füße nacheinander aus ihrem letzten Abdruck weiter. An Kanten tanzt die Figur auf den alten Abdrücken und hebt immer nur einen Fuß knapp an. Unter Rock oder Kleid geht ein hoher Fuß nach hinten, damit das Knie den Stoff nicht durchstößt. Die IDs 1 bis 12 gehören den kurzen Gesten, 13 bis 96 den Tänzen. Die [Übertragung](../games/linden/posture.lua) nutzt dafür Handzeiten, die während einer Geste nie vorkommen. Ältere Clients lesen sie als kurze Geste. Der Tanz wird beim Ausloggen nicht gespeichert.
+Jeder Tanz ist eine Beschreibung aus Schritten, Armzielen und einer Funktion für den Körper. [Routine](../games/linden/character/animation/dances/routine.lua) macht daraus eine Schleife im Tempo des Stils. [Footwork](../games/linden/character/animation/footwork.lua) setzt die Füße für alle Tänze. Ein belasteter Ballen bleibt auf seiner Stelle, auch wenn sich der Fuß darüber dreht oder die Ferse hebt. Beim Einstieg, beim Wechsel und beim Beenden gehen die Füße nacheinander aus ihrem letzten Abdruck weiter. An Kanten tanzt die Figur auf den alten Abdrücken und hebt immer nur einen Fuß knapp an. Unter Rock oder Kleid geht ein hoher Fuß nach hinten, damit das Knie den Stoff nicht durchstößt. Die IDs 1 bis 12 gehören den kurzen Gesten, 13 bis 133 den Tänzen, Übergängen und Akzenten. Der [Codec](../games/linden/dancing/codec.lua) überträgt ID und Tempo am Ende des Zustands und hat Platz bis ID 4095. Der Tanz wird beim Ausloggen nicht gespeichert.
 
 Alle Tänze folgen der Uhr der Welt. `state.wave` zählt bei ihnen nicht die Restzeit einer Geste, sondern von 2 bis 0 einen Durchlauf der Schleife. Wer denselben Tanz später beginnt, steigt im selben Takt ein.
 
-Ein neuer Tanz ist ein Eintrag in der Datei seines Stils mit der nächsten freien ID. Eine vergebene ID ändert sich nie. `Routine.new` beschreibt die Felder. Gemeinsame Armziele stehen in [arms.lua](../games/linden/character/animation/dances/arms.lua).
+Ein neuer Tanz ist ein Eintrag in der Datei seines Stils mit der nächsten freien ID. Eine vergebene ID ändert sich nie. [Einen Tanz hinzufügen](tanzen.md#einen-tanz-hinzufügen) erklärt die Felder. Gemeinsame Armziele stehen in [arms.lua](../games/linden/character/animation/dances/arms.lua).
 
 ## An der Stange
 
@@ -139,7 +223,9 @@ Für jede Armbewegung gibt es [eigene Ziele](../games/linden/character/animation
 - `test crossing` prüft Regel, Übergang und Speicherung der Sitzhaltung. `check3d skirts` misst den Rock über den gekreuzten Beinen.
 - `test postures` prüft Möbel, Ausweichhaltungen, Übertragung und Aufstehen. `test postures_motion` und `test postures_lying` messen auf beiden Skeletten Wege, Sohlen, Spätbeitritt und Röcke. `test postures_dance` wechselt aus jeder Haltung in einen Tanz und zurück, ohne Ruck an Gelenken oder Kamera. `check3d gestures` rendert auch die Seite **Haltung**.
 - `test gestures` prüft die Auswahl, die [Netzwerkzeit](../tests/emote_clock.lua), [Gelenkwege und Fingerkontakt](../tests/emote_motion.lua) und [Abbrüche und Wechsel](../tests/emote_transitions.lua). Der [Posentest](../tests/dance_pose.lua) misst den Tanz auf beiden Skeletten bei 30, 60 und 120 Bildern pro Sekunde.
+- `test gesture_switches` unterbricht jede Geste mit der ersten jeder Gruppe aus Stil, Form und Seite und umgekehrt. Kein Arm darf dabei springen.
 - `test dances` misst jeden Tanz auf beiden Körpern, in drei Größen, flach und auf Absätzen: rutschende Füße, Bodenkontakt, Gleichgewicht, Hände im Körper, Sprünge, Wechsel, später Einstieg, Kanten und Weggehen.
+- `test dancing` prüft [Wechsel, Gehen, Partner und Choreografien](tanzen.md#prüfen).
 - `test pole_dance` prüft Belegung, Takt, Griff, Abstand zur Stange und alle Übergänge.
 - `check3d dances` zeichnet für jeden Tanz einen Bogen unter `build/dances/`, `check3d dances rock` oder `check3d dances 20` nur einen Teil davon. Mit `back=pack left=suitcase right=coffee` tragen die Figuren diese Dinge.
 - `luajit tests/dance.lua` prüft Gesten-IDs, Übertragung, Sperren und die Spielstände der Versionen 1 bis 8.

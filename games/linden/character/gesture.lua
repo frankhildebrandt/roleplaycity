@@ -39,7 +39,7 @@ local function keys(pose, body)
         return {first, goals[2] and arm:reach(goals[2]) or first}
     end
     local set = {arm = arm, load = solve(loads)}
-    for _, emote in ipairs(Emotes) do
+    for _, emote in pairs(Emotes) do
         if emote.arm then
             local right = Path.solve(arm, emote.arm)
             set[emote] = {r = right, l = emote.left and Path.solve(arm, emote.left) or right}

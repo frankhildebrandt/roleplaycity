@@ -3,7 +3,7 @@ local Dance = require("games.linden.gestures.dance")
 local Poles = require("games.linden.poles")
 
 -- The page with all dances, one group per style.
-local Dances = {label = "Tanzen", note = "Im Stand mit freien Händen", stop = "dance:stop", leave = "Tanz beenden", groups = {}}
+local Dances = {label = "Tanzen", note = "Mit freien Händen, auch im Gehen", stop = "dance:stop", leave = "Tanz beenden", groups = {}}
 
 for i, style in ipairs(Styles) do
     local group = {label = style.label, pole = style.pole}

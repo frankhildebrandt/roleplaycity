@@ -175,6 +175,7 @@ if arg[2] == "gait" then return require("tests.gait_graphics") end
 if arg[2] == "idle" then return require("tests.idle_graphics") end
 if arg[2] == "gestures" then return require("tests.gestures_graphics") end
 if arg[2] == "dances" then return require("tests.dance_graphics") end
+if arg[2] == "dancing" then return require("tests.dancing_graphics") end
 if arg[2] == "sound" then return require("tests.sound_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "apps" then return require("tests.apps_graphics") end
@@ -266,6 +267,7 @@ if arg[2] == "taschenwelt" then return require("tests.gear_world")(client, Game)
 if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
 if arg[2] == "konsum-welt" then return require("tests.consume_scene")(client, Game) end
 if arg[2] == "konsum-kosten" then return require("tests.consume_cost")(client, Game) end
+if arg[2] == "tanz-kosten" then return require("tests.dance_cost")(client, Game) end
 if arg[2] == "erste-hilfe" then return require("tests.aid_graphics")(client, Game) end
 if arg[2] == "polizeiarbeit" then return require("tests.police.graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end

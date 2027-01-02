@@ -9,6 +9,8 @@ local Memory = require("games.linden.devices.memory")
 local Parking = require("games.linden.ownership.parking")
 local Phonebook = require("games.linden.social.phonebook")
 local Diving = require("games.linden.diving.hud")
+local Store = require("games.linden.dancing.store")
+local DanceBar = require("games.linden.dancing.bar")
 local Surroundings = require("games.linden.police.surroundings")
 Hud.__index = Hud
 Hud.screens = {elevator = true, bus = true, garage = true, service = true, phone = true, tablet = true, computer = true,
@@ -19,7 +21,7 @@ local hands = {garage = true, service = true, phone = true, tablet = true, compu
 function Hud.new(fonts, dispatch, config)
     return setmetatable({
         fonts = fonts, dispatch = dispatch, map = Map.new(fonts), notifications = Config.notifications,
-        memory = Memory.new(config), sheets = {},
+        memory = Memory.new(config), dances = Store.open(config), sheets = {},
     }, Hud)
 end
 
@@ -161,32 +163,9 @@ local function connecting(fonts, view)
     center(fonts.body, view.retry and "Enter zum erneuten Verbinden" or view.address, h/2 + 9, 18)
 end
 
-function Hud:present(view, time)
-    if view.status then return connecting(self.fonts, view) end
-    if self.admin then
-        self.metrics = nil
-        if view.inbox.admin then return self.admin:draw(view) end
-        self:dismiss(true)
-    end
-    if self.preview then return self.preview:draw() end
-    if self.counter then return self.counter:draw() end
-    self:sync(view)
-    require("games.linden.klint.airport.marks").draw(view)
-    require("games.linden.police.marks").draw(view)
-    if self.device then return display(self, view, time) end
+-- What the keys do at this place. While somebody dances, the bar of the dance mode takes this room.
+local function prompts(self, view, edge, shortcut)
     local admin = view.inbox and view.inbox.admin
-    if admin and view.packages and view.packages.labor then
-        require("games.linden.labor.badge")(view.packages.labor, self.fonts, view.me)
-    end
-    if admin and admin.debug then
-        require("games.linden.admin.overlay")(self, view, time)
-    else
-        self.metrics = nil
-    end
-    self:peek()
-    require("games.linden.combat.crosshair")(view.me)
-    local edge = require("games.linden.economy.ui.conditions")(view.inbox, self.fonts)
-    local shortcut = require("games.linden.economy.ui.hotbar").present(view, self.fonts, edge)
     if view.me and view.me.state and view.me.state.car then
         local cars = view.world and view.world.vehicles
         local car = cars and cars.list[view.me.state.car]
@@ -217,6 +196,39 @@ function Hud:present(view, time)
     end
     if not (shortcut or rental or assistance or vehicle or bag) then
         require("games.linden.consume.prompt")(view, self.fonts)
+    end
+end
+
+function Hud:present(view, time)
+    if view.status then return connecting(self.fonts, view) end
+    if self.admin then
+        self.metrics = nil
+        if view.inbox.admin then return self.admin:draw(view) end
+        self:dismiss(true)
+    end
+    if self.preview then return self.preview:draw() end
+    if self.counter then return self.counter:draw() end
+    self:sync(view)
+    require("games.linden.klint.airport.marks").draw(view)
+    require("games.linden.police.marks").draw(view)
+    if self.device then return display(self, view, time) end
+    local admin = view.inbox and view.inbox.admin
+    if admin and view.packages and view.packages.labor then
+        require("games.linden.labor.badge")(view.packages.labor, self.fonts, view.me)
+    end
+    if admin and admin.debug then
+        require("games.linden.admin.overlay")(self, view, time)
+    else
+        self.metrics = nil
+    end
+    self:peek()
+    require("games.linden.combat.crosshair")(view.me)
+    local edge = require("games.linden.economy.ui.conditions")(view.inbox, self.fonts)
+    local shortcut = require("games.linden.economy.ui.hotbar").present(view, self.fonts, edge)
+    if DanceBar.draw(view, self.fonts, self.peekBox and self.peekBox.x) then
+        require("games.linden.consume.prompt")(view, self.fonts, DanceBar.lift)
+    else
+        prompts(self, view, edge, shortcut)
     end
     require("games.linden.police.prompt")(view, self.fonts)
     if view.active and (view.automatic or view.radio) then

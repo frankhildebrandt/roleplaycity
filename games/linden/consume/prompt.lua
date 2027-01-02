@@ -13,13 +13,13 @@ local function elapsed(inbox, state, now)
     return now - meal.from
 end
 
--- What somebody eats, drinks or smokes, how far they are and how to break off.
-return function(view, fonts)
+-- What somebody eats, drinks or smokes, how far they are and how to break off. "above" lifts the box over something else.
+return function(view, fonts, above)
     local state, inbox = view.me and view.me.state, view.inbox
     if not state or not inbox or inbox.paused then return end
     if not state.consume then inbox.meal = nil return end
     local meal = kinds(state.consume)
     local text = ("Du %s %s          %s   ·   Abbrechen"):format(meal.kind.verb, Goods[state.consume].name:match("^[^·]*[^· ]"),
                                                                Gamepad.used() and "R3" or "X")
-    return Aid.box(fonts, text, 0xf3f2eb, math.min(1, elapsed(inbox, state, clock.now()) / meal.seconds))
+    return Aid.box(fonts, text, 0xf3f2eb, math.min(1, elapsed(inbox, state, clock.now()) / meal.seconds), above)
 end

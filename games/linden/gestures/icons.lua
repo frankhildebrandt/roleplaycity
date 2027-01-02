@@ -148,6 +148,16 @@ local function dance(c, accent)
     stroke(9, 6, 13, 6, 1.8, accent)
 end
 
+-- Three footprints on their way, joined by the beat.
+local function choreo(c, accent)
+    stroke(-9, 9, -1, 1, 1.6, accent)
+    stroke(-1, 1, 8, -7, 1.6, accent)
+    for _, print in ipairs({{-9, 9}, {-1, 1}, {8, -7}}) do
+        circle(print[1], print[2], 4.2, c)
+        circle(print[1] + 3.2, print[2] - 3.6, 2.4, c)
+    end
+end
+
 local function seat(c, accent)
     circle(-1, -10.5, 3.2, c)
     stroke(-3, -4, -4, 3.5, 5.3, c)
@@ -161,4 +171,4 @@ local function seat(c, accent)
     stroke(1.5, 9, 1.5, 13, 2.2, accent)
 end
 
-return {wave, nod, shake, like, point, shrug, bow, salute, clap, handsUp, shade, heart, dance, seat}
+return {wave, nod, shake, like, point, shrug, bow, salute, clap, handsUp, shade, heart, dance, choreo, seat}

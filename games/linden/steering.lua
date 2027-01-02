@@ -38,9 +38,10 @@ local function stride(speed, desired, gap, dt)
     return min(pace, math.floor(corner * 20 + 0.5) / 20)
 end
 
--- An aim holds the heading, so its owner walks sideways and backwards. Everybody else turns towards the way ahead.
+-- An aim and a dance hold the heading, so somebody walks sideways and backwards. Everybody else turns towards the way
+-- ahead.
 local function heading(player, move, desired, dt)
-    if player.facing then return player.yaw, player.yaw, 0, 0 end
+    if player.facing or player.dance then return player.yaw, player.yaw, 0, 0 end
     local target = math.atan2(-move.x, -move.z)
     local most = Numbers.pushing(player.state) and swing or 4.25 + 0.22 * desired
     return target, rotate(player.yaw, target, player.turnRate or 0, most, dt)
