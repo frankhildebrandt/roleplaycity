@@ -17,13 +17,14 @@ Jobs.reasons = {
     private = "Dieser Job ist kein Betrieb.", purse = "Dafür reicht dein Guthaben nicht.",
     funds = "Dafür reicht das Firmenkonto nicht.", limit = "Dein Konto oder das Firmenkonto ist voll.",
     stock = "So viel liegt nicht im Lager.", room = "Mehr Stück passen nicht ins Lager.",
-    number = "Diese Nummer gibt es nicht.", offline = "Diese Person ist gerade nicht erreichbar.",
+    number = "Diese Nummer gibt es nicht.", away = "Diese Person ist gerade nicht erreichbar.",
     target = "Diese Nummer oder diesen Betrieb gibt es nicht.", member = "Diese Person gehört nicht zum Betrieb.",
     blocked = "Das Konto der Person ist voll.", bills = "Es sind schon zu viele Rechnungen offen.",
     occupied = "Diesen Laden führt schon ein anderer Betrieb.", company = "Schließe zuerst den Betrieb.",
     goods = "Im Lager liegt noch Ware.", billed = "Es sind noch Rechnungen offen.",
     unsettled = "Auf dem Firmenkonto darf nur noch der offene Lohn liegen.",
     error = "Speichern fehlgeschlagen. Nichts gebucht.",
+    offline = "Die Datenbank ist gerade nicht erreichbar. Versuch es später noch einmal.",
     park = "Der Wagen muss leer sein und stehen.", invalid = "Bitte prüfe die Eingaben.",
 }
 

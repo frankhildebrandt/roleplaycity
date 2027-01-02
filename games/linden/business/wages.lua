@@ -1,4 +1,5 @@
 local Economy = require("games.linden.economy.record")
+local Lineage = require("games.linden.character.lineage")
 local Money = require("games.linden.economy.money")
 local Record = require("games.linden.accounts.record")
 -- The wages that a business owes its people. It can only pay from its own account. What is missing stays open, and both
@@ -29,9 +30,8 @@ function Wages.collect(exchange, player, job)
         local draft = Economy.copy(player.economy)
         draft.bank = draft.bank + cents
         local reason = exchange.companies:book(job, function(copy)
-            local person = {figure = player.phone.figure, name = copy.wages[owner].name}
             Record.settle(copy, owner, cents)
-            return Record.post(copy, -cents, person, "Lohn für " .. person.name)
+            return Record.post(copy, -cents, exchange.companies.person(player.phone), "Lohn")
         end, player, draft)
         if reason then return false end
     end
@@ -51,11 +51,26 @@ end
 -- Promise somebody a wage for an order. It is paid at once if the person is here and the money is enough.
 function Wages.promise(exchange, job, by, worker, cents, purpose)
     local reason = exchange.companies:book(job, function(account)
-        Record.earn(account, worker.figure:match("^[^:]+"), worker.name, cents * Money.interval)
-        return Record.post(account, 0, by, ("Auftrag für %s, %s: %s"):format(worker.name, Money.format(cents), purpose))
+        Record.earn(account, worker.figure:match("^[^:]+"), worker.number, cents * Money.interval)
+        return Record.post(account, 0, by, ("Auftrag für %s, %s: %s"):format(worker.number, Money.format(cents), purpose))
     end)
     local player = not reason and exchange.online[worker.number]
     return reason, player and Wages.collect(exchange, player, job) and player or nil
+end
+
+-- Nobody gets what businesses still owed the dead. The money stays with them, and the cash book says why. Less than a cent
+-- lapses without a word.
+function Wages.forfeit(exchange, former)
+    local by = {figure = Lineage.figure(former), name = "Tod der Figur"}
+    for _, job in ipairs(exchange.sim.world.jobs:sorted()) do
+        local account = exchange.companies:of(job)
+        local wage = account and account.wages[former.name]
+        if wage then
+            local cents = Record.due(account, former.name)
+            exchange.companies:forfeit(job, former.name, by,
+                cents > 0 and ("Offener Lohn für %s verfallen: %s"):format(wage.name, Money.format(cents)) or nil)
+        end
+    end
 end
 
 return Wages

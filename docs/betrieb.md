@@ -88,7 +88,7 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DEL
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM fates WHERE figure ~ '^PSEUDONYM:'"
 ```
 
-In `account-city.txt` und den Dateien `account-NUMMER.txt` stehen Zeilen mit `wage` und dem Pseudonym des Kontos. Auch sie entfernen, sonst bekommt ein neuer Spielstand den restlichen Lohn. In den Dateien der Betriebe nennen außerdem Zeilen mit `bill` und `entry` die Figur. Offene Rechnungen an sie löschen. In allen Dateien mit `account-` in den übrigen Zeilen `PSEUDONYM`, `PSEUDONYM:0` oder `PSEUDONYM:1` und den Namen durch `Gelöscht` ersetzen, auch im Zweck. Zahl und Reihenfolge der Felder müssen dabei gleich bleiben, sonst liest der Server die Datei nicht mehr.
+In `account-city.txt` und den Dateien `account-NUMMER.txt` stehen Zeilen mit `wage` und dem Pseudonym des Kontos. Auch sie entfernen, sonst bekommt ein neuer Spielstand den restlichen Lohn. In den Dateien der Betriebe nennen außerdem Zeilen mit `bill` und `entry` die Figur. Offene Rechnungen an sie löschen. In allen Dateien mit `account-` in den übrigen Zeilen `PSEUDONYM:` mit der Zahl dahinter und die Rufnummer durch `Gelöscht` ersetzen, auch im Zweck. Namen schreibt der Server nicht hinein. Steht einer in einem selbst getippten Zweck, auch ihn ersetzen. Zahl und Reihenfolge der Felder müssen dabei gleich bleiben, sonst liest der Server die Datei nicht mehr.
 
 Die Zustimmung zu den Regeln und die Jobhistorie bleiben bei einem Neuanfang bestehen. Bei einer Kontolöschung auch die Zustimmung entfernen und die Namen im Jobprotokoll und im Protokoll der Flags und Todesfälle ersetzen.
 

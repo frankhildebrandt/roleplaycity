@@ -29,6 +29,17 @@ function Shops.wholesale(id)
     return math.ceil(Goods[id].price * 0.6 / 5) * 5
 end
 
+-- Whether a business can order or return a good: it lies in the store, or one of the shops sells it.
+function Shops.trades(account, good)
+    if account.stock[good] then return true end
+    for _, place in ipairs(Shops.list) do
+        if account.shops[place.id] then
+            for _, other in ipairs(place.stock) do if other == good then return true end end
+        end
+    end
+    return false
+end
+
 -- Everything that the shops of a business sell or that still lies in its store.
 function Shops.goods(account)
     local list, seen = {}, {}

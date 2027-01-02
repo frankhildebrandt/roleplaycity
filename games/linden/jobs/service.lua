@@ -35,17 +35,22 @@ function Jobs:business(job)
     return exchange and exchange.companies:of(job)
 end
 
+-- Whether somebody may look into one of these businesses.
+local function concerned(self, player, changed)
+    for id in pairs(changed) do
+        if player.jobs == "admin" or Shift.rank(player, self.jobs.list[id]) then return true end
+    end
+    return false
+end
+
 -- After a booking everybody with a tablet in hand who may look into the business asks again for what is on screen. A busy
--- counter books several times a second, so the changes of `pause` ticks go together.
+-- counter books several times a second, so the changes of `pause` ticks go together, and one message tells of them all.
 local function refresh(self)
     if self.sim.tick < (self.fresh or 0) then return end
     self.fresh = self.sim.tick + Jobs.pause
-    for id in pairs(self.world.exchange and self.world.exchange.companies:changed() or {}) do
-        for _, player in pairs(self.sim.players) do
-            if player.device == 2 and (player.jobs == "admin" or Shift.rank(player, self.jobs.list[id])) then
-                self.send(player.id, "jobs stale")
-            end
-        end
+    local changed = self.world.exchange and self.world.exchange.companies:changed() or {}
+    for _, player in pairs(self.sim.players) do
+        if player.device == 2 and concerned(self, player, changed) then self.send(player.id, "jobs stale") end
     end
 end
 

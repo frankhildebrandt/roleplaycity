@@ -24,10 +24,6 @@ function Record.copy(account)
     return copy
 end
 
-local function whole(number, most)
-    return number and number % 1 == 0 and number >= 0 and number <= most
-end
-
 -- The number of the latest entry.
 function Record.last(account)
     local entry = account.entries[#account.entries]
@@ -106,7 +102,7 @@ local kinds = setmetatable({}, {__index = Holdings.kinds})
 
 function kinds.wage(account, owner, sum, name)
     sum = tonumber(sum)
-    if not whole(sum, Record.wages) or not name or account.wages[owner] then return false end
+    if not Wire.whole(sum, 0, Record.wages) or not name or account.wages[owner] then return false end
     account.wages[owner] = {sum = sum, name = name}
     return true
 end
@@ -114,7 +110,7 @@ end
 function kinds.entry(account, id, time, cents, balance, figure, name, purpose)
     local entry = {id = tonumber(id), time = tonumber(time), cents = tonumber(cents), balance = tonumber(balance),
                    figure = figure, name = name, purpose = purpose}
-    if not entry.id or not entry.time or not entry.cents or not whole(entry.balance, Record.balance) or not purpose then
+    if not entry.id or not entry.time or not entry.cents or not Wire.whole(entry.balance, 0, Record.balance) or not purpose then
         return false
     end
     table.insert(account.entries, entry)

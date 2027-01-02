@@ -41,7 +41,7 @@ local services = {
     homes decline {small}|econ view cupboard|econ {rev} home {cents} rent {word}|econ {rev} home {cents} extend
     errand look|errand take kcpd|errand take {word}|errand deliver|errand back]],
     [[jobs firm {small} {flag}|jobs firm {small} 1|jobs shop {small} {shop} {flag}|jobs shop {small} {shop} 1|jobs shops {small}|jobs company {small}
-    jobs book {small} {number}|jobs stock {small}|jobs bills {small}|jobs wage {small}|jobs order {small} {good} {small}
+    jobs book {small} {number}|jobs stock {small}|jobs bills {small} {number}|jobs waive {small} {word} {cents}|jobs wage {small}|jobs order {small} {good} {small}
     jobs order {small} {good} -{small}|jobs bill {small} {cents}	{number}	{word}|jobs revoke {small} {small}|jobs deposit {small} {cents}
     jobs withdraw {small} {cents}|jobs transfer {small} {cents}	{number}	{word}|jobs transfer {small} {cents}	{firm}	{word}
     jobs reward {small} {cents}	{number}	{word}|econ {rev} invoice {small} {small} {pay}|econ {rev} cart {shop} {pay} {cents} {small}]],

@@ -73,6 +73,11 @@ function Screen.available(view)
     return inbox ~= nil and inbox.jobs ~= nil and (inbox.job ~= nil or inbox.jobs.role == "admin")
 end
 
+-- Ask again for everything after the tablet was put away. A wage has grown meanwhile, and nobody tells a tablet in the pocket.
+function Screen.open(view)
+    if view.inbox then view.inbox.jobs.answers = {} end
+end
+
 function Screen.back(hud)
     local c = hud:sheet("jobs")
     return c.pages and Stack.back(c) and "jobs" or "home"

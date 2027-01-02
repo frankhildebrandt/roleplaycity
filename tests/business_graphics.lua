@@ -113,11 +113,37 @@ settle("betrieb-konto")
 me.admin = {}
 jobs:update()
 settle("betrieb-serverleitung")
-assert(has("@waive Mira"))
+assert(has("@waive Mira " .. open))
 me.admin = nil
 jobs:update()
 settle()
 press("@go book ledger", "betrieb-kassenbuch")
+press("back")
+
+-- More open bills than one page holds. The oldest is two pages away and can still be taken back.
+local oldest = companies:of(cafe).bills[1].id
+assert(not companies:book(cafe, function(account)
+    for i = 1, 90 do
+        Record.post(account, 0, {figure = "Gast:0", name = "123456"}, "Rechnung")
+        account.bills[#account.bills + 1] = {id = Record.last(account), cents = i * 100, figure = "Gast:0", name = "123456",
+                                             by = me.number, purpose = "Monatskarte"}
+    end
+end))
+press("@go bills bill", "betrieb-rechnungen-viele")
+for page = 1, 2 do press("@older " .. companies:of(cafe).bills[#companies:of(cafe).bills - 40 * page + 1].id) end
+settle("betrieb-rechnungen-aelteste")
+hud.scroll = 1000000
+settle()
+confirm("@revoke " .. oldest)
+press("@newest")
+assert(#companies:of(cafe).bills == 90 and not hud:sheet("jobs").page.before)
+
+-- Somebody settles all the older ones. The page goes back to the newest instead of looking empty.
+press("@older " .. companies:of(cafe).bills[51].id)
+assert(not companies:book(cafe, function(account) account.bills = {unpack(account.bills, 51)} end))
+inbox:receive("jobs stale")
+settle()
+assert(not hud:sheet("jobs").page.before and has("@revoke " .. companies:of(cafe).bills[40].id))
 press("back")
 
 -- The same pages in the smallest window, then the right to see the money ends while its page is open.
@@ -140,9 +166,19 @@ assert(not has("@go book ledger") and has("@go stock stock") and not has("@money
 -- The worker sees the open wage on the own page.
 jobs:assign("Frank:0", help, "Frank Winter", by)
 assert(not service.accounts:book("$4", function(account)
-    Record.earn(account, "Frank", "Frank Winter", 2550 * 1800)
+    Record.earn(account, "Frank", me.number, 2550 * 1800)
 end))
 settle("betrieb-mein-lohn")
+assert(inbox.jobs.answers["wage 4"].head[2] == "2550")
+
+-- The wage grows on duty without a word to the tablet. Whoever takes it out again sees the sum of that moment.
+service.accounts:earn("$4", "Frank", me.number, 100 * 1800)
+hud:dismiss()
+settle()
+step({key = string.byte("T")})
+click("jobs")
+settle("betrieb-mein-lohn-spaeter")
+assert(inbox.jobs.answers["wage 4"].head[2] == "2650")
 
 -- Three open bills in Langford Pay. One is paid from the account.
 local bar = catalog:create("Nachtanker", 0, by)

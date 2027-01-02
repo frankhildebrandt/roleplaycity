@@ -11,11 +11,11 @@ local function payer(accounts, job)
     return account and (account.company and Accounts.key(job) or Payroll.city)
 end
 
--- A second on duty.
+-- A second on duty. The account only learns the number of the person.
 function Payroll.second(accounts, player)
     local rank = player.state.duty and player.rank
     local key = rank and rank.pay > 0 and payer(accounts, rank.job)
-    if key then accounts:earn(key, player.name, player.characterName or player.name, rank.pay) end
+    if key then accounts:earn(key, player.name, player.phone.number, rank.pay) end
 end
 
 -- What the city owes somebody so far, in whole cents.

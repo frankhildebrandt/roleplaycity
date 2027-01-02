@@ -1,8 +1,9 @@
 local Goods = require("games.linden.economy.goods")
+local Money = require("games.linden.economy.money")
 local Wire = require("games.linden.records.wire")
 -- What the account of a business holds beside money and wages: its shops, the pieces in its store and its open bills.
 -- Money and goods lie in one record, so a sale can never move just one of them.
-local Holdings = {pieces = 9999, kinds = {}}
+local Holdings = {pieces = 9999, number = 1e15, kinds = {}}
 local kinds = Holdings.kinds
 
 -- Begin with nothing, and only a job with `company` is a business.
@@ -60,14 +61,16 @@ end
 
 function kinds.stock(account, id, count)
     count = tonumber(count)
-    if not Goods[id] or account.stock[id] or not count or count < 1 or count > Holdings.pieces then return false end
+    if not Goods[id] or account.stock[id] or not Wire.whole(count, 1, Holdings.pieces) then return false end
     account.stock[id] = count
     return true
 end
 
 function kinds.bill(account, id, cents, figure, name, by, purpose)
     local bill = {id = tonumber(id), cents = tonumber(cents), figure = figure, name = name, by = by, purpose = purpose}
-    if not bill.id or not bill.cents or bill.cents < 1 or not purpose then return false end
+    if not Wire.whole(bill.id, 1, Holdings.number) or not Wire.whole(bill.cents, 1, Money.limit) or not purpose then
+        return false
+    end
     table.insert(account.bills, bill)
     return true
 end

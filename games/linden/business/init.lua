@@ -31,6 +31,12 @@ function Companies:book(job, change, player, draft)
     return reason
 end
 
+-- Strike what a business still owes somebody, see Accounts:forfeit.
+function Companies:forfeit(job, owner, by, purpose)
+    self.accounts:forfeit(Accounts.key(job), owner, by, purpose)
+    self.booked[job.id] = true
+end
+
 -- Move money from one business to another.
 function Companies:transfer(from, out, to, into)
     local reason = self.accounts:pair(Accounts.key(from), out, Accounts.key(to), into)
@@ -66,10 +72,9 @@ function Companies:changed()
     return booked
 end
 
--- How a business names the owner of a phone. Its own people appear with their name, everybody else with the number.
-function Companies:person(job, phone)
-    local member = self.sim.world.roster:rank(phone.figure, job)
-    return {figure = phone.figure, name = member and phone.name or phone.number}
+-- How a business names the owner of a phone: only with the number. A device looks the name up in its own contacts.
+function Companies.person(phone)
+    return {figure = phone.figure, name = phone.number}
 end
 
 return Companies

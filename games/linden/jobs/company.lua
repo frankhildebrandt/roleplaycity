@@ -30,7 +30,7 @@ function Company.purpose(text)
     return text and Text.valid(text, Company.text) and Text.trim(text) or nil
 end
 
--- The balance and everybody who still waits for a wage. Only the server team learns the accounts behind the names.
+-- The balance and everybody who still waits for a wage. Only the server team learns the accounts behind the numbers.
 function requests.company(jobs, who, id)
     local job, account = Company.find(jobs, who, id, "ledger", true)
     if not job then return account end
@@ -39,22 +39,32 @@ function requests.company(jobs, who, id)
     jobs:answer(who.player, "company " .. id, list, ("%.0f"):format(account.balance), total, #account.bills)
 end
 
+-- One page of a list that grows at its end, the latest first: what comes before a number and fits into a message. Also
+-- returns whether older ones follow.
+local function latest(list, before, row)
+    local rows = {}
+    for i = #list, 1, -1 do
+        if list[i].id < tonumber(before) then rows[#rows + 1] = row(list[i]) end
+        if #rows > Company.page then break end
+    end
+    local page = Wire.fit({unpack(rows, 1, Company.page)})
+    return page, #page < #rows and 1 or 0
+end
+
+local function booked(entry)
+    return Wire.row(entry.id, ("%.0f"):format(entry.time), entry.cents, ("%.0f"):format(entry.balance), entry.name, entry.purpose)
+end
+
+local function billed(bill)
+    return Wire.row(bill.id, bill.cents, bill.name, bill.by, bill.purpose)
+end
+
 -- The cash book, the latest entry first.
 function requests.book(jobs, who, data)
     local id, before = data:match("^(%d+) (%d+)$")
     local job, account = Company.find(jobs, who, id, "ledger", true)
     if not job then return account end
-    local rows, more = {}, false
-    for i = #account.entries, 1, -1 do
-        local entry = account.entries[i]
-        more = #rows == Company.page
-        if more then break end
-        if entry.id < tonumber(before) then
-            rows[#rows + 1] = Wire.row(entry.id, ("%.0f"):format(entry.time), entry.cents, ("%.0f"):format(entry.balance),
-                entry.name, entry.purpose)
-        end
-    end
-    jobs:answer(who.player, "book " .. data, rows, more and 1 or 0)
+    jobs:answer(who.player, "book " .. data, latest(account.entries, before, booked))
 end
 
 function requests.stock(jobs, who, id)
@@ -65,35 +75,26 @@ function requests.stock(jobs, who, id)
     jobs:answer(who.player, "stock " .. id, rows)
 end
 
-local function trades(account, good)
-    for _, other in ipairs(Shops.goods(account)) do if other == good then return true end end
-    return false
-end
-
 -- Order pieces from the wholesaler, or return them with a negative number at the same price.
 function changes.order(jobs, who, data)
     local id, good, count = data:match("^(%d+) (%a+) (%-?[1-9]%d?%d?)$")
     local job, account, companies = Company.find(jobs, who, id, "stock")
     if not job then return account end
-    if not trades(account, good) then return "invalid" end
+    if not Shops.trades(account, good) then return "invalid" end
     count = tonumber(count)
     return companies:book(job, function(copy)
         return Holdings.move(copy, good, count) or Record.post(copy, -count * Shops.wholesale(good),
-            companies:person(job, who.player.phone),
+            companies.person(who.player.phone),
             ("%s: %d × %s"):format(count > 0 and "Einkauf" or "Rückgabe", math.abs(count), Goods[good].name))
     end)
 end
 
 -- The open bills, the latest first.
-function requests.bills(jobs, who, id)
+function requests.bills(jobs, who, data)
+    local id, before = data:match("^(%d+) (%d+)$")
     local job, account = Company.find(jobs, who, id, "bill", true)
     if not job then return account end
-    local rows = {}
-    for i = #account.bills, 1, -1 do
-        local bill = account.bills[i]
-        rows[#rows + 1] = Wire.row(bill.id, bill.cents, bill.name, bill.by, bill.purpose)
-    end
-    jobs:answer(who.player, "bills " .. id, rows)
+    jobs:answer(who.player, "bills " .. data, latest(account.bills, before, billed))
 end
 
 function changes.bill(jobs, who, data)
@@ -103,15 +104,16 @@ function changes.bill(jobs, who, data)
     local customer = jobs.directory.numbers[number]
     cents, purpose = Money.read(cents), Company.purpose(purpose)
     if not customer then return "number" end
+    if customer.dead then return "away" end
     if not cents or not purpose then return "invalid" end
-    return Bills.issue(jobs.world.exchange, job, companies:person(job, who.player.phone), customer, cents, purpose)
+    return Bills.issue(jobs.world.exchange, job, companies.person(who.player.phone), customer, cents, purpose)
 end
 
 function changes.revoke(jobs, who, data)
     local id, number = data:match("^(%d+) (%d+)$")
     local job, account, companies = Company.find(jobs, who, id, "bill")
     if not job then return account end
-    return Bills.revoke(jobs.world.exchange, job, companies:person(job, who.player.phone), tonumber(number))
+    return Bills.revoke(jobs.world.exchange, job, companies.person(who.player.phone), tonumber(number))
 end
 
 -- Who runs which shop. Only the server team decides.
@@ -143,16 +145,18 @@ function changes.shop(jobs, who, data)
     jobs.jobs:note(who.by, job, {subject = "Laden · " .. shop.name, after = state == "1" and "Übergeben" or "Zurückgenommen"})
 end
 
--- Let a job run as a business, or end that once everything is settled.
+-- Let a job run as a business, or end that once everything is settled. Nobody opens one while the database is away: after a
+-- crash its account would be left without the job.
 function changes.firm(jobs, who, data)
     local id, state = data:match("^(%d+) ([01])$")
     local job, exchange = jobs.jobs.list[tonumber(id)], jobs.world.exchange
     if who.role ~= "admin" or not exchange then return "rights" end
     if not job then return "gone" end
     if (state == "1") == (jobs:business(job) ~= nil) then return "same" end
+    if state == "1" and jobs.jobs:offline() then return "offline" end
     local reason
     if state == "1" then reason = Closing.open(exchange, job)
-    else reason = Closing.close(exchange, job, {figure = who.by.account, name = who.by.name}) end
+    else reason = Closing.close(exchange, job, exchange.companies.person(who.player.phone)) end
     if reason then return reason end
     jobs.jobs:note(who.by, job, {subject = "Betrieb", after = state == "1" and "Eröffnet" or "Geschlossen"})
     jobs:renew(job)

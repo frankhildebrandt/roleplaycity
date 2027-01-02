@@ -20,7 +20,7 @@ function actions.invoiced(inbox, detail)
     if cents then inbox:notify(firm, "Neue Rechnung über " .. Money.format(cents), "bank") end
 end
 
--- The name of a customer, as far as the own contacts know the number.
+-- The name of somebody, as far as the own contacts know the number.
 function Inbox.name(inbox, name)
     local contact = inbox.contacts[name]
     return contact and contact.name or name

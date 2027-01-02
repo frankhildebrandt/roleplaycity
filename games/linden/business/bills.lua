@@ -5,7 +5,8 @@ local Shift = require("games.linden.jobs.shift")
 local Wire = require("games.linden.records.wire")
 local nearby = require("games.linden.social.nearby")
 -- Bills of a business to a figure. They stay open until the customer pays or the business takes them back. A business can
--- have `most` of them open, and `each` for the same customer.
+-- have `most` of them open, and `each` for the same customer. Those of a dead figure wait until the business takes them back,
+-- and the next figure of the account inherits none.
 local Bills = {most = 200, each = 20}
 
 -- Send a customer everything that is still open. Nobody else learns about it.
@@ -31,13 +32,12 @@ end
 
 -- Write a bill to the owner of a phone. Its number is that of the line in the cash book.
 function Bills.issue(exchange, job, by, customer, cents, purpose)
-    local name = exchange.companies:person(job, customer).name
     local reason = exchange.companies:book(job, function(account)
         if #account.bills >= Bills.most or count(account, customer.figure) >= Bills.each then return "bills" end
-        local reason = Record.post(account, 0, by, "Rechnung an " .. name .. ": " .. purpose)
+        local reason = Record.post(account, 0, by, "Rechnung an " .. customer.number .. ": " .. purpose)
         if reason then return reason end
-        table.insert(account.bills, {id = Record.last(account), cents = cents, figure = customer.figure, name = name,
-                                     by = by.name, purpose = purpose})
+        table.insert(account.bills, {id = Record.last(account), cents = cents, figure = customer.figure,
+                                     name = customer.number, by = by.name, purpose = purpose})
     end)
     local player = not reason and exchange.online[customer.number]
     if player then
@@ -63,12 +63,13 @@ function Bills.revoke(exchange, job, by, id)
     return reason
 end
 
--- Cash changes hands at a counter of the business while somebody is on duty there, or directly with one of its people.
+-- Cash changes hands at a counter of the business while somebody is on duty there, or directly with one of its people who
+-- is conscious.
 local function handed(exchange, player, job)
     local companies, here = exchange.companies, Places.at(exchange.sim.world, player)
     if here and companies:at(here) == job and companies:seller(job, player) then return true end
     for _, other in pairs(exchange.sim.players) do
-        if Shift.works(other, job) and nearby(exchange.sim.world, player, other) then return true end
+        if Shift.works(other, job) and other.economy.rest == 0 and nearby(exchange.sim.world, player, other) then return true end
     end
     return false
 end
@@ -94,7 +95,7 @@ function Bills.pay(exchange, player, draft, number, id, source)
     local reason = companies:book(job, function(copy)
         local _, place = Holdings.bill(copy, id)
         table.remove(copy.bills, place)
-        return Record.post(copy, bill.cents, companies:person(job, player.phone), ("Rechnung %d bezahlt: %s"):format(id, bill.purpose))
+        return Record.post(copy, bill.cents, companies.person(player.phone), ("Rechnung %d bezahlt: %s"):format(id, bill.purpose))
     end, player, draft)
     if reason then return "error" end
     Bills.tell(exchange, player)

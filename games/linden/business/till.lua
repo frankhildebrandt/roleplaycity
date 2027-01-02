@@ -46,7 +46,7 @@ function Till:sell(player, draft)
             local reason = Holdings.move(account, id, -count)
             if reason then return reason end
         end
-        return Record.post(account, self.total, self.companies:person(self.job, self.seller.phone), receipt(self.shop, cart))
+        return Record.post(account, self.total, self.companies.person(self.seller.phone), receipt(self.shop, cart))
     end, player, draft)
 end
 

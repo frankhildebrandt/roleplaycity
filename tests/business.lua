@@ -88,6 +88,10 @@ local firm = cafe.id .. " "
 -- Only the server team opens a business and hands over shops. Until then the job has nothing of that.
 s:refused(bea, "company " .. cafe.id, "private")
 s:refused(bea, "firm " .. firm .. "1", "rights")
+f.sim.world.jobs.database = {failed = true} -- a crash now would leave an account without its job
+s:refused(ada, "firm " .. firm .. "1", "offline")
+f.sim.world.jobs.database = nil
+assert(not s:account().company)
 s:done(ada, "firm " .. firm .. "1")
 s:refused(ada, "firm " .. firm .. "1", "same")
 s:refused(bea, "shop " .. firm .. "cafe 1", "rights")
@@ -159,12 +163,14 @@ assert(s:account().balance == balance and #s:account().bills == 0 and #f.inbox[n
 -- Cem has worked for some seconds already. Half an hour brings exactly the pay of the rank.
 local bank = cem.economy.bank
 assert(not s:account().wages.Cem)
-f:advance(Money.interval)
+f:advance(10)
+assert(s:account().wages.Cem.name == cem.number)
+f:advance(Money.interval - 10)
 assert(cem.economy.bank == bank + Money.salary + 3000 and not s:account().wages.Cem)
 balance = balance - 3000
 assert(s:account().balance == balance and s:money() == before - 19 * 190 - 1300 + 4 * Money.salary)
 
--- Every step is in the cash book with a name, a time and what it was for. Strangers appear with their number only.
+-- Every step is in the cash book with a number, a time and what it was for. Everybody else also only learns the number.
 local book = s:read(bea, "book " .. firm .. "999999999")
 assert(#book.rows == #s:account().entries and book.head[2] == "0")
 local running = 0
@@ -172,12 +178,9 @@ for i = #book.rows, 1, -1 do
     local _, at, cents, sum, name, purpose = unpack(book.rows[i])
     running = running + tonumber(cents)
     assert(tonumber(sum) == running and math.abs(clock.unix() - tonumber(at)) < 600 and #name > 0 and #purpose > 0)
-    assert(name == bea.characterName or name == cem.characterName or name == nora.number, name)
+    assert(name == bea.number or name == cem.number or name == nora.number, name)
 end
-assert(running == balance and book.rows[1][6] == "Lohn für " .. cem.characterName)
-for _, sent in ipairs(f.sent) do
-    if sent[1] == bea.id then assert(not sent[2]:find(nora.characterName, 1, true), "The name of a customer: " .. sent[2]) end
-end
+assert(running == balance and book.rows[1][5] == cem.number and book.rows[1][6] == "Lohn")
 
 -- The last piece goes to the first one who asks, by either way of buying.
 f:visit(ada, "cafe")
@@ -189,9 +192,15 @@ f:action(ada, "buy pastry bank", "soldout")
 assert(not s:account().stock.pastry and ada.economy.bank == Money.bank + Money.salary)
 
 -- Somebody unconscious sells nothing. Machines and other shops never ask for a business.
+s:done(bea, ("bill %d 300\t%s\tTrinkgeld"):format(cafe.id, nora.number))
+local tip = ("invoice %d %d cash"):format(cafe.id, s:account().bills[1].id)
 cem.economy.rest = 30
 f:action(nora, "cart cafe bank 315 010", "closed")
+f:action(nora, tip, "teller")
+nora.x, nora.z = cem.x, cem.z
+f:action(nora, tip, "teller")
 cem.economy.rest = 0
+f:action(nora, tip, "paid")
 f:visit(nora, "restaurant")
 f:action(nora, "cart restaurant bank 875 100", "bought")
 
@@ -239,7 +248,7 @@ s:work(cem, false)
 -- Each right stands for itself. Taking one away works at once, also for somebody who just looked at the page.
 local asks = {ledger = {"company " .. cafe.id, "book " .. firm .. "999999999"}, stock = {"stock " .. cafe.id, "order " .. firm .. "coffee 1"},
               deposit = {"deposit " .. firm .. "100"}, withdraw = {"withdraw " .. firm .. "100"},
-              bill = {"bills " .. cafe.id, ("bill %d 100\t%s\tTest"):format(cafe.id, nora.number), "revoke " .. firm .. "1"},
+              bill = {"bills " .. firm .. "999999999", ("bill %d 100\t%s\tTest"):format(cafe.id, nora.number), "revoke " .. firm .. "1"},
               transfer = {("transfer %d 100\t%s\tTest"):format(cafe.id, nora.number), ("reward %d 100\t%s\tTest"):format(cafe.id, cem.number)}}
 for right, messages in pairs(asks) do
     local without = rights:gsub("," .. right, "")
@@ -250,12 +259,37 @@ for right, messages in pairs(asks) do
         s:refused(nora, message, "rights")
     end
     for other, allowed in pairs(asks) do
-        if other ~= right and allowed[1]:find("^%l+ %d+$") then s:read(bea, allowed[1]) end
+        if other ~= right and allowed[1]:find("^%l+ %d+$") or other == "bill" and right ~= "bill" then s:read(bea, allowed[1]) end
     end
 end
 s:done(ada, ("rank %d %d %d\tChefin\t0\t1\t%s"):format(cafe.id, cafe.revision, s.boss.id, rights))
-for _, message in ipairs({"company " .. cafe.id, "stock " .. cafe.id, "bills " .. cafe.id}) do s:read(ada, message) end
+for _, message in ipairs({"company " .. cafe.id, "stock " .. cafe.id, "bills " .. firm .. "999999999"}) do s:read(ada, message) end
 s:refused(ada, "withdraw " .. firm .. "100", "rights")
+
+-- Who may only transfer pays others. The own figure needs the right to pay out, by every way.
+s:done(ada, ("rank %d %d %d\tChefin\t0\t1\tduty,transfer"):format(cafe.id, cafe.revision, s.boss.id))
+bank = bea.economy.bank
+s:refused(bea, ("transfer %d 100\t%s\tFür mich"):format(cafe.id, bea.number), "rights")
+s:refused(bea, ("reward %d 100\t%s\tFür mich"):format(cafe.id, bea.number), "rights")
+s:done(bea, ("transfer %d 100\t%s\tFür Nora"):format(cafe.id, nora.number))
+s:done(bea, ("reward %d 100\t%s\tFür Cem"):format(cafe.id, cem.number))
+assert(bea.economy.bank == bank and not s:account().wages.Bea)
+s:done(ada, ("rank %d %d %d\tChefin\t0\t1\t%s"):format(cafe.id, cafe.revision, s.boss.id, rights))
+s:done(bea, ("transfer %d 100\t%s\tFür mich"):format(cafe.id, bea.number))
+assert(bea.economy.bank == bank + 100)
+
+-- Two businesses change at once. A tablet that shows either of them asks again once.
+ada.device = 2
+f.sim.service.jobs.fresh = 0
+f.sim.service.jobs:update()
+f.sim.tick = f.sim.tick + 1000
+assert(not companies:transfer(cafe, function() end, s.bar, function() end))
+local first = #f.sent
+f.sim.service.jobs:update()
+local stale = 0
+for i = first + 1, #f.sent do if f.sent[i][1] == ada.id and f.sent[i][2] == "jobs stale" then stale = stale + 1 end end
+assert(stale == 1, "A tablet heard of two changes " .. stale .. " times")
+ada.device = nil
 
 -- Transfers to a phone and to another business.
 local sum = s:money()
@@ -279,19 +313,56 @@ s:done(bea, ("reward %d 4000\t%s\tAuslieferung"):format(cafe.id, cem.number))
 assert(cem.economy.bank == bank + 1500 and s:account().balance == 0)
 assert(s:read(cem, "wage " .. cafe.id).head[2] == "2500")
 local page = s:read(bea, "company " .. cafe.id)
-assert(page.head[2] == "0" and page.head[3] == "2500" and page.rows[1][1] == "2500" and page.rows[1][2] == cem.characterName)
+assert(page.head[2] == "0" and page.head[3] == "2500" and page.rows[1][1] == "2500" and page.rows[1][2] == cem.number)
 s:refused(bea, ("reward %d 4000\t%s\tAuslieferung"):format(cafe.id, nora.number), "member")
 s:refused(ada, "drop " .. firm .. cafe.revision, "company")
 
 -- A promise that nobody can ever pay would keep the business open forever. The server team strikes it.
 s:done(bea, ("reward %d 99999999\t%s\tVertippt"):format(cafe.id, bea.number))
-s:refused(bea, "waive " .. firm .. "Bea", "rights")
-s:refused(ada, "waive " .. firm .. "Nora", "changed")
+s:refused(bea, "waive " .. firm .. "Bea 1", "rights")
+s:refused(ada, "waive " .. firm .. "Nora 1", "changed")
 assert(page.rows[1][3] == "", "Only the server team sees accounts")
 for _, row in ipairs(s:read(ada, "company " .. cafe.id).rows) do
-    if row[2] == bea.characterName then s:done(ada, "waive " .. firm .. row[3]) end
+    if row[2] == bea.number then
+        -- What Bea earns after the page was sent stays open.
+        f.sim.service.accounts:earn(Accounts.key(cafe), "Bea", bea.number, 50 * Money.interval)
+        s:done(ada, ("waive %d %s %s"):format(cafe.id, row[3], row[1]))
+    end
 end
-assert(not s:account().wages.Bea and s:account().wages.Cem and s:account().entries[#s:account().entries].purpose:find("999999,99", 1, true))
+local struck = s:account().entries[#s:account().entries]
+assert(struck.purpose == "Offener Lohn für " .. bea.number .. " gestrichen: 999999,99 EUR" and struck.name == ada.number)
+assert(Record.due(s:account(), "Bea") == 50 and s:account().wages.Cem)
+s:refused(ada, "waive " .. firm .. "Bea 51", "changed")
+s:done(ada, "waive " .. firm .. "Bea 50")
+assert(not s:account().wages.Bea)
+
+-- Long lists come in pages. Nothing is missing, not even when long lines fill a message before the page is full. Of 157
+-- entries 40 are left for the fourth page, and only 39 fit.
+local purpose = ("ä"):rep(Record.text)
+assert(not companies:book(s.bar, function(account)
+    account.entries = {}
+    while #account.entries < 157 do
+        Record.post(account, 0, {figure = "Gast:0", name = "Nachtanker"}, purpose)
+        table.insert(account.bills, {id = Record.last(account), cents = 1, figure = "Gast:0", name = "123456", by = "654321",
+                                     purpose = purpose})
+    end
+end))
+for _, list in ipairs({"bills", "entries"}) do
+    local asked, before, seen = list == "bills" and "bills" or "book", 999999999, 0
+    repeat
+        local answer = s:read(ada, ("%s %d %d"):format(asked, s.bar.id, before))
+        for _, row in ipairs(answer.rows) do
+            assert(tonumber(row[1]) == s:account(s.bar)[list][#s:account(s.bar)[list] - seen].id)
+            before, seen = tonumber(row[1]), seen + 1
+        end
+    until answer.head[2] == "0"
+    assert(seen == #s:account(s.bar)[list] and seen > 150)
+end
+s:hire(bea, f.sim.world.jobs:saveRank(s.bar, nil, {title = "Wirtin", pay = 0, grade = 1,
+    rights = require("games.linden.jobs.rights").read("bill", 0)}, by))
+local oldest = s:account(s.bar).bills[1].id
+s:done(bea, ("revoke %d %d"):format(s.bar.id, oldest))
+assert(s:account(s.bar).bills[1].id > oldest)
 
 -- The end: first the goods, then the bills, then the money. What the people still get moves to the city.
 s:done(bea, ("bill %d 700\t%s\tRest"):format(cafe.id, nora.number))
@@ -304,13 +375,23 @@ s:done(bea, "withdraw " .. firm .. s:account().balance - 2500)
 f.store.failed = true
 s:refused(ada, "firm " .. firm .. "0", "error")
 f.store.failed = nil
+local function total() return s:money() + f.sim.service.accounts:open(Payroll.city).balance end
+local sum = total()
 s:done(ada, "firm " .. firm .. "0")
+local taken = f.sim.service.accounts:open(Payroll.city).entries
+assert(taken[#taken].cents == 0 and taken[#taken].purpose == "Offene Löhne von Kaffeekontor: 25,00 EUR")
 assert(not s:account().company and s:account().balance == 0 and #s:account().entries == 0 and not next(s:account().shops))
 assert(not f.inbox[bea.id].job.business)
 s:refused(bea, "company " .. cafe.id, "private")
 bank = cem.economy.bank
 f:advance(Money.interval)
 assert(cem.economy.bank == bank + Money.salary + 2500 and Payroll.due(f.sim.service.accounts, cem) == 0)
+assert(total() == sum + 4 * Money.salary, "Closing makes and loses no money")
+for _, sent in ipairs(f.sent) do
+    for _, player in ipairs(sent[2]:find("^jobs answer [cbw]") and {ada, bea, cem, nora} or {}) do
+        assert(not sent[2]:find(player.characterName, 1, true), "The name of a person: " .. sent[2])
+    end
+end
 s:done(ada, "drop " .. firm .. cafe.revision)
 assert(not f.sim.world.jobs.list[cafe.id])
 
@@ -361,6 +442,12 @@ end
 assert(not Record.encode(full) and Record.decode(Record.fit(full)))
 assert(#full.entries > 500 and Record.last(full) == Record.entries)
 
+-- Pieces, bills and cents are whole.
+for line, good in pairs({["stock\tcoffee\t2"] = true, ["stock\tcoffee\t1.5"] = false, ["bill\t1\t500\tNora:0\t1\t2\tTorte"] = true,
+                         ["bill\t1\t0.5\tNora:0\t1\t2\tTorte"] = false, ["bill\t1.5\t500\tNora:0\t1\t2\tTorte"] = false}) do
+    assert((Record.decode("account1 1 0\ncompany\n" .. line .. "\n") ~= nil) == good, line)
+end
+
 -- With a failing disk a customer, the store and the account stay as they were.
 s = Scene.new()
 f, cafe, bea, cem, nora = s.f, s.cafe, s.bea, s.cem, s.nora
@@ -394,7 +481,7 @@ function deals.wage(run) run:done(run.bea, ("reward %d 800\t%s\tFahrt"):format(r
 
 -- Everything of value with its place, as one text. Without a database a phone gets a new number with every start.
 local function wealth(run)
-    local text = Record.encode(run:account()):gsub("account1 %d+", ""):gsub("entry.-\n", ""):gsub("\t%d%d%d%d%d%d\t", "\tnumber\t")
+    local text = Record.encode(run:account()):gsub("account1 %d+", ""):gsub("entry.-\n", ""):gsub("\t%d%d%d%d%d%d%f[%D]", "\tnumber")
     local parts = {text, run:account(run.bar).balance}
     for _, player in ipairs({run.bea, run.cem, run.nora}) do
         parts[#parts + 1] = player.economy.bank .. "/" .. Carried.count(player.economy, "coffee")

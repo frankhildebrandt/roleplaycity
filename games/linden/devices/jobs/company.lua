@@ -1,5 +1,6 @@
 -- A job that runs as a business: its money, who still waits for a wage, and the ways to store, bills and cash book. The
 -- rank decides what of that is there. The server team sees everything and opens or closes the business here.
+local Business = require("games.linden.business.inbox")
 local Money = require("games.linden.economy.money")
 local Parts = require("games.linden.devices.files.parts")
 local Rows = require("games.linden.devices.jobs.rows")
@@ -44,9 +45,10 @@ local function wages(ui, c, answer, a)
     Widgets.list(ui, c.hud, answer.rows, list.y, a.y + a.h, 42, function(row, x, y, w)
         local room = row[3] ~= "" and 118 or 8
         Widgets.row(ui, nil, x, y, w, 42)
-        ui:text(row[2], x + 8, y + 20, 17, ui.theme.ink, w - room - 120, nil, "bold")
+        ui:text(Business.name(c.view.inbox, row[2]), x + 8, y + 20, 17, ui.theme.ink, w - room - 120, nil, "bold")
         ui:text(Money.format(tonumber(row[1])), x + w - room, y + 20, 17, ui.theme.ink, 110, "right")
-        if row[3] ~= "" then Parts.confirm(ui, c, "waive " .. row[3], "Streichen", x + w - 108, y + 5, 104, 31) end
+        if row[3] == "" then return end
+        Parts.confirm(ui, c, ("waive %s %s"):format(row[3], row[1]), "Streichen", x + w - 108, y + 5, 104, 31)
     end, list.x, list.w)
 end
 
