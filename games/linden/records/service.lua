@@ -82,6 +82,13 @@ function Records:settle(player, entry)
     Desk.refresh(self, 1, "ticket")
 end
 
+-- Nobody has to answer for this figure any more. Reports, warrants and marks stay.
+function Records:acquit(player)
+    if not self.tickets:drop(player.number) then return end
+    self:bills(player)
+    Desk.refresh(self, 1, "ticket")
+end
+
 function Records:purge(number)
     self.store:purge(number)
     self.tickets:purge(number)

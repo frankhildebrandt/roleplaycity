@@ -37,6 +37,7 @@ Der Gast besitzt nichts:
 - Er bekommt keine Schlüssel für Autos oder Wohnungen, keinen Job, kein Gehalt, keine Tattoos und keine anderen Teamrechte. Hunger und Durst ruhen.
 - Er bekommt keine Pakete von Bulkhead Freight und keine Angebote für Autos. Für [Pakete](auslieferung.md), die deine eigene Figur gerade austrägt, läuft die Frist weiter. Ihre offenen [Rechnungen und Löhne](betriebe.md#rechnungen) siehst du erst wieder nach der Rolle.
 - Er hat keine deiner Schlüssel. Beginnt die Rolle hinter deinem geschlossenen [Garagentor](lager.md#garage), kann er es wie jeder Besuch nur von innen öffnen.
+- Die [Polizei](dienst.md#dienstakten-auf-dem-tablet) kann ihm wie allen anderen einen Bescheid mit Haftzeit ausstellen. Bezahlen kann er nicht, deshalb verschwinden offene Bescheide mit dem Ende der Rolle. Berichte, Fahndungen und Merkmale bleiben in den Akten.
 - Er kann nicht sterben und bekommt kein [Permadeath-Flag](charaktertod.md).
 - Seine Kontakte, Nachrichten und Mails siehst du nur während der Rolle. Sie gehören zu ihr und sind beim nächsten Mal wieder da, auch wenn jemand anderes aus der Spielleitung sie spielt.
 

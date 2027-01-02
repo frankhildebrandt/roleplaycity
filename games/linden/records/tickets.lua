@@ -87,6 +87,18 @@ function Tickets:void(ticket)
     self:write("DELETE FROM tickets WHERE id = $1", ticket.id)
 end
 
+-- Forget what is still open against somebody, a bill or time in custody. Returns whether there was anything.
+function Tickets:drop(person)
+    local dropped = false
+    for _, ticket in ipairs(self:of(person)) do
+        if not ticket.paid or Tickets.left(ticket) > 0 then
+            self:void(ticket)
+            dropped = true
+        end
+    end
+    return dropped
+end
+
 -- The database already removed the tickets together with the number.
 function Tickets:purge(person)
     for _, ticket in ipairs(self:of(person)) do self:void(ticket) end

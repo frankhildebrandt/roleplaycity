@@ -35,14 +35,15 @@ local function create(sim, player, order)
     return guest
 end
 
--- The next time somebody plays this role it starts without the cuffs of the last time.
+-- The next time somebody plays this role it starts without the cuffs and the open fines of the last time.
 function Guest.unbind(exchange, guest)
     local bonds = exchange.police.bonds
     if guest.state.cuffs then bonds:cuff(guest) end
     if bonds:zone(guest.number) then bonds:watch(guest) end
+    exchange.records:acquit(guest)
 end
 
--- Returns the guest, or nothing and the reason. A crash may have left the cuffs of the last time.
+-- Returns the guest, or nothing and the reason. A crash may have left the cuffs and the fines of the last time.
 function Guest.begin(exchange, player, order)
     local sim = exchange.sim
     local reason = Swap.refusal(exchange, player)
