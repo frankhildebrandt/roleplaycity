@@ -33,10 +33,10 @@ local function rails(k, side)
     end
 end
 
--- Weed grows on the treads that the waves reach.
+-- Weed grows on the treads that the waves reach. Landing and treads end just inside the cheek walls.
 return function(k)
     local depth = Stairs.front - Stairs.back
-    k:box(0, Stairs.top - 0.15, Stairs.front - depth / 2, 2 * half, 0.3, depth, concrete)
+    k:box(0, Stairs.top - 0.15, Stairs.front - depth / 2, 2 * half - 0.02, 0.3, depth, concrete)
     local stride = k.detail < 2 and 1 or 4
     for i = stride, Stairs.count, stride do
         local y, z = Stairs.top - i * rise, Stairs.front + (i - stride / 2) * tread

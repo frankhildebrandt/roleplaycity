@@ -77,7 +77,7 @@ local function fender(k,seed)
         k:box(x,(top-0.9)/2,-0.21,0.25,top+0.9,0.2,(i+seed)%3==0 and grey or sawn)
         if k.detail<2 then
             k:box(x,1.72+(i*seed)%3*0.05,-0.311,0.22,0.5,0.012,scuffed)
-            k:box(x,-0.25,-0.311,0.25,1.3,0.014,wet)
+            k:box(x,-0.25,-0.311,0.256,1.3,0.014,wet)
         end
         if k.detail==0 then
             for _,y in ipairs({0.55,1.85}) do k:post(x,y-0.03,-0.32,0.03,0.06,chain,0.03,6) end
