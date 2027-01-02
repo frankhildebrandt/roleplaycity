@@ -5,6 +5,14 @@ local Wire = require("games.linden.records.wire")
 local Inbox = {actions = {}}
 local parts = {}
 
+-- Whether the own figure is hidden. Hiding others have no key.
+function Inbox.hidden(inbox)
+    for _, entry in ipairs(inbox.direction and inbox.direction.running or {}) do
+        if entry.key == "hide" then return true end
+    end
+    return false
+end
+
 function parts.on(inbox)
     inbox.direction = {running = {}, scenes = {}, log = {}, answer = 0}
 end

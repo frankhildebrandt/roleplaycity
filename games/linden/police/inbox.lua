@@ -125,6 +125,12 @@ function actions.bags(inbox, lines)
     inbox.police.bags = bags
 end
 
+function actions.gone(inbox, lines)
+    local card, bags = inbox.police:about(tonumber(lines[1]))
+    if card then inbox.police.card = nil end
+    if bags then inbox.police.bags = nil end
+end
+
 function actions.task(inbox, lines)
     local title, seconds = (lines[1] or ""):match("^(%l+) (%d+)$")
     if title then inbox.police.task = {title = title, at = clock.now(), seconds = tonumber(seconds)} end

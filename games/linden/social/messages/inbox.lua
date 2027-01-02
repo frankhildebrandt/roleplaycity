@@ -31,45 +31,59 @@ end
 
 local actions = {}
 
+-- The own text arrived, so its draft is done.
+local function settle(contact, entry, value)
+    if entry.me and entry.text and contact.pending == value then contact.pending, contact.draft = nil, "" end
+end
+
 function actions.post(inbox, detail)
     local number, author, body = detail:match("^(%d+) (%a+) (.+)$")
     local contact = inbox.contacts[number]
     local entry, value = decode(author, 0, body)
     if not contact or not entry then return end
-    if entry.me and entry.text and contact.pending == value then contact.pending, contact.draft = nil, "" end
+    settle(contact, entry, value)
     inbox:post(contact, entry)
 end
 
-function actions.last(inbox, detail)
-    local number, unread, author, age, body = detail:match("^(%d+) (%d+) (%a+) (%d+) (.+)$")
-    local contact, entry = inbox.contacts[number], decode(author, age, body)
-    if not contact or not entry then return end
-    contact.history, contact.unread, contact.partial = {entry}, math.min(Messages.most, tonumber(unread)), true
-    Phonebook.touch(inbox, contact)
-    if contact.unread == 0 then return end
-    inbox:notify(contact.name, contact.unread == 1 and "Neue Nachricht" or contact.unread .. " neue Nachrichten", "thread", number)
+-- Calls of this session only leave a note on this phone. It keeps its place between the messages that replace the old
+-- ones.
+local function keep(old, history)
+    for _, note in ipairs(old) do
+        if note.status then
+            local place = #history + 1
+            while place > 1 and history[place - 1].at > note.at do place = place - 1 end
+            table.insert(history, place, note)
+        end
+    end
+    return history
 end
 
--- Calls of this session only leave a note on this phone. It keeps its place between the messages.
-local function insert(history, note)
-    local place = #history + 1
-    while place > 1 and history[place - 1].at > note.at do place = place - 1 end
-    table.insert(history, place, note)
+-- After a guest role the phone still knows its conversations and only tells what is new.
+function actions.last(inbox, detail)
+    local number, unread, author, age, body = detail:match("^(%d+) (%d+) (%a+) (%d+) (.+)$")
+    local contact = inbox.contacts[number]
+    local entry, value = decode(author, age, body)
+    if not contact or not entry then return end
+    settle(contact, entry, value)
+    local known = contact.unread
+    contact.history, contact.unread, contact.partial = keep(contact.history, {entry}), math.min(Messages.most, tonumber(unread)), true
+    Phonebook.touch(inbox, contact)
+    if contact.unread <= known then return end
+    inbox:notify(contact.name, contact.unread == 1 and "Neue Nachricht" or contact.unread .. " neue Nachrichten", "thread", number)
 end
 
 function actions.talk(inbox, detail)
     local number, first, lines = detail:match("^(%d+) (%d+)\n(.+)$")
     local contact = inbox.contacts[number]
     if not contact then return end
-    local history, notes = {}, {}
-    for _, entry in ipairs(contact.history) do
-        if entry.status then notes[#notes + 1] = entry
-        elseif first ~= "1" then history[#history + 1] = entry end
+    local history = {}
+    for _, entry in ipairs(first ~= "1" and contact.history or {}) do
+        if not entry.status then history[#history + 1] = entry end
     end
     for line in lines:gmatch("[^\n]+") do
         history[#history + 1] = decode(line:match("^(%a+) (%d+) (.+)$"))
     end
-    for _, note in ipairs(notes) do insert(history, note) end
+    keep(contact.history, history)
     while #history > Messages.most do table.remove(history, 1) end
     contact.history, contact.partial = history, nil
 end

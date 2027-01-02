@@ -21,7 +21,7 @@ end
 
 local function texts(id, number)
     local list, contact = {}, s:inbox(id).contacts[number]
-    for i, entry in ipairs(contact and contact.history or {}) do list[i] = entry.text end
+    for _, entry in ipairs(contact and contact.history or {}) do list[#list + 1] = entry.text end
     return table.concat(list, "|")
 end
 
@@ -62,15 +62,28 @@ assert(phone.contacts[peer].unread == 1 and texts(1, peer) == "Bist du da?" and 
 assert(s:figure("play 2") == nil)
 assert(s:inbox(1).profile == "Mila Sand" and s:inbox(1).mail.address == "moewe" and texts(1, peer) == "Ahoi")
 
--- A guest role keeps its conversations to itself, and the own phone comes back unchanged.
+-- A guest role keeps its conversations to itself, and the own phone comes back unchanged, without telling old news again.
+send(2, ("text %s Kommst du?"):format(second))
+local own = s:inbox(1)
+own:post(own.contacts[peer], {status = "Anruf beendet"})
+local notices, unread = #own.notices, own.contacts[peer].unread
 s:grant(1, {team = true, gamemaster = true})
 s:direct(("run role 52 %s Jonte Ahlers"):format(s:player(2).state.look), "started")
 local third = s:player(1).number
 send(2, ("text %s Herr Ahlers?"):format(third))
 assert(third ~= second and texts(1, peer) == "Herr Ahlers?" and s:inbox(1).mail.address == false)
 s:direct("stop role", "ended")
-assert(s:inbox(1).number == second and texts(1, peer) == "Ahoi" and s:inbox(1).mail.address == "moewe")
+phone = s:inbox(1)
+assert(phone.number == second and phone.mail.address == "moewe" and #phone.notices == notices and unread == 2)
+assert(texts(1, peer) == "Kommst du?" and #phone.contacts[peer].history == 2, "The note of the call is gone")
 told(2)
+
+-- The return announces only what came while the role was played.
+s:direct(("run role 52 %s Jonte Ahlers"):format(s:player(2).state.look), "started")
+assert(texts(1, peer) == "Herr Ahlers?", "The conversation of a role waits for its next appearance")
+for _, text in ipairs({"Hallo?", "Na gut."}) do send(2, ("text %s %s"):format(second, text)) end
+s:direct("stop role", "ended")
+assert(#s:inbox(1).notices == notices + 1 and s:inbox(1).contacts[peer].unread == 3)
 
 -- Neither the account nor the key of a figure reaches another player.
 seen[#seen + 1] = Protocol.snapshot(s.sim, s:player(2))

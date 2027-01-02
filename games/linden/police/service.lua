@@ -233,8 +233,15 @@ function Police:join(player)
     self.cordon:join(player)
 end
 
+-- Another figure may take over the connection. Nobody may mistake it for the one whose papers were checked.
 function Police:leave(player)
     self.tasks[player] = nil
+    for _, officer in pairs(self.sim.players) do
+        if officer.inspected and officer.inspected[player] then
+            officer.inspected[player] = nil
+            self.send(officer.id, "police gone " .. player.id)
+        end
+    end
 end
 
 function Police:purge(number)

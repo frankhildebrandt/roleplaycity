@@ -66,6 +66,12 @@ function People.tag(self, officer, person, value)
     told(self, person, "tag " .. radius)
 end
 
+-- The client of the officer keeps papers and bags by connection, so remember who has to forget them with the figure.
+local function seen(officer, person)
+    officer.inspected = officer.inspected or {}
+    officer.inspected[person] = true
+end
+
 -- A look at the papers. The person notices it.
 function People.papers(self, officer, person)
     if not person.number or not (nearby(self.sim.world, officer, person) or person.state.car and Reach.near(self.sim.world, officer,
@@ -74,6 +80,7 @@ function People.papers(self, officer, person)
     self.send(officer.id, "police card\n" .. Wire.row(person.id, person.number, person.characterAge or 0, wanted and 1 or 0,
         self.licences:valid(person.number, "drive") and 1 or 0, self.licences:valid(person.number, "arms") and 1 or 0,
         person.characterName or person.name))
+    seen(officer, person)
     told(self, person, "papers")
 end
 
@@ -88,6 +95,7 @@ local function inventory(self, officer, person)
     local rows = Seizure.rows(e, self.firearms:serials(person, e))
     table.insert(rows, 1, Wire.row(person.id, e.cash))
     self.send(officer.id, "police bags\n" .. table.concat(rows, "\n"))
+    seen(officer, person)
 end
 
 function People.search(self, officer, person)

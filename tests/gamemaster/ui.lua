@@ -292,6 +292,8 @@ assert(f.sim.players[1].hidden and ui:shows("Ausgelöst.") and ui:shows("Unsicht
 ui:key(key.f5)
 ui:step()
 assert(ui:shows("Niemand sieht oder hört dich"))
+ui.hud:launch("phone", view)
+assert(not ui.hud.device and view.inbox.police:current() == "Unsichtbar geht das nicht.")
 open()
 for i, row in ipairs(ui.menu.page.rows) do if row.id == "hide" then ui:row(i) end end
 ui:key(key.enter)

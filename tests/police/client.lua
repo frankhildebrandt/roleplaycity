@@ -177,6 +177,15 @@ assert(#points == 1 and points[1].name:match("^Linde %d+$") and not Chart.collec
 inboxes[officer.id]:receive("police nonsense 1")
 inboxes[officer.id]:receive("police card\nbroken")
 
+-- Whoever takes over the connection of a checked person is somebody else. Papers of others stay.
+local police = inboxes[officer.id].police
+inboxes[officer.id]:receive("police gone " .. chief.id)
+assert(police:about(ben.id))
+s.police:leave(ben)
+pump()
+local papers, bags = police:about(ben.id)
+assert(not papers and not bags and not police.card)
+
 -- The keys: Z opens the menu, cuffed hands open nothing.
 local actions = {}
 local controls, camera = require("games.linden.controls"), require("engine.client.camera").new()

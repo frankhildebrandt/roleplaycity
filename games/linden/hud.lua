@@ -9,13 +9,14 @@ local Memory = require("games.linden.devices.memory")
 local Parking = require("games.linden.ownership.parking")
 local Phonebook = require("games.linden.social.phonebook")
 local Diving = require("games.linden.diving.hud")
+local Direction = require("games.linden.gamemaster.inbox")
 local Store = require("games.linden.dancing.store")
 local DanceBar = require("games.linden.dancing.bar")
 local Surroundings = require("games.linden.police.surroundings")
 Hud.__index = Hud
 Hud.screens = {elevator = true, bus = true, garage = true, service = true, phone = true, tablet = true, computer = true,
                map = true, help = true, police = true}
--- What nobody opens with their hands in cuffs.
+-- What nobody opens with their hands in cuffs or while the figure is hidden.
 local hands = {garage = true, service = true, phone = true, tablet = true, computer = true}
 
 function Hud.new(fonts, dispatch, config)
@@ -113,6 +114,7 @@ function Hud:launch(action, view)
     local inbox = view.inbox
     if not inbox then return end
     if view.me.state.cuffs and hands[action] then return inbox.police:say("Mit Handschellen geht das nicht.") end
+    if hands[action] and Direction.hidden(inbox) then return inbox.police:say("Unsichtbar geht das nicht.") end
     if action == "police" then
         if not Surroundings.ready(view) then return end
         local menu = require("games.linden.police.menu").open(self, view)
