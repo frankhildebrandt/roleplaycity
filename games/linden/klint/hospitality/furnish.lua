@@ -54,7 +54,7 @@ function layouts.cutler(site)
     Seats.bistro(site,-4.93,-2.37,true)
     Seats.bistro(site,-3.04,-5.12,true)
     Seats.dining(site,-4.52,-8.25)
-    site:place("baudi_markt_brotregal",{x=-4.09,z=-11.43,lift=0.01})
+    site:place("baudi_markt_brotregal_en",{x=-4.09,z=-11.43,lift=0.01})
     for _,z in ipairs({-4.92,-9.67}) do
         site:place("krankenhaus_gruenpflanze",{x=-6.18,z=z,lift=0.01})
     end

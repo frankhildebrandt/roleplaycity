@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from brot import CRUST, FLOUR, HONEY, bakery_case, crust
+from brot import CRUST, FLOUR, GOODS, HONEY, bakery_case, crust
 from elektro import shade
 from printshop import (BIRCH, CEDAR, DARK, DEEP, GOLD, INK, OAK, PAPER, PETROL, SILVER, WALNUT, WHITE,
                        canvas, label, text, wood)
@@ -30,16 +30,18 @@ def bakery_sign():
     return image
 
 
+DRINKS = (("Espresso", "2,10 €"), ("Kaffee", "2,40 €"), ("Cappuccino", "3,20 €"), ("Kakao", "2,90 €"))
+
+
 @lru_cache
-def menu():
+def menu(title="Kaffeepause", drinks=DRINKS):
     image, d = canvas(512, 320, INK)
-    text(d, (256, 39), "Kaffeepause", 48, GOLD, 366, 1)
+    text(d, (256, 39), title, 48, GOLD, 366, 1)
     d.line((31, 82, 481, 82), GOLD, 3)
-    for i, (name, amount) in enumerate((("Espresso", "2,10"), ("Kaffee", "2,40"),
-                                        ("Cappuccino", "3,20"), ("Kakao", "2,90"))):
+    for i, (name, amount) in enumerate(drinks):
         y = 116 + 53 * i
         text(d, (153, y), name, 34, PAPER, 270)
-        text(d, (401, y), amount + " €", 35, WHITE, 162)
+        text(d, (401, y), amount, 35, WHITE, 162)
     return image
 
 
@@ -75,14 +77,14 @@ def backdach(m):
                 m.box(GOLD, (x, y, 0), (.184, .067, .293))
 
 
-def brottheke(m):
+def brottheke(m, title="Korn & Kante", goods=GOODS, currency="{} €"):
     m.solid("theke", (0, .674, 0), (3.77, 1.348, 1.016))
     m.box(DEEP, (0, .076, 0), (3.614, .152, .838))
     m.box(CEDAR, (0, .411, 0), (3.728, .57, .944), front=wood(OAK))
     m.box(OAK, (0, .724, 0), (3.778, .078, 1.01), top=wood())
     m.box(BIRCH, (0, .782, .216), (3.693, .048, .44))
     m.box(CEDAR, (0, .904, -.202), (3.685, .264, .411), front=wood(OAK))
-    bakery_case(m)
+    bakery_case(m, goods, currency)
     for x in (-1.845, 1.845):
         for z in (-.431, .463):
             m.box(WALNUT, (x, 1.06, z), (.045, .609, .046))
@@ -98,7 +100,7 @@ def brottheke(m):
             x = (i - 18) * .10
             m.box(BIRCH, (x, .413, .482), (.081, .499, .041), front=wood(BIRCH, True))
         m.box(WALNUT, (0, .405, .512), (1.778, .308, .041),
-              front=label("Korn & Kante", WALNUT, PAPER, (384, 80)))
+              front=label(title, WALNUT, PAPER, (384, 80)))
 
 
 def backkasse(m):
@@ -112,11 +114,11 @@ def backkasse(m):
         m.box(BIRCH, (.589, 1.084, -.24), (.363, .018, .414), top=wood(BIRCH))
 
 
-def kaffeebar(m):
+def kaffeebar(m, board=menu):
     counter(m, 1.848, OAK)
     m.solid("tafel", (0, 1.862, -.437), (1.827, 1.684, .123))
     m.box(WALNUT, (0, 1.862, -.437), (1.827, 1.684, .123))
-    m.panel(menu(), (0, 2.229, -.369), 1.682, .883)
+    m.panel(board(), (0, 2.229, -.369), 1.682, .883)
     if m.lod < 2:
         m.box(GOLD, (0, 2.724, -.432), (1.87, .044, .154))
         if not m.lod:
@@ -144,7 +146,7 @@ def wicker():
     return image
 
 
-def baguettekorb(m):
+def baguettekorb(m, tag="Baguette   2,45 €"):
     """Slanted sticks rest inside a hooped, tapered bakery basket."""
     m.solid("korb", (0, .493, 0), (.633, .986, .633))
     sides = 36 if not m.lod else 18
@@ -163,4 +165,4 @@ def baguettekorb(m):
                     with m.frame((0, h - .127 - j * .112, .062), roll=31):
                         m.box(FLOUR, (0, 0, 0), (.072, .011, .005))
     if m.lod < 2:
-        m.box(DEEP, (0, .49, .316), (.376, .178, .042), front=label("Baguette   2,45 €", DEEP, WHITE))
+        m.box(DEEP, (0, .49, .316), (.376, .178, .042), front=label(tag, DEEP, WHITE))
