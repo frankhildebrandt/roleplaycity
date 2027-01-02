@@ -72,6 +72,7 @@ Ein Modell bekommt diese Teile nur, wenn es ihr Feld nennt.
 | `seats.sport` | Schalensitze mit fester Kopfstütze, ohne Rückbank |
 | `ridges` | [Erhebungen](../games/linden/vehicles/coachwork/ridges.lua) längs über Haube und Kofferraum, etwa Kotflügel, die über die Haube aufragen, oder ein Mittelgrat. Jede nennt als Kurven den Abstand `at` ihres Kamms von der Mitte und ihre Höhe `high`, dazu die Breite des Auslaufs nach innen `inner` und außen `outer` |
 | `waist` | [Taille](../games/linden/vehicles/coachwork/waist.lua): eine Mulde in der Flanke, die scharf am Falz beginnt und nach unten weich ausläuft. `depth` ist ihre Tiefe als Kurve, `reach` ihre Höhe. Nicht zusammen mit `scoop` |
+| `skirt` | Dunkle [Schwellerblende](../games/linden/vehicles/coachwork/skirt.lua) am Fuß der Türen und daneben. `top` ist ihre Oberkante als Kurve und darf zum Hinterrad ansteigen, `out` sagt, wie weit sie unten absteht |
 | `seats.seam`, `trim.line` | Farbe der Ziernähte an den Sitzen und der beiden Linien im Armaturenbrett |
 | `quarter.frame` | Farbe des Rahmens um das kleine Fenster hinter der Tür |
 | `gills` | Aufgesetzter dunkler Lufteinlass mit Lamellen und lackierter Klinge in der Flanke zwischen vier Orten `{Z, Höhe}` |
