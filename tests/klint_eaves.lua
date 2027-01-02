@@ -33,7 +33,7 @@ for _,style in ipairs({"tenement","estate","loft","quay","luxury"}) do
         end
     end
 end
-assert(kinds==14,kinds.." roof lines")
+assert(kinds==26,kinds.." roof lines")
 
 local checked
 local world = require("engine.world").new(require("games.linden").layout)

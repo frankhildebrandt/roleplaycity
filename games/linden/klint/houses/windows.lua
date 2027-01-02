@@ -6,6 +6,8 @@ local Masonry = require("games.linden.klint.houses.masonry")
 local Bays = require("games.linden.klint.houses.bays")
 local Openings = require("games.linden.klint.houses.openings")
 local Facade = require("games.linden.klint.towers.facade")
+local Gilt = require("games.linden.klint.houses.gilt.design")
+local gilt = require("games.linden.klint.houses.gilt.facade")
 local Stacks = require("games.linden.klint.houses.stacks")
 local iron = M.iron+0x2d3132
 local shades = {0x344656, 0x3e4e53, 0x42545b, 0x26373e, 0x495658, 0x373f42}
@@ -25,6 +27,7 @@ end
 return function(face, b, low, top, side)
     local k, width = face.kit, face.half*2
     if b.style == "finance" and not b.residents then return Facade.wall(face,low,top,side) end
+    if Gilt.dresses(b) then return gilt(face,b,low,top,side) end
     local scheme = Masonry.scheme(b)
     local near, whole = k.detail < 2, k.detail < 3 or b.fine
     local bays = Bays(b, width, top-low, not whole)

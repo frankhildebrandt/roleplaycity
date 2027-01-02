@@ -3,6 +3,8 @@ local M = require("games.linden.scenery.materials")
 local Rooms = require("games.linden.klint.window_rooms")
 local Masonry = require("games.linden.klint.houses.masonry")
 local canopy = require("games.linden.klint.houses.canopy")
+local Gilt = require("games.linden.klint.houses.gilt.design")
+local Ground = require("games.linden.klint.houses.gilt.ground")
 local iron, zinc = M.iron+0x32383a, M.iron+0x626260
 local print = M.exterior(M.plaster)
 
@@ -72,6 +74,7 @@ local function service(k, x, z, shallow)
 end
 
 return function(k, b)
+    if Gilt.clad(b) then return Ground.yard(k, b) end
     local side = Frame.turn(k)
     local grand = b.style == "luxury" or b.style == "finance"
     local back = Frame.turn(Frame.turn(k))

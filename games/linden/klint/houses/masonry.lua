@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Drain = require("games.linden.klint.houses.drain")
+local Gilt = require("games.linden.klint.houses.gilt.design")
 local Masonry = {}
 local iron, bronze = M.iron+0x353c3e, M.iron+0x806444
 local stone, render, brick = M.exterior(M.concrete), M.exterior(M.plaster), M.exterior(M.brick)
@@ -31,11 +32,6 @@ local schemes = {
         {base=ash, trim=stone+0xa39477, frame=iron, piers=2},
         {base=M.salt+0x583533, trim=limestone, frame=render+0xaa9b80, piers=1},
     },
-    luxury = {
-        {base=stone+0x837362, trim=limestone, frame=stone+0xb8ab93, piers=1, field=0x4f4a42},
-        {base=stone+0xb6a789, trim=stone+0xd3c5a9, frame=stone+0xa59a86, piers=1, field=0x5d4a3e},
-        {base=stone+0x58534a, trim=buff, frame=bronze, belt=3},
-    },
     quay = {
         {base=ash, trim=stone+0x988b72, frame=brick+0x572e21, piers=1, field=stone+0x6d6658},
         {base=M.salt+0x673c2e, trim=stone+0xb3a081, frame=iron, piers=1},
@@ -47,6 +43,7 @@ local schemes = {
 }
 
 function Masonry.scheme(b)
+    if b.style=="luxury" then return Gilt.of(b) end
     local list = schemes[b.style]
     return list[math.floor(b.seed/23)%#list+1]
 end

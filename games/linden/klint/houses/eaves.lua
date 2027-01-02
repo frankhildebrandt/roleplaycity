@@ -4,11 +4,12 @@ local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Masonry = require("games.linden.klint.houses.masonry")
 local Rooms = require("games.linden.klint.window_rooms")
 local Wall = require("games.linden.scenery.buildings.wall")
+local Crown = require("games.linden.klint.houses.gilt.crown")
 local Eaves = {}
 local louvres,felt = M.iron+0x3b4246,M.iron+0x3a4144
 local kinds = {
     tenement={"cornice","stepped","cornice","parapet"}, estate={"parapet","cornice"}, loft={"stepped","parapet","cornice"},
-    quay={"parapet","cornice","stepped"}, luxury={"cornice","parapet"},
+    quay={"parapet","cornice","stepped"},
 }
 
 -- Four blocks around the roof. The ones along the street fill the corners.
@@ -75,9 +76,10 @@ end
 
 -- Gives the height on which the lift house and the tanks stand.
 function Eaves.draw(k,b,color)
+    if b.style=="luxury" then return Crown.draw(ring,k,b,color) end
     local list = kinds[b.style]
     if not list then return b.h end
-    local tall = (b.style=="luxury" or b.style=="estate") and b.h>34 and b.w>=20 and b.d>=17
+    local tall = b.style=="estate" and b.h>34 and b.w>=20 and b.d>=17
     local kind = tall and "attic" or list[math.floor(b.seed/13)%#list+1]
     return Eaves[kind](k,b,color,Masonry.scheme(b).trim) or b.h
 end

@@ -5,9 +5,16 @@ local Old = require("games.linden.klint.oldtown")
 local function ignore() end
 local mesh = {box=ignore,tube=ignore,oval=ignore,plant=ignore,still=ignore,grass=ignore,wallUV=ignore,vertexCount=ignore,hem=ignore,sheet=ignore,flag=ignore,joint=ignore}
 
--- Read the first triangle of each assigned pane exactly as room_sets.glsl does.
+-- In Gilt Terrace the panes lie deep in the wall close by and flush with it from afar. Both count as the same place.
+local function snap(b,at,middle,span)
+    local side = at<middle and -1 or 1
+    return b.style=="luxury" and span/2-math.abs(at-middle)<0.4 and middle+side*span/2 or at
+end
+
+-- Read the first triangle of each assigned pane exactly as room_sets.glsl does. Painted frames have tags of their own.
 function mesh:triangle(x,y,z,_,_,_,_,_,_,color)
     local tag = math.floor(color/0x1000000)
+    if tag==0x0a or tag==0x0b then tag = tag+0x0f end
     if tag~=0x19 and tag~=0x1a then return end
     assert(not self.b.interior)
     local r,g = math.floor(color/65536)%256,math.floor(color/256)%256
@@ -18,7 +25,7 @@ function mesh:triangle(x,y,z,_,_,_,_,_,_,color)
     if y<4 then assert(style~=9,"Guest bed in the hotel lobby") end
     self.seen[style] = true
     self.seen[tag] = true
-    self.colors[table.concat({x,y,z},",")] = color
+    self.colors[table.concat({snap(self.b,x,self.b.x,self.b.w),y,snap(self.b,z,self.b.z,self.b.d)},",")] = color
 end
 
 -- A room never changes with the level of detail. The third one may only leave some out, such as those on the ground.
