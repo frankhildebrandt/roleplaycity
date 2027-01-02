@@ -37,6 +37,7 @@ end
 -- A reset figure starts with an empty phone. What the server already sent for the new figure stays.
 function Inbox:inherit(previous)
     self.number, self.closet, self.calls, self.world = previous.number, previous.closet, previous.calls, previous.world
+    self.profile = previous.profile
     self.contacts, self.order, self.lines = previous.contacts, previous.order, previous.lines
 end
 
@@ -116,13 +117,19 @@ function actions.number(self, detail)
     self.number = number or self.number
 end
 
-function actions.offered(self) self.offered = true end
+-- The name from the own phone profile. It is empty if only the number is handed over.
+function actions.profile(self, name)
+    if name == "" or #name <= 64 and Text.valid(name) then self.profile = name end
+end
+
+-- The name that is on its way. A change of the profile comes too late for it.
+function actions.offered(self, name) self.offered = name end
 
 function actions.invite(self, detail)
     local number, name = detail:match("^(%d+) (.+)$")
     if not number or #name > 64 or not Text.valid(name) then return end
     self.invite = {number = number, name = name}
-    self:notify(name, "Möchte Nummern tauschen", "contacts")
+    self:notify(name, "AirShare · Möchte Nummern tauschen", "airshare")
 end
 
 function actions.agreed(self, number)
@@ -141,7 +148,7 @@ end
 
 function actions.withdraw(self, detail)
     self.invite, self.offered = nil, nil
-    self:notify("Telefon", Notices.reasons[detail] or "Nicht verfügbar", "contacts")
+    self:notify("Telefon", Notices.reasons[detail] or "Nicht verfügbar", "airshare")
 end
 
 -- A refused post or emergency call keeps its text for another attempt.

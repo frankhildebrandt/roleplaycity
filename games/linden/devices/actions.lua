@@ -75,10 +75,13 @@ function Actions:press(keyName, view)
     elseif mark and contact then
         local point = contact.history[mark]
         if point and point.x then
-            local pin = {x = point.x, z = point.z, name = point.me and view.me.name or contact.name}
+            local pin = {x = point.x, z = point.z, name = point.me and view.name or contact.name}
             self:show("map", view, nil, pin)
         end
     elseif keyName:match("^offer ") then
+        self:send(keyName)
+        self:show("airshare", view)
+    elseif keyName:match("^agree ") then
         self:send(keyName)
         self:show("contacts", view)
     elseif keyName == "cancel" or keyName:find(" ", 1, true) then

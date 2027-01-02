@@ -8,7 +8,7 @@ Wer gerade telefoniert, hält das Gerät ans Ohr. Wer die Karte liest, nimmt das
 
 Starte das [Spiel](../README.md) und klicke jeweils in das Fenster, das du bedienen willst. Frank und Mira starten bereits nah genug beieinander.
 
-1. Drücke bei Frank **I**. Wähle **Kontakte → Nummer anbieten**. Der Eintrag zeigt die Richtung relativ zur Kamera und den Abstand. Klicke auf die Person. Die Anfrage lässt sich zurückziehen.
+1. Drücke bei Frank **I**. Wähle **Kontakte → Mit AirShare tauschen**. Oben steht, [was du weitergibst](#handyprofil-und-airshare). Darunter zeigt der Eintrag die Richtung der Person relativ zur Kamera und den Abstand. Klicke auf die Person. Die Anfrage lässt sich zurückziehen.
 2. Bei Mira erscheint kurz die Oberkante des Telefons. Klicke darauf oder drücke **I**. **Annehmen** speichert beide Nummern. **Ablehnen** beendet die Anfrage. Beide müssen beim Anbieten und beim Annehmen in Sichtweite und höchstens 3,25 m voneinander entfernt sein. Die Anfrage verfällt nach 30 Sekunden.
 3. Klicke beim Kontakt auf die Sprechblase, tippe eine Nachricht und drücke **Eingabe**. Alternativ sendet der Pfeil unten rechts. Beim Tippen sind die Buchstaben für die Texteingabe reserviert. Mit dem Mausrad kannst du zurückblättern. Deine Leseposition bleibt bei neuen Nachrichten erhalten. **Zur neuesten Nachricht** springt ans Ende des Chats. **F2** und **F4** funktionieren auch im Chat.
 4. Reise mit Mira per **M** an den Silbersee. Öffne den Chat mit Frank und drücke auf die Stecknadel. Frank kann den geteilten Standort im Chat anklicken. Die Karte öffnet sich auf dem Tablet.
@@ -31,6 +31,14 @@ Beide Geräte zeigen dieselben Kontakte und Unterhaltungen. Der Balken am untere
 Das Teilen übermittelt einmalig die auf Meter gerundete Position des Absenders. Die Markierung folgt der Person anschließend nicht. Die Karte zeigt die Luftlinie und die Richtung. Für die Schnellreise wählt sie den nächsten Ankunftspunkt auf der Insel der Markierung. Bist du auf der anderen Insel, nennt die Karte den Anleger der [Fähre](insel.md#weitere-inseln). Nach der Ankunft führt **M** zur näheren Ansicht. **Entfernen** oder die Wahl eines anderen Ziels hebt die Markierung auf. Im Gespräch bleibt der Eintrag verfügbar.
 
 ![Geteilter Standort auf der Tablet-Karte](treffpunkt.png)
+
+## Handyprofil und AirShare
+
+Unter **Kontakte** führt ein Klick auf deinen Namen zu **Mein Profil**. Dort legst du fest, unter welchem Namen andere Handys dich kennenlernen. Am Anfang steht dort der Rollenspielname deiner Figur. Du kannst ihn ändern oder leeren. Der [Server](../games/linden/social/profile/init.lua) speichert den Namen zur Figur, bis sie neu anfängt.
+
+**AirShare** gibt deine Nummer und diesen Namen an eine Person in der Nähe weiter und holt dafür ihre. Profil und AirShare gibt es auf Telefon und Tablet. Ohne Namen steht im anderen Kontaktbuch nur deine Nummer. Den echten Namen schickt der Server dem anderen Gerät nicht, auch nicht im Hintergrund. Eine Änderung gilt für neue Kontakte. Wer dich schon gespeichert oder selbst benannt hat, behält den alten Eintrag.
+
+Die Kontrolle durch die Polizei, [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) und Register zeigen weiter den echten Namen deiner Figur. Auch Rooftalk, Kleinanzeigen und Nachrichten an eine Hotline nennen ihn, ebenso die [Personalsuche](jobs.md) für die Leitung eines Jobs. Bei einer Überweisung steht nur deine Nummer oder dein Eintrag im anderen Kontaktbuch. Eine Kleinanzeige verrät ihn zusammen mit deiner Nummer.
 
 ## Nummer und Kontakte
 
@@ -56,6 +64,7 @@ Auf der ersten Seite liegen die vier wichtigsten Apps, auf dem Tablet sechs. Das
 | --- | --- |
 | Langford Pay | Zeigt dein Konto bei der Inselbank: Kontostand und Bewegungen seit der Anmeldung ansehen, von überall an erreichbare Kontakte überweisen, Bußgelder der Polizei bezahlen. Bargeld gibt es weiter nur am [Automaten](wirtschaft.md). |
 | Berth | Zeigt deine [eigenen und geliehenen Autos](autos.md#eigenes-auto) mit Kennzeichen und Standort sowie alle [Parkplätze](autos.md#parken-bei-berth) der Insel, auch auf der Karte. Geparkte Autos gegen Gebühr [überführen](autos.md#überführung). Nach dem [Abschleppen](autos.md#abschlepphof) Grund und Gebühr sehen. Schlüssel an Kontakte in der Nähe geben und zurückholen. Einen eigenen Wagen [verkaufen oder verschenken](autos.md#an-andere-spieler-verkaufen). |
+| AirShare | [Nummer und Profilname](#handyprofil-und-airshare) mit einer Person in der Nähe tauschen. |
 | Nash Lens | Kamera. Steckt das Telefon ein und öffnet den Fotomodus wie **F6**. |
 | Novak Time | Wecker nach der Inselzeit, Timer und Stoppuhr. Alle drei laufen weiter, wenn das Telefon in der Tasche steckt. |
 | Mistcast | Himmel über zehn Orten jetzt und bei dir in fünf Minuten. Grundlage sind dieselben Wolkenzellen wie [draußen](wetter.md). Ein Schauer, der erst noch entsteht, fehlt in der Aussicht. |

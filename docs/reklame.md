@@ -152,7 +152,7 @@ Creme auf der Rückseite und unter **Anzeige**. Oberfläche und Rahmen verwenden
 
 Diese Dienste tragen in den [Apps](geraete.md#die-übrigen-apps) den Namen einer Firma. Darunter steht
 auf Deutsch, was die App kann. Was Fordham selbst mitliefert, heißt schlicht Telefon, Nachrichten,
-Kontakte, Karte oder Rechner. Auch der Notruf bleibt ohne Marke, damit ihn jeder sofort findet.
+Kontakte, Karte, AirShare oder Rechner. Auch der Notruf bleibt ohne Marke, damit ihn jeder sofort findet.
 
 | Dienst | Zeichen | Grundton | Zeichenfarbe | Schrift |
 | --- | --- | --- | --- | --- |

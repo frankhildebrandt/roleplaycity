@@ -13,6 +13,12 @@ function shapes.messages(c)
     tri(-8, 5, 2, 6, -9, 13, c)
 end
 
+-- Waves that leave a phone.
+function shapes.airshare(c)
+    circle(0, 5, 3.4, c)
+    for r = 8, 20, 6 do arc(0, 5, r, 2.6, 215, 325, c) end
+end
+
 function shapes.map(c)
     for i = 0, 2 do
         local x, y = -13 + i * 9, i % 2 == 0 and -8 or -12

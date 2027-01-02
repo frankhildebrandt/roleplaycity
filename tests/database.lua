@@ -13,6 +13,7 @@ local Sales = require("tests.database_sales")
 local Towing = require("tests.database_towing")
 local History = require("games.linden.social.history")
 local Consent = require("games.linden.character.consent")
+local Profile = require("games.linden.social.profile")
 
 -- A link that answers from a script and records what reaches the database.
 local function link(answers)
@@ -80,6 +81,8 @@ end
 
 local database, directory, board = start()
 local history, consent = History.new(database), Consent.new(database)
+local quiet = function() end
+local profile = Profile.new(quiet, database)
 assert(not consent:has("Mira"))
 local mira = {id = 1, name = "Mira", characterName = "Mira Möwe"}
 local emil = {id = 2, name = "Emil"}
@@ -99,6 +102,9 @@ board:like(emil, 1, true)
 for i = 1, History.most + 1 do history:keep(emil.number, mira.number, false, i % 2 == 0, i) end
 history:keep(mira.number, emil.number, true, false, -1)
 consent:keep("Mira")
+profile:keep(mira, "Mi")
+profile:keep(mira, "")
+profile:keep(emil, "O'Emil \\ $1")
 assert(database:flush(5) and database:waiting() == 0)
 
 -- A new server run finds everything again.
@@ -106,6 +112,8 @@ local later, again, posts = start()
 assert(again.figures["Mira:0"].number == mira.number and again.numbers[emil.number].figure == "Emil:0")
 local book = again.numbers[mira.number]
 local calls = History.new(later).lists
+local names = Profile.new(quiet, later)
+assert(not names:name(mira) and names:name(emil) == "O'Emil \\ $1")
 assert(Consent.new(later):has("Mira") and not Consent.new(later):has("Emil"))
 assert(#calls[emil.number] == History.most and calls[emil.number][1].seconds == 2 and calls[emil.number][1].missed)
 assert(calls[mira.number][1].out and calls[mira.number][1].seconds == -1 and calls[mira.number][1].number == emil.number)
@@ -124,6 +132,7 @@ assert(not next(posts.posts) and later:flush(5))
 local last = connect()
 local function count(from) return tonumber(last:read("SELECT count(*) FROM " .. from)[1][1]) end
 assert(count("phones") == 2 and again.numbers[fresh.number].name == "Emil" and count("posts") == 0 and count("likes") == 0 and count("calls") == 1 and count("contacts") == 2)
+assert(count("phone_profiles") == 1, "The name leaves together with the old number")
 
 Files(last)
 Garage(last)
@@ -169,4 +178,4 @@ Sales.crash(function()
     return database
 end)
 last:read("DROP SCHEMA roleplaycity_test CASCADE")
-print("PostgreSQL: restart, contacts, posts, files, workshop, jobs, police, car sales, reset, migration and lost connection passed")
+print("PostgreSQL: restart, contacts, profiles, posts, files, workshop, jobs, police, car sales, reset, migration and lost connection passed")
