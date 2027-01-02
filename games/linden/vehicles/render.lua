@@ -69,7 +69,7 @@ local function shell(g, car, level, fit, paint, accent, trim, separate, saloon)
     if level == 0 and spec ~= Chassis then Interior.dials(g, spec) end
     if level == 0 then Wipers.fit(g) end
     Aero.build(g, spec, car.kind, level, fit, paint or lacquer(Chassis.paints[car.model]))
-    factorywing(g, spec, level, fit, accent)
+    factorywing(g, spec, level, fit)
     Custom.finish(g, spec, level, fit.wrap+1, fit.service+1, trim or 0xe7dcb7)
 end
 

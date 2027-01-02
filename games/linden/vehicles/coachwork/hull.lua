@@ -22,8 +22,10 @@ function Hull.new(spec)
     for _, name in ipairs(curves) do hull[name] = curve(shape[name]) end
     hull.domes = {}
     for _, lid in ipairs({shape.bonnet, shape.boot}) do hull.domes[lid] = lid.dome and curve(lid.dome) end
-    hull.relief = shape.ridges and ridges(shape.ridges)
+    local list = shape.ridges or shape.bonnet.fold and {shape.bonnet.fold}
+    hull.relief = list and ridges(list)
     hull.hollow = shape.waist and Waist.new(shape.waist)
+    if shape.scoop and shape.scoop.upper then hull.lower, hull.upper = curve(shape.scoop.lower), curve(shape.scoop.upper) end
     hull.flat = shape.width - shape.corner          -- where the corners begin on the nose and the tail
     hull.fore, hull.aft = shape.front + shape.corner, shape.rear - shape.corner
     hull.bend = shape.corner * pi/2
@@ -94,24 +96,30 @@ function Hull:side(z, y)
     return self.flank(math.min(y, fold)) + s.lean*above + s.bend*above*above + (self.hollow and self.hollow(z, fold-y) or 0)
 end
 
--- The lower and the upper edge of the channel in the side, and the share of its length. It widens towards its mouth.
+-- Where the channel in the side ends at this height. With a "lean" its mouth follows the wheel arch behind it.
+function Hull:lip(y)
+    local s = self.shape.scoop
+    return s.mouth + (s.lean or 0) * (y - self.shape.sill)
+end
+
+-- The lower and the upper edge of the channel. It widens evenly towards its mouth, or follows two curves of its own.
 function Hull:banks(z)
+    if self.upper then return self.lower(z), self.upper(z) end
     local s = self.shape.scoop
     local t = math.max(0, math.min(1, (z-s.from) / (s.mouth-s.from)))
-    return lerp(s.start[1], s.low, t), lerp(s.start[2], s.high, t), t
+    return lerp(s.start[1], s.low, t), lerp(s.start[2], s.high, t)
 end
 
 -- This channel leads the air to the mouth behind the door. It deepens up to there and ends at once. Its bed rises
--- slowly and ends below a sharp upper edge. With a "step" it starts at this share of its depth, so the front wing ends
--- in an edge of its own.
+-- slowly and ends below a sharp upper edge. A "rise" above 1 keeps it shallow in the door and digs in behind it.
 function Hull:channel(z, y)
     local s = self.shape.scoop
-    if not s or z <= s.from or z > s.mouth then return 0 end
-    local low, high, t = self:banks(z)
+    if not s or z <= s.from or z > self:lip(y) + 1e-9 then return 0 end
+    local low, high = self:banks(z)
     local v = (y-low) / (high-low)
     if v <= 0 or v >= 1 then return 0 end
-    local edge, step = math.min(1, v/s.bed, (1-v)/s.lip), s.step or 0
-    return s.depth * (step + (1-step)*t) * edge*(2 - edge)
+    local edge, t = math.min(1, v/s.bed, (1-v)/s.lip), (z-s.from) / (self:lip(y)-s.from)
+    return s.depth * t^(s.rise or 1) * edge*(2 - edge)
 end
 
 function Hull:wall(u, y)

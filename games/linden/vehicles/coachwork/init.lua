@@ -26,6 +26,7 @@ local engine = require("games.linden.vehicles.coachwork.engine")
 local airbox = require("games.linden.vehicles.coachwork.airbox")
 local canards = require("games.linden.vehicles.coachwork.canards")
 local vents = require("games.linden.vehicles.coachwork.vents")
+local blades = require("games.linden.vehicles.coachwork.blades")
 local casts = setmetatable({}, {__mode = "k"})
 
 local function shape(spec, level)
@@ -58,6 +59,7 @@ local function shape(spec, level)
     Fittings.build(body, flank)
     if spec.coach.cladding then cladding(body) end
     if spec.coach.vents then vents(body) end
+    if spec.coach.blades then blades(body) end
     if spec.coach.engine and body.near then engine(body) end
     if spec.coach.airbox then airbox(body) end
     if spec.coach.canards and body.near then canards(body) end
