@@ -1,18 +1,19 @@
-# Ein Rathaus, Tonstudios und Sportwagen in Klint, dazu sechs neue Tanzfassungen
-
-**Fahrzeuge**
-• **Halcyon Motors** in 17 Ravenmere Drive verkauft drei Sportwagen der neuen Marke **Tordalk**: Säbler, Sterntaucher und Skua.
+# Weniger Flimmern in Klint und mehr Leben in den Häusern
 
 **Klint**
-• Zwei Tonstudios haben eröffnet: **Foghorn Sound** in 10 Ravenmere Drive und **Dredgeline** in 26 East Cut Avenue. Über den Aufnahmeräumen liegen Ateliers und ein Penthouse mit Dachterrasse.
-• Das Rathaus **Old Town Hall** steht in 26 Blackwater Boulevard, etwas abseits auf der Hauptinsel. Dort findet ihr den Support und die Projektleitung, Parkplätze liegen daneben.
-• Die Häuser haben neue Fassaden mit Naturstein, Ziegeln, Simsen und Balkonen. Hinter den Fenstern seht ihr Zimmer mit Jalousien und Vorhängen.
-• Straßen zeigen Fahrspuren, Risse und Flicken. Bei Regen läuft das Wasser am Bordstein zu den Gullys.
-• Bäume haben lockere Kronen und mehr Arten, darunter Platanen und Ginkgos.
+• An Häusern, Läden, Clubs, Straßen und Villen flimmern deutlich weniger Flächen, wenn ihr daran vorbeigeht.
+• In Läden, Gaststätten und der Klinik stecken Möbel und Waren nicht mehr in Wänden, Tischen oder ineinander.
+• Gehwegplatten ragen nicht mehr über den Bordstein, und die Bohlen am Strand von The Breakers liegen in der Kurve sauber nebeneinander.
+• Vor dem Rathaus läuft das Spiel flüssiger.
 
-**Tänze**
-• Sechs Tänze sind neu ausgearbeitet: **Tresenblick**, **Samtschritt**, **Laufschritt**, **Drehstand**, **Bodenwelle** und **Bogenlauf**.
+**Lindenholm**
+• Die Sauna Glutkaje, die Minigolfbahnen, das Schild am Südhafen und einige Gartenmauern flimmern nicht mehr.
 
-**Kleidung**
-• Bei vielen Kombinationen kommt keine Haut mehr durch den Stoff.
-• Das gestreifte Shirt sitzt sauber.
+**Seit 2027.01.9 auch dabei**
+• Bus, Lkw und Rettungswagen haben eine neue Karosserie und einen neuen Innenraum. Steuert nachts jemand den Bus, ist er innen beleuchtet.
+• Schlafzimmer, Hauseingänge und Treppenhäuser in Klint wirken bewohnt, je nach Viertel gepflegt oder heruntergekommen.
+• **The Layover**, das Hotel am Flughafen, hat eine eigene Einrichtung.
+• Läden, Autohäuser, Wohnungen und Krankenhaus in Klint sind englisch beschriftet. Lindenholm bleibt deutsch.
+• Krankenhaus und Polizeiwache leuchten nachts auch aus der Ferne.
+• Am **Saltlight** gibt es mehr Parkplätze.
+• Das Spiel läuft stabiler.
