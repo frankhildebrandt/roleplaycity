@@ -1,10 +1,12 @@
 -- The tab for created articles with the keys and the mouse in the smallest and in a large window. The canvas of
 -- tests/admin/input.lua refuses everything that leaves the window.
+local Creations = require("games.linden.creations.inbox")
 local Draw = require("games.linden.creations.draw")
 local Fields = require("games.linden.creations.fields")
 local Goods = require("games.linden.economy.goods")
 local Input = require("tests.admin.input")
 local Kit = require("tests.luggage")
+local Numbers = require("games.linden.creations.numbers")
 local Shelf = require("tests.creations.shelf")
 local Signs = require("games.linden.creations.signs")
 local reset = require("tests.creations.reset")
@@ -379,10 +381,53 @@ ui:key(key.escape)
 ui:step()
 ui:step()
 assert(articles().before == 0 and articles().list.rows[1].name == "Ware 30")
+-- What is open is asked for by its number, also if the newest articles carry its code in their names.
+local oldest = register.list[1]
+for i = 1, 21 do
+    register:create({name = Numbers.id(oldest.index) .. " " .. i, text = "", grams = 1, w = 1, h = 1, stack = false, sign = "box",
+        color = "red", state = "open", note = ""}, {author = "Mira", account = "Mira"})
+end
+ui:type(oldest.name)
+wait(0.4)
+for i, entry in ipairs(Draw.entries(articles())) do if entry.item and entry.item.index == oldest.index then down(i - 1) break end end
+ui:key(key.enter)
+assert(articles().item.index == oldest.index)
+-- Somebody else gives it free meanwhile. The refused order brings the new state.
+local revision = oldest.revision
+assert(oldest.retired)
+register:retire(oldest, false, {author = "Mira", account = "Mira"})
+down(2)
+ui:key(key.enter)
+ui:key(key.enter)
+ui:step()
+ui:step()
+assert(articles().item.revision == revision + 1 and not articles().item.retired)
+ui:key(key.f5)
+open()
+
 shelf.failed = true
 ui:key(key.enter)
 ui:key(key.enter)
 see("Ohne Datenbank gesperrt.")
 clock.now = real
 ui:close()
+
+-- Another figure keeps what the connection knows. A new connection forgets it until the server has said it again.
+local Catalog = require("games.linden.admin.catalog")
+local Inbox = require("games.linden.social.inbox")
+reset()
+local inbox, line = Inbox.new(), Fields.describe({index = 2048, name = "Alt", text = "", grams = 7000, w = 3, h = 2, stack = true, sign = "box",
+                                                  color = "red"})
+Creations.actions.goods(inbox, "goods\n" .. line)
+local listed = Catalog.inventory(inbox)
+assert(listed[1].title == "Alt" and Catalog.inventory(inbox) == listed)
+Creations.actions.goods(inbox, "goods\n" .. line:gsub("Alt", "Neu"))
+assert(Catalog.inventory(inbox)[1].title == "Neu" and #Catalog.inventory(inbox) == #listed)
+local figure = Inbox.new()
+figure:inherit(inbox)
+assert(Goods.neuaaa.name == "Neu" and figure.created[1].good == Goods.neuaaa and Goods.neuaaa.w == 3)
+local fresh = Inbox.new()
+fresh:enter({})
+assert(Goods.neuaaa.name == "Unbekannter Gegenstand" and Goods[2048].w ~= 3 and not fresh.created)
+assert(Catalog.inventory(fresh) == Catalog.goods)
 reset()

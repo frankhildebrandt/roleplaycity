@@ -21,17 +21,17 @@ end
 
 -- Questions go past the menu, which would otherwise lock the keys until the answer arrives. The inbox counts them, so that
 -- a menu that has just been opened does not take an answer to the last one for its own.
-local function ask(ui, self, kind, detail, single)
+local function ask(ui, self, kind, detail)
     local serial = (self.inbox.asked or 0) + 1
     self.inbox.asked = serial
-    self.question = {kind = kind, detail = detail, single = single, serial = serial, at = clock.now()}
+    self.question = {kind = kind, detail = detail, serial = serial, at = clock.now()}
     ui.hud:send(("admin goods %s %d %s"):format(kind, serial, detail))
 end
 
 -- Ask for what the page shows: the article that is open, or the list.
 local function look(ui, self)
     self.due = nil
-    if self.item then return ask(ui, self, "list", "0 " .. Numbers.id(self.item.index), true) end
+    if self.item then return ask(ui, self, "show", self.item.index) end
     ask(ui, self, "list", self.before .. " " .. Text.trim(self.search.value))
 end
 
@@ -64,10 +64,10 @@ local function listen(ui, self)
     local answer = self.inbox.creations and self.inbox.creations[question.kind]
     if answer and answer.request == question.serial then
         self.question = nil
-        if not question.single then self[question.kind] = answer end
-        if question.kind == "list" then renew(self, answer.rows) end
+        if question.kind ~= "show" then self[question.kind] = answer end
+        if question.kind ~= "log" then renew(self, answer.rows) end
     elseif clock.now() - question.at > Articles.patience then
-        ask(ui, self, question.kind, question.detail, question.single)
+        ask(ui, self, question.kind, question.detail)
     end
 end
 

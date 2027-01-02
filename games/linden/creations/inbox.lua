@@ -36,7 +36,7 @@ local function article(line)
     return item
 end
 
-local readers = {list = article, log = function(line) return Log:read(line) end}
+local readers = {list = article, show = article, log = function(line) return Log:read(line) end}
 
 -- An answer carries the number of its question, so that a late one cannot replace a newer one.
 function Inbox.actions.creations(inbox, data)

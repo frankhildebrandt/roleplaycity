@@ -108,6 +108,33 @@ sack.slots[1] = Bags.article("neuaaa", 3)
 assert(require("games.linden.economy.moves").lift(lifter, sack, lifter.worn, 3) == "lifted")
 copy(lifter)
 
+-- What is wrong in one container excuses nothing in another one, and nobody can use it to carry more.
+define(2048, {w = 1, h = 1, grams = 9000})
+local loaded = Record.new()
+loaded.locker = Bags.new("locker")
+loaded.locker.slots = {[1] = Bags.article("neuaaa"), [2] = Bags.article("neuaab", 3), [3] = Bags.article("apple")}
+local fine = Record.new()
+fine.locker = Bags.new("locker")
+fine.locker.slots = {[1] = Bags.article("neuaaa"), [3] = Bags.article("apple")}
+for _, person in ipairs({fine, loaded}) do
+    person = copy(person)
+    assert((Carried.fault(person) == "full") == (person.locker.slots[2] ~= nil))
+    assert(Actions.apply(copy(person), "motel", "drop locker 1 pocket 4") == "heavy")
+    assert(Actions.apply(copy(person), "motel", "drop locker 3 pocket 4") == "moved")
+end
+-- The locker itself stays usable, and the unknown stack can be taken apart.
+assert(Actions.apply(copy(loaded), "motel", "drop locker 2 locker 9") == "moved")
+assert(Actions.apply(copy(loaded), "motel", "drop locker 2 pocket 0 one") == "moved")
+-- Without such articles only the result of a move is checked.
+local checks, check = 0, Bags.fault
+Bags.fault = function(...) checks = checks + 1 return check(...) end
+local plain = Record.new()
+plain.pocket.slots = {[1] = Bags.article("apple")}
+Kit.pack(plain, {bread = 1})
+assert(Actions.apply(plain, "-", "drop pocket 1 pocket 2") == "moved" and checks == 3, checks)
+Bags.fault = check
+reset()
+
 -- The fixed list stays as strict as before, also beside a created article.
 local strict = Record.new()
 strict.pocket.slots = {[1] = Bags.article("bread"), [2] = Bags.article("apple"), [20] = Bags.article("neuaaa")}

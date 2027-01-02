@@ -9,14 +9,16 @@ local columns = {"name", "text", "grams", "w", "h", "stack", "sign", "color", "s
                  "revision", "author", "account"}
 local numbers = {grams = true, w = true, h = true, issued = true, revision = true}
 
+-- The article goes along with the entry in the log, so the database takes both or none.
 local function insertion()
-    local marks, changes = {}, {}
+    local first, marks, changes = #Log.columns + 3, {}, {}
     for i, column in ipairs(columns) do
-        marks[i], changes[i] = "$" .. i + 3, ("%s = excluded.%s"):format(column, column)
+        marks[i], changes[i] = "$" .. first + 2 + i, ("%s = excluded.%s"):format(column, column)
     end
-    return ("INSERT INTO created_goods (id, code, at, %s) VALUES ($1, $2, to_timestamp($3), %s) ON CONFLICT (id) DO UPDATE SET %s")
-        :format(table.concat(columns, ", "), table.concat(marks, ", "), table.concat(changes, ", "))
+    return ("INSERT INTO created_goods (id, code, at, %s) VALUES ($%d, $%d, to_timestamp($%d), %s) ON CONFLICT (id) DO UPDATE SET %s")
+        :format(table.concat(columns, ", "), first, first + 1, first + 2, table.concat(marks, ", "), table.concat(changes, ", "))
 end
+Log.along = insertion()
 
 local function load(row)
     local item = {index = tonumber(row[1]), at = tonumber(row[2])}
@@ -46,16 +48,12 @@ function Register:ready()
     return self.database ~= nil and not self.database.failed
 end
 
--- Write the whole row, so that it does not matter how often a statement runs.
-local function store(self, item)
+-- Write the whole row and what happened to it, so that it does not matter how often the statement runs.
+local function store(self, item, author, deed, amount, detail)
     local list = {item.index, Numbers.id(item.index), ("%.0f"):format(item.at)}
     for i, column in ipairs(columns) do list[i + 3] = item[column] end
-    return self.database:write(insertion(), unpack(list))
-end
-
-local function note(self, item, author, deed, amount, detail)
-    self.log:add({good = item.index, deed = deed, amount = amount, detail = detail, author = author.author,
-                  account = author.account})
+    item.job = self.log:add({good = item.index, deed = deed, amount = amount, detail = detail, author = author.author,
+                             account = author.account}, list)
 end
 
 local function details(item)
@@ -64,22 +62,29 @@ local function details(item)
     return table.concat(parts, "; ")
 end
 
+-- The number behind all that were ever given away. The log still knows an article whose row is lost.
+local function vacant(self)
+    local last = self.list[#self.list]
+    local index = last and last.index or Numbers.first - 1
+    for _, entry in ipairs(self.log.list) do index = math.max(index, entry.good) end
+    return index + 1
+end
+
 -- Add an article with these checked fields, or nothing once all numbers are used up.
 function Register:create(fields, author)
-    local last = self.list[#self.list]
-    local index = last and last.index + 1 or Numbers.first
+    local index = vacant(self)
     if index > Numbers.last then return end
     local item = {index = index, at = math.floor(clock.unix()), retired = false, issued = 0, revision = 1,
                   author = author.author, account = author.account}
     for _, key in ipairs(Fields.order) do item[key] = fields[key] end
-    item.job = store(self, item)
+    store(self, item, author, "created", 0, details(item))
     self.list[#self.list + 1], self.byIndex[index] = item, item
     Fields.apply(item)
-    note(self, item, author, "created", 0, details(item))
     return item
 end
 
--- Whether the number is safe. Before that no piece may leave, because after a crash the number would be free again.
+-- Whether the database has the latest change. Before that no piece may leave, because after a crash the number would be
+-- free again, or the piece would have another size.
 function Register:safe(item)
     if item.job and item.job.done then item.job = nil end
     return item.job == nil
@@ -103,22 +108,19 @@ function Register:change(item, fields, author)
     end
     if #parts == 0 then return false end
     item.revision = item.revision + 1
-    store(self, item)
+    store(self, item, author, "changed", 0, table.concat(parts, "; "))
     Fields.apply(item)
-    note(self, item, author, "changed", 0, table.concat(parts, "; "))
     return true
 end
 
 function Register:retire(item, retired, author)
     item.retired, item.revision = retired, item.revision + 1
-    store(self, item)
-    note(self, item, author, retired and "retired" or "restored", 0, item.name)
+    store(self, item, author, retired and "retired" or "restored", 0, item.name)
 end
 
 function Register:issue(item, amount, author)
     item.issued = item.issued + amount
-    store(self, item)
-    note(self, item, author, "issued", amount, item.name)
+    store(self, item, author, "issued", amount, item.name)
 end
 
 return Register

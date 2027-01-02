@@ -36,7 +36,7 @@ Die Liste zeigt zu jedem Gegenstand den Stand und die ausgegebene Menge. Die neu
 
 Ändern zwei Personen gleichzeitig denselben Gegenstand, gilt die erste Änderung. Die zweite Person sieht den neuen Stand, behält ihre Eingaben und speichert erneut.
 
-Ist die Datenbank nicht erreichbar, lässt sich nichts anlegen, ändern oder ausgeben. Auf einem Server ohne Datenbank bleibt das gesperrt.
+Jede Änderung und jede Ausgabe steht zusammen mit ihrem Eintrag im Protokoll in der Datenbank. Solange das für einen Gegenstand noch läuft, gibt es davon kein weiteres Stück. Ist die Datenbank nicht erreichbar, lässt sich nichts anlegen, ändern oder ausgeben. Auf einem Server ohne Datenbank bleibt das gesperrt.
 
 ## Modell und Funktion ergänzen
 

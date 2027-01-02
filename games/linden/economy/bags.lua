@@ -48,13 +48,14 @@ end
 
 -- Explain what is wrong with a container or anything inside it. Nothing is wrong in the usual case. Whatever has been
 -- saved once must stay readable, so with "stored" the articles of the project leadership lie wherever they are. Their
--- size and weight can be unknown for a while.
+-- size and weight can be unknown for a while. "stored" is true or the set of the containers this goes for.
 function Bags.fault(bag, stored)
+    local loose = stored == true or stored and stored[bag]
     local map, crowded = Space.map(bag)
-    if not map or crowded and not stored then return "full" end
+    if not map or crowded and not loose then return "full" end
     for slot, thing in pairs(bag.slots) do
         local good = Goods[thing.id]
-        local lenient = stored and good.created
+        local lenient = loose and good.created
         if not lenient and not Bags.accepts(bag, thing.id, slot) then return "unfit" end
         if not thing.slots then
             if thing.count < 1 or thing.count > ((good.stack or lenient) and Luggage.stack or 1) then return "full" end
@@ -63,7 +64,18 @@ function Bags.fault(bag, stored)
             if fault then return fault end
         end
     end
-    if Bags.load(bag, stored) > Luggage[bag.id].load then return "heavy" end
+    if Bags.load(bag, loose) > Luggage[bag.id].load then return "heavy" end
+end
+
+local function created(thing) return Goods[thing.id].created end
+
+-- Add every container that is not in order to the set, the innermost first. Only the articles of the project leadership
+-- can bring this about, so without them there is nothing to check.
+function Bags.faulty(bag, set)
+    for _, thing in pairs(bag.slots) do
+        if thing.slots then Bags.faulty(thing, set) end
+    end
+    if Bags.each(bag, created) and Bags.fault(bag, set) then set[bag] = true end
 end
 
 -- Complete the stacks of an article. Returns the units left over.

@@ -91,6 +91,9 @@ return function(connect, lose)
     assert(Goods.neuaaa.name == "Unbekannter Gegenstand" and not inbox.created and Carried.count(p.economy, "neuaac") == 1)
     issue("neuaaa", "invalid")
     f:action(p, "buy neuaaa cash", "far")
+    -- The log still knows the lost ones, so a new article does not turn their pieces into its own.
+    f:admin(p, "goods new " .. form({name = "Vierte"}), "created")
+    assert(service.creations.register.list[1].index == 2051 and Goods.neuaac.name == "Unbekannter Gegenstand")
     -- In the meantime something else gets into the way of the lost size.
     local slot = tonumber(Kit.at(p.economy.pocket, "neuaaa"):match("%d+$"))
     assert(not p.economy.pocket.slots[slot + 1])

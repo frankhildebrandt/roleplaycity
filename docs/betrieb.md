@@ -72,7 +72,7 @@ sudo -u postgres pg_dump -h /run/postgresql -p "$pgport" --format=custom rolepla
 pg_restore --list roleplaycity.dump
 ```
 
-Profile, Schränke und Taschen am Boden nennen eigene Gegenstände nur mit ihrer Nummer. Sichere Datenbank und Profilverzeichnis deshalb zum selben Zeitpunkt und spiele beide zusammen zurück. Fehlen die Zeilen in `created_goods`, bleiben die Stücke als **Unbekannter Gegenstand** erhalten. Lösche dort nie eine Zeile von Hand, sonst bekommt womöglich ein anderer Gegenstand ihre Nummer.
+Profile, Schränke und Taschen am Boden nennen eigene Gegenstände nur mit ihrer Nummer. Sichere Datenbank und Profilverzeichnis deshalb zum selben Zeitpunkt und spiele beide zusammen zurück. Fehlen die Zeilen in `created_goods`, bleiben die Stücke als **Unbekannter Gegenstand** erhalten. Die nächste freie Nummer leitet der Server aus `created_goods` und `created_goods_log` ab. Lösche deshalb in beiden Tabellen nie eine Zeile von Hand, sonst bekommt womöglich ein anderer Gegenstand ihre Nummer.
 
 Nach einem [Tod](charaktertod.md) hat ein Konto weitere Figuren mit höheren Nummern. Die folgenden Befehle erfassen deshalb alle. Ersetze in `'^PSEUDONYM:'` nur den Namen. Das Profilverzeichnis enthält für jede tote Figur eigene Dateien mit den Zusätzen `.dead-` und `.ink.dead-`, auch für ihren Schrank. Sie müssen bei einer Löschung ebenfalls weg.
 

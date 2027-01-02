@@ -23,6 +23,7 @@ local Homes = require("games.linden.tenancy.inbox")
 local Stage = require("games.linden.dancing.stage")
 local Errands = require("games.linden.errands.inbox")
 local Creations = require("games.linden.creations.inbox")
+local Created = require("games.linden.creations.fields")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
@@ -34,9 +35,10 @@ function Inbox.new()
                          errands = Errands.new(), bills = {}, ground = {}, ink = {}, streams = {}}, Inbox)
 end
 
--- A new connection starts without the barriers of the last one.
+-- A new connection starts without the barriers and the created articles of the last one.
 function Inbox:enter(world)
     self.world = world
+    Created.forget()
     if world.barriers then world.barriers:clear() end
 end
 

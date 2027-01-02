@@ -63,6 +63,14 @@ function requests.list(self, player, data)
     answer(self, player, "list", request, rows, false)
 end
 
+-- One article by its number.
+function requests.show(self, player, data)
+    local request, index = data:match("^(%d+) (%d+)$")
+    local item = index and self.register.byIndex[tonumber(index)]
+    if not item or #request > 9 then return "invalid" end
+    answer(self, player, "show", request, {row(item)}, false)
+end
+
 -- The latest entries of the log, of one article or with zero of all.
 function requests.log(self, player, data)
     local request, before, index = data:match("^(%d+) (%d+) (%d+)$")
@@ -116,7 +124,7 @@ end
 function requests.retire(self, player, data) return retire(self, player, data, true) end
 function requests.restore(self, player, data) return retire(self, player, data, false) end
 
-local reading = {list = true, log = true}
+local reading = {list = true, show = true, log = true}
 
 -- Returns the answer for the menu. Lists go out on their own and need none.
 function Creations:receive(player, data)

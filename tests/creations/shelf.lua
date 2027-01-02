@@ -30,18 +30,18 @@ function Shelf:read(sql)
     return list
 end
 
--- Keep a row in the order of its later SELECT, with booleans as PostgreSQL writes them.
+-- Keep an article and its entry in the log in the order of their later SELECT, with booleans as PostgreSQL writes them.
 function Shelf:write(sql, ...)
     local job, values = {done = not self.slow}, {...}
     self.jobs[#self.jobs + 1] = job
-    local rows = self.rows[sql:match("^INSERT INTO ([%l_]+)")]
-    if not rows then return job end
+    if not sql:find("^WITH along AS %(INSERT INTO created_goods .*%) INSERT INTO created_goods_log ") then return job end
     for i, value in ipairs(values) do
         if type(value) == "boolean" then value = value and "t" or "f" end
         values[i] = tostring(value)
     end
-    if sql:find("^INSERT INTO created_goods %(") then table.remove(values, 2) end
-    rows[tonumber(values[1])] = values
+    local entry, item = {unpack(values, 1, 8)}, {unpack(values, 9)}
+    table.remove(item, 2)
+    self.rows.created_goods_log[tonumber(entry[1])], self.rows.created_goods[tonumber(item[1])] = entry, item
     return job
 end
 

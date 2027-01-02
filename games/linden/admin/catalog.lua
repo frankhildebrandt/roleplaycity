@@ -27,15 +27,19 @@ for i, spec in ipairs(vehicles) do
     }
 end
 
--- The articles of the project leadership come before the fixed list, the latest first.
+-- The articles of the project leadership come before the fixed list, the latest first. Every change of them brings a new
+-- table, and the menu asks twice per picture.
+local known, inventory
 function Catalog.inventory(inbox)
-    local list = {}
-    for _, item in ipairs(inbox.created or {}) do
-        if not item.retired then list[#list+1] = article(item.good) end
+    local created = inbox.created
+    if not created then return Catalog.goods end
+    if created == known then return inventory end
+    known, inventory = created, {}
+    for _, item in ipairs(created) do
+        if not item.retired then inventory[#inventory+1] = article(item.good) end
     end
-    if #list == 0 then return Catalog.goods end
-    for _, good in ipairs(Catalog.goods) do list[#list+1] = good end
-    return list
+    for _, good in ipairs(Catalog.goods) do inventory[#inventory+1] = good end
+    return inventory
 end
 
 local function toggle(title, detail, on, command)

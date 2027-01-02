@@ -54,6 +54,11 @@ return function(connect)
         end
     end)
     crash(connect)
+    -- Values that would hide other things in a bag or that no client could be told are refused.
     local reader = connect()
-    assert(not pcall(reader.read, reader, "UPDATE created_goods SET id = 2047 WHERE id = 2048"))
+    for _, change in ipairs({"id = 2047", "w = 0", "w = 9", "h = 0", "h = 7", "grams = 0", "grams = 30001", "name = ''",
+        "name = repeat('ä', 25)", "text = repeat('ä', 81)", "note = repeat('ä', 201)", "sign = repeat('x', 25)"}) do
+        assert(not pcall(reader.read, reader, "UPDATE created_goods SET " .. change .. " WHERE id = 2048"), change)
+    end
+    reader:read("UPDATE created_goods SET w = 8, h = 6, grams = 30000, name = repeat('ä', 24), text = repeat('ä', 80) WHERE id = 2048")
 end

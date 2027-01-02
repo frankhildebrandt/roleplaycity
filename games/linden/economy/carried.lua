@@ -61,6 +61,15 @@ function Carried.fault(e, stored)
     end
 end
 
+-- The set of all containers that are not in order.
+function Carried.faulty(e)
+    local set = {}
+    for _, root in ipairs(roots) do
+        if e[root] then Bags.faulty(e[root], set) end
+    end
+    return set
+end
+
 -- Put a bag on: at its own place, else in a free hand.
 function Carried.wear(e, bag)
     local slots, places = e.worn.slots, Luggage.places

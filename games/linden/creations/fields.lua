@@ -88,6 +88,11 @@ function Fields.apply(item)
     return good
 end
 
+-- Forget what is known about all of them, before the next server says what its numbers stand for.
+function Fields.forget()
+    for index = Numbers.first, Numbers.last do Goods[index], Goods[Numbers.id(index)] = nil, nil end
+end
+
 -- A value in words.
 function Fields.say(key, value)
     if Fields.choices[key] then return (Fields.choices[key][value] or {name = value}).name end
