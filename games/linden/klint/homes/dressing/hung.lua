@@ -1,13 +1,12 @@
 local Wall = require("games.linden.klint.homes.dressing.things.wall")
-local Hung = {}
 -- Half width, lower and upper edge and depth of everything that hangs, as the search for a free place needs them.
-local sizes = {
+local Hung = {draw=Wall,sizes={
     clock={0.18,1.77,2.13,0.05},calendar={0.16,1.33,1.79,0.03},shelf={0.46,1.38,2.3,0.25},larder={0.44,1.5,2.05,0.22},
     rail={0.4,1.36,1.76,0.08},coats={0.52,0.6,1.9,0.24},mirror={0.26,0.74,1.86,0.04},gallery={0.5,1.3,1.85,0.03},
     poster={0.33,1.1,2,0.02},weaving={0.44,1,1.99,0.05},towel={0.34,0.76,1.35,0.12},cabinet={0.29,1.3,1.99,0.13},
     keyboard={0.19,1.3,1.6,0.06},board={0.56,1.1,1.9,0.06},extinguisher={0.13,0.7,1.3,0.2},meters={0.44,1.05,2.1,0.14},
     tag={0.45,1,1.6,0.01},
-}
+}}
 -- One thing of every group hangs in the room, as long as it finds a place. Groups without a match stay empty.
 local rooms = {
     living={reich={{"gallery"}},gehoben={{"gallery","shelf","mirror"},{"clock","shelf"}},
@@ -23,7 +22,7 @@ local rooms = {
 }
 
 function Hung.one(places,dice,name)
-    local size = sizes[name]
+    local size = Hung.sizes[name]
     local k = places:hang(dice,size[1],size[2],size[3],size[4])
     if k then Wall[name](k,dice) end
     return k~=nil

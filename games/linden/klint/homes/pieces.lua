@@ -67,6 +67,8 @@ local pictures = {"klint_bild_beton","klint_bild_kupfer","klint_bild_regen","kli
 local function framed(class) return class=="slum" and {"-"} or pictures end
 local function potted(class) return class=="slum" and {"-"} or plants end
 
+local bicycles = {reich={"-"},gehoben={"-"},mittel={"moewenhof_fahrrad","ganghof_fahrrad","-"},arm={"ganghof_fahrrad","-"},slum={"-"}}
+
 Pieces.lamps = {
     reich={"klint_wohn_korbleuchte","eigenheim_deckenlicht"},gehoben={"eigenheim_deckenlicht","klint_wohn_korbleuchte"},
     mittel={"eigenheim_deckenlicht","motel_pendelleuchte"},arm={"eigenheim_deckenlicht"},slum={"eigenheim_deckenlicht"},
@@ -149,8 +151,8 @@ Pieces.loose = {
     lobby=function()
         return {{plants,"corner"},{plants,"corner"}}
     end,
-    entrance=function()
-        return {{{"moewenhof_post"},"mailbox"},{plants,"corner"}}
+    entrance=function(class)
+        return {{potted(class),"corner"},{bicycles[class],"wall"}}
     end,
     balcony=function()
         return {{{"eigenheim_terrassensessel","lotsen_deckstuhl","-","eigenheim_flechtstuhl"},"corner"},{{"motel_kuebel","pflanzkuebel","-"},"corner"}}

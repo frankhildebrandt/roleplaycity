@@ -9,19 +9,21 @@ local steel,brass,dark,wood = M.lacquer+0xa9afae,M.lacquer+0xb8965c,0x24292b,0x8
 local cloth = {M.wool+0x3d4a5c,M.wool+0x7a4a38,M.wool+0x55624c,M.wool+0xa58a5c,M.wool+0x2f3336,M.wool+0x8c3d38}
 local mirror = M.lacquer+0x9fb3b6
 
-function Wall.clock(k,dice)
-    local face,rim = 0xece5d4,dice:pick({dark,wood,brass,M.lacquer+0xa84a37})
+-- The face of a clock at this hour of the day, which may have a fraction.
+function Wall.dial(k,rim,hour)
     k:rod(0,1.95,0,0,1.95,0.035,0.16,rim,18)
-    k:rod(0,1.95,0.035,0,1.95,0.037,0.14,face,18)
+    k:rod(0,1.95,0.035,0,1.95,0.037,0.14,0xece5d4,18)
     for i=1,12 do
         local a = i*math.pi/6
         P.face(k,0.115*math.sin(a),1.95+0.115*math.cos(a),0.039,0.01,i%3==0 and 0.032 or 0.018,dark,-math.deg(a))
     end
-    for _,hand in ipairs({{dice:between(0,360),0.07,0.014},{dice:between(0,360),0.1,0.008}}) do
+    for _,hand in ipairs({{hour*30,0.07,0.014},{hour%1*360,0.1,0.008}}) do
         local a = math.rad(hand[1])
         P.face(k,hand[2]/2*math.sin(a),1.95+hand[2]/2*math.cos(a),0.041,hand[3],hand[2],dark,-hand[1])
     end
 end
+
+function Wall.clock(k,dice) Wall.dial(k,dice:pick({dark,wood,brass,M.lacquer+0xa84a37}),dice:between(0,12)) end
 
 function Wall.calendar(k,dice)
     k:box(0,1.56,0.006,0.28,0.42,0.008,0xeae3d3)
@@ -107,17 +109,22 @@ function Wall.mirror(k,dice)
     P.face(k,0.01,1.43,0.0295,0.014,0.44,0xd9e4e4,-28)
 end
 
+local function picture(k,x,y,w,h,rim,dice)
+    k:box(x,y,0.011,w,h,0.022,rim)
+    P.face(k,x,y,0.0225,w-0.03,h-0.03,0xebe5d6)
+    P.face(k,x,y,0.0235,w-0.1,h-0.1,dice:pick({0x8aa3ad,0xc09a6b,0x7d8f6d,0xa8705c}))
+    P.face(k,x+dice:between(-0.03,0.03),y-h*0.1,0.0245,w*0.28,h*0.3,dice:pick(covers),dice:between(-20,20))
+end
+
 -- Framed pictures in several sizes around a common line.
 function Wall.gallery(k,dice)
     local rim = dice:pick({wood,dark,brass})
     for _,p in ipairs({{-0.3,1.62,0.3,0.38},{0.04,1.72,0.24,0.18},{0.04,1.47,0.24,0.24},{0.34,1.58,0.26,0.34}}) do
-        local x,y,w,h = unpack(p)
-        k:box(x,y,0.011,w,h,0.022,rim)
-        P.face(k,x,y,0.0225,w-0.03,h-0.03,0xebe5d6)
-        P.face(k,x,y,0.0235,w-0.1,h-0.1,dice:pick({0x8aa3ad,0xc09a6b,0x7d8f6d,0xa8705c}))
-        P.face(k,x+dice:between(-0.03,0.03),y-h*0.1,0.0245,w*0.28,h*0.3,dice:pick(covers),dice:between(-20,20))
+        picture(k,p[1],p[2],p[3],p[4],rim,dice)
     end
 end
+
+function Wall.print(k,dice) picture(k,0,1.66,0.34,0.42,dice:pick({wood,dark,brass}),dice) end
 
 -- A print on four strips of tape.
 function Wall.poster(k,dice)

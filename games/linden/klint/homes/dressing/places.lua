@@ -26,18 +26,21 @@ function Places.new(mesh,level,space,extents)
 end
 
 function Places:frame(x,z,yaw,lift)
-    return Frame.new(self.mesh,{x=0,z=0},{x=x,y=self.level.y+(lift or 0),z=z,yaw=yaw})
+    return Frame.new(self.mesh,{x=0,z=0},{x=x,y=self.level.y+(lift or 0),z=z,yaw=yaw},0)
 end
 
--- The frame of a piece of furniture.
-function Places:model(item)
-    local b = self.level.building
+-- The frame of a piece of furniture, in whatever room or on whatever terrace it stands.
+function Places.standing(mesh,level,item)
+    local b = level.building
     local x,z = b:locate(item.x,item.z)
-    return self:frame(x,z,item.yaw-b.yaw,item.y-b.y-self.level.y)
+    return Frame.new(mesh,{x=0,z=0},{x=x,y=item.y-b.y,z=z,yaw=item.yaw-b.yaw},0)
 end
 
+function Places:model(item) return Places.standing(self.mesh,self.level,item) end
+
+-- A box that belongs to a piece of furniture does not mind that piece.
 local function clear(list,box)
-    for _,e in ipairs(list) do if touches(e,box) then return false end end
+    for _,e in ipairs(list) do if touches(e,box) and not (e.item and e.item==box.item) then return false end end
     return true
 end
 
@@ -86,15 +89,6 @@ function Places:hang(dice,half,low,high,deep,corner)
             if k then return k end
         end
     end
-end
-
--- One piece of a collection that knows its own sizes. What stands on the floor prefers a corner, marks need to know the
--- colour of their wall.
-function Places:fit(dice,things,name,wall)
-    local half,low,high,deep = unpack(things.sizes[name])
-    local k = self:hang(dice,half,low,high,deep,low==0)
-    if k then things[name](k,dice,wall) end
-    return k~=nil
 end
 
 -- A free rectangle of floor as close to the middle of the room as possible. The frame turns the longer side along X.

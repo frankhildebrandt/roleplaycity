@@ -1,28 +1,25 @@
 local Bedding = require("games.linden.klint.homes.dressing.things.bedding")
-local Digs = require("games.linden.klint.homes.dressing.things.digs")
 local Finish = require("games.linden.klint.homes.finish")
-local Floors = require("games.linden.klint.homes.dressing.floors")
-local Hung = require("games.linden.klint.homes.dressing.hung")
+local Goods = require("games.linden.klint.homes.dressing.goods")
 local P = require("games.linden.scenery.traces.paint")
-local Scraps = require("games.linden.klint.homes.dressing.things.scraps")
 local shade = require("games.linden.klint.homes.dressing.shade")
--- Who sleeps in the bedrooms of the poorer quarters: what hangs on their walls and what stands around, the most telling
--- piece first. Small rooms leave out whatever finds no place.
+-- Who sleeps in the bedrooms of the poorer quarters: what hangs on their walls first, then what stands around. Small rooms leave
+-- out whatever finds no place.
 local Tenants = {}
 local people = {
     arm={
-        {name="shift worker",walls={"hooks","calendar","shard"},floor={"heater","boots","crates"}},
-        {name="family",walls={"drawings","line"},floor={"toys","airer","cases"}},
-        {name="student",walls={"poster","cards","shelf"},floor={"reading","rack","heap"}},
-        {name="widow",walls={"gallery","mirror","clock"},floor={"cases","heater","basket"}},
-        {name="newcomer",walls={"cards","line","notice"},floor={"bags","crates","cartons"}},
-        {name="host",walls={"weaving","hooks","poster"},floor={"mattress","rack","boots"}},
+        {name="shift worker",things={"hooks","calendar","shard","heater","boots","crates"}},
+        {name="family",things={"drawings","line","toys","airer","cases"}},
+        {name="student",things={"poster","cards","shelf","reading","rack","heap"}},
+        {name="widow",things={"gallery","mirror","clock","cases","heater","basket"}},
+        {name="newcomer",things={"cards","line","notice","bags","crates","cartons"}},
+        {name="host",things={"weaving","hooks","poster","mattress","rack","boots"}},
     },
     slum={
-        {name="drifter",walls={"bare","cards","hooks"},floor={"crates","cases","empties"}},
-        {name="parents",walls={"damp","drawings","line"},floor={"mattress","toys","bucket"}},
-        {name="collector",walls={"crack","shard","hooks"},floor={"bags","cartons","papers","heap"}},
-        {name="night worker",walls={"line","damp","poster"},floor={"rack","crates","empties"}},
+        {name="drifter",things={"bare","cards","hooks","crates","cases","empties"}},
+        {name="parents",things={"damp","drawings","line","mattress","toys","bucket"}},
+        {name="collector",things={"crack","shard","hooks","bags","cartons","papers","heap"}},
+        {name="night worker",things={"line","damp","poster","rack","crates","empties"}},
     },
 }
 local marks = {arm=1,slum=3}
@@ -49,18 +46,13 @@ function Tenants.room(places,class,dice)
     if places.space.kind~="bed" or not people[class] then return false end
     local one = resident(places.space,class)
     local _,wall = Finish.of(places.level.building,places.space)
-    for _,name in ipairs(one.walls) do
-        if Scraps[name] then places:fit(dice,Scraps,name,wall) else Hung.one(places,dice,name) end
-    end
-    for _,name in ipairs(one.floor) do
-        if Digs[name] then places:fit(dice,Digs,name) else Floors.low(places,dice,name) end
-    end
+    for _,name in ipairs(one.things) do Goods.put(places,dice,name,wall) end
     stains(places,class,dice)
     return true
 end
 
 -- Nobody makes the bed here, wherever it stands.
-function Tenants.bed(k,id,class,dice)
+function Tenants.bed(k,id,dice,class)
     if people[class] then Bedding.draw(k,id,dice) end
 end
 
