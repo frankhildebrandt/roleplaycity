@@ -1,8 +1,13 @@
 #include "room_lamp.glsl"
 #include "room_sets.glsl"
 
-// The ceiling, floor and side walls clip the furniture at oblique viewing angles.
-vec3 roomBody(vec2 p, vec2 ray, vec2 size, float high, float seed, vec3 wood, int style, bool shop) {
+// By day the light falls in through the pane, so the floor and walls beside it are bright and the depth of the room is dark.
+float daylightAt(float t) {
+    return 0.16 + 1.25 / (1.0 + 3.2 * t * t);
+}
+
+// The ceiling, floor and side walls clip the furniture at oblique viewing angles. The last value is the daylight there.
+vec4 roomBody(vec2 p, vec2 ray, vec2 size, float high, float seed, vec3 wood, int style, bool shop) {
     float halfSpan = max(1.48, 0.5 * size.x + 0.74);
     float depth = 1.70 + seed * 0.48;
     vec2 gap = vec2(halfSpan - sign(ray.x) * p.x, ray.y > 0.0 ? high - p.y : p.y);
@@ -57,7 +62,7 @@ vec3 roomBody(vec2 p, vec2 ray, vec2 size, float high, float seed, vec3 wood, in
             if (near.y < 1.24 && abs(near.x) < 0.8) wall = cartons(near, wall, seed + 3.0);
         } else wall = furniture(near, wall, style == reading ? 0 : style, wood);
     }
-    return wall * (1.0 - 0.20 * smoothstep(0.26, 0.85, abs(q.x - 0.15 * q.y)));
+    return vec4(wall * (1.0 - 0.20 * smoothstep(0.26, 0.85, abs(q.x - 0.15 * q.y))), daylightAt(t));
 }
 
 // What the number of a room decides, and where the view through its pane goes. Lengths are metres.
@@ -104,7 +109,8 @@ vec3 roomBulb(Room room, bool lit, float night) {
 vec3 interior(Room room, Pane pane, vec3 light, vec3 bulb) {
     pen = clamp(1.6 * max(pane.pixel.x, pane.pixel.y), 0.005, 0.065);
     vec2 p = room.opening + vec2(0.0, room.sill + pane.size.y * 0.5);
-    vec3 wall = roomBody(p, room.ray, pane.size, room.high, room.seed, room.wood, room.style, room.shop);
+    vec4 body = roomBody(p, room.ray, pane.size, room.high, room.seed, room.wood, room.style, room.shop);
+    vec3 wall = body.rgb;
 
     // Shop displays already have their own pendant in front of the glass.
     float hanging = 1.98 + 0.29 * fract(room.seed * 7.7);
@@ -131,7 +137,7 @@ vec3 interior(Room room, Pane pane, vec3 light, vec3 bulb) {
         wall = mix(wall, linen, shade);
     }
     float halo = 1.0 / (1.0 + 2.8 * dot(lamp, lamp));
-    return wall * (light + bulb * (0.54 + 1.08 * halo)) + bulb * (shade * 1.7 + 0.12 * halo);
+    return wall * (light * (room.shop ? 1.0 : body.a) + bulb * (0.54 + 1.08 * halo)) + bulb * (shade * 1.7 + 0.12 * halo);
 }
 
 // From farther away only the large shapes of a room remain: a bright ceiling, one piece of furniture and the floor.
@@ -145,46 +151,18 @@ vec3 roomFromAfar(Room room, Pane pane, vec3 light, vec3 glowing) {
     return light * wall + glowing * mix(vec3(luma(wall)), wall, 0.35);
 }
 
-// The folds of a curtain. The fine ones give way to broad ones before they are thinner than a pixel.
-float foldsAt(float across, float seed, float coarse) {
-    float broad = sin(across * 21.0 + 2.1 * sin(across * 5.3 + 40.0 * seed));
-    return 0.20 * sin(across * 63.0) * (1.0 - smoothstep(0.02, 0.06, coarse)) + 0.10 * broad * (1.0 - smoothstep(0.04, 0.09, coarse));
-}
-
-// Slatted blinds in offices. In homes a few roller blinds hang halfway, a few curtains are drawn and some are sheer.
-vec3 curtained(Room room, Pane pane, vec3 inside, vec3 front, float coarse, float fine) {
-    vec2 cloth = room.opening + room.ray * 0.19;
-    float down = 0.5 * pane.size.y - cloth.y;
-    if (room.strip) {
-        float blind = edgeInk(down - pane.size.y * (0.07 + 0.51 * room.seed));
-        float slat = mix(0.66, edgeInk(mod(down, 0.094) - 0.062), fine);
-        return mix(inside, front * linen * 0.63, blind * slat * 0.86);
-    }
-    if (room.shop || (room.assigned && room.style == 2) || room.style == club || room.style == stairwell) return inside;
-    float habit = fract(room.seed * 17.3), hem = 0.5 * pane.size.x - abs(cloth.x);
-    float drop = 0.075 + 0.18 * fract(room.seed * 4.7);
-    if (!tall(pane)) drop += 0.048 * abs(cloth.y + room.sill + 0.5 * pane.size.y - 1.10);
-    if (room.bedside) drop += pane.size.x * (room.seed < 0.23 ? 0.47 : 0.17 * room.seed);
-    if (habit > 0.88) drop += 0.27 * pane.size.x;
-    float fold = foldsAt(hem + 0.013 * cloth.y, room.seed, coarse), shade = 1.0 - 0.3 * smoothstep(0.9, 0.0, down);
-    vec3 curtain = mix(linen, room.wood, 0.5 * fract(room.seed * 13.0)) * (0.62 + fold) * shade;
-    if (habit > 0.30 && habit < 0.58) inside = mix(inside, front * linen * (0.58 + 0.7 * fold) * shade, 0.58);
-    inside = mix(inside, front * curtain, 0.91 * edgeInk(hem - drop));
-    if (habit > 0.17) return inside;
-    float lowered = pane.size.y * (0.24 + 2.0 * habit);
-    vec3 blind = front * linen * shade * (0.72 - 0.4 * edgeInk(abs(down - lowered + 0.02) - 0.02));
-    return mix(inside, blind, edgeInk(down - lowered));
-}
+#include "blinds.glsl"
 
 // Curtain, recessed reveal and oak sill. They stay when the room behind them has faded out, only their finest lines
 // go once they are thinner than a pixel.
 vec3 dressed(Room room, Pane pane, vec3 inside, vec3 front) {
     float coarse = max(pane.pixel.x, pane.pixel.y), fine = 1.0 - smoothstep(0.02, 0.06, coarse);
     pen = max(1.6 * coarse, 0.005);
-    inside = curtained(room, pane, inside, front, coarse, fine);
+    inside = curtained(room, pane, inside, front, coarse);
     vec2 reveal = pane.size * 0.5 - abs(room.opening + room.ray * 0.125);
     vec3 trim = room.opening.y < 0.0 && reveal.y < reveal.x ? oak : linen * 0.47;
     inside = mix(inside, front * trim, fine * edgeInk(min(reveal.x, reveal.y) - 0.028));
     vec2 edge = min(pane.at, pane.size - pane.at);
-    return inside * mix(1.0, 0.46 + 0.54 * smoothstep(0.0, 0.085, min(edge.x, edge.y)), 1.0 - smoothstep(0.02, 0.05, coarse));
+    inside *= mix(1.0, 0.46 + 0.54 * smoothstep(0.0, 0.085, min(edge.x, edge.y)), 1.0 - smoothstep(0.02, 0.05, coarse));
+    return mix(inside, 0.5 * front, dustOn(room, pane));
 }
