@@ -84,6 +84,6 @@ Nach dem Aufbau glättet die Flotte mit `g:smooth(spec.smooth)` die Normalen an 
 
 | Modell | Nah | Mittel und Schatten | Fern |
 | --- | ---: | ---: | ---: |
-| Boddengut 72 | 5 318 | 1 898 | 348 |
+| Boddengut 72 | 18 582 | 2 444 | 386 |
 | Boddengut 72 R | 19 584 | 2 532 | 428 |
 | Dünensprung 86 | 23 531 | 3 185 | 522 |
