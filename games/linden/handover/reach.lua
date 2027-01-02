@@ -9,6 +9,11 @@ function Reach.free(player)
     return player.created ~= false and not (player.flight or player.climbing or s.depth or s.pass or Actions.handsBusy(player))
 end
 
+-- Whether somebody can only stand there: in a car, cuffed, on the ground or with a load.
+function Reach.stuck(player)
+    return Actions.busy(player) or player.state.depth or player.flight or player.economy.rest > 0
+end
+
 -- The distance to somebody in sight and within arm's reach, or nothing.
 function Reach.to(world, a, b, slack)
     local distance = nearby(world, a, b)

@@ -1,10 +1,11 @@
--- Moves things from one person straight to another. Both records are written together, so everything exists exactly once at
--- any time. Gifts and robberies use the same steps.
+-- Moves things and cash straight between two people. Both records are written together, so everything exists exactly once
+-- at any time. Trades, gifts and robberies use the same steps.
 local Bags = require("games.linden.economy.bags")
 local Carried = require("games.linden.economy.carried")
 local Codec = require("games.linden.economy.codec")
 local Economy = require("games.linden.economy.service")
 local Firearms = require("games.linden.police.firearms")
+local Money = require("games.linden.economy.money")
 local Record = require("games.linden.economy.record")
 local Seizure = require("games.linden.police.seizure")
 local Transfer = {}
@@ -37,24 +38,46 @@ function Transfer.take(draft, serials, key, slot, count)
     return {kind = "item", good = thing.id, amount = units, serial = Firearms.is(thing.id) and codes(serials, thing) or ""}
 end
 
--- What somebody would have with all packages, or nothing if there is no room for them.
-function Transfer.credit(e, packages)
-    local credit = Record.copy(e)
-    for _, package in ipairs(packages) do
-        if not Seizure.restore(credit, package) then return end
-    end
-    return not Carried.fault(credit) and credit or nil
+-- Cash out of the wallet, or nothing if there is not enough.
+function Transfer.pay(draft, cents)
+    if cents > draft.cash then return end
+    draft.cash = draft.cash - cents
+    return {kind = "cash", amount = cents, serial = ""}
 end
 
--- Book the draft of the giver and the packages taken out of it. Firearms keep their number and change their owner. Returns
--- the reason if nothing has happened.
-function Transfer.book(exchange, from, draft, to, packages)
-    local credit = Transfer.credit(to.economy, packages)
-    if not credit then return "full" end
-    if not Economy.commit(exchange.sim, from, draft, to, credit) then return "error" end
-    for _, package in ipairs(packages) do exchange.police.firearms:pass(package, to) end
-    Economy.show(exchange, from)
-    Economy.show(exchange, to)
+-- What somebody would have with all packages, or nothing if there is no room for them.
+local function credit(draft, packages)
+    for _, package in ipairs(packages) do
+        if not Seizure.restore(draft, package) then return end
+    end
+    return not Carried.fault(draft) and Money.valid(draft.cash) and draft or nil
+end
+
+-- Each side is {player, draft, packages}, with the packages already taken out of the draft. Without them a side only
+-- receives. Returns the two records after the exchange, or nothing, "full" and the person without enough room.
+function Transfer.try(one, other)
+    local first = credit(Record.copy(one.draft), other.packages)
+    if not first then return nil, "full", one.player end
+    local second = credit(Record.copy(other.draft), one.packages)
+    if not second then return nil, "full", other.player end
+    return first, second
+end
+
+-- Somebody who only receives.
+function Transfer.open(player)
+    return {player = player, draft = Record.copy(player.economy), packages = {}}
+end
+
+-- Book both sides at once. Firearms keep their number and change their owner. Returns the reason and the person it is
+-- about if nothing has happened.
+function Transfer.book(exchange, one, other)
+    local first, second, whose = Transfer.try(one, other)
+    if not first then return second, whose end
+    if not Economy.commit(exchange.sim, one.player, first, other.player, second) then return "error" end
+    for _, package in ipairs(one.packages) do exchange.police.firearms:pass(package, other.player) end
+    for _, package in ipairs(other.packages) do exchange.police.firearms:pass(package, one.player) end
+    Economy.show(exchange, one.player)
+    Economy.show(exchange, other.player)
 end
 
 return Transfer

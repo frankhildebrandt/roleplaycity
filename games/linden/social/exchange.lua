@@ -22,6 +22,7 @@ local Stream = require("games.linden.ground.stream")
 local Police = require("games.linden.police.service")
 local Handover = require("games.linden.handover.service")
 local Ownership = require("games.linden.ownership.service")
+local Trade = require("games.linden.trade.service")
 local Road = require("games.linden.ownership.road")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
@@ -46,7 +47,7 @@ function Exchange.new(sim, send, database)
     }, Exchange)
     self.police = Police.new(self, database)
     self.records.police = self.police
-    self.handover = Handover.new(self)
+    self.handover, self.trade = Handover.new(self), Trade.new(self)
     if sim.game.id == "linden" then
         sim.world.exchange, self.ground = self, Ground.new(sim.profiles)
     end
@@ -112,6 +113,7 @@ function Exchange:interrupt(player)
     Aid.stop(self, player, "moved")
     Consume.stop(self, player)
     self.handover:interrupt(player, "busy")
+    self.trade:interrupt(player, "busy")
     self.calls:finish(player, "offline")
     if player.offer then withdraw(self, player, player.offer, "offline") end
     if player.invite then withdraw(self, player.invite, player, "offline") end
@@ -120,6 +122,7 @@ end
 function Exchange:leave(player)
     Ink.leave(self, player)
     self.handover:interrupt(player, "offline")
+    self.trade:interrupt(player, "offline")
     if not player.phone then return end
     self:interrupt(player)
     self.police:leave(player)
@@ -397,6 +400,8 @@ local function linden(self, player, data)
         Aid.receive(self, player, data:sub(5))
     elseif data:sub(1, 5) == "pass " then
         self.handover:receive(player, data:sub(6))
+    elseif data:sub(1, 6) == "trade " then
+        self.trade:receive(player, data:sub(7))
     elseif data == "roof" then
         require("games.linden.replication.garage").toggle(self.sim.world, player, self.sim.tick)
     else
@@ -450,6 +455,7 @@ function Exchange:update()
     if self.ground then self:look(self.turn) end
     self.police:update()
     self.handover:update()
+    self.trade:update()
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end
