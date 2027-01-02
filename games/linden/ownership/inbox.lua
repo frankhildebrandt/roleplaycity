@@ -1,11 +1,12 @@
 -- What the server told about the own cars and the borrowed ones. `keys` lists the plates, `handover` is the plate of the
 -- car that was just brought to the door. A car with `arrives` is on the way to its garage until that time,
--- and `impound` tells why a car was towed.
+-- and `impound` tells why a car was towed. `holders` are the phone numbers of everybody with a borrowed key.
+local Deal = require("games.linden.ownership.sale.inbox")
 local Garages = require("games.linden.ownership.garages")
 local Impound = require("games.linden.ownership.impound")
 local Wire = require("games.linden.records.wire")
 local models = require("games.linden.vehicles.catalog")
-local Cars = {actions = {}}
+local Cars = {actions = {deal = Deal}}
 Cars.__index = Cars
 
 Cars.reasons = {
@@ -16,6 +17,8 @@ Cars.reasons = {
     rights = "Der Wagen gehört dir nicht.", contact = "Dieser Kontakt ist nicht erreichbar.",
     near = "Ihr müsst euch sehen und nah beieinander stehen.", gone = "Der Schlüssel ist schon zurück.",
     stand = "Dafür musst du am Steuer sitzen und anhalten.", bay = "Stell den Wagen gerade in eine Bucht.",
+    driven = "Erst müssen alle aussteigen.", pending = "Hier läuft schon ein Angebot.",
+    busy = "Die Person kann gerade nicht antworten.",
     wait = "Bitte kurz warten.", cuffed = "Dafür brauchst du freie Hände.", invalid = "Das geht gerade nicht.",
 }
 
@@ -54,10 +57,7 @@ local function read(line)
     if parts[6] ~= "0" then entry.arrives = clock.now() + tonumber(parts[6]) end
     local reason = Impound.reasons[parts[7]]
     if reason then entry.impound = {name = reason.name, fee = reason.fee, locked = parts[8] == "1"} end
-    for i = 9, #parts do
-        local number, name = parts[i]:match("^(%d+) (.+)$")
-        entry.holders[#entry.holders + 1] = {number = number, name = name}
-    end
+    for i = 9, #parts do entry.holders[#entry.holders + 1] = parts[i] end
     return entry
 end
 

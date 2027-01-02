@@ -1,7 +1,7 @@
 local Goods = require("games.linden.economy.goods")
 local symbols = require("games.linden.symbols")
 -- What everybody sees of a handover, at the very end of a state: the role, the hand, whether the hands have met, the other
--- person and the thing. Zero stands for a neutral parcel, and only what everybody saw before has its article number.
+-- person and the thing. Zero stands for a neutral bundle, and only what everybody saw before has its article number.
 -- Persons and articles have room up to 4095, the first symbol keeps two bits for later. The mark uses what engine/bounds.lua
 -- lets through and appears nowhere else.
 local Codec = {roles = 2}

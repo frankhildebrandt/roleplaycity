@@ -14,7 +14,7 @@ end
 local function passed(state)
     if not state.pass then return end
     local holds = (state.pass == 2) == (state.passed == true)
-    return holds and (state.passGood or "parcel") or nil, state.passLeft and "left" or "right"
+    return holds and (state.passGood or "bundle") or nil, state.passLeft and "left" or "right"
 end
 
 -- A bag that somebody takes off to hand it over is not worn at the same time.

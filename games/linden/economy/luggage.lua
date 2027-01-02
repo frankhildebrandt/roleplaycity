@@ -19,6 +19,9 @@ local Luggage = {
      columns = 2, rows = 2, load = 2000, rank = 1, place = "hip", takes = "sidearm"},
     {id = "food", name = "Lebensmitteltüte", price = 15, grams = 30, w = 2, h = 3,
      columns = 4, rows = 3, load = 4000, rank = 1, takes = "meal"},
+    -- A parcel for somebody else. Nothing goes in, nobody opens it and it is worth nothing without its order.
+    {id = "parcel", name = "Paket", price = 0, grams = 4000, w = 6, h = 4,
+     columns = 1, rows = 1, load = 0, rank = 3, takes = "nothing", sealed = true},
     -- The most units of one stackable article in a field.
     stack = 8,
     -- The fields of the worn container in their order.
@@ -31,6 +34,7 @@ for index, place in ipairs(Luggage.places) do Luggage.places[place] = index end
 -- Containers that belong to the figure or the building and can never be moved themselves.
 Luggage.pocket = {name = "Hosentaschen", columns = 8, rows = 4, load = 8000, rank = 0}
 Luggage.locker = {name = "Schließfach", columns = 16, rows = 8, load = 96000, rank = 5, price = 1500}
+Luggage.cupboard = {id = "cupboard", name = "Schrank", columns = 16, rows = 8, load = 96000, rank = 5}
 Luggage.worn = {name = "Am Körper", columns = #Luggage.places, rows = 1, load = math.huge, rank = 6}
 
 return Luggage

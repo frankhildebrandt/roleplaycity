@@ -8,8 +8,8 @@ local function add(inbox, text, cents)
     inbox.ledger[Ledger.most + 1] = nil
 end
 
-local names = {deposit = "Einzahlung", withdraw = "Auszahlung", fine = "Bußgeld", car = "Autokauf", haul = "Überführung",
-               redeem = "Hookline Recovery"}
+local names = {deposit = "Einzahlung", withdraw = "Auszahlung", fine = "Bußgeld", car = "Autokauf", deal = "Autokauf", haul = "Überführung",
+               redeem = "Hookline Recovery", home = "Miete"}
 
 local function describe(inbox, action)
     local verb, number = (action or ""):match("^%d+ (%a+) ?(%d*)")

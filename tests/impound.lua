@@ -100,7 +100,7 @@ assert(not deed.car and deed.garage == "hookline" and deed.impound.reason == "fl
 assert(officers.files.outcome.towed == deed.plate)
 assert(annas.alert.title == "Abgeschleppt" and bens.alert.title == "Abgeschleppt")
 local entry = annas.cars:find(deed.plate)
-assert(entry.impound.fee == 25000 and entry.impound.locked and entry.holders[1].number == ben.number)
+assert(entry.impound.fee == 25000 and entry.impound.locked and entry.holders[1] == ben.number)
 local held = yard(chief, chiefs)
 assert(#held.near == 0 and held.held[1].locked and held.held[1].reason == "flucht")
 refused(officer, "tow parken 0 " .. deed.plate, "away")

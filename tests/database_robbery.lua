@@ -1,4 +1,4 @@
--- Ties, the limit of a robbery, the protection of newcomers and a slipped weapon through the ninth step of the database and
+-- Ties, the limit of a robbery, the protection of newcomers and a slipped weapon through their step of the database and
 -- restarts in the middle of everything. `connect` opens another connection to the same empty schema for every run.
 local Firearms = require("games.linden.police.firearms")
 local Ledger = require("games.linden.robbery.ledger")

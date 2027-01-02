@@ -32,6 +32,10 @@ function draw.cars(ui, car, x, y, w)
     local chips = {}
     if car.wanted then chips[1] = {label = "Gesucht", color = ui.theme.danger} end
     if car.yard then chips[#chips + 1] = {label = "Abgeschleppt", color = 0x8a5a1c} end
+    if car.sales > 0 then
+        local label = car.sales == 1 and "1 Halterwechsel" or car.sales .. " Halterwechsel"
+        table.insert(chips, 1, {label = label, id = "keepers " .. car.plate})
+    end
     local about = keepers[car.role] and keepers[car.role]:format(car.name) or "Kein Halter bekannt"
     line(ui, x, y, w, car.plate .. "   " .. car.model, about .. (car.yard and "  ·  " .. car.yard or ""), chips, car.number)
 end
@@ -39,7 +43,7 @@ end
 function draw.arms(ui, arm, x, y, w)
     local held = arm.state == Firearms.held
     line(ui, x, y, w, arm.serial .. "   " .. arm.model,
-        table.concat({arm.name, Firearms.states[arm.state], Widgets.age(arm.at)}, "  ·  "),
+        table.concat({arm.name ~= "" and arm.name or "Ohne Besitzer", Firearms.states[arm.state], Widgets.age(arm.at)}, "  ·  "),
         held and not arm.licensed and {{label = "Ohne Waffenschein", color = ui.theme.danger}} or {}, arm.owner)
 end
 
@@ -60,6 +64,7 @@ end
 
 function Register.press(verb, value, c)
     if verb == "search" then c.page.focus = c.page.search
+    elseif verb == "keepers" then c:go({name = "keepers", plate = value})
     elseif verb == "kind" and draw[value] then c.page.kind, c.page.search, c.page.focus, c.hud.scroll = value, nil, nil, 0 end
 end
 

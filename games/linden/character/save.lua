@@ -1,6 +1,5 @@
 local Crossing = require("games.linden.character.animation.crossing")
 local KCPD = require("games.linden.duty.kcpd")
-local Ranks = require("games.linden.duty.ranks")
 local Look = require("games.linden.character.look")
 local Closet = require("games.linden.closet")
 local Registration = require("games.linden.character.registration")
@@ -47,7 +46,7 @@ function Save.encode(player, previous)
     -- Mode 1 was the former counter stamp. Only a confirmed Discord role is stored now.
     local whitelist = player.created and player.whitelisted and 2 or 0
     -- Older servers only understand the ten uniforms. The roster keeps shifts in plain clothes.
-    local uniform = Ranks.uniform(state.duty or 0) and KCPD.pack(state) or 0
+    local uniform = KCPD.pack(state)
     local ink = player.ink or ""
     local header = ("linden7 %d %s %s %d %d"):format(whitelist, economy, ink ~= "" and ink or "-", state.walk or 1, uniform)
     if (state.legPose or 1) > 1 then header = ("linden8 %d "):format(state.legPose) .. header end
@@ -74,6 +73,11 @@ end
 function Save.former(data)
     local economy = data:gsub("^linden8 %d ", ""):match("^linden7 %d (%S+)")
     return not (economy and economy:find(":B", 1, true)) and "2027.01.2" or nil
+end
+
+-- How often the economy in a record was booked, to compare it with a booking that a crash may have cut off.
+function Save.revision(data)
+    return tonumber((data:gsub("^linden8 %d ", ""):match("^linden7 %d (%d+):")))
 end
 
 -- Parse a complete versioned record before applying any of its fields to a fresh spawn.

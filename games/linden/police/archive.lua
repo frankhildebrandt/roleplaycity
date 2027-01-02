@@ -30,6 +30,11 @@ local function search(self, player, verb, query, list, words, row)
     Desk.rows(self, player, verb, Wire.row(total, query), rows)
 end
 
+-- The number and the name of whoever had a weapon last, both empty after that figure started over.
+local function keeper(self, entry)
+    return entry.owner or "", entry.owner and self.directory:called(entry.owner) or ""
+end
+
 local function reversed(list)
     local copy = {}
     for i = #list, 1, -1 do copy[#copy + 1] = list[i] end
@@ -98,16 +103,27 @@ function Archive.cars(self, player, query)
     return search(self, player, "cars", query, vehicles(self.sim.world, self.directory), function(car)
         return table.concat({car.plate, car.model, car.name, car.yard}, " ")
     end, function(car)
-        return Wire.row(car.plate, wanted[car.plate] and 1 or 0, car.number, car.role, car.yard, car.model, car.name)
+        return Wire.row(car.plate, wanted[car.plate] and 1 or 0, car.number, car.role, car.yard, car.model, car.name, car.sales)
     end)
+end
+
+-- Everybody who passed a private car on, the latest change first.
+function Archive.keepers(self, player, plate)
+    local deeds, rows = self.sim.world.deeds, {}
+    if not deeds.plates[plate] then return "gone" end
+    for i, sale in ipairs(reversed(deeds.history:of(plate))) do
+        rows[i] = Wire.row(("%.0f"):format(sale.at), sale.sellerName, sale.buyerName)
+    end
+    Desk.rows(self, player, "keepers", plate, rows)
 end
 
 function Archive.arms(self, player, query)
     return search(self, player, "arms", query, reversed(self.police.firearms.list), function(entry)
-        return table.concat({entry.serial, Firearms.name(entry), self.directory:called(entry.owner), entry.owner}, " ")
+        return table.concat({entry.serial, Firearms.name(entry), keeper(self, entry)}, " ")
     end, function(entry)
-        return Wire.row(entry.serial, entry.owner, entry.state, Desk.age(entry.at),
-            self.police.licences:valid(entry.owner, "arms") and 1 or 0, Firearms.name(entry), self.directory:called(entry.owner))
+        local number, name = keeper(self, entry)
+        return Wire.row(entry.serial, number, entry.state, Desk.age(entry.at),
+            self.police.licences:valid(number, "arms") and 1 or 0, Firearms.name(entry), name)
     end)
 end
 

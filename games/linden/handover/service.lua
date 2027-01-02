@@ -43,7 +43,7 @@ local function reach(self, player, peer, role, good)
     s.passLeft = lefty(player, peer) or nil
 end
 
--- "good" is an article that everybody saw before. Without it both hold a neutral parcel.
+-- "good" is an article that everybody saw before. Without it both hold a neutral bundle.
 function Service:show(from, to, good)
     local pair = {from = from, to = to, started = self.sim.tick}
     from.handover, to.handover, self.active[pair] = pair, pair, true

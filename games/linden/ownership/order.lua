@@ -1,5 +1,5 @@
--- A paid order for a car on the screen: what it costs, the lines to check and what became of the payment. Berth brings a
--- car to another car park, Hookline Recovery hands a towed one back.
+-- A paid order on the screen, mostly for a car: what it costs, the lines to check and what became of the payment. Berth brings a
+-- car to another car park, Hookline Recovery hands a towed one back, and another player sells their own.
 local Garages = require("games.linden.ownership.garages")
 local Ledger = require("games.linden.economy.ledger")
 local Money = require("games.linden.economy.money")
@@ -13,11 +13,15 @@ local notes = {
     out = "Der Wagen ist gerade auf der Straße.", transit = "Der Wagen wird schon überführt.",
     held = "Der Wagen muss erst ausgelöst werden.", locked = "Die Polizei hat den Wagen noch nicht freigegeben.",
     full = "Alle Übergabeplätze sind belegt.", sold = "Gerade ist kein Kennzeichen dieser Bauart frei.",
-    far = "Dafür musst du vor Ort sein.",
+    far = "Dafür musst du vor Ort sein.", near = "Ihr müsst euch sehen und nah beieinander stehen.",
+    driven = "Erst müssen alle aussteigen.", gone = "Das Angebot gilt nicht mehr.",
+    limit = "Auf das andere Konto passt der Betrag nicht.",
 }
 
-local function new(hud, inbox, entry, fee, request, rows)
-    local self = setmetatable({hud = hud, inbox = inbox, entry = entry, fee = fee, request = request, rows = rows}, Order)
+-- `words` holds the notes of an order that is not about a car: one per answer, and "lost" for none at all.
+function Order.new(hud, inbox, entry, fee, request, rows, words)
+    local self = setmetatable({hud = hud, inbox = inbox, entry = entry, fee = fee, request = request, rows = rows,
+                               words = words or {}}, Order)
     self:send("view")
     return self
 end
@@ -25,13 +29,20 @@ end
 function Order.haul(hud, inbox, entry, lot)
     local from = Garages[entry.garage]
     local fee, minutes = Transfer.quote(from, lot)
-    return new(hud, inbox, entry, fee, ("haul %s %d %s"):format(lot.id, fee, entry.plate),
+    return Order.new(hud, inbox, entry, fee, ("haul %s %d %s"):format(lot.id, fee, entry.plate),
         {{"Von", from.name}, {"Nach", lot.name}, {"Dauer", minutes .. " min"}})
 end
 
 function Order.redeem(hud, inbox, entry)
     local impound = entry.impound
-    return new(hud, inbox, entry, impound.fee, ("redeem %d %s"):format(impound.fee, entry.plate), {{"Grund", impound.name}})
+    return Order.new(hud, inbox, entry, impound.fee, ("redeem %d %s"):format(impound.fee, entry.plate), {{"Grund", impound.name}})
+end
+
+-- Agree to the offer of another player.
+function Order.deal(hud, inbox, bid)
+    local self = Order.new(hud, inbox, bid, bid.cents, "deal " .. bid.id, {})
+    self.bid = bid
+    return self
 end
 
 function Order:send(action)
@@ -62,10 +73,11 @@ function Order:sync()
     if answer and answer ~= waiting.last and not answer.key then
         self.waiting = nil
         if looking then return end
-        self.done, self.note = answer.status == "paid", notes[answer.status] or "Das geht gerade nicht."
+        self.done, self.note = answer.status == "paid", self.words[answer.status] or notes[answer.status]
+            or "Das geht gerade nicht."
         if not self.done then self:send("view") end
     elseif clock.now() - waiting.since > 3 then
-        if not looking then self.note = "Keine Antwort. Prüfe, wo der Wagen steht." end
+        if not looking then self.note = self.words.lost or "Keine Antwort. Prüfe, wo der Wagen steht." end
         self:send("view")
     end
 end

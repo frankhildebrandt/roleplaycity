@@ -228,11 +228,13 @@ function Server:serve(running)
     while sound and (not running or running()) do sound = self:attempt(self, "turn") end
     local service, database = self.sim.service, self.database
     local _, saved = self:attempt(self.sim, "flush")
-    local observed = not (service and service.flush) or self:attempt(service, "flush")
+    local observed, kept = true, true
+    if service and service.flush then observed, kept = self:attempt(service, "flush") end
     local written = not database or select(2, self:attempt(database, "flush", 5))
     assert(sound and observed, "The server ended after a Lua error")
     assert(written, "Could not write all changes to the database during shutdown")
     assert(saved, "Could not save all character profiles during shutdown")
+    assert(kept ~= false, "Could not save all accounts during shutdown")
 end
 
 return Server

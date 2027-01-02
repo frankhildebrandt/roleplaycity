@@ -97,6 +97,25 @@ assert(s:heard(ida, "end") == "done" and ben.state.passGood == "pack")
 assert(Codec.encode(Kit.worn(ida.economy, "back")) == code and not Kit.worn(ben.economy, "back") and #firearms.list == 3)
 s:run(2.2)
 
+-- A parcel for delivery keeps the name its order knows, so whoever gets it can deliver it.
+local parcel = Bags.new("parcel")
+s.sim.service.errands.open[parcel.key] = {goal = require("games.linden.errands.goals")[1], taker = ben.name, ends = math.huge}
+s:change(ben, function(e)
+    e.worn = Bags.new("worn")
+    Kit.wear(e, "left", parcel)
+end)
+s:change(ida, function(e) e.worn = Bags.new("worn") end)
+s:open()
+assert(not s:put(ben, ben.economy.worn, "parcel"))
+s:run(Service.settle + 0.1)
+s:confirm(ida)
+s:confirm(ben)
+assert(s:heard(ida, "end") == "done" and ida.state.passGood == "parcel" and not Kit.worn(ben.economy, "left"))
+local held = {}
+require("games.linden.errands.parcels").each(ida.economy, function(name) held[#held + 1] = name end)
+assert(#held == 1 and held[1] == parcel.key)
+s:run(2.2)
+
 -- Full bags do not matter as long as the same room gets free.
 local bags = {left = "bat", right = "bat"}
 local function load(player)

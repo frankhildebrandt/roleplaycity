@@ -12,13 +12,13 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "mode_haus", "mode_salon", "friseur",
                 "characters", "settings", "crash_report", "hair", "hair_rest", "hair_picker", "beards", "body_hair",
                 "hair_motion", "wetness", "prop_catalog", "gestures", "gesture_switches", "dances", "dancing", "dancing_network", "pole_dance",
-                "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage", "tuning_setting", "tuning_shop", "jobs",
+                "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage", "tuning_setting", "tuning_shop", "jobs", "memberships", "payroll",
                 "vehicle_power", "suspension", "coachwork", "makers", "vehicle_damage", "instruments", "stations",
                 "maintenance",
                 "drivetrain",
                 "grime", "brittle", "parked_cycles", "cycle_stands",
                 "wipers",
-                "blinkers", "car_keys", "ownership", "berth", "transfer", "impound",
+                "blinkers", "car_keys", "errands", "ownership", "car_sale", "tenancy", "tenancy_flats", "berth", "transfer", "impound",
                 "roles",
                 "kaje",
                 "revier_details",
@@ -45,7 +45,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "klint_homes.stock", "klint_homes.living", "klint_homes.together", "klint_homes.fitted", "klint_homes.walk_slate", "klint_homes.walk_ashbank",
                 "klint_homes.walk_mills", "klint_homes.walk_uptown", "klint_homes.estate", "klint_homes.pictures", "klint_homes.hangings",
                 "klint_homes.understair", "klint_homes.dressing"}
-if dedicated then suites = {"protocol", "outgoing", "links", "database", "network", "capacity", "profiles", "faults", "fuzz_server", "fuzz_spots", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "consume", "handover", "trade", "slip", "robbery", "litter", "night_hatch", "police", "diving", "packages", "photos", "closet", "closet_shops"} end
+if dedicated then suites = {"protocol", "outgoing", "links", "database", "network", "capacity", "profiles", "faults", "fuzz_server", "fuzz_spots", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "consume", "handover", "trade", "slip", "robbery", "litter", "night_hatch", "police", "tenancy", "errands", "diving", "packages", "photos", "closet", "closet_shops"} end
 local screens = {["economy.ui"] = true, ["admin.ui"] = true, ["trade.client"] = true, ["slip.client"] = true, ["robbery.client"] = true}
 if not dedicated and screens[arg[2]] then suites = {arg[2]} end
 if arg[2] == "admin" or arg[2] == "admissions" or arg[2] == "synchrony"

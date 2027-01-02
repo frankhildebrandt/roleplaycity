@@ -81,11 +81,12 @@ refused(worker, set(worker, guest, nil, member), "rights")
 refused(boss, "list", "rights")
 refused(boss, rank(driver.id, "Fahrer", 9999, "duty"), "rights")
 done(admin, set(admin, guest, nil, catalog.ranks[2]))
-refused(boss, set(boss, guest, catalog.ranks[2], member), "rights")
+refused(boss, set(boss, guest, catalog.ranks[2], member), "invalid")
 assert(#answer(boss, "people " .. cabs.id).rows == 2 and answer(boss, "people " .. cabs.id).rows[1][5] == "Bea West")
 refused(boss, "people 1", "rights")
-local row = answer(boss, "find dirk").rows[1]
-assert(row[2] == "-1" and row[4] == "" and #answer(boss, "find di").rows == 0, "A leader does not learn where others work")
+local row = answer(boss, "find 4 dirk").rows[1]
+assert(row[2] == "0" and row[4] == "" and row[6] == "" and #answer(boss, "find 4 di").rows == 0)
+assert(#answer(boss, "person " .. guest.number).rows == 0, "A leader does not learn where others work")
 
 -- One without a station begins the duty anywhere. Off duty the job still opens doors, but not the apps.
 assert(Game.action(world, worker, sim.players, "duty") and worker.state.duty == 11)
@@ -151,16 +152,17 @@ done(admin, ("car %d 1 %d"):format(cabs.id, driver.id))
 refused(admin, ("car %d 1 %d"):format(cabs.id, driver.id), "same")
 refused(admin, ("car %d 1 1"):format(cabs.id), "invalid")
 worker.x, worker.z, worker.state.floor = admin.x + 200, admin.z, 0
-refused(worker, "take 1", "far")
+refused(worker, "take 4 1", "far")
 worker.x, worker.z = admin.x + 12, admin.z
-refused(worker, "take 2", "rights")
-refused(worker, "take 1", "full")
+refused(worker, "take 4 2", "rights")
+refused(worker, "take 1 1", "rights")
+refused(worker, "take 4 1", "full")
 admin.x = admin.x + 30
 world.occupants:update(admin)
-done(worker, "take 1")
+done(worker, "take 4 1")
 local car = assert(worker.jobCar)
-assert(car.job == cabs.id and answer(worker, "pool").head[2] == tostring(car.id))
-refused(worker, "take 1", "active")
+assert(car.job == cabs.id and answer(worker, "pool 4").head[2] == tostring(car.id))
+refused(worker, "take 4 1", "active")
 local Chassis = require("games.linden.vehicles.chassis")
 local function board(player)
     player.x, player.z = Chassis.point(car, -(car.spec.halfWidth + 0.6), 0)
@@ -174,7 +176,7 @@ assert(not worker.jobCar and not worker.state.car and not world.vehicles.list[ca
 done(admin, rank(driver.id, "Fahrer", 2500, "duty,cars,hotline,doors"))
 worker.x, worker.z = admin.x - 18, admin.z
 world.occupants:update(worker)
-done(worker, "take 1")
+done(worker, "take 4 1")
 car = assert(worker.jobCar)
 assert(board(worker))
 refused(worker, "back", "park")
@@ -206,18 +208,32 @@ f:send(guest, "ring " .. cabs.id)
 assert(guest.call and worker.call and inbox(worker).alert.title == "Hotline Klint Cabs")
 f:send(worker, "hang " .. worker.call.key)
 
--- The supplement comes on top of the basic pay, also off duty.
+-- Whoever asks for help learns that somebody comes, but not who. The colleagues at the hotline see the name.
+f:send(guest, ("alarm %d Hilfe"):format(cabs.id))
+f:send(worker, "take " .. inbox(worker).cases[1].id)
+assert(inbox(worker).cases[1].helper == worker.characterName)
+assert(inbox(guest).alert.title == "Klint Cabs" and inbox(guest).alert.detail == "Hilfe ist unterwegs")
+for _, message in ipairs(f.sent) do
+    assert(message[1] ~= guest.id or not message[2]:find("^case") or not message[2]:find(worker.characterName, 1, true), message[2])
+end
+
+-- The wage for the time on duty comes on top of the basic pay.
+worker.economy.online = 0
+f:advance(720)
 assert(Game.action(world, worker, sim.players, "duty") and not worker.state.duty)
 local before = worker.economy.bank
 worker.economy.online, inbox(worker).credit = Money.interval - 1, nil
 f:advance(2)
-assert(worker.economy.bank == before + Money.salary + 2500 and inbox(worker).credit.amount == Money.salary + 2500)
+assert(worker.economy.bank == before + Money.salary + 1000 and inbox(worker).credit.amount == Money.salary + 1000)
 
 -- Two jobs in plain clothes share an outfit but not a shift.
 assert(Game.action(world, worker, sim.players, "duty"))
-done(admin, set(admin, worker, driver, catalog.ranks[11]))
+done(admin, set(admin, worker, nil, catalog.ranks[11]))
+assert(worker.state.duty == 11 and worker.rank == driver, "Another job does not end the shift")
+done(admin, set(admin, worker, driver, nil))
 assert(not worker.state.duty and not Game.action(world, worker, sim.players, "duty"), "The workshop needs its locker")
-done(admin, set(admin, worker, catalog.ranks[11], driver))
+done(admin, set(admin, worker, catalog.ranks[11], nil))
+done(admin, set(admin, worker, nil, driver))
 assert(not worker.state.duty and Game.action(world, worker, sim.players, "duty"))
 done(admin, set(admin, worker, driver, chief))
 assert(worker.state.duty == 11, "Promoting a colleague in the same station keeps the shift")

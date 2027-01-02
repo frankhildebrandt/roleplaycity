@@ -6,14 +6,14 @@ local icon = require("games.linden.economy.ui.icons")
 local label = require("games.linden.ui.panel").label
 local mint, paper, soft, amber = 0x98e7c9, 0xfff9ee, 0xb5cdd0, 0xffc288
 
-local function inspect(fonts, l, r, top)
+local function inspect(ui, fonts, l, r, top)
     local s, gap = l.side, l.gap
     local h, w = s.y+s.h-top, s.w
     local size = l.small and 14 or 18
     overlay.rect(s.x, top, w, h, 11, 0x1b373e)
     local good = r and Goods[r.id]
     local title = good and good.name or r and r.name or r and r.kind == "quick" and "Freie Taste" or "Freier Platz"
-    local detail = good and Items.describe(good) or "Artikel hier ablegen"
+    local detail = good and Items.detail(ui, r) or "Artikel hier ablegen"
     local weight = good and Items.measure(r) or ""
     if good and r.count == 0 then weight = "Nicht dabei" end
     local art = math.min(94, h - 4.3*size)
@@ -73,6 +73,6 @@ return function(ui, l, focus)
         seconds > 0 and amber or paper)
     local due = Money.interval - e.online - ui.elapsed
     local pay = due > 0 and ("%d:%02d min"):format(math.floor(due/60), due%60) or "Fällig"
-    pair(6, "Gehalt", l.group and pay or Money.format(Money.salary + (ui.editor.wage or 0)) .. " · " .. pay, soft)
-    if l.group then inspect(fonts, l, focus, s.y+h+l.gap) end
+    pair(6, "Grundgehalt", l.group and pay or Money.format(Money.salary) .. " · " .. pay, soft)
+    if l.group then inspect(ui, fonts, l, focus, s.y+h+l.gap) end
 end

@@ -33,7 +33,7 @@ local function usage(good)
 end
 
 local function stowed(ui, r, add)
-    if r.key then add("Öffnen", function() ui:look(r) end) end
+    if r.key and not (Goods[r.id] or {}).sealed then add("Öffnen", function() ui:look(r) end) end
     if r.kind == "ground" then add("Aufheben", function() ui:send("lift " .. r.key .. " worn 0") end) end
     local own = r.kind ~= "ground" and not ui:foreign(r)
     if own and not r.key then

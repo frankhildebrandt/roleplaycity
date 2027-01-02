@@ -27,7 +27,7 @@ end
 
 local car
 for _, other in pairs(world.vehicles.list) do if other.kind == 17 and other.z < 0 then car = other end end
-assert(car and car.base == 2 and car.spec.litter, "No ambulance at the clinic of Lindenholm")
+assert(car and car.station == 2 and car.spec.litter, "No ambulance at the clinic of Lindenholm")
 
 local function join(id, u, v, duty)
     local player = assert(sim:join(id, "Helfer " .. id))

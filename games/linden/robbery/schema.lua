@@ -1,4 +1,4 @@
--- The ninth step of the database: who is tied by other civilians, what a robbery took from somebody so far, and how long
+-- The twelfth step of the database: who is tied by other civilians, what a robbery took from somebody so far, and how long
 -- each figure has been online. Figures from before have usually been around long enough.
 return [[
 CREATE TABLE ties (

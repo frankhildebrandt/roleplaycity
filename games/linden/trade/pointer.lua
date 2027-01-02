@@ -1,4 +1,5 @@
 -- Clicks, drags and the small menu in the window of a trade.
+local Goods = require("games.linden.economy.goods")
 local Panel = require("games.linden.ui.panel")
 local units = require("games.linden.economy.ui.units")
 -- Seconds until the next click counts, so a double click lays a thing down once and takes only one row back.
@@ -12,6 +13,10 @@ local function drop(ui, r)
     ui:ask(("drop %s %d"):format(r.key, r.slot))
 end
 
+local function opens(r)
+    return r.key and not (Goods[r.id] or {}).sealed
+end
+
 -- What a stack or a bag can do. Somebody who has changed their mind about the count chooses again.
 local function menu(ui, r, x, y)
     local choices
@@ -20,7 +25,7 @@ local function menu(ui, r, x, y)
     else
         choices = {{name = "Auf den Tisch legen", action = function() put(ui, r) end}}
     end
-    if r.key then table.insert(choices, 1, {name = "Öffnen", action = function() ui:look(r) end}) end
+    if opens(r) then table.insert(choices, 1, {name = "Öffnen", action = function() ui:look(r) end}) end
     if r.laid then
         choices[#choices + 1] = {name = "Vom Tisch nehmen", action = function() drop(ui, {key = r.kind, slot = r.slot}) end}
     end
@@ -45,7 +50,7 @@ local function click(ui, r)
     if ui.trade.acted and clock.now() - ui.trade.acted < Pointer.rest then return end
     ui.trade.acted = clock.now()
     if actions[r.kind] then return actions[r.kind](ui, r) end
-    if r.key then return ui:look(r) end
+    if opens(r) then return ui:look(r) end
     if not r.id then return end
     if r.laid then ui.note = "Das liegt schon auf dem Tisch." return end
     put(ui, r)
@@ -53,7 +58,7 @@ end
 
 function Pointer.choose(ui, r)
     ui.note = nil
-    if r.id and not actions[r.kind] and (r.key or r.count > 1) then return menu(ui, r, r.cx, r.cy) end
+    if r.id and not actions[r.kind] and (opens(r) or r.count > 1) then return menu(ui, r, r.cx, r.cy) end
     click(ui, r)
 end
 

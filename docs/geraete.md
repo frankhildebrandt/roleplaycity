@@ -55,7 +55,8 @@ Auf der ersten Seite liegen die vier wichtigsten Apps, auf dem Tablet sechs. Das
 | App | Das kannst du damit tun |
 | --- | --- |
 | Langford Pay | Zeigt dein Konto bei der Inselbank: Kontostand und Bewegungen seit der Anmeldung ansehen, von überall an erreichbare Kontakte überweisen, Bußgelder der Polizei bezahlen. Bargeld gibt es weiter nur am [Automaten](wirtschaft.md). |
-| Berth | Zeigt deine [eigenen und geliehenen Autos](autos.md#eigenes-auto) mit Kennzeichen und Standort sowie alle [Parkplätze](autos.md#parken-bei-berth) der Insel, auch auf der Karte. Geparkte Autos gegen Gebühr [überführen](autos.md#überführung). Nach dem [Abschleppen](autos.md#abschlepphof) Grund und Gebühr sehen. Schlüssel an Kontakte in der Nähe geben und zurückholen. |
+| Berth | Zeigt deine [eigenen und geliehenen Autos](autos.md#eigenes-auto) mit Kennzeichen und Standort sowie alle [Parkplätze](autos.md#parken-bei-berth) der Insel, auch auf der Karte. Geparkte Autos gegen Gebühr [überführen](autos.md#überführung). Nach dem [Abschleppen](autos.md#abschlepphof) Grund und Gebühr sehen. Schlüssel an Kontakte in der Nähe geben und zurückholen. Einen eigenen Wagen [verkaufen oder verschenken](autos.md#an-andere-spieler-verkaufen). |
+| Wohnen | Freie [Wohnungen in Klint](klint-wohnen.md#wohnung-mieten) finden, vor Ort mieten und verlängern. Schlüssel geben und zurückholen, Besuch an der Tür einlassen. Zeigt auch, wo deine Sachen nach dem Ende eines Vertrags liegen. |
 | Nash Lens | Kamera. Steckt das Telefon ein und öffnet den Fotomodus wie **F6**. |
 | Novak Time | Wecker nach der Inselzeit, Timer und Stoppuhr. Alle drei laufen weiter, wenn das Telefon in der Tasche steckt. |
 | Mistcast | Himmel über zehn Orten jetzt und bei dir in fünf Minuten. Grundlage sind dieselben Wolkenzellen wie [draußen](wetter.md). Ein Schauer, der erst noch entsteht, fehlt in der Aussicht. |
@@ -71,7 +72,7 @@ Auf der ersten Seite liegen die vier wichtigsten Apps, auf dem Tablet sechs. Das
 
 Eigene Beiträge löscht ihr selbst. Das Team kann bei Rooftalk und bei den Kleinanzeigen jeden Beitrag entfernen. Zwischen zwei Beiträgen liegen 20 Sekunden, zwischen zwei Nachrichten an eine Hotline 30.
 
-Wer im [Dienst](dienst.md) an der Hotline sitzen darf, meldet sich unter **Meine Hotline** an und ab. Erst danach kommen Anrufe und die offenen Nachrichten. **Übernehmen** meldet der anrufenden Person, wer unterwegs ist. **Karte** führt zum Ort, **Erledigt** schließt die Nachricht für alle. Nach 30 Minuten verschwindet sie von selbst.
+Wer im [Dienst](dienst.md) an der Hotline sitzen darf, meldet sich unter **Meine Hotline** an und ab. Erst danach kommen Anrufe und die offenen Nachrichten. **Übernehmen** meldet der anrufenden Person, dass Hilfe unterwegs ist. Deinen Namen sehen nur die anderen an derselben Hotline. **Karte** führt zum Ort, **Erledigt** schließt die Nachricht für alle. Nach 30 Minuten verschwindet sie von selbst.
 
 Ein Tippen auf die Uhrzeit öffnet die **Mitteilungen** mit den letzten 32 Ereignissen.
 

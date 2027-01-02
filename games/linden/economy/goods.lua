@@ -97,6 +97,9 @@ for _, article in ipairs({
     Goods[#Goods+1] = article
 end
 
+-- The parcels of Bulkhead Freight.
+Goods[#Goods+1] = luggage.parcel
+
 -- What civilians tie somebody up with, see robbery/ties.lua.
 for _, article in ipairs({
     {id = "ziptie", name = "Kabelbinder", price = 250, grams = 10, stack = true, tie = true, kind = "Zum Fesseln",

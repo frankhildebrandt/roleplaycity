@@ -37,14 +37,17 @@ Für eine Sicherung den Spielserver sauber beenden und das vollständige Profilv
 Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzeichnis:
 
 - `ground-….txt`: [abgelegte Taschen](wirtschaft.md#server-und-spielstände), eine Datei je 50 × 50 Meter.
+- `cupboard-….txt`: der [Schrank einer Mietwohnung](wirtschaft.md#schrank-in-der-wohnung), eine Datei je Konto.
 - `profile-….txt.2027.01.2`: der unveränderte Stand einer Figur vor ihrer ersten Anmeldung mit dem neuen Inventar.
+- `account-….txt`: das Konto einer Organisation. `account-city.txt` enthält den verdienten, noch nicht ausgezahlten [Lohn](jobs.md#gehalt).
 - `profile-pair.txn`: eine noch offene Buchung zwischen zwei Dateien. Der Server schreibt sie beim nächsten Zugriff zu Ende.
+- `car-sales.txt`: [verkaufte Autos](autos.md#an-andere-spieler-verkaufen), deren Halterwechsel noch nicht in der Datenbank steht. Nach einem Absturz trägt der nächste Start sie nach. Im normalen Betrieb gibt es die Datei nur für einen Augenblick. Lassen sich dabei die Profile beider Seiten nicht lesen, startet der Server nicht und nennt die Datei. Dann zuerst die Profile wieder lesbar machen und die Datei nicht löschen, sie ist der einzige Beleg. Liegt sie vor einem Rollback noch da, erst den neuen Server einmal starten.
 
 2027.01.2 und ältere Versionen können die neuen Stände nicht lesen. Ein Rollback des Builds reicht deshalb nicht. Der [Rückweg auf 2027.01.2](wirtschaft.md#server-und-spielstände) steht Schritt für Schritt beim Inventar. Er kostet jede Figur alles seit ihrer ersten Anmeldung mit der neuen Version.
 
 ### Datenbank
 
-Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars` und ihre verliehenen Schlüssel in `car_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
+Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Mietverträge](klint-wohnen.md#wohnung-mieten) in `homes` und die Wohnungsschlüssel in `home_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
 
 ```sh
 sudo apt install postgresql
@@ -60,7 +63,7 @@ pgport=55464
 sudo -u rpcity-play -g rpcity-world psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT current_database(), current_user, current_setting('cluster_name'), inet_server_addr() IS NULL"
 ```
 
-Die [Unit](../deploy/systemd/roleplaycity-game.service) beim freigegebenen Wechsel nach `/etc/systemd/system` kopieren und `sudo systemctl daemon-reload` ausführen. Beim nächsten Start legt der Spielserver die Tabellen und die Spalte `job_members.shift_desk` für Dienste in Zivil selbst an. Bei gesetztem `RPC_DATABASE` und fehlender Verbindung bricht der Start ab. Fällt die Datenbank im Betrieb aus, spielt der Server weiter und schreibt die Änderungen nach. Das Journal meldet dann **Database offline**.
+Die [Unit](../deploy/systemd/roleplaycity-game.service) beim freigegebenen Wechsel nach `/etc/systemd/system` kopieren und `sudo systemctl daemon-reload` ausführen. Beim nächsten Start legt der Spielserver die Tabellen und die Spalte `job_members.shift_desk` für Dienste in Zivil selbst an. `job_members` führt je Figur einen Job, alle weiteren stehen in `job_extras`. Nach einem Rollback arbeitet der vorige Server mit dem ersten Job weiter und lässt die anderen unberührt. Nach der nächsten Aktualisierung sind sie wieder da. Wurde jemand auf dem vorigen Server entlassen, rückt dabei ein weiterer Job an die erste Stelle. Wer ihn dort auch nicht behalten soll, muss deshalb vorher aus `job_extras` entfernt werden. Den noch nicht ausgezahlten Lohn liest er nicht, auch der bleibt liegen. Liegt nach einem Absturz eine `profile-pair.txn` mit `$city` in der ersten Zeile, muss vor dem Rollback der neue Server einmal starten, denn der vorige kann sie nicht zu Ende schreiben. Bei gesetztem `RPC_DATABASE` und fehlender Verbindung bricht der Start ab. Fällt die Datenbank im Betrieb aus, spielt der Server weiter und schreibt die Änderungen nach. Das Journal meldet dann **Database offline**.
 
 Eine Sicherung im laufenden Betrieb erstellen und ihr Inhaltsverzeichnis prüfen.
 
@@ -69,14 +72,20 @@ sudo -u postgres pg_dump -h /run/postgresql -p "$pgport" --format=custom rolepla
 pg_restore --list roleplaycity.dump
 ```
 
-Beim Löschen eines Spielstands auch die Jobzuordnung, die eigenen Autos, die geliehenen Schlüssel und die Nummer entfernen. Daran hängen Kontaktbuch, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
+Beim Löschen eines Spielstands auch die Jobzuordnung, die eigenen Autos samt Halterwechseln, den Mietvertrag, die geliehenen Schlüssel, die Schrankdatei und die Nummer entfernen. Daran hängen Kontaktbuch, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
 
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM job_members WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM job_extras WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM car_sales USING cars WHERE cars.plate = car_sales.plate AND owner IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM cars WHERE owner IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM car_keys WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM homes WHERE tenant IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM home_keys WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM phones WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 ```
+
+In `account-city.txt` stehen Zeilen mit `wage` und dem Pseudonym des Kontos. Auch sie entfernen, sonst bekommt ein neuer Spielstand den restlichen Lohn.
 
 Die Zustimmung zu den Regeln und die Jobhistorie bleiben bei einem Neuanfang bestehen. Bei einer Kontolöschung auch die Zustimmung entfernen und die Namen im Jobprotokoll für beide Figuren ersetzen.
 
@@ -93,7 +102,14 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPD
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE car_log SET driver = 'Gelöscht' WHERE driver = 'NAME'"
 ```
 
-Ohne das Spiel lässt es sich so auslesen, die neuesten 50 Einträge zuerst:
+Die Halterwechsel verkaufter Autos nennen beide Seiten und bleiben bei einem Neuanfang ebenfalls stehen. Bei einer Löschung des Kontos auch hier den Namen ersetzen:
+
+```sh
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE car_sales SET seller = 'Gelöscht', seller_name = 'Gelöscht' WHERE seller IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE car_sales SET buyer = 'Gelöscht', buyer_name = 'Gelöscht' WHERE buyer IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+```
+
+Ohne das Spiel lässt sich das Protokoll der Werkstatt so auslesen, die neuesten 50 Einträge zuerst:
 
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT at, name, account, role, car, plate, action, before, after FROM car_log ORDER BY id DESC LIMIT 50"

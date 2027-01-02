@@ -146,10 +146,18 @@ local function register(name, read)
     end
 end
 
-register("cars", function(plate, wanted, number, role, yard, model, name)
+register("cars", function(plate, wanted, number, role, yard, model, name, sales)
     return {plate = plate, wanted = wanted == "1", number = number, role = role, yard = yard ~= "" and yard or nil, model = model,
-            name = name}
+            name = name, sales = tonumber(sales) or 0}
 end)
+
+function actions.keepers(files, lines)
+    local plate = table.remove(lines, 1)
+    answer(files, "keepers", "keepers " .. plate, {rows = rows(lines, function(line)
+        local at, from, to = unpack(Wire.split(line, "\t"))
+        return {at = tonumber(at), from = from, to = to}
+    end)})
+end
 
 register("arms", function(serial, owner, state, age, licensed, model, name)
     return {serial = serial, owner = owner, state = tonumber(state), at = since(age), licensed = licensed == "1", model = model,

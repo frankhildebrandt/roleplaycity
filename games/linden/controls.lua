@@ -47,6 +47,7 @@ local function handle(me, view)
     })
     if deed == "stop" then return "app police stop" end
     if deed == "loose" then return "app raid loose" end
+    if deed == "deliver" then return "app errand deliver" end
     if deed == "aid" then return "app aid look " .. thing.id end
     if deed == "speaker" then return input.down(key.shift) and "talk" or "listen" end
     if deed == "lift" then return "app econ lift " .. thing.key end

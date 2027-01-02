@@ -105,13 +105,13 @@ local function shown(both, good)
 end
 
 -- The hands move smoothly there and back, the other hands keep their bags, and the pose ends where it would be anyway.
-for _, good in ipairs({"parcel", "pack", "pistol"}) do
+for _, good in ipairs({"bundle", "pack", "pistol"}) do
     local hands = {right = "suitcase"}
     local giver = {back = good == "pack" and good or nil, left = "food"}
     local both = pair(1.3, {state = {gear = giver}}, {state = {gear = hands}})
     local plain = pair(1.3, {state = {gear = {left = "food"}}}, {state = {gear = hands}})
     local places = {}
-    play(both, 2.6, good ~= "parcel" and good or nil, {nil, true}, function(moment)
+    play(both, 2.6, good ~= "bundle" and good or nil, {nil, true}, function(moment)
         if moment >= Stage.contact then both.actors[1].state.gear.back = nil end
         if moment >= 0 and moment < Stage.length then
             assert(shown(both, good) == 1, ("%s shows %d times after %.2f s"):format(good, shown(both, good), moment))

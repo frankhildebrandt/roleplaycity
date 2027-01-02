@@ -9,7 +9,8 @@
 1. Gehe vom Start am Lindenkai durch die grüne Café-Tür an die Kasse. Drücke **E**. Es öffnet sich **Vor Ort**. Ziehe ein Croissant in den Einkaufskorb, wähle **Zur Kasse**, prüfe die Summe und bezahle mit Spielgeld.
 2. Unter **Taschen** siehst du die gekauften Waren und deinen ersten Proviant, ein Käsebrot und ein Mineralwasser. Öffne per Rechtsklick das Menü zum Essen oder Trinken. Ist der entsprechende Bedarf bereits gedeckt, behältst du den Artikel.
 3. Schließe das Inventar. Über **M → Gebäude** erreichst du die weiteren Verkaufsstellen. Gehe jeweils vom Ankunftspunkt ins Gebäude. Außerhalb der Reichweite zeigt **Vor Ort** die Standorte und ihr Angebot.
-4. Bei **Korn & Koje** bekommst du Rucksack und Einkaufstüte. An der Rezeption des **Motels Strandläufer** kannst du einen Fachschlüssel kaufen. Öffne dort unter **Schlüssel** dein Fach oder wechsle direkt zu **Taschen**. Ziehe Artikel oder ganze Taschen zwischen dir und dem Fach hin und her.
+4. Ohne Job verdienst du auf Klint Geld, indem du [Pakete austrägst](auslieferung.md). Das Brett steht vor dem Terminal von Ironhook Field.
+5. Bei **Korn & Koje** bekommst du Rucksack und Einkaufstüte. An der Rezeption des **Motels Strandläufer** kannst du einen Fachschlüssel kaufen. Öffne dort unter **Schlüssel** dein Fach oder wechsle direkt zu **Taschen**. Ziehe Artikel oder ganze Taschen zwischen dir und dem Fach hin und her.
 
 ## Einkaufen
 
@@ -51,6 +52,7 @@ Links im Reiter **Taschen** steht alles, was etwas aufnehmen kann: die Hosentasc
 | Einkaufstüte | 6 × 4 | 24 | 10 kg | 40 g | 3 × 4 | Hand | Alles, Lebensmitteltüte und Holster | 0,30 € |
 | Lebensmitteltüte | 4 × 3 | 12 | 4 kg | 30 g | 2 × 3 | Hand | Essen und Getränke | 0,15 € |
 | Waffenholster | 2 × 2 | 4 | 2 kg | 250 g | 2 × 2 | Hüfte oder Hand | Pistole und Arbeitsmesser | 45 € |
+| [Paket](auslieferung.md) | | | | 4 kg | 6 × 4 | Hand | Zugeklebt | Kein Verkauf |
 | Schließfach | 16 × 8 | 128 | 96 kg | | | Motel Strandläufer | Alles, alle Taschen | 15 € |
 
 - **Verschachteln:** Eine Tasche passt nur in eine größere. Rucksack, Koffer und Sporttasche gelten als gleich groß und nehmen einander nicht auf. Alle drei passen ins Schließfach. Das Gewicht des Inhalts zählt nach außen mit. Höchstens vier Taschen stecken so ineinander, zum Beispiel ein Holster in einer Einkaufstüte in einer Aktentasche im Rucksack.
@@ -60,6 +62,12 @@ Links im Reiter **Taschen** steht alles, was etwas aufnehmen kann: die Hosentasc
 - **Aufheben und öffnen:** Stell dich vor die Tasche. **E** öffnet sie, **F** hebt sie auf. Mit dem [Gamepad](gamepad.md) sind es **X** und **B**. Eine nähere Tür, ein näherer Sitz und die Kasse haben bei **E** Vorrang. Ein Rucksack kommt beim Aufheben auf den freien Rücken, alles andere in eine freie Hand. Ist dafür kein Platz, steht statt **F** „Hände voll“ da. Steht ein Auto in Reichweite, steigst du mit **F** dann ein.
 - **Weitergeben:** Mit Leuten in deiner Nähe kannst du [handeln oder ihnen heimlich etwas zustecken](handeln.md).
 - **Für alle offen:** Jeder in Reichweite darf eine abgelegte Tasche öffnen, leeren oder mitnehmen. Sie bleibt liegen, bis sie jemand aufhebt, auch nach dem Abmelden und nach einem Serverneustart.
+
+### Schrank in der Wohnung
+
+Wer auf Klint [eine Wohnung mietet](klint-wohnen.md#wohnung-mieten), hat dort einen Schrank mit 16 × 8 Feldern für 96 kg. Er öffnet mit **E** an jedem Kleiderschrank und an der Küchenzeile und steht im Inventar als **Schrank** in der Liste. Alle mit einem Schlüssel benutzen ihn gemeinsam, Besuch kommt nicht heran. Benutzen und Verkaufen geht erst, wenn du einen Artikel an dich nimmst.
+
+Der Inhalt gehört zum Konto der mietenden Person. Er zieht in die nächste Wohnung mit und wartet sonst am Schalter der Klint City Hall. Ein [Paket](auslieferung.md) verschwindet auch hier, sobald sein Auftrag endet.
 
 ## Packen und Tauschen
 
@@ -96,7 +104,7 @@ Drücke im Spiel eine belegte Ziffer, um **ein Stück** zu verwenden. Die Leiste
 
 ## Geld und Zahlungen
 
-Neue und bestehende Profile bekommen einmalig **500 € Bargeld** und **5.000 € Bankguthaben**. Für jeweils **30 volle Minuten Onlinezeit** gehen **100 € Grundgehalt** auf das Konto. Wer einen [Job](jobs.md#gehalt) hat, bekommt den Zuschlag des Rangs obendrauf. Auch angebrochene Minuten und Sekunden bleiben beim Abmelden erhalten. Die Zeit läuft während der aktiven Spielsitzung ab der abgeschlossenen Registrierung. Es gibt keine Offline-Zahlung. Die Anzeige unter **Gehalt** schätzt die verbleibende Zeit. Verbindlich ist die Gutschrift des Servers.
+Neue und bestehende Profile bekommen einmalig **500 € Bargeld** und **5.000 € Bankguthaben**. Für jeweils **30 volle Minuten Onlinezeit** gehen **100 € Grundgehalt** auf das Konto. Dazu kommt der [Lohn für die Zeit im Dienst](jobs.md#gehalt). Auch angebrochene Minuten und Sekunden bleiben beim Abmelden erhalten. Die Zeit läuft während der aktiven Spielsitzung ab der abgeschlossenen Registrierung. Es gibt keine Offline-Zahlung. Die Anzeige unter **Grundgehalt** schätzt die verbleibende Zeit. Verbindlich ist die Gutschrift des Servers.
 
 - **Bar bezahlen** nutzt die Geldbörse, **Mit Karte bezahlen** das Bankkonto. [Kleidung](kleidung.md) kostet Geld, im Laden weniger als beim Schneider.
 - **Einzahlen** und **Abheben** verschieben Geld zwischen Geldbörse und Bankkonto. Stell dich vor einen Automaten der Inselbank oder geh bei Korn & Koje an die Kasse. Öffne **Tab → Geld**. Außerhalb der Reichweite zeigt dir die Auswahl **Standorte** den Weg.
@@ -104,6 +112,7 @@ Neue und bestehende Profile bekommen einmalig **500 € Bargeld** und **5.000 �
 - Wähle die Person, gib zum Beispiel `12,50` ein und drücke **Prüfen**. Kontrolliere Name, Telefonnummer und Betrag. Erst **Bestätigen** sendet die Zahlung. Bei einem Verbindungsabbruch prüfe nach dem Wiederbeitritt zuerst deinen Bestand. Die App wiederholt eine Zahlung ohne Antwort nicht von selbst.
 - Ein **Bußgeld** der [Polizei](dienst.md#dienstakten-auf-dem-tablet) steht in **Langford Pay** über den Bewegungen. **Bezahlen** und danach **Sicher?** bucht den Betrag vom Konto ab. Bargeld nimmt die Polizei dafür nicht an, und bezahlte Bescheide kommen nicht zurück.
 - Ein [eigenes Auto](autos.md#eigenes-auto) bezahlst du beim Händler vom Bankkonto. Das Geld wird erst abgebucht, wenn ein Übergabeplatz frei ist.
+- Ein [Auto von einer anderen Figur](autos.md#an-andere-spieler-verkaufen) bezahlst du vom Bankkonto auf ihr Bankkonto.
 - Eine [Überführung](autos.md#überführung) durch Berth kostet je nach Strecke 20 € bis 145 € vom Bankkonto.
 - Einen [abgeschleppten Wagen](autos.md#abschlepphof) löst du bei Hookline Recovery für 60 € bis 250 € vom Bankkonto aus.
 - Jede Geldbörse und jedes Konto kann bis zu 999.999,99 € enthalten. Passt das Gehalt nicht vollständig aufs Konto, bleibt es fällig. Schaffe Platz, zum Beispiel durch eine Abhebung. Der Server holt die Gutschrift automatisch nach.
@@ -134,6 +143,8 @@ Bei 100 % Hunger oder Durst tritt ebenfalls Bewusstlosigkeit ein. Die Figur fäl
 
   Dabei geht alles verloren, was seit der ersten Anmeldung mit der neuen Version geschehen ist. Die Dateien `ground-….txt` beachtet der alte Server nicht. Wer danach erneut umstellt, räumt vorher die Kopien und die Bodendateien beiseite. Sonst bleibt die erste Kopie stehen, und Taschen vom Boden gibt es doppelt.
 - Abgelegte Taschen liegen neben den Profilen in Dateien wie `ground-2-m1.txt`, eine je 50 × 50 Meter. Sie gehören zum Profilbestand und müssen in jeder Sicherung enthalten sein. Ablegen, Aufheben und Umpacken buchen Figur und Boden gemeinsam über `profile-pair.txn`. Nach einem Absturz schreibt der Server beide Stände zu Ende. So entsteht nichts doppelt und nichts geht verloren.
+- Der Inhalt eines Schranks liegt in einer Datei wie `cupboard-416e6e61.txt`, eine je Konto mit dem Pseudonym in Hexadezimalschrift. Sie gehört ebenfalls in jede Sicherung. Jede Buchung schreibt Figur und Schrank gemeinsam über `profile-pair.txn`. Eine beschädigte Datei bleibt gesperrt, wird nie überschrieben und frühestens nach 60 Sekunden erneut gelesen.
+- Ein Server ohne Mietwohnungen beachtet die Schrankdateien nicht. Liegt beim Wechsel zurück aber noch eine offene Buchung mit einem Schrank in `profile-pair.txn`, kann er sie nicht lesen und lehnt alle Anmeldungen ab. Starte dann zuerst noch einmal die neue Version und melde dich an, damit sie die Buchung abschließt.
 - Auf ein Feld von 50 × 50 Metern passen [250 Taschen](../games/linden/ground/cells.lua). Danach lehnt der Server das Ablegen ab: „Hier liegen schon zu viele Taschen. Such dir einen anderen Platz.“ Die Tasche bleibt am Körper, und was am Boden liegt, lässt sich weiter öffnen und aufheben. So bleibt auch das Lesen eines Feldes voller gefüllter Taschen unter einem halben Simulationsschritt.
 - Ein beschädigtes Bodenfeld bleibt gesperrt und wird nie überschrieben. Der Server meldet es einmal im Protokoll und liest die Datei frühestens nach 60 Sekunden erneut. Eine reparierte oder zurückgespielte Datei gilt also ohne Neustart.
 - Eine offene Tasche am Boden hat eine eigene Revision. Greifen zwei gleichzeitig zu, bekommt nur die erste Person das Stück. Die zweite sieht den neuen Inhalt und kann neu wählen. Der [Server](../games/linden/ground/handling.lua) prüft bei jedem Zugriff 1,9 Meter Reichweite, Sichtlinie und Stockwerk. Art und Lage einer Tasche gehen nur an Figuren im Umkreis von 70 Metern, der Inhalt nur an die Person, die sie öffnet. Wer an einen Ort kommt, erfährt die nächsten Taschen zuerst. Felder ohne Änderung kosten [nichts](../games/linden/ground/stream.lua), und eine abgelegte oder aufgehobene Tasche ist eine einzige Zeile.

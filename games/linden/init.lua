@@ -21,6 +21,7 @@ local Aid = require("games.linden.aid")
 local Consume = require("games.linden.consume")
 local Combat = require("games.linden.combat")
 local Surrender = require("games.linden.robbery.surrender")
+local Errands = require("games.linden.errands.service")
 
 local Acts = require("games.linden.activities")
 local Runtime = require("games.linden.runtime")
@@ -173,6 +174,7 @@ end
 local function travel(world, player, players, destination)
     local state = player.state
     if state.carry or (state.lift and not state.climb) or state.bed or state.activity == 4 then return false end
+    if Errands.holds(world, player) then return false end
     if state.car then world.vehicles:leave(player) end
     if not Island.arrive(world, player, destination, Game.radius, players) then return false end
     Shore.clear(player)
@@ -246,7 +248,7 @@ function Game.action(world, player, players, action)
     if action == "listen" or action == "talk" then
         return require("games.linden.klint.kcpd.lobby.loudspeaker").toggle(world, player, action)
     end
-    if action == "duty" or action == "vest" then return Duty.toggle(world, player, action) end
+    if action == "vest" or action:find("^duty") then return Duty.toggle(world, player, action) end
     if action == "take" or action == "rotate" then
         if not world.props then return false end
         if action == "rotate" then return world.props:rotate(player) end
@@ -256,6 +258,7 @@ function Game.action(world, player, players, action)
     if lift then return require("games.linden.klint.kcpd.lift").ride(world,player,players,tonumber(lift),Game.radius) end
     if action:sub(1,4) == "bus:" then
         local stop = require("games.linden.klint.transit.routes").destination(player,action)
+        if stop and Errands.holds(world, player) then return false end
         return Island.arrive(world, player, stop and stop.arrival, Game.radius, players)
     end
     if action == "use" then return use(world, player, players) end

@@ -51,7 +51,7 @@ set(long_suite_timeout 600)
 set(realtime_server_suites network economy combat aid litter sync.resume admin diving photos)
 set(realtime_suites network dancing_network link economy combat aid litter diving phone radio intercom audio sound klint_ferry klint_homes.together)
 # With RPC_TEST_DATABASE the suite database also talks to a real PostgreSQL.
-foreach(suite protocol outgoing links database network capacity profiles faults fuzz_server fuzz_spots economy records combat aid consume handover trade slip robbery litter night_hatch police rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
+foreach(suite protocol outgoing links database network capacity profiles faults fuzz_server fuzz_spots economy records combat aid consume handover trade slip robbery litter night_hatch police tenancy errands rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES LABELS core TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -270,14 +270,14 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff k
               tattoos
               duty
               movable duty_rooms duty_looks permissions admin.ui
-              utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs
+              utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs memberships payroll
               vehicle_power suspension coachwork makers blocks vehicle_damage instruments stations
               maintenance
               drivetrain
               grime
               wipers
               blinkers
-              ownership berth transfer impound
+              errands ownership car_sale tenancy tenancy_flats berth transfer impound
               roles
               kaje
               revier_details
@@ -344,7 +344,7 @@ set_tests_properties(
     # Characters, saved outfits and permissions
     characters identity collection hair jewellery separates outfit_layers permissions duty
     # Vehicles
-    vehicles vehicle_power vehicle_damage suspension drivetrain garage tuning_shop jobs maintenance
+    vehicles vehicle_power vehicle_damage suspension drivetrain garage tuning_shop jobs memberships payroll maintenance errands
     # Shared physics and occupancy
     replication dynamics occupants movable rest
     # Renderer contracts and launcher

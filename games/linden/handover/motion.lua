@@ -52,7 +52,7 @@ end
 
 -- Remember what stays the same until the hands are back.
 local function begin(self, state)
-    local good = state.passGood or "parcel"
+    local good = state.passGood or "bundle"
     self.peer, self.side = state.passPeer, state.passLeft and self.left or self.right
     self.grip = Bags[good] and grips.hang or grips[Goods(good).grip]
     self.palm = self.grip.palm + (self.grip == grips.upright and Goods(good).round or 0)
