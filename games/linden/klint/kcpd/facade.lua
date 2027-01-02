@@ -104,7 +104,7 @@ function Facade.draw(k)
     piers(base,base.box,trimPier)
     for s=-1,1,2 do
         base:box(s*11.88,4.28,0.31,11.43,0.57,0.48,ink)
-        base:box(s*11.88,4.62,0.36,11.43,0.128,0.61,stone)
+        base:box(s*11.88,4.62,0.36,11.45,0.128,0.61,stone)
         if k.detail<2 then Weather.runs(base,s*11.88,4.68,0.668,11.2,9,0.12,s+5,soot,stone) end
         base:box(s*5.25,6.41,0.22,0.38,3.8,0.65,stone)
     end

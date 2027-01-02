@@ -37,7 +37,7 @@ local function bay(b,x,a,c,private)
     end
     b:wall(x,0.43,z,0.16,0.86,length,navy)
     b:wall(x,2.18,z,0.04,2.64,length,M.pane+0xdce9ed)
-    b:box(x,0.872,z,0.19,0.045,length,brass)
+    b:box(x,0.872,z,0.19,0.045,length+0.01,brass)
     b:box(x,3.875,z,0.16,0.75,length,stone)
     local n = math.ceil(length/2.5)
     for i=0,n do
@@ -56,7 +56,7 @@ local function doorway(b,side,r,finish)
     end
     b:box(x,3.35,z,0.16,1.8,w,stone)
     b:box(x,2.79,z,0.28,0.64,w+1.15,navy)
-    b:box(x,2.5,z,0.29,0.03,w+1.15,brass)
+    b:box(x,2.5,z,0.29,0.03,w+1.16,brass)
     b:sign(name,x-side*0.15,2.8,z,0.216,-side*90,0xffedc4)
     b:door(x,z,w,-side*90,wash and "privacy" or "steel")
 end
@@ -98,10 +98,10 @@ local function wing(b,rows,side,level)
             local endpoint = r[3]=="WC" and 8.5 or rows[i-1][5] or width
             local x,w = side*(4.5+endpoint)/2,endpoint-4.5
             b:solid(x,height/2,a,w,height,0.16)
-            b:box(x,(height+0.176)/2,a,w,height-0.176,0.16,stone)
+            b:box(x,(height+1.045)/2,a,w,height-1.045,0.16,stone)
             b:box(x,0.088,a,w,0.176,0.189,steel)
             b:box(x,0.61,a,w,0.87,0.178,0x455b62)
-            b:box(x,1.055,a,w,0.03,0.192,brass)
+            b:box(x,1.055,a,w+0.01,0.03,0.192,brass)
         end
         if r[3]=="WC" then
             washroom(b,r[2],finish-a)

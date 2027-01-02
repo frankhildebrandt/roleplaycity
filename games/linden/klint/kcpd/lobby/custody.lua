@@ -37,11 +37,11 @@ local function holding(b)
         grille(b,x+0.78,east-0.12)
         b:door(x,44,1.52,180,"bars")
         b:wall((west+east)/2,3.37,44,east-west,1.76,0.2,F.navy)
-        b:box((west+east)/2,2.58,43.875,east-west,0.053,0.064,F.brass)
+        b:box((west+east)/2,2.58,43.875,east-west+0.01,0.053,0.064,F.brass)
         b:sign("0"..i,x,3.09,43.87,0.38,180)
         b:box(x,2.48,43.87,1.32,0.073,0.21,F.light)
         for _,u in ipairs({west+0.07,x-0.78,x+0.78,east-0.07}) do
-            b:box(u,1.26,44,0.14,2.52,0.22,F.steel)
+            b:box(u,1.245,44,0.14,2.49,0.22,F.steel)
         end
         if i > 1 then F.wall(b, west, 47, 0.2, 6) end
         b:prop("polizei_pritsche", x - 1.86, 47, 90)

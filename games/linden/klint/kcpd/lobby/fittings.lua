@@ -15,7 +15,7 @@ function F.cover(b, x, z, w, d)
     b:box(x, (height + 0.99) / 2, z, w, height - 0.99, d, c.wall)
     b:box(x, 0.975, z, w + 0.032, 0.03, d + 0.032, c.trim)
     b:box(x, 0.555, z, w + 0.024, 0.81, d + 0.024, c.panel)
-    b:box(x, 0.075, z, w + 0.038, 0.15, d + 0.038, c.base)
+    b:box(x, 0.0775, z, w + 0.038, 0.155, d + 0.038, c.base)
 end
 
 -- Cover both faces of one continuous collider.
@@ -42,7 +42,7 @@ function F.partition(b, side, axis, from, to, at, width, style, text)
     local door = b:door(x, z, width, yaw, style)
     if not text then return door end
     b:box(x, 2.91, z, 2.45, 0.55, 0.26, F.navy, yaw)
-    b:box(x, 2.68, z, 2.45, 0.035, 0.27, F.brass, yaw)
+    b:box(x, 2.68, z, 2.46, 0.035, 0.27, F.brass, yaw)
     b:sign(text, x + dx * 0.14, 2.93, z + dz * 0.14, 0.185, yaw, 0xffe6b7)
     return door
 end
