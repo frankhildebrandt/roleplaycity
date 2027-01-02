@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Frame = require("games.linden.scenery.city.frame")
 local Site = require("games.linden.klint.kcpd.site")
 local Steps = require("games.linden.klint.kcpd.steps")
 local Facade = require("games.linden.klint.kcpd.facade")
@@ -9,6 +10,7 @@ local window,iron,light = M.pane+0xe1ecf0,M.iron+0x293740,0x18ffe3b9
 local smoked, mist = require("games.linden.klint.kcpd.lobby.fittings").smoked, M.pane+0xbccbd1
 local obsidian = M.glass+0x101920
 local cut = Site.setback
+local storeys = {0,1,2,5,6}
 local deck = M.concrete+0x99978c
 local finish,ceiling = 0.07,0.05
 -- Position and relative length of the panels below the canopy. Each one carries a single light at its middle,
@@ -130,15 +132,14 @@ local function lining(k,a,c,sill,n,pitch)
 end
 
 -- Construct each bay around the glass. The main entry and intake are cut out of the bay grid.
-local function bays(k,a,c,high)
+local function bays(k,a,c,sill)
     local n = math.ceil((c-a)/4.3)
     local pitch = (c-a)/n
     local lower = k.y < Site.heights[2]
-    local sill = high and 2.71 or 0.62
     k:box((a+c)/2,sill/2,0,c-a,sill,0.23,stone)
     k:box((a+c)/2,4.01,0,c-a,0.52,0.28,stone)
     k:box((a+c)/2,4.01,0.158,c-a,0.49,0.029,obsidian)
-    if not high then k:box((a+c)/2,0.31,0.14,c-a,0.54,0.045,obsidian) end
+    if sill<1 then k:box((a+c)/2,0.31,0.14,c-a,0.54,0.045,obsidian) end
     if k.detail>1 then
         k:box((a+c)/2,(sill+3.75)/2,0,c-a,3.75-sill,0.09,M.glass+(lower and 0x30414a or 0x52636c))
     end
@@ -160,13 +161,19 @@ local function bays(k,a,c,high)
     end
 end
 
+-- A door at x divides the glass of a wall into two runs.
+local function runs(k,a,c,x,gap,high,visit)
+    local sill = high and 2.71 or 0.62
+    if not x then return visit(k,a,c,sill) end
+    visit(k,a,x-gap/2-0.18,sill)
+    visit(k,x+gap/2+0.18,c,sill)
+end
+
 local function face(k,a,c,x,gap,high)
-    if x then
-        bays(k,a,x-gap/2-0.18,high)
-        bays(k,x+gap/2+0.18,c,high)
-        k:box(x,3.36,0,gap+0.02,1.8,0.24,navy)
-        k:box(x,3.38,0.139,gap,1.72,0.03,obsidian)
-    else bays(k,a,c,high) end
+    runs(k,a,c,x,gap,high,bays)
+    if not x then return end
+    k:box(x,3.36,0,gap+0.02,1.8,0.24,navy)
+    k:box(x,3.38,0.139,gap,1.72,0.03,obsidian)
 end
 
 -- The diffuser stands 15 mm proud of its iron tray. The tray is recessed into the soffit.
@@ -206,11 +213,41 @@ local function entrance(k)
     end
 end
 
+local function size(n)
+    return n>=2 and 14 or 18,n>=2 and 21 or 25,n==0 and Steps.door or 0,n==6 and cut or 0
+end
+
+-- Visit the outer walls of a storey with the place and width of their doors. Local +Z looks out.
+local function walls(f,n,visit)
+    local w,d,inset,trim = size(n)
+    visit(f:at(0,0,-d+inset,180),-w,w,(n==0 or n==2) and 0,n==0 and 3.2 or 2.4)
+    local rear = f:at(0,0,d-trim)
+    if n==6 then
+        visit(rear,-w,0,-7,2)
+        visit(rear,0,w,7,2)
+    else visit(rear,-w,w,n==2 and 0,2.4,n==0) end
+    visit(f:at(w,0,0,90),-d+trim,d,n==0 and -5,2.4)
+    visit(f:at(-w,0,0,-90),-d,d-trim)
+end
+
+-- List the runs of glass in the world, for the lights of the house from afar.
+function Shell.glass()
+    local list = {}
+    local function add(k,a,c,sill)
+        local p = k:at((a+c)/2,(sill+3.75)/2,0)
+        list[#list+1] = {x=p.x,y=p.y,z=p.z,yaw=p.yaw,w=c-a,h=3.75-sill}
+    end
+    local k = Frame.new(nil,{x=0,z=0},Site)
+    for _,n in ipairs(storeys) do
+        walls(k:at(0,Site.heights[n],25),n,function(f,a,c,x,gap,high) runs(f,a,c,x,gap,high,add) end)
+    end
+    return list
+end
+
 function Shell.draw(k)
-    for _,n in ipairs({0,1,2,5,6}) do
-        local w,d = n>=2 and 14 or 18,n>=2 and 21 or 25
+    for _,n in ipairs(storeys) do
+        local w,d,inset,trim = size(n)
         local f = k:at(0,Site.heights[n],25)
-        local inset = n==0 and Steps.door or 0
         local function plate(x,y,z,width,height,depth,color)
             f:box(x,y,z-25,width,height,depth,color)
         end
@@ -221,20 +258,12 @@ function Shell.draw(k)
             local rim = n==2 and 4 or 0
             Stairs.slab(plate,0,-finish/2,25,2*(w+rim)+0.16,finish,2*(d+rim)+0.16,deck)
         end
-        local trim = n==6 and cut or 0
         -- Stack ceiling, fascia and floor finish edge to edge around the stair opening.
         local top = Site.heights[Site.above[n]]-Site.heights[n]-finish
         local bottom = 4.25+ceiling/2
         Stairs.slab(plate,0,(bottom+top)/2,25-trim/2,w*2+0.67,top-bottom,d*2+0.67-trim,navy)
         Stairs.slab(plate,0,4.25,25-trim/2,w*2+0.72,ceiling,d*2+0.72-trim,0xded7c7)
-        face(f:at(0,0,-d+inset,180),-w,w,(n==0 or n==2) and 0,n==0 and 3.2 or 2.4)
-        local rear = f:at(0,0,d-trim)
-        if n==6 then
-            face(rear,-w,0,-7,2)
-            face(rear,0,w,7,2)
-        else face(rear,-w,w,n==2 and 0,2.4,n==0) end
-        face(f:at(w,0,0,90),-d+trim,d,n==0 and -5,2.4)
-        face(f:at(-w,0,0,-90),-d,d-trim)
+        walls(f,n,face)
         if k.detail<=1 then
             for i=-w+2,w-1,2 do
                 if math.abs(i)>2 then f:box(i,0.001,inset/2,0.013,0.002,2*d-inset,0x666762) end

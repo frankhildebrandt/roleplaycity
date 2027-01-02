@@ -79,6 +79,11 @@ function KCPD.label(fonts,cell,open)
     for _,s in ipairs(tile(cell.x,cell.z).labels) do fonts.bold:sign(unpack(s)) end
 end
 
+-- The glass around every storey, for the lights of the house from afar.
+function KCPD.glass()
+    return {x=Site.x,z=Site.z+25,runs=Shell.glass()}
+end
+
 -- Tell the renderer which lamps the floors hide from a crowded cell.
 function KCPD.slabs(renderer,cell)
     if cell.x~=624 or cell.z~=12000 then return end

@@ -8,7 +8,7 @@ local ceiling = h-0.24
 
 -- Each run has one collision volume, including the continuous glass between the piers.
 local function facade(b,side,line,a,c)
-    local len,centre = c-a,(a+c)/2
+    local len,centre,out = c-a,(a+c)/2,line==0 and -1 or 1
     local function strip(u,y,w,height,d,color)
         if side then b:box(line,y,u,d,height,w,color)
         else b:box(u,y,line,w,height,d,color) end
@@ -18,6 +18,8 @@ local function facade(b,side,line,a,c)
     local sill = b.floor==0 and 0.39 or 0.98
     strip(centre,sill/2,len,sill,0.32,stone)
     strip(centre,(sill+3.46)/2,len,3.46-sill,0.055,pane)
+    b.glass[#b.glass+1] = {x=Site.x+(side and line or centre),y=b.y+(sill+3.46)/2,z=Site.z+(side and centre or line),
+        yaw=math.rad(side and 90*out or 90-90*out),w=len,h=3.46-sill}
     strip(centre,(3.65+ceiling)/2,len,ceiling-3.65,0.36,stone)
     strip(centre,3.555,len,0.19,0.47,trim)
     strip(centre,sill,len,0.098,0.44,bronze)
