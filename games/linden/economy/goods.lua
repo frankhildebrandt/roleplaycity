@@ -97,6 +97,9 @@ for _, article in ipairs({
     Goods[#Goods+1] = article
 end
 
+-- The parcels of Bulkhead Freight.
+Goods[#Goods+1] = luggage.parcel
+
 for index, good in ipairs(Goods) do
     good.index, good.w, good.h = index, good.w or 1, good.h or 1
     good.meal = (good.food or good.drink or good.kind == "Alkohol") and true

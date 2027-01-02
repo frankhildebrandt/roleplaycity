@@ -4,6 +4,7 @@ local Thread = require("games.linden.devices.thread")
 local Apps = require("games.linden.devices.apps")
 local Field = require("games.linden.devices.field")
 local Garages = require("games.linden.ownership.garages")
+local Board = require("games.linden.errands.board")
 local Package = require("games.linden.packages.menu")
 local Actions = require("games.linden.devices.alerts")
 
@@ -62,7 +63,7 @@ function Actions:press(keyName, view)
         self.scroll = 0
     elseif keyName == "clear" then
         self.meeting = nil
-        self:show("map", view)
+        self:show("map", view, nil, false)
     elseif keyName == "send" and contact then
         submit(self, contact)
     elseif keyName == "pin" and contact then
@@ -145,6 +146,11 @@ function Actions:control(view, dt)
             self.device, self.app = "garage", "garage"
             if place.stock then self.preview = require("games.linden.ownership.showroom").open(self, view, place)
             else self.counter = require("games.linden.ownership.kiosk").open(self, view, place) end
+            return true
+        end
+        if input.pressed(string.byte("E")) and Board.at(view.me) then
+            self.device, self.app = "errands", "errands"
+            self.counter = require("games.linden.errands.panel").open(self, view)
             return true
         end
         if Package.open(self, view) then return true end

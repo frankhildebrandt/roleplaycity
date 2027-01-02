@@ -80,6 +80,7 @@ Tüten zeigen ihr Zeichen auf beiden Seiten, weil man sie links wie rechts träg
 | Einkaufstüte | Rook Market | Schachturm |
 | Lebensmitteltüte | Hopper's | Burger mit Hasenohren |
 | Waffenholster | Thornvane | Zwei schmale Streifen in Ocker und Creme |
+| Paket | Bulkhead Freight | Zwei Schottwände mit Pfeil auf dem weißen Etikett, weinrotes Klebeband |
 
 Der Koffer ist das namenlose Stück aus dem Marsh Motel.
 
@@ -388,7 +389,8 @@ Gegenüber vom Terminal liegen drei Betriebe an der [Approach Road](../games/lin
 Bei **The Layover** steht die Heckflosse neben dem Namen auf der Dachkante, das Petrol kehrt in den
 Fluren wieder. Der Burger von **Hopper's** leuchtet auf einem Mast neben der Terrasse. Tabletts, Becher
 und Pommestüten greifen das Rot auf. Das Zeichen von **Bulkhead Freight** steht ohne Namen auf der
-Stele an der Hofeinfahrt, einer der beiden Lkw ist weinrot lackiert.
+Stele an der Hofeinfahrt, einer der beiden Lkw ist weinrot lackiert. Dasselbe
+Zeichen sitzt auf dem [Auftragsbrett](auslieferung.md) vor dem Terminal und auf dem Etikett der Pakete.
 
 | Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
 | --- | --- | --- | --- | --- |

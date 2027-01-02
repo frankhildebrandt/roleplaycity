@@ -61,9 +61,9 @@ local function list(ui, l, fonts, pending)
 end
 
 -- Without a side panel the last line describes what is selected.
-local function detail(l, r)
+local function detail(ui, l, r)
     local good = l.side.w == 0 and r and Goods[r.id]
-    return good and ("%s · %s · %s"):format(good.name, Items.measure(r), Items.describe(good))
+    return good and ("%s · %s · %s"):format(good.name, Items.measure(r), Items.detail(ui, r))
 end
 
 return function(ui)
@@ -82,7 +82,7 @@ return function(ui)
     end
     local warning = ui.inbox and ui.inbox.warning
     local urgent = warning and warning.untilTime > clock.now() and warning.text
-    local note = urgent or pending and "Warte auf den Server ..." or ui.note or detail(l, focus) or ui.hint
+    local note = urgent or pending and "Warte auf den Server ..." or ui.note or detail(ui, l, focus) or ui.hint
     if note then
         label(fonts.bold, note, l.w/2, l.note, l.small and 13 or 17, (urgent or ui.note) and amber or soft,
             l.width, "center")

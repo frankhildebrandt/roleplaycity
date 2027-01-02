@@ -17,7 +17,7 @@ Tenancy.__index = Tenancy
 function Tenancy.new(exchange)
     local leases = exchange.sim.world.leases
     local self = setmetatable({exchange = exchange, leases = leases, bell = Bell.new(exchange),
-                               cupboards = Cupboards.new(exchange.sim.profiles, leases)}, Tenancy)
+                               cupboards = Cupboards.new(exchange.sim.profiles, leases, exchange.errands.void)}, Tenancy)
     self:expire()
     return self
 end

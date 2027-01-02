@@ -1,4 +1,5 @@
 local Game = require("games.linden")
+local Goods = require("games.linden.economy.goods")
 local Places = require("games.linden.economy.places")
 local Actions = require("games.linden.economy.actions")
 local Studios = require("games.linden.tattoos.studios")
@@ -14,6 +15,7 @@ local kept = {stand = true, pry = true}
 local function bag(world, player, inbox, busy, target)
     if kept[busy] then return end
     local item = front(world, player, inbox)
+    if item and Goods[item.spot.id].sealed then item = nil end
     local distance, key = item and item.distance, item and item.key
     if not item and inbox and inbox.homes and not Actions.handsBusy(player) then
         distance, key = inbox.homes:cupboard(world, player), "cupboard"

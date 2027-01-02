@@ -180,6 +180,7 @@ if arg[2] == "dancing" then return require("tests.dancing_graphics") end
 if arg[2] == "sound" then return require("tests.sound_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "apps" then return require("tests.apps_graphics") end
+if arg[2] == "errands" then return require("tests.errands_graphics") end
 if arg[2] == "ownership" then return require("tests.ownership_graphics") end
 if arg[2] == "tenancy" then return require("tests.tenancy_graphics") end
 if arg[2] == "berth" then return require("tests.berth_graphics") end
@@ -230,6 +231,7 @@ if arg[2] == "packages" then return require("tests.packages.graphics")(client, G
 if arg[2] == "admin" then return require("tests.admin.graphics")(client, Game) end
 if arg[2] == "klint_security" then return require("tests.klint_security_graphics")(client, Game) end
 if arg[2] == "economy" then return require("tests.economy.graphics")(client, Game) end
+if arg[2] == "auftragsbrett" then return require("tests.errands_places")(client, Game) end
 if arg[2] == "ground" then return require("tests.ground_graphics")(client, Game) end
 if arg[2] == "tattoos" then return require("tests.tattoo_graphics")(client, Game) end
 if arg[2] == "sleeves" then return require("tests.sleeves_graphics")(client.scene.renderer) end

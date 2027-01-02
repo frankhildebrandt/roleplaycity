@@ -402,6 +402,15 @@ assert(again:of("Anna").bag.key == key and not next(again:of("Anna").bag.slots))
 game.store:write("&Anna", "cupboard 1\nbroken")
 again = Cupboards.new(sim.profiles, world.leases)
 assert(not again:of("Anna") and not again:stored(anna) and game.store:read("&Anna") == "cupboard 1\nbroken")
+-- A parcel waits in the cupboard as long as its order runs.
+local parcel, running = Bags.new("parcel"), true
+game.store:write("&Anna", kept)
+again = Cupboards.new(sim.profiles, world.leases, function(name) return name ~= parcel.key or not running end)
+again:of("Anna").bag.slots[1] = parcel
+assert(again:of("Anna").bag.slots[1] == parcel)
+local revision = again:of("Anna").revision
+running = false
+assert(not again:of("Anna").bag.slots[1] and again:of("Anna").revision == revision + 1)
 -- The cupboard is never a thing inside of another container.
 assert(not Codec.fill("locker", "0100(abc,)") and not Codec.decode("00(a,0100(b,))"))
 clock.unix = real

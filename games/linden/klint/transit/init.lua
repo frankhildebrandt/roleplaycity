@@ -60,6 +60,7 @@ require("games.linden.klint.rental.returns")(site)
 require("games.linden.klint.transit.fuel")(site)
 require("games.linden.klint.gateway.bulkhead")(site)
 require("games.linden.klint.gateway.forecourt")(site)
+require("games.linden.errands.stand")(site)
 require("games.linden.klint.wharf").install(site)
 require("games.linden.klint.transit.ironhook")(site)
 

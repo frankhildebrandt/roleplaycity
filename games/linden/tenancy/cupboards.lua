@@ -2,6 +2,7 @@ local book = require("games.linden.economy.booking")
 local Codec = require("games.linden.economy.codec")
 local Keys = require("games.linden.economy.keys")
 local Leases = require("games.linden.klint.homes.leases")
+local Parcels = require("games.linden.errands.parcels")
 local Roster = require("games.linden.jobs.roster")
 local Cupboard = require("games.linden.tenancy.cupboard")
 -- What the tenants keep at home. The things belong to an account and not to a flat, so they move along and nothing is
@@ -11,8 +12,9 @@ local Cupboards = {patience = 60}
 Cupboards.__index = Cupboards
 local header = "cupboard 1\n"
 
-function Cupboards.new(sessions, leases)
-    return setmetatable({sessions = sessions, leases = leases, entries = {}, unreadable = {}}, Cupboards)
+-- "void" tells which parcels have lost their order.
+function Cupboards.new(sessions, leases, void)
+    return setmetatable({sessions = sessions, leases = leases, void = void, entries = {}, unreadable = {}}, Cupboards)
 end
 
 local function empty()
@@ -33,10 +35,12 @@ local function load(self, name)
     self.unreadable[name] = clock.now() + Cupboards.patience
 end
 
--- The cupboard of an account, or nothing while its file is unreadable.
+-- The cupboard of an account, or nothing while its file is unreadable. Parcels without an order disappear from it.
 function Cupboards:of(name)
     if not self.entries[name] and clock.now() >= (self.unreadable[name] or 0) then self.entries[name] = load(self, name) end
-    return self.entries[name]
+    local entry = self.entries[name]
+    if entry and self.void and Parcels.take(entry.bag, self.void) > 0 then entry.revision = entry.revision + 1 end
+    return entry
 end
 
 -- Whether things wait at the City Hall because their owner has no flat.
