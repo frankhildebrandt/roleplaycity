@@ -90,7 +90,7 @@ function Court.build(b)
     bed(b)
     bays(b)
     facade(b)
-    for s=-1,1,2 do b:light(-10,3.1,s*11,11,F.warm,0.8) end
+    for s=-1,1,2 do b:light(-10,3.1,s*11,11,F.warm,0.8,false,true) end
 end
 
 return Court

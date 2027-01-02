@@ -64,10 +64,10 @@ function Build:wall(u1,u2,v1,v2,y1,y2,color,far)
     self:solid(u1,u2,v1,v2,y1,y2)
 end
 
--- A lamp burns after dusk, one with "always" all day.
-function Build:light(u,y,v,radius,color,power,always)
+-- A lamp burns after dusk, one with "always" all day. Only a "mast" counts as a street lamp, which reaches much farther.
+function Build:light(u,y,v,radius,color,power,always,mast)
     local x,z = self:point(u,v)
-    put(self.lamps,x,z,{x=x,y=self.frame.y+y,z=z,radius=radius,color=color,power=power,always=always})
+    put(self.lamps,x,z,{x=x,y=self.frame.y+y,z=z,radius=radius,color=color,power=power,always=always,mast=mast or false})
 end
 
 function Build:populate(cell)
@@ -87,7 +87,7 @@ end
 function Build:shine(renderer,cell,power)
     for _,l in ipairs(self.lamps[key(cell.x,cell.z)] or {}) do
         local strength = l.always and 1 or power
-        if strength>0 then renderer:light(l.x,l.y,l.z,l.radius,l.color,l.power*strength,true) end
+        if strength>0 then renderer:light(l.x,l.y,l.z,l.radius,l.color,l.power*strength,l.mast) end
     end
 end
 

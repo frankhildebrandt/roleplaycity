@@ -18,7 +18,7 @@ local function lamp(b,u,v,side)
     b:wall(u-0.06,u+0.06,v-0.06,v+0.06,0,4.3,F.iron)
     b:box(math.min(u,u+side*1.6),math.max(u,u+side*1.6),v-0.05,v+0.05,4.24,4.32,F.iron,2)
     b:box(u+side*1.25-0.38,u+side*1.25+0.38,v-0.13,v+0.13,4.17,4.24,F.glow,2)
-    b:light(u+side*1.25,4,v,12,0xffe2b0,1.25)
+    b:light(u+side*1.25,4,v,12,0xffe2b0,1.25,false,true)
 end
 
 function Parking.build(b)
