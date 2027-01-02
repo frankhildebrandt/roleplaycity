@@ -6,12 +6,13 @@ local Walls = require("games.linden.klint.homes.walls")
 local Hallway = require("games.linden.klint.homes.dressing.things.hallway")
 local Hung = require("games.linden.klint.homes.dressing.things.wall")
 local Floor = require("games.linden.klint.homes.dressing.things.floor")
+local Lodge = require("games.linden.klint.homes.dressing.things.lodge")
 local Scraps = require("games.linden.klint.homes.dressing.things.scraps")
 local Commons = {}
 local spine,rail,iron = 0.045,M.planks+0x6b4429,M.iron+0x2f3637
 -- What hangs beside the steps and what stands in the corners of the half landing.
-local climbing = {reich={Hung.print},gehoben={Hung.print},mittel={Hung.print,Scraps.notice},arm={Scraps.notice,Scraps.crack},slum={Hung.tag,Scraps.bare}}
-local corners = {reich={Hallway.planter},gehoben={Hallway.planter},mittel={Hallway.planter,Hallway.broom},arm={Hallway.broom,Floor.empties},
+local climbing = {hotel={Lodge.porthole},reich={Hung.print},gehoben={Hung.print},mittel={Hung.print,Scraps.notice},arm={Scraps.notice,Scraps.crack},slum={Hung.tag,Scraps.bare}}
+local corners = {hotel={Hallway.planter},reich={Hallway.planter},gehoben={Hallway.planter},mittel={Hallway.planter,Hallway.broom},arm={Hallway.broom,Floor.empties},
     slum={Hallway.rubbish,Floor.empties}}
 
 -- A sloping band on one side of the spine.

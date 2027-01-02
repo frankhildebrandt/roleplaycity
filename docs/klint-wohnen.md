@@ -106,7 +106,9 @@ Mit `spacious=true` bekommt ein Haus breite Fensterachsen von gut vier Metern, e
 
 Ein Möbel bleibt nur stehen, wenn danach noch jede Tür des Raums und jedes andere benutzte Stück erreichbar ist: eine Bettseite, die Front von Schrank, Küche, WC, Waschbecken, Dusche und Wanne. Offene Türblätter zählen dabei als Hindernis. Passt die gewünschte Küche oder das gewünschte Bad nicht, kommt die nächstkleinere Ausstattung. Passt auch die kleinste nicht, bricht der Aufbau mit einer Fehlermeldung ab.
 
-Die Ausstattung in `dressing` entsteht nur im Client und hat keine Kollision. Kennung, Kategorie und Raum bestimmen Muster, Farben und Gegenstände, deshalb sehen alle Spieler dieselbe Wohnung. Wer selbst eingerichtet hat oder leer gemietet hat, behält Wände, Decken und Vorhänge, bekommt aber keine fremden Sachen. `klint_homes.dressing` prüft alle Etagen auf freie Türen und gleiche Ergebnisse.
+Die Ausstattung in `dressing` entsteht nur im Client und hat keine Kollision. Kennung, Kategorie und Raum bestimmen Muster, Farben und Gegenstände, deshalb sehen alle Spieler dieselbe Wohnung. Wer selbst eingerichtet hat oder leer gemietet hat, behält Wände, Decken und Vorhänge, bekommt aber keine fremden Sachen. `klint_homes.dressing` prüft alle Etagen auf freie Türen und gleiche Ergebnisse, dazu Briefkästen in jedem Haus und Spuren der Bewohner in Eingängen und ärmeren Schlafzimmern.
+
+In den ärmeren Vierteln wohnt in jedem Schlafzimmer jemand Bestimmtes, etwa eine Familie, ein Schichtarbeiter oder ein Durchreisender. Die Listen dafür stehen in [`tenants.lua`](../games/linden/klint/homes/dressing/tenants.lua). Was in Eingängen, Fluren und neben Wohnungstüren steht, legt [`hallways.lua`](../games/linden/klint/homes/dressing/hallways.lua) je Kategorie fest. The Layover hat mit `hotel` eine eigene Kategorie, seine Stücke stehen in [`lodge.lua`](../games/linden/klint/homes/dressing/things/lodge.lua). Findet ein Gegenstand keinen freien Platz, entfällt er.
 
 Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses entstehen mit der Stadtzelle, obere Etagen erst, wenn jemand sie betritt. Der Client zeichnet Innenräume nur in der Nähe, in Häusern mit Glasfronten ab 85 m. [`ahead.lua`](../games/linden/klint/homes/ahead.lua) richtet Erdgeschosse auf dem Weg dorthin ein, höchstens eines pro Bild.
 
@@ -137,7 +139,7 @@ Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses ents
 | `./build/roleplaycity test klint_homes.understair` | Einbauten unter der Treppe schließen ohne Lücke und Flimmern, die Treppe bleibt in beide Richtungen begehbar |
 | `./build/roleplaycity test klint_homes.flanks` | Wände neben jeder Treppe halten bis zur letzten Stufe |
 | `./build/roleplaycity test klint_homes.living` | Wohnungstüren, Mietrechte, alle Aufzüge, jedes Geländer, Möbel speichern und laden |
-| `./build/roleplaycity test klint_homes.fitted` | Spüle und Herd, WC, Waschbecken, Dusche oder Wanne in jeder Wohnung, Betten in möblierten Wohnungen, Briefkästen an einer Wand mit freiem Platz davor |
+| `./build/roleplaycity test klint_homes.fitted` | Spüle und Herd, WC, Waschbecken, Dusche oder Wanne in jeder Wohnung, Betten in möblierten Wohnungen, freier Weg in jeden Aufzug |
 | `./build/roleplaycity test klint_homes.hangings` | jedes Bild hängt vollständig an einer Wand, mit Platz für Türrahmen und ohne Fenster oder hohe Möbel davor, und jede Tür außer den Schiebetüren kleiner Bäder ist frei von Möbeln |
 | `./build/roleplaycity test klint_homes.together` | Server und zwei Clients: offene Wohnungstür, Etage und Aufzugfahrt kommen bei beiden an |
 | `./build/roleplaycity test klint_homes.walk_slate` und `walk_ashbank`, `walk_mills`, `walk_uptown` | geht mit dem Körper der Spielfigur vom Gehweg in jeden Raum jedes Hauses, dort neben jedes Bett und vor Schränke, Küche und Bad |

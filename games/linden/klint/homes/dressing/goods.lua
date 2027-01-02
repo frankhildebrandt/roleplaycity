@@ -6,6 +6,7 @@ local collections = {
     require("games.linden.klint.homes.dressing.things.scraps"),
     require("games.linden.klint.homes.dressing.things.digs"),
     require("games.linden.klint.homes.dressing.things.hallway"),
+    require("games.linden.klint.homes.dressing.things.lodge"),
     Hung,Floors,
 }
 

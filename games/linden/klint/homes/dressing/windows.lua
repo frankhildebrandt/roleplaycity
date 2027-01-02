@@ -8,6 +8,7 @@ local Walls = require("games.linden.klint.homes.walls")
 local Windows = {}
 local draw = {}
 local brass,steel = M.lacquer+0xa98a55,M.iron+0x4b4f50
+local brassy = {reich=true,hotel=true}
 local sheets = {0xcfc8b4,0xc3bba5,0xd6d0bf}
 
 -- Cloth in soft folds between two marks.
@@ -31,7 +32,7 @@ end
 -- Two panels beside the glass. Above furniture and radiators they end below the sill.
 local function panels(k,o,dice,low,share)
     local color,top = o.cloth,math.min(o.high+0.12,o.clear-0.1)
-    rod(k,o,top+0.03,o.class=="reich" and brass or steel)
+    rod(k,o,top+0.03,brassy[o.class] and brass or steel)
     local inner = o.door and o.half or o.half*share
     if o.left>o.half+0.08 then folds(k,-o.left,-inner,low,top,color) end
     if o.right>o.half+0.08 then folds(k,inner,o.right,low,top,color) end

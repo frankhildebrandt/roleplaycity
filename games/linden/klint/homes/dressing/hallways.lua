@@ -3,12 +3,13 @@ local Finish = require("games.linden.klint.homes.finish")
 local Floor = require("games.linden.klint.homes.dressing.things.floor")
 local Floors = require("games.linden.klint.homes.dressing.floors")
 local Goods = require("games.linden.klint.homes.dressing.goods")
+local Lodge = require("games.linden.klint.homes.dressing.things.lodge")
 local M = require("games.linden.scenery.materials")
 local Walls = require("games.linden.klint.homes.walls")
 -- Entrances and corridors: equipment of the house first, then what its tenants leave there. Small rooms leave out
 -- whatever finds no place.
 local Hallways = {}
-local carpets = {reich=M.wool+0x5d2f2d,gehoben=M.wool+0x35504c,mittel=M.wool+0x6a4a3a}
+local carpets = {hotel=M.wool+0x17474e,reich=M.wool+0x5d2f2d,gehoben=M.wool+0x35504c,mittel=M.wool+0x6a4a3a}
 local rooms = {
     entrance={
         reich={"bank","mirror","console","gallery","planter","umbrellas"},
@@ -17,18 +18,22 @@ local rooms = {
         arm={"bank","fuses","board","meters","radiator","pram","flyers","notice","crack","cartons"},
         slum={"bank","fuses","board","meters","flyers","wreck","tag","bare","rubbish","tag","damp"},
     },
+    lobby={hotel={"routes","clocks","propeller"}},
+    lounge={hotel={"porthole","newsstand"}},
     corridor={
         reich={"gallery","planter"},
         gehoben={"extinguisher","gallery","planter","gallery"},
         mittel={"extinguisher","fuses","gallery","planter","notice"},
         arm={"extinguisher","fuses","notice","broom","crack"},
         slum={"extinguisher","fuses","tag","bare","rubbish","tag","damp"},
+        hotel={"extinguisher","trolley","porthole","porthole","planter","porthole"},
     },
 }
 -- What tenants put down beside their own door.
 local doorsides = {
     reich={"-"},gehoben={"umbrellas","planter","parcels","-"},mittel={"shoes","scooter","parcels","umbrellas","-"},
     arm={"shoes","empties","scooter","parcels","-"},slum={"rubbish","empties","flyers","-"},
+    hotel={"tray","gazette","gazette","-","-"},
 }
 
 -- A letter box for every flat, shared out between the entrances.
@@ -62,7 +67,7 @@ function Hallways.mats(places,class,dice)
         if d.style=="flat" and d.unit and d.unit.furnished then
             local k,side,along = threshold(places,d,0.26)
             if k then
-                Floor.mat(k,dice)
+                if class~="hotel" then Floor.mat(k,dice) end
                 beside(places,d,side,along,dice:pick(doorsides[class]),dice)
             end
         elseif d.style=="house" and places.space.kind=="entrance" then
@@ -75,6 +80,7 @@ end
 function Hallways.room(places,class,dice)
     local _,wall = Finish.of(places.level.building,places.space)
     for _,name in ipairs((rooms[places.space.kind] or {})[class] or {}) do Goods.put(places,dice,name,wall,class,name=="bank" and boxes(places)) end
+    if places.space.kind=="entrance" and class=="hotel" then Floors.emblem(places,Lodge.inlay) end
     if places.space.kind=="corridor" and carpets[class] then Floors.runner(places,1,carpets[class]) end
 end
 

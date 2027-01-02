@@ -9,6 +9,7 @@ local Kinds = require("games.linden.klint.homes.kinds")
 local Layouts = require("games.linden.klint.homes.layouts")
 local Places = require("games.linden.klint.homes.dressing.places")
 local styles = require("games.linden.klint.homes.dressing.styles")
+local Suites = require("games.linden.klint.homes.dressing.suites")
 local Tenants = require("games.linden.klint.homes.dressing.tenants")
 local Tops = require("games.linden.klint.homes.dressing.tops")
 local tubs = require("games.linden.klint.homes.dressing.tubs")
@@ -27,8 +28,10 @@ local function look(class,seed)
     return {curtain=dice:pick(style.curtains),walls=dice:pick(style.walls),cloth=dice:pick(style.cloth),tile=dice:pick(tiles)}
 end
 
--- The hotel at the airport is furnished by its own house style.
-local function designed(b) return b.site.facade=="layover" end
+local function hotel(b) return b.site.facade=="layover" end
+
+-- The hotel at the airport has a house style of its own, everybody else furnishes according to their means.
+local function manner(b,unit) return hotel(b) and "hotel" or unit and unit.category or b.category end
 
 local function laid(places,items,class,dice)
     for _,item in ipairs(items) do
@@ -38,15 +41,16 @@ end
 
 -- Linen on the beds and whatever the people who sleep here hang up or put down.
 local function belongings(places,items,class,dice)
+    local residents = class=="hotel" and Suites or Tenants
     laid(places,items,class,dice)
     for _,item in ipairs(items) do
-        if item.room==places.space then Tenants.bed(places:model(item),item.shape.id,dice,class) end
+        if item.room==places.space then residents.bed(places:model(item),item.shape.id,dice,class) end
     end
-    if not Tenants.room(places,class,dice) then
+    if not residents.room(places,class,dice) then
         Hung.room(places,class,dice)
         Floors.beside(places,class,dice)
     end
-    if class~="slum" then Floors.rug(places,dice) end
+    if class~="slum" and class~="hotel" then Floors.rug(places,dice) end
 end
 
 local function ceiling(k,level,space,class,dice)
@@ -60,7 +64,7 @@ end
 
 local function flat(places,k,faces,items,objects,dice)
     local level,space,unit = places.level,places.space,places.space.unit
-    local class = unit.category
+    local class = manner(level.building,unit)
     local style = look(class,unit.seed)
     Cladding.draw(places.mesh,level,faces,unit,style,class)
     Ceiling.cornice(places.mesh,level,faces,styles[class].cornice)
@@ -79,7 +83,7 @@ local function residence(places,faces,items,objects,dice)
 end
 
 local function house(places,k,faces,items,dice)
-    local level,class = places.level,places.level.building.category
+    local level,class = places.level,manner(places.level.building)
     if places.space.kind=="stair" then
         for _,f in ipairs(level.plan.flights) do
             if not level.building.exterior[f] then Commons.flight(places,f,class,dice) end
@@ -97,7 +101,6 @@ end
 -- Dress one storey in the frame of its house. Faces are the rectangles of wall from its visible shape.
 function Dressing.draw(mesh,level,faces,objects,pause)
     local b = level.building
-    if designed(b) then return end
     local extents,walls = {},{}
     for i,item in ipairs(level.items) do
         extents[i] = Hanging.extent(level,item)
@@ -112,7 +115,7 @@ function Dressing.draw(mesh,level,faces,objects,pause)
             local seed = (space.unit and space.unit.seed or b.seed)*31+index*101+level.number*7
             local places,dice = Places.new(mesh,level,space,extents),Dice.new(seed)
             local k = places:frame(0,0,0)
-            if b.decor then
+            if b.decor and not hotel(b) then
                 if space.unit then residence(places,walls[space] or {},level.items,objects,dice) end
             elseif space.unit then flat(places,k,walls[space] or {},level.items,objects,dice)
             else house(places,k,walls[space] or {},level.items,dice) end

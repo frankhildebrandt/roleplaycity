@@ -31,6 +31,12 @@ function Floors.runner(places,width,color)
     if k then Floor.runner(k,long-0.3,d,color) end
 end
 
+-- A round inlay where the middle of the room is free. Whoever comes in from the street sees it upright.
+function Floors.emblem(places,draw)
+    local k = places:floor(1.72,1.72)
+    if k then draw(places:frame(k.x,k.z,0)) end
+end
+
 -- Low things close to a wall, clear of every door.
 function Floors.beside(places,class,dice)
     local list = (class=="slum" and poor or beside)[places.space.kind]
