@@ -45,7 +45,7 @@ end
 -- two of them share a plane.
 local function coping(k,b,color)
     local number = tonumber(b.address:match("%d+")) or 0
-    local more = math.floor(number/2)%2*0.02
+    local more = math.floor(number/2)%2*0.01
     k:box(0,b.h-0.15,0,b.w+0.69+more,0.32+more,b.d+0.69+more,color)
 end
 
