@@ -60,7 +60,7 @@ return function(k,x,z,bare)
     local coat = Steel.at(x,z)
     k:bevel(0,0.62,0,1.269,1.34,1.269,painted and guard or plinth,0.095)
     k:bevel(0,6.87,0,1.62,0.24,1.62,plinth,0.078)
-    k:bevel(0,7.0525,0,1.88,0.125,1.98,coat.plate,0.041)
+    k:bevel(0,7.0475,0,1.88,0.115,1.98,coat.plate,0.041)
     if k.detail>1 then return end
     if roll(3)<0.6 then downpipe(k:at(0,0,0,roll(4)<0.5 and 90 or -90),coat.lattice) end
     for i=1,4 do
