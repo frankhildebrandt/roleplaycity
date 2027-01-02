@@ -154,7 +154,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     if (const auto* data = cgltf_find_accessor(&part, cgltf_attribute_type_texcoord, 1))
         secondary = unpack(data, base->count, cgltf_type_vec2);
     if (fit.shirt) lowest = shirt::hemRise(positions, shape.body);
-    const bool lining = fit.sleeve != 0 && !fit.armwear;
+    const bool lining = fit.sleeve != 0 && !fit.armwear && !(fit.skin && fit.sleeve > 0);
     std::vector<float> mask, fringe;
     for (size_t a = 0; a < part.attributes_count; ++a) {
         const auto& attribute = part.attributes[a];
