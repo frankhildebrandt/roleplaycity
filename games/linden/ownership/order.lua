@@ -1,5 +1,5 @@
 -- A paid order for a car on the screen: what it costs, the lines to check and what became of the payment. Berth brings a
--- car to another car park, Hookline Recovery hands a towed one back.
+-- car to another car park, Hookline Recovery hands a towed one back, and another player sells their own.
 local Garages = require("games.linden.ownership.garages")
 local Ledger = require("games.linden.economy.ledger")
 local Money = require("games.linden.economy.money")
@@ -13,7 +13,9 @@ local notes = {
     out = "Der Wagen ist gerade auf der Straße.", transit = "Der Wagen wird schon überführt.",
     held = "Der Wagen muss erst ausgelöst werden.", locked = "Die Polizei hat den Wagen noch nicht freigegeben.",
     full = "Alle Übergabeplätze sind belegt.", sold = "Gerade ist kein Kennzeichen dieser Bauart frei.",
-    far = "Dafür musst du vor Ort sein.",
+    far = "Dafür musst du vor Ort sein.", near = "Ihr müsst euch sehen und nah beieinander stehen.",
+    driven = "Erst müssen alle aussteigen.", gone = "Das Angebot gilt nicht mehr.",
+    limit = "Auf das andere Konto passt der Betrag nicht.",
 }
 
 local function new(hud, inbox, entry, fee, request, rows)
@@ -32,6 +34,13 @@ end
 function Order.redeem(hud, inbox, entry)
     local impound = entry.impound
     return new(hud, inbox, entry, impound.fee, ("redeem %d %s"):format(impound.fee, entry.plate), {{"Grund", impound.name}})
+end
+
+-- Agree to the offer of another player.
+function Order.deal(hud, inbox, bid)
+    local self = new(hud, inbox, bid, bid.cents, "deal " .. bid.id, {})
+    self.bid = bid
+    return self
 end
 
 function Order:send(action)

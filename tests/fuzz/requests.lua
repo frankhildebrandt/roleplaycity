@@ -22,20 +22,21 @@ local services = {
     econ {rev}.{small} move {bag} {bag} {good}|econ {rev} pawn {bag} {small}|econ {rev} buy {pay} {cents} {word}
     econ {rev} sew {pay} {cents} {word}|econ {rev} service {id} fuel {cents} {pay}|econ {rev} service {id} repair {cents} {pay}
     econ {rev} rent {small} {cents}|econ {rev} rent resume|econ {rev} rent return {cents}|econ {rev} car osttor {small} 33 {cents}
-    econ {rev} haul civic {cents} {word}|econ {rev} redeem {cents} {word}|econ {rev} fine {small}]],
+    econ {rev} haul civic {cents} {word}|econ {rev} redeem {cents} {word}|econ {rev} deal {small}|econ {rev} fine {small}]],
     [[arm aim {turn} {turn}|arm strike {turn} {turn} {small} 150|arm lower|arm shoot {turn} {turn}|aid look {id}|aid rise|aid stop
     aid do bandage {id}|aid do stanch {id}|aid do defi {id}|aid do detox {id}|aid do treat {id}|aid do litter {id}]],
     [[police cuff {id} {small}|police search {id}|police seize {id} {bag} {good}|police tag {id} 250|police papers {id}|police load {id}
     police unload {id}|police lead {id}|police stop|police mend|police seal|police unseal|police barrier {small}|police collect
     police tow parken {small}|police free|file open|file status {small}|file chat {word}|file log|file people {word}|file person {number}
-    file exhibits {word}|file arms {word}|file cars {word}|file yard|file label {small} {word}|file giveback {small}|file destroy {small}
+    file exhibits {word}|file arms {word}|file cars {word}|file keepers {word}|file yard|file label {small} {word}|file giveback {small}|file destroy {small}
     file licence {number} arms {small}|file licence {number} drive {small}|file radius {number} 250|file tow parken {small} {word}
     file free {word}|file ticket {number} {small} raub1|file read {small}|file save 0	0	einsatz	0					{word}	Text]],
     [[garage car {id}|garage all {small}|garage all {small} {word}|garage fit {id} {word}|garage fuel {id} 100|garage repair {id}
     jobs list|jobs job {small}|jobs create {rev} {word}|jobs rename {small} {rev} {small} {word}|jobs drop {small} {rev}
     jobs people {word}|jobs find {word}|jobs log {small} {number}|jobs set {word} {small} {small}|jobs rank {small} {word}
     jobs doors {small}|jobs cars {small}|jobs pool|jobs take {small}|jobs back|jobs bay {small}|cars fetch  {word}|cars park  {word}
-    cars lend {number} {word}|cars recall {number} {word}|errand look|errand take kcpd|errand take {word}|errand deliver|errand back]],
+    cars lend {number} {word}|cars recall {number} {word}|deal offer {number} {cents} {word}|deal cancel|deal decline
+    errand look|errand take kcpd|errand take {word}|errand deliver|errand back]],
 }
 
 -- One list for each area, so that a long one does not crowd out the others.

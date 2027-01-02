@@ -8,7 +8,7 @@ local function add(inbox, text, cents)
     inbox.ledger[Ledger.most + 1] = nil
 end
 
-local names = {deposit = "Einzahlung", withdraw = "Auszahlung", fine = "Bußgeld", car = "Autokauf", haul = "Überführung",
+local names = {deposit = "Einzahlung", withdraw = "Auszahlung", fine = "Bußgeld", car = "Autokauf", deal = "Autokauf", haul = "Überführung",
                redeem = "Hookline Recovery"}
 
 local function describe(inbox, action)
