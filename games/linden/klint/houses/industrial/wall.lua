@@ -141,11 +141,11 @@ function Wall:band(y,height,more,color)
     Surface.flank(k,right,1,z,out,y-height/2,y+height/2,color)
 end
 
--- The lowest band keeps the joint of the downpipe.
+-- The lowest band keeps the joint of the downpipe. The next one ends just behind the fascia of a shop.
 function Wall:bands(scheme)
     local look = self.look
     Masonry.band(self.face,self.side,3.8,0.17,0.12,0.25,0.14,scheme.frame)
-    self:band(4.02,0.27,0.05,scheme.trim)
+    self:band(4.02,0.27,0.042,scheme.trim)
     self:band(self.top-0.19,0.33,0.11,look.sill)
     if self.k.detail<2 then self:band(self.top-0.44,0.17,0.05,look.ring) end
     if not look.belt then return end

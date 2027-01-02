@@ -57,10 +57,12 @@ local function divide(k,b,top,colors)
     end
 end
 
+-- At the two ends of a row the roof and its gable stay just behind the face of the side wall.
 local function pitched(k,b,y,colors)
     local rise = b.d*(b.type=="row" and 0.27 or 0.34)
     local length,overhang = b.w+(b.shared and 0 or 0.5),0.3
-    k:gable(0,0,length,b.d+2*overhang,y,y+rise,colors.timber and Clapboard.tone(colors.wall,k.detail) or colors.wall,colors.roof,true)
+    local left,right = b.shared and not b.shared.left and 0.005 or 0,b.shared and not b.shared.right and 0.005 or 0
+    k:gable((left-right)/2,0,length-left-right,b.d+2*overhang,y,y+rise,colors.timber and Clapboard.tone(colors.wall,k.detail) or colors.wall,colors.roof,true)
     if colors.timber then Clapboard.gable(k,length,b.d+2*overhang,y,y+rise,colors.wall) end
     Gutters.draw(k,b,y,length,overhang)
     if k.detail>1 then return end

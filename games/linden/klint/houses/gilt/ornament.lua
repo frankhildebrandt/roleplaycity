@@ -38,13 +38,13 @@ local function balcony(s,a,y,p)
     end
 end
 
--- Every second corner stone is longer.
-local function teeth(s,low,high,color)
+-- Every second corner stone is longer, as far as the outer group of windows leaves room.
+local function teeth(s,axes,low,high,color)
+    local to = s.half-0.92
+    local from = math.max(to-0.36,axes[#axes].to)
     for y=low+0.55,math.min(high,34)-0.5,1.1 do
-        for side=-1,1,2 do
-            local x = side*(s.half-1.1)
-            s:panel(x-0.18,x+0.18,y-0.27,y+0.27,color)
-        end
+        s:panel(-to,-from,y-0.27,y+0.27,color,0.008)
+        s:panel(from,to,y-0.27,y+0.27,color,0.008)
     end
 end
 
@@ -75,7 +75,7 @@ function Ornament.draw(s,b,p,axes,m)
     balconies(s,b,p,axes,m)
     if s.k.detail>1 then return end
     local low = m.low+m.base*m.step
-    if p.corner then teeth(s,low+0.3,m.low+(m.count-m.attic)*m.step,p.corner) end
+    if p.corner then teeth(s,axes,low+0.3,m.low+(m.count-m.attic)*m.step,p.corner) end
     for i,a in ipairs(axes) do
         if p.hood then hood(s,a,low+m.step*0.87,p,i) end
         for floor=m.base+1,m.count do

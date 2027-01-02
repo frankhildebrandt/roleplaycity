@@ -25,13 +25,14 @@ local function drinks(k,z)
     end
 end
 
+-- The counter and, in a market, the racks of cans in front of the gondolas and the wall of cold drinks.
 return function(k,site,z)
     if site.till then
         local side = site.till/3
         k:box(side*3.54,0.48,z-2.51,4.4,0.75,0.063,site.color)
         mark(k,site,side*3.54,0.48,z-2.46)
         if site.id=="rookmist" then
-            local counter = {x=k.b.x+4.65,y=k.b.y+0.94,z=k.b.z+z-3,yaw=0}
+            local counter = {x=k.b.x+4.65,y=k.b.y+0.953,z=k.b.z+z-3,yaw=0}
             local display = Frame.new(k.g,{x=0,z=0},counter,k.detail)
             for i=-1,1 do Lost.rucksack(display:at(i*0.52,0,0,i*12)) end
         end
@@ -43,9 +44,9 @@ return function(k,site,z)
     end
     for s = -1,1,2 do
         for i = 0,3 do
-            k:box(s*2.15,0.43+i*0.305,z-5.87,0.95,0.07,0.16,iron)
+            k:box(s*2.15,0.43+i*0.305,z-5.795,0.95,0.07,0.16,iron)
             for j = -2,2 do
-                k:box(s*2.15+j*0.181,0.58+i*0.305,z-5.87,0.153,0.23,0.089,cans[(i+math.abs(j))%#cans+1])
+                k:box(s*2.15+j*0.181,0.58+i*0.305,z-5.795,0.153,0.23,0.089,cans[(i+math.abs(j))%#cans+1])
             end
         end
     end

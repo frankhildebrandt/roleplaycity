@@ -41,6 +41,14 @@ local function tank(k,w,h,d)
     for i=0,3 do k:post(x,h+1.78+i*0.88,z,1.56,0.083,iron,1.56,12) end
 end
 
+-- Copings of close neighbours overlap above the gap. Every second house number has a slightly larger one, so that no
+-- two of them share a plane.
+local function coping(k,b,color)
+    local number = tonumber(b.address:match("%d+")) or 0
+    local more = math.floor(number/2)%2*0.01
+    k:box(0,b.h-0.15,0,b.w+0.69+more,0.32+more,b.d+0.69+more,color)
+end
+
 function Details.roof(k,b,color,p)
     local w,h,d = b.w,b.h,b.d
     if p.roof=="hip" then
@@ -65,7 +73,7 @@ function Details.roof(k,b,color,p)
     end
     k:box(w/4,h+0.96,-d/4,0.89,3.22,1.13,color)
     if k.detail > 2 then return end
-    k:box(0,h-0.15,0,w+0.69,0.32,d+0.69,p.trim)
+    coping(k,b,p.trim)
     if k.detail > 1 then return end
     k:box(w/4,h+2.63,-d/4,1.07,0.19,1.32,iron)
 end

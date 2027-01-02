@@ -95,11 +95,17 @@ function Shell.ring(m,inner,put)
     end
 end
 
+-- The slab of a roof ends just behind the outer walls.
+local function slab(k,m,x1,x2,z1,z2,color)
+    x1,x2,z1,z2 = math.max(x1,m.x1+0.005),math.min(x2,m.x2-0.005),math.max(z1,m.z1+0.005),math.min(z2,m.z2-0.005)
+    k:box((x1+x2)/2,m.high-0.16,(z1+z2)/2,x2-x1,0.32,z2-z1,color)
+end
+
 local function roofs(k,b,style)
     for i,m in ipairs(b.masses) do
         local inner = b.masses[i+1]
         Shell.ring(m,inner,function(x1,x2,z1,z2)
-            k:box((x1+x2)/2,m.high-0.16,(z1+z2)/2,x2-x1,0.32,z2-z1,style.roof(i))
+            slab(k,m,x1,x2,z1,z2,style.roof(i))
         end)
         local flush = {front=inner and inner.z2==m.z2,rear=inner and inner.z1==m.z1,left=inner and inner.x1==m.x1,right=inner and inner.x2==m.x2}
         for _,f in ipairs(Tower.faces(m,b.site.gap)) do

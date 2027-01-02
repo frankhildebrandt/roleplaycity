@@ -15,8 +15,8 @@ end
 
 -- Single panes that were painted over, boarded up or replaced by sheet metal.
 local function repairs(wall,x,y,w,h,cols,rows,floor,i)
-    local z = wall.z+wall.s*0.018
     for n=1,2 do
+        local z = wall.z+wall.s*(0.01+n*0.004)
         local pick = Dice(wall.seed+n*977,floor,i)
         if pick<0.2 then
             local col,row = math.floor(pick*5*cols),math.floor(Dice(wall.seed+n*31,i,floor)*rows)
@@ -79,10 +79,10 @@ function Sashes.draw(wall,x,y,w,h,floor,i)
     local open = not look.shutter and Dice(wall.seed+59,floor,i)<0.13
     if open then vent(wall,x,y,w,h,cols,rows) end
     if k.detail>0 then return end
-    local thin = Masonry.shade(look.sash,1.5)
-    for col=1,cols-1 do if col~=cols/2 then k:panel(x+(col/cols-0.5)*w,y,z,0.055,h,thin) end end
+    local thin,back = Masonry.shade(look.sash,1.5),z-wall.s*0.005
+    for col=1,cols-1 do if col~=cols/2 then k:panel(x+(col/cols-0.5)*w,y,back,0.055,h,thin) end end
     for row=1,rows-1 do
-        if row~=math.floor(rows*0.7) then k:panel(x,y+(row/rows-0.5)*h,z,w,0.055,thin) end
+        if row~=math.floor(rows*0.7) then k:panel(x,y+(row/rows-0.5)*h,back,w,0.055,thin) end
     end
 end
 

@@ -53,7 +53,7 @@ end
 
 function accents.duct(k,w,seed,h)
     local r = math.min(0.26,w/5)
-    k:post(0,0,0.32,r,h,zinc,nil,10)
+    k:post(0,0.01,0.32,r,h-0.01,zinc,nil,10)
     for i=0,2 do k:post(0,i*h/2,0.32,r+0.037,0.069,iron,nil,10) end
     for _,y in ipairs({0,h}) do k:rod(0,y,-0.01,0,y,0.32,r,zinc,10) end
 end
@@ -77,7 +77,7 @@ local function laundry(k,b,p,x,width,y)
         local u,v = i*width*0.32,-0.09+0.058*math.abs(i)
         local w,h = width*(i==0 and 0.32 or 0.23),0.49+(b.seed+3*i)%5*0.137
         line:box(u,v-h/2,0,w,h,0.045,fabric[(b.seed+i)%#fabric+1])
-        line:box(u,v-h+0.085,0,w,0.038,0.056,0xe8dac0)
+        line:box(u,v-h+0.085,0,w+0.01,0.038,0.056,0xe8dac0)
         for s=-1,1,2 do line:box(u+s*w*0.38,v,0,0.033,0.116,0.066,0xc09865) end
     end
 end

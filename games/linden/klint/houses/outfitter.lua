@@ -55,7 +55,7 @@ local function wall(k, site, z)
     local front = z+screen.z+screen.d/2
     k:box(screen.x,screen.h/2,z+screen.z,screen.w,screen.h,screen.d,board)
     k:box(screen.x,screen.h+0.03,z+screen.z,screen.w+0.08,0.07,screen.d+0.08,rail)
-    k:box(screen.x,1.62,front+0.012,3.5,0.92,0.024,felt)
+    k:box(screen.x,1.62,front+0.012,3.48,0.92,0.024,felt)
     for i = 0, 1 do
         k:box(screen.x,1.36+i*0.42,front+0.045,3.34,0.022,0.07,rail)
         row(k,"pistol",6,2.62+i*0.12,1.43+i*0.42,front+0.05,0.5,0,math.pi/2)
