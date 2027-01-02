@@ -45,7 +45,7 @@ function Fate:tell(player)
     self.send(player.id, "fate flag " .. (flag(self, player) and 1 or 0))
 end
 
--- A flag that is gone no longer threatens anybody who already lies there.
+-- Nobody doomed dies any more once the flag is gone or help has come. A crash must not bring the old countdown back.
 function Fate:spare(player)
     if not player.faint or not player.faint.doomed then return end
     player.faint.doomed = nil
@@ -63,6 +63,21 @@ local function release(self, player)
     self:tell(player)
 end
 
+-- Take away the job and the keys, and lock the cars. Only what is still there reaches the database.
+local function strip(self, entry)
+    local jobs = self.exchange.jobs
+    if jobs.roster.list[entry.figure] then
+        jobs:assign(entry.figure, nil, entry.person, {name = "Tod der Figur", account = entry.account})
+    end
+    Ownership.seal(self.exchange, entry.figure)
+end
+
+-- The database can know a death without all that followed from it, if the server ended in between. Call it once the jobs and
+-- the cars are complete.
+function Fate:reconcile()
+    for _, entry in pairs(self.register.last) do if entry.deed == "died" then strip(self, entry) end end
+end
+
 -- Note the death of a figure and take away what nobody may use any more. It can run again at any time and changes nothing the
 -- second time. Files, traces, exhibits and weapons stay untouched, since the number of the figure stays.
 local function close(self, figure, person, account, cause)
@@ -71,9 +86,7 @@ local function close(self, figure, person, account, cause)
                             account = account})
     end
     bury(self, self.register:death(figure))
-    local jobs = self.exchange.jobs
-    if jobs.roster.list[figure] then jobs:assign(figure, nil, person, {name = "Tod der Figur", account = account}) end
-    Ownership.seal(self.exchange, figure)
+    strip(self, self.register:death(figure))
     for department = 1, 2 do Desk.refresh(self.exchange.records, department, "person") end
 end
 
@@ -137,7 +150,8 @@ function Fate:settle(former)
     if self.sim.profiles then Journal.archive(self.sim.profiles.store, former, "dead-" .. former.dead.at) end
 end
 
--- The decision of the player: a question, and the answer to it. An answer that comes too early or too late asks again.
+-- The decision of the player: a question, and the one answer to it. Whoever answers too early or too late has to be asked
+-- again.
 local function decide(self, player, answer)
     local faint, tick = player.faint, self.sim.tick
     if not faint or player.economy.rest == 0 or player.dead then return end
@@ -147,8 +161,8 @@ local function decide(self, player, answer)
         faint.asked = nil
     elseif answer == "yes" then
         local waited = tick - (faint.asked or tick)
+        faint.asked = nil
         if waited >= Fate.pause and waited <= Fate.patience and self:die(player, "consent") then return end
-        faint.asked = tick
         self.send(player.id, "fate failed")
     end
 end

@@ -48,7 +48,7 @@ Setz ein Flag nur mit Einverständnis oder wenn es die Regeln des Projekts vorse
 ## Für den Betrieb
 
 - Flags und Todesfälle stehen in der Tabelle `fates` der [Datenbank](betrieb.md#datenbank). Ohne Datenbank vergisst der Server die Flags beim Neustart, und niemand stirbt mehr daran.
-- Der Tod gilt, sobald er im Profil steht. Schlägt das Schreiben fehl, lebt die Figur. Unter dem Flag versucht der Server es jede Sekunde erneut, bei der eigenen Entscheidung fragt das Spiel noch einmal. Bricht der Server direkt nach dem Tod ab, holt er den Rest bei der nächsten Anmeldung nach.
+- Der Tod gilt, sobald er im Profil steht. Schlägt das Schreiben fehl, lebt die Figur. Unter dem Flag versucht der Server es jede Sekunde erneut, bei der eigenen Entscheidung fragt das Spiel noch einmal. Bricht der Server direkt nach dem Tod ab, holt er den Rest beim nächsten Start oder bei der nächsten Anmeldung nach.
 - Das Profil der toten Figur bleibt neben dem neuen liegen, mit dem Zusatz `.dead-` und dem Zeitpunkt des Todes. Dasselbe gilt für ihre Tattoos mit `.ink.dead-`.
 - Ein Profil mit Verletzungen oder einer Nachfolgefigur hat am Ende Zeilen mit `@`. Ein älterer Server lehnt es ab, statt es zu überschreiben. Betroffene können sich dort erst wieder anmelden, wenn der neue Server läuft.
 

@@ -164,7 +164,7 @@ function People.aid(self, officer, person)
     end
     local reason = self:begin(officer, "aid", 8, possible, function()
         person.economy.rest = 1
-        if person.faint then person.faint.doomed = nil end
+        self.exchange.fates:spare(person)
         self:note(officer, "Erste Hilfe", self:called(person))
         self:tell(officer, "aid")
     end)

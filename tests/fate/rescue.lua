@@ -49,6 +49,23 @@ end
 police(false)
 police(true)
 
+-- A crash right after the rescue must not bring the deadly countdown back. Ben's own time stands still until then.
+local function crash()
+    local s = new()
+    doom(s)
+    Scene.shift(s.doctor)
+    s:face(s.officer, s.ben)
+    s:accepted(s.officer, "aid 3")
+    while s.police:working(s.officer) do
+        s.ben.economy.ticks = 0
+        s:run(1 / 60)
+    end
+    assert(s.ben.economy.rest == 1)
+    local record = s.f.store:read("Ben")
+    assert(record:find("@health", 1, true) and not record:find("doomed", 1, true), "The rescue is not in the profile")
+end
+crash()
+
 -- A patient from the clinic is not the one who could come, and neither is an unconscious colleague.
 local s = new()
 Scene.shift(s.ben, 7)

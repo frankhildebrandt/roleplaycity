@@ -58,6 +58,7 @@ function Exchange.new(sim, send, database)
     end
     if database then sim.world.roster:adopt() end
     Sale.start(self, database)
+    if self.fates then self.fates:reconcile() end
     return self
 end
 

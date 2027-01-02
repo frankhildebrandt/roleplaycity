@@ -102,6 +102,7 @@ now = now + 1.3
 assert(press(key.enter) == "app fate end yes" and not press(key.enter))
 inbox:receive("fate failed")
 frame()
+assert(sent[1] == "app fate end ask", "The server needs a new question after a failure")
 assert(says(ui, "Das hat nicht geklappt.") and inbox.ending.row == 1 and not press(key.enter))
 
 -- With the mouse a button answers at once after the pause.

@@ -31,8 +31,13 @@ local function mourn(dead, dispatch)
     end
 end
 
+-- The server only takes an answer to a question, so a failed one is asked again.
 local function decide(inbox, dispatch)
     local ending, now = inbox.ending, clock.now()
+    if not ending.asked then
+        ending.asked, ending.at = true, now
+        dispatch("app fate end ask")
+    end
     local function close()
         inbox.ending = nil
         dispatch("app fate end no")
@@ -57,8 +62,8 @@ function Prompt.control(inbox, dispatch)
     elseif inbox.ending then
         decide(inbox, dispatch)
     elseif opened() then
-        inbox.ending = {at = clock.now(), row = 1}
-        dispatch("app fate end ask")
+        inbox.ending = {row = 1}
+        decide(inbox, dispatch)
     else
         return false
     end

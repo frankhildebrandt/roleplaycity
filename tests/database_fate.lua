@@ -323,6 +323,21 @@ local function settle(store, database, kept)
     run:stop()
 end
 
+-- The server can end between the entry of a death and what follows from it. The next start makes up for it, and the one after
+-- that has nothing to write.
+local function reconcile(store, connect, kept)
+    local database = connect()
+    database:read(("INSERT INTO job_members (figure, rank, shift_desk) SELECT 'Emil:0', min(id), 0 FROM job_ranks; "
+        .. "INSERT INTO car_keys (plate, figure) VALUES ('%s', 'Ada:0')"):format(kept.plates.Ben))
+    local run = start(store, database)
+    assert(not run.sim.world.roster.list["Emil:0"] and not next(run.sim.world.deeds.plates[kept.plates.Ben].keys))
+    run:stop()
+    database = connect()
+    run = start(store, database)
+    assert(database:waiting() == 0, "The estate was settled before")
+    run:stop()
+end
+
 -- The log and the tables after all runs.
 local function verify(database, kept)
     local words = {}
@@ -336,6 +351,7 @@ local function verify(database, kept)
     assert(phones["Emil:0"] == kept.numbers.Emil and phones["Ben:0"] == kept.numbers.Ben and phones["Emil:2"])
     assert(not phones["Emil:1"] and not phones["Ben:1"])
     assert(#database:read("SELECT plate FROM car_keys") == 0, "No key of or for the dead is left")
+    assert(#database:read("SELECT figure FROM job_members WHERE figure = 'Emil:0'") == 0)
 end
 
 -- A database from before the log of the fates gets it without losing anything, and the previous server still starts with
@@ -367,5 +383,6 @@ return function(connect)
     expire(store, connect(), kept)
     succeed(store, connect(), kept)
     settle(store, connect(), kept)
+    reconcile(store, connect, kept)
     verify(connect(), kept)
 end
