@@ -46,7 +46,7 @@ local function rollers(k,x,z)
     if k.detail>1 then return end
     for s=-1,1,2 do
         k:box(x+s*0.81,0.103,z,0.72,0.17,5.67,iron)
-        k:box(x+s*1.157,0.156,z,0.035,0.058,5.67,0x0152ead2)
+        k:box(x+s*1.157,0.156,z,0.035,0.058,5.69,0x0152ead2)
         for t=-1,1,2 do
             for i=-1,1 do
                 local v = z+t*1.435+i*0.224
@@ -68,7 +68,7 @@ function Workshop.fit(b,p)
     if tuner then
         b:part(rollers,8.52,z)
         b:prop("asphalt_farbtisch",8.6,p.front-2.16,180)
-        b:prop("asphalt_spraydosen",8.72,p.front-2.24,180,0.882)
+        b:prop("asphalt_spraydosen",8.4,p.front-2.24,180,0.882)
         for s=-1,1,2 do
             b:light(8.52+s*1.19,0.18,z,3.8,0x29dfdf,0.86)
             b:box(s*23.79,3.42,z-1.42,0.06,0.096,18,0x01ed3165)
