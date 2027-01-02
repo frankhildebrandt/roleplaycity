@@ -277,54 +277,45 @@ local sit = routine{
     end,
 }
 
--- Slow catwalk orbit around the pole with a mid-loop dip and deep outward back-arch while the free arm sweeps high.
+-- Four upright steps half around the pole on a long arm. Then the outer leg holds the weight, the hips stay near the
+-- pole while the chest opens away from it, the trunk comes back last and four more steps close the round.
 local archWalk = routine{
-    id = 53, label = "Bogenlauf", note = "Langsam um die Stange schreiten, tief einsinken und sich weit nach außen zurücklehnen.",
-    beats = beats, flow = 0.85, shape = "soft", trail = 0.08, span = 0.6,
+    id = 53, label = "Bogenlauf", note = "Auf langem Arm um die Stange schreiten, sich im Bogen weit zurücklehnen und weitergehen.",
+    beats = beats, flow = 0.6, shape = "soft", trail = 0.08, span = 0.6,
     pole = {
         turns = 1,
-        body = body(1, {0, 0, 1.2, 0.10, 2.4, 0.25, 3.6, 0.40, 4.6, 0.50, 7.2, 0.50, 8.4, 0.65, 9.6, 0.82, 10.8, 0.96, 11.5, 1},
-                    {0, 0.56, 3.5, 0.56, 5.2, 0.59, 6.4, 0.60, 7.6, 0.56, 10.5, 0.56},
-                    {0, side, 4.0, side, 5.6, side + 0.38, 6.8, side + 0.34, 8.2, side, 11, side},
-                    {0, 0, 1.0, -0.06, 4.2, -0.06, 5.6, -0.16, 6.8, -0.15, 8.2, -0.06, 10.8, -0.05, 11.5, 0}),
+        body = body(1, {0, 0, 1, 0.10, 2, 0.22, 3, 0.35, 4, 0.47, 4.8, 0.51, 7.3, 0.51, 8.2, 0.58, 9.2, 0.71, 10.2, 0.85, 11.2, 0.97},
+                    {0, 0.58, 4, 0.58, 5.6, 0.595, 6.8, 0.595, 8, 0.58, 10.5, 0.58},
+                    {0, side, 4.0, side, 5.5, side + 0.50, 6.8, side + 0.46, 8.0, side, 11, side},
+                    {0, -0.03, 1, -0.05, 4.2, -0.05, 5.0, -0.07, 5.9, -0.055, 7.0, -0.06, 8.2, -0.05, 10.8, -0.05}),
         hands = {
-            l = {{0, 0.30, 1, 0.8}, {5.6, 0.18, 1, 2.0}, {8.4, 0.30, 1, 2.0}},
+            l = {{0, 0.34, 1, 0.8}, {5.6, 0.22, 1, 1.6}, {8.2, 0.34, 1, 1.6}},
             r = {{0, 0, 0}},
         },
         feet = {
             r = {
-                {1.0, turn = 0.125, radius = 0.63, heel = 0.05, span = 0.8},
-                {2.9, turn = 0.375, radius = 0.63, heel = 0.05, span = 0.8},
-                {4.6, turn = 0.52, radius = 0.64, heel = 0.14, span = 0.8},
-                {6.8, turn = 0.52, radius = 0.64, heel = 0.18, lift = 0, span = 1.4},
-                {8.4, turn = 0.70, radius = 0.63, heel = 0.05, span = 0.8},
-                {10.0, turn = 0.90, radius = 0.63, heel = 0.05, span = 0.8},
-                {11.2, turn = 1, radius = 0.63, heel = 0.04, span = 0.7},
+                {0.8, turn = 0.135, radius = 0.65, lift = 0.08, span = 0.9}, {2.8, turn = 0.385, radius = 0.65, lift = 0.08, span = 0.95},
+                {4.7, turn = 0.53, radius = 0.67, yaw = -0.30, lift = 0.07, span = 0.9}, {8.9, turn = 0.735, radius = 0.64, lift = 0.08, span = 0.95},
+                {10.8, turn = 1, radius = 0.65, lift = 0.08, span = 0.95},
             },
             l = {
-                {1.9, turn = 0.25, radius = 0.49, heel = 0.05, span = 0.8},
-                {3.8, turn = 0.48, radius = 0.49, heel = 0.06, span = 0.8},
-                {6.8, turn = 0.48, radius = 0.49, heel = 0.16, lift = 0, span = 1.6},
-                {7.8, turn = 0.60, radius = 0.49, heel = 0.05, span = 0.8},
-                {9.2, turn = 0.80, radius = 0.49, heel = 0.05, span = 0.8},
-                {10.7, turn = 1, radius = 0.49, heel = 0.04, span = 0.8},
+                {1.8, turn = 0.26, radius = 0.53, lift = 0.07, span = 0.95}, {3.8, turn = 0.48, radius = 0.53, lift = 0.07, span = 0.95},
+                {5.6, turn = 0.44, radius = 0.50, heel = 0.50, lift = 0.05, span = 0.8}, {7.9, turn = 0.60, radius = 0.53, lift = 0.07, span = 0.9},
+                {9.9, turn = 0.86, radius = 0.53, lift = 0.08, span = 0.95}, {11.7, turn = 1, radius = 0.53, lift = 0.05, span = 0.75},
             },
         },
     },
-    arms = {{0, Arms.sideLow}, {2.4, Arms.side}, {4.6, Arms.sideHigh, span = 1.4}, {6.2, Arms.high, span = 1.4},
-            {7.8, Arms.sideHigh, span = 1.2}, {9.8, Arms.side, span = 1.4}, {11.4, Arms.sideLow, span = 1.2}, shift = 0},
+    arms = {{0.2, Arms.drift}, {2.2, Arms.open, span = 1.2}, {4.0, Arms.waist, span = 1.1}, {4.8, Arms.waist}, {6.2, Arms.high, span = 1.2}, {6.8, Arms.high},
+            {8.2, Arms.open, span = 1.2}, {10.4, Arms.drift, span = 1.2}, shift = 0},
     move = function(p, beat)
-        local out = between(beat, 4.8, 7.6, beats, 1.1)
-        local step = (1 - out) * sway(beat, 2, 0.8)
-        p.sway, p.twist = 0.08 * step - 0.08 * out, 0.08 * step
-        p.tilt = -0.04 - 0.04 * out
-        p.bow = -0.04 - 0.20 * out
-        p.chest = -0.06 - 0.24 * out
-        p.lean = -0.06 - 0.04 * step - 0.20 * out
-        p.pitch = 0.04 + 0.16 * out
-        p.yaw = 0.14 - 0.38 * out
-        p.roll = -0.03 * step - 0.14 * out
-        p.smile, p.brow = 0.30 + 0.16 * out, 0.14 + 0.10 * out
+        local hips, out, last = between(beat, 4.5, 7.3, beats, 0.9), between(beat, 4.8, 7.5, beats, 1.0), between(beat, 5.1, 7.8, beats, 1.0)
+        local step = (1 - hips) * sway(beat, 2, 1.1)
+        p.sway, p.twist = 0.07 * step - 0.07 * hips, 0.10 * step
+        p.tilt, p.arch = -0.02 + 0.05 * hips, 0.05 + 0.24 * out
+        p.bow, p.chest = -0.02 - 0.20 * out, -0.06 - 0.07 * step - 0.16 * out
+        p.lean = -0.04 - 0.05 * step - 0.20 * out
+        p.pitch, p.yaw, p.roll = 0.03 + 0.14 * last, 0.14 - 0.36 * last, -0.02 * step - 0.12 * last
+        p.smile, p.brow = 0.26 + 0.16 * last, 0.14 + 0.10 * last
     end,
 }
 

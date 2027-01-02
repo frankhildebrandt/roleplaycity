@@ -186,8 +186,8 @@ function Gait:walk(now, speed, root, terrain, seated, dt, act, turn)
     self.now, self.root, self.terrain = now, root, terrain
     self.move = min(1, speed / 2.4) * body
     self.run = smooth((speed - 3.25) / 2.55) * body
-    -- A stiff high heel leaves less room to rise onto the balls or to jump.
-    self.dip = max(act.dip, -0.11 * self.feet[1].flexion)
+    -- A stiff high heel leaves less room to rise onto the balls or to jump. A skirt ends a deep crouch early.
+    self.dip = max(self.hem and min(act.dip, 0.24) or act.dip, -0.11 * self.feet[1].flexion)
     local roaming = roams(self, act, speed, turn or 0, dt)
     self.beat = roaming and act.weight > 0 and act.time * act.emote.rate or nil
     self.cadence = self.beat and act.emote.rate * act.pace / 2
