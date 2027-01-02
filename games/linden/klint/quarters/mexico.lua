@@ -56,7 +56,7 @@ end
 
 -- A continuous limewash behind the original grilles, with a glazed diamond border.
 local function surround(k, x, width, base, tile)
-    k:box(x,2.06,-0.067, width,3.23,0.106,base)
+    k:box(x,2.06,-0.067, width-0.02,3.23,0.106,base)
     k:box(x,3.29,0.008, width,0.49,0.065,tile)
     k:box(x,0.62,0.024, width,0.21,0.049,tile)
     local count = math.floor(width/0.61)

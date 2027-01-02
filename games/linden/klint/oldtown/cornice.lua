@@ -24,7 +24,7 @@ return function(k,b,p,y)
         return Paint.face(k,0,y+0.12,z+0.25,b.w+0.24,0.86,color)
     end
     k:box(0,y+0.63,z+0.27,b.w+0.52,0.17,0.94,color)
-    k:box(0,y+0.12,z+0.1,b.w+0.24,0.86,0.3,color)
+    k:box(0,y+0.125,z+0.1,b.w+0.24,0.85,0.3,color)
     consoles(k,b,p,y,z,color)
     if k.detail==0 then k:box(0,y-0.2,z+0.29,b.w+0.34,0.09,0.1,color) end
 end

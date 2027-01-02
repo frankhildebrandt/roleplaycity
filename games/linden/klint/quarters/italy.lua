@@ -195,7 +195,7 @@ local function frontage(side,cloth,depth,display,lights)
         if b.h then balconies(k,b,side) end
         local sill = k:at(side*(3.25+pitch/2),0,0)
         sill:box(0,0.977,0.132,2.09,0.139,0.45,stone)
-        sill:box(0,0.986,0.366,2.09,0.065,0.026,brass)
+        sill:box(0,0.986,0.366,2.1,0.065,0.026,brass)
         sill:box(0,2.93,0.071,1.93,0.091,0.39,iron)
         sill:box(0,2.87,0.158,1.82,0.045,0.158,light)
         if k.detail==0 then
