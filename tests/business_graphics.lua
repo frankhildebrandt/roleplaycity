@@ -117,7 +117,7 @@ assert(has("@waive Mira " .. open))
 me.admin = nil
 jobs:update()
 settle()
--- A sale has the share of the city right below it.
+-- A sale has the share of the city right above it, as the latest entry comes first.
 assert(not companies:sell(cafe, {cents = 640, by = companies.person(me.phone), purpose = "Verkauf: 2 × Cappuccino"}, function() end))
 press("@go book ledger", "betrieb-kassenbuch")
 press("back")

@@ -45,7 +45,7 @@ Das Geld geht aufs Firmenkonto. Wer im Dienst ist und Rechnungen stellen darf, h
 
 ## Abgabe an die Stadt
 
-Von jedem Verkauf im Laden und jeder bezahlten Rechnung gehen 10 % an die [Stadtkasse](geldkreislauf.md#stadtkasse). Die Kundschaft zahlt den normalen Preis, der Betrieb behält den Rest. Bruchteile eines Cents bleiben beim Betrieb. Im Kassenbuch steht unter dem Verkauf eine eigene Zeile **Abgabe an die Stadt: 10 %**. Einzahlungen, Überweisungen und Löhne kosten nichts. Den Prozentsatz stellt die Projektleitung ein. Ein neuer gilt ab dem nächsten Verkauf.
+Von jedem Verkauf im Laden und jeder bezahlten Rechnung gehen 10 % an die [Stadtkasse](geldkreislauf.md#stadtkasse). Die Kundschaft zahlt den normalen Preis, der Betrieb behält den Rest. Bruchteile eines Cents bleiben beim Betrieb. Im Kassenbuch steht direkt über dem Verkauf eine eigene Zeile **Abgabe an die Stadt: 10 %**. Einzahlungen, Überweisungen und Löhne kosten nichts. Den Prozentsatz stellt die Projektleitung ein. Ein neuer gilt ab dem nächsten Verkauf.
 
 Von 100 € Umsatz bleiben nach Wareneinkauf und Abgabe etwa 30 € für Löhne und Gewinn.
 
