@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Walk = require("games.linden.klint.sidewalk")
+local Weather = require("games.linden.klint.civic.weather")
 local Profile = require("games.linden.klint.lanes.profile")
 local Grounds = {}
 local teal,coral,ivory = 0x125359,0xd95643,0xf3edda
@@ -39,6 +40,11 @@ local function parking(b)
     for i=0,6 do b:box(-11.9,0.009,3+i*8,0.1,0.018,3,white) end
 end
 
+-- Rain has washed rust over the edge of the ambulance roof.
+local function fascia(k)
+    if k.detail<2 then Weather.runs(k,0,0,0,32.6,22,0.6,5,0x8c4636,coral) end
+end
+
 local function ambulance(b)
     b:box(15,-0.06,-9.5,74,0.12,19,asphalt)
     for _,x in ipairs({west,east}) do b:box(x,-0.06,-9,verge,0.12,8,asphalt) end
@@ -57,6 +63,7 @@ local function ambulance(b)
     end
     b:wall(23,4.47,-6.5,33,0.43,13,teal)
     b:box(23,4.47,-13.02,33,0.68,0.12,coral)
+    b:part(fascia,23,4.81,-13.086,180)
     b:sign("EMERGENCY",23,4.47,-13.1,0.42,180)
     for _,x in ipairs({7.5,23,38.5}) do
         b:wall(x,2.15,-12.52,0.46,4.3,0.46,teal)

@@ -55,6 +55,8 @@ Das **East Cut Medical Center** in 41 East Cut Avenue hat sechs Ebenen mit Notau
 
 Die oberste Ebene des Krankenhauses gehört dem Personal: Medikamentenlager, Labor, Besprechung, Büros, Umkleide, Pausenraum und Bereitschaftszimmer mit vier Betten. Treppen und Aufzug enden dort in Vorräumen. Die roten Türen dahinter öffnen in beide Richtungen nur Leute aus einem Klinikberuf mit dem Recht `doors`, auch außer Dienst, und das Serverteam. Wer mitgenommen wird, geht durch die offene Tür, danach fällt sie zu. Ist niemand online, der öffnen darf, lassen sie jeden hinaus, aber niemanden hinein. Die Regel steht in [clearance.lua](../games/linden/klint/hospital/clearance.lua).
 
+Von der Straße erkennst du die Häuser an ihrer Hülle: Gericht und Rathaus tragen eine Säulenordnung über einem Sockel aus Quadern, die KCPD-Zentrale ein Raster aus dunklem Ziegel und Sichtbeton. Das Krankenhaus besteht aus einem Backsteinbau mit Schornstein und einem hellen Flügel. Über Klint Central spannen sich zwei Stahlfachwerke, Ironhook Field hat ein Faltdach. Säulen und Giebel zeichnet [order.lua](../games/linden/klint/civic/order.lua), Ruß und Ablaufspuren [weather.lua](../games/linden/klint/civic/weather.lua). Die Spuren sind deckend und gehören nur auf geschlossene Wände.
+
 St. Ansgar steht in 35 East Cut Avenue, die Ashbank Mosque in 31 Civic Avenue und die Blackwater Synagogue in 15 Blackwater Boulevard.
 
 ## Hotels und Parken
