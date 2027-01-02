@@ -46,7 +46,7 @@ function Rustjaws.fit(b)
     b:solid(-4.6,0.72,-2.6,2.3,1.44,0.8)
     b:prop("asphalt_plakate",7.34,-12.2,-90,2.3)
     b:prop("asphalt_werkstattlappen",-5.5,-2.42,25,0.4)
-    b:prop("asphalt_nusskasten",-6.7,-7.45,80,0.93)
+    b:prop("asphalt_nusskasten",-6.7,-8.9,80,0.96)
 end
 
 -- Painted outlines show which tool is missing.
